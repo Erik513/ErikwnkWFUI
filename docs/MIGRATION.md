@@ -16,7 +16,9 @@ Names with an `[Obsolete]` alias still compile (with a warning); the others are 
 |---|---|
 | `ThemedLabel` | `ScrollingLabel` |
 | `UIStyles.Labels.CreateNormal` | `CreateStandard` |
-| `SliderBar`, `VolumeSlider` | `TrackBar` (the volume slider is the same control; for a mute button plus slider use `VolumeControl`) |
+| `SliderBar`, `VolumeSlider` | `TrackBar` (the volume slider is the same control; for a mute button plus slider use `VolumeControl`). The percent popup of `VolumeSliders.CreatePrimary` is not on by default: `TrackBars.CreatePrimary(maximum: 1, showValuePopup: true, formatValue: TrackBar.FormatPercent)` (`FormatPercent` is a static method). |
+| `SliderBar.TrackInset` | `TrackBar.TrackInset` (const, 96 dpi); on a scaled screen use the instance property `TrackInsetPixels` |
+| `Spinner.Progress` (`int?`) | `Value` plus `ShowPercentage` (`null` -> `ShowPercentage = false`) |
 | `ToggleSwitch` factory `checkedState:` | `isChecked:` |
 | `ToggleSwitches.CreateSmall` / `CreateLarge` | `CreateStandard(size: ...)` |
 | `CheckedBackColor`, `UncheckedBackColor`, `KnobColor` of the switch | `colors:` (a `UIColorSet`) or `Colors` |
@@ -36,6 +38,13 @@ Names with an `[Obsolete]` alias still compile (with a warning); the others are 
 
 Search the project for each old name (`grep -rn "StyledForm\|UIColumn\|CreateBorderstyleNone\|MessageBoxSize"`).
 
+### Names that clash with `System.Windows.Forms`
+
+`Panel`, `TableLayoutPanel`, `FlowLayoutPanel`, `TrackBar`, `ComboBox`, `ListBox` and the other controls of the
+library carry the names of the standard ones. A file with both `using System.Windows.Forms;` and
+`using ErikwnkWFUI.Controls;` gets CS0104 (ambiguous) on each of them: write the full name or an alias
+(`using Panel = ErikwnkWFUI.Controls.Panel;`).
+
 ## 2. What looks or behaves differently
 
 Nothing to change in the code, but look at the windows once.
@@ -50,6 +59,17 @@ Nothing to change in the code, but look at the windows once.
   window respects the taskbar.
 - **PropertyTable:** the frame of every editor cell is visible now; row labels wrap onto two lines; a row
   grows with a tall editor; row heights are scaled to the screen.
+- **PropertyTable and a language switch:** a row given as a function (`AddRow(() => text, ...)`) follows the
+  language by itself. Do not `ClearRows` and add the rows again in the language handler (the usual pattern before):
+  that takes the editor in use out of the table - an open drop-down or a focused box of the language row itself
+  goes empty.
+- **ReadOnlyDataGridView:** the grid resizes and reorders its columns itself (`AllowColumnResizing`,
+  `AllowColumnReordering`, both default true). The standard `AllowUserToResizeColumns` and
+  `DataGridViewColumn.Resizable` are ignored; set the two of the grid to stop a resize.
+  A press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`.
+- **Colors:** `UIColors.White` is a fixed white (invisible on a light surface); `TextPrimary`,
+  `BackgroundDark/Medium/Light` and the other named colors follow the theme. A color copied into a control
+  (`BackColor = UIStyles.Colors.BackgroundLight`) is a snapshot and does not follow a later theme change.
 - **Check boxes, radio buttons, group boxes:** the text is readable on any surface; a `ForeColor` you set is used.
 - **Sizes:** the title bar, the ring, the slim bar and the default button follow the screen scaling.
 - **Tab key:** progress bars are no Tab stops.
@@ -62,7 +82,9 @@ Nothing to change in the code, but look at the windows once.
 ## 3. What can be made simpler
 
 - `AppForm.VersionStrip` and `VersionLabel` still exist; `FormOptions.CreateSettings` fills the version text,
-  and the stand-alone strip with the update button is `VersionPanel`.
+  and the stand-alone strip with the update button is `VersionPanel`. In a form that is already an `AppForm`
+  and has its update button (`AppUpdater.CreateUpdateAvailableButton` added to `VersionStrip.Controls`) leave it as it
+  is - it works; take `VersionPanel` (`ShowUpdate(appUpdater, result)`) only for a window or page that has no strip.
 - A text box that is locked with a button: `UIStyles.TextBoxes.CreateLockable`; a password box:
   `CreatePassword`; the placeholder is painted (`Placeholder`), no code for focus events needed.
 - Two hand-made settings windows (PropertyTable plus Save and Cancel): `OptionsForm`.

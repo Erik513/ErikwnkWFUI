@@ -47,6 +47,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- `ReadOnlyDataGridView`: a press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`, so a project that sorts by itself in that event does not re-sort when a column border is let go.
 - Colors: `OverlayDark/Medium/Light` were transparent (wrong order of the arguments of `FromArgb`).
 - Theme: `ThemeWatcher` and `FocusReleaseWatcher` no longer fail when a window goes while a theme changes on
   another thread.

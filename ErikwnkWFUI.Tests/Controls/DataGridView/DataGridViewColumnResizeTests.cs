@@ -87,6 +87,26 @@ public class DataGridViewColumnResizeTests
     }
 
     [Fact]
+    public void PressOnColumnBorder_DoesNotRaiseColumnHeaderMouseClick()
+    {
+        // A project that sorts by itself in ColumnHeaderMouseClick must not
+        // re-sort when the user lets go of a column border.
+        BindingList<TestItem> items = GridTestHelpers.CreateItems(("B", 2), ("A", 1));
+        using WfuiReadOnlyDataGridView grid = GridTestHelpers.CreateReadOnlyGrid(items);
+        int raised = 0;
+        grid.ColumnHeaderMouseClick += (_, _) => raised++;
+        DataGridViewCellMouseEventArgs click =
+            new(0, -1, 0, 0, new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0));
+
+        grid.SetPrivateField("_suppressNextHeaderClickSort", true);
+        grid.InvokePrivate("OnColumnHeaderMouseClick", click);
+        Assert.Equal(0, raised);
+
+        grid.InvokePrivate("OnColumnHeaderMouseClick", click);
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void OrdinaryHeaderClick_StillSortsNormally()
     {
         BindingList<TestItem> items = GridTestHelpers.CreateItems(("B", 2), ("A", 1));
