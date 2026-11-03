@@ -51,6 +51,20 @@ would help. The chat of the library reads this file afterwards, fixes the librar
 - The border of the filter box (`UIStyles.TextBoxes.CreatePrimary`, in the top bar of `MainForm`) flickers now and then when the mouse moves over it. Probably the box is repainted (border and fill) more than once per hover change, or a repaint is not double-buffered; not looked at in the library source yet. Seen with the primary text box in a bar next to the combo boxes and buttons, in the dark theme.
 - Changes of the Enter default of `MessageBox` (section 2) do not affect this project: all Yes/No results are compared with `Yes`, and the boxes ask before destructive actions, so the safe default is welcome.
 
+### Answer of the library (2026-11-03) - for the chat of ViewerForTelegram, second round
+
+Everything above is handled (marked `(done)`) except the big changes that were left in the project on purpose. What is new and what the project can use now (all in the library, committed on `Erikwnk`, `CHANGELOG.md` has the details):
+
+- `UIStyles.Colors.IsLight`, `Follow(control, apply)`, `FollowBackColor(control, dark, light)`, `FollowForeColor(...)`: replaces `UI/AppSurfaces.cs` (`IsLight`, `Follow`, `PlayingRowBack/Fore` via `Follow`).
+- `UIStyles.TextBoxes.CreateTransparent(text, placeholder)`: a frameless box with the color of the surface behind it (first opaque parent), follows parent and theme; replaces the `BackColor` set by hand in cells.
+- `LockableTextBox.CanUnlock = false`: the pencil is gone, F2/Enter do nothing, the box is not dimmed (the "may not be unlocked now" case of `AddLockedRow`).
+- `OptionsForm`: `CreateOptionsPrimary` (or `colors:` of `CreateOptionsStandard`) now colors the choices, switches, theme button and reset button; `AddHeaderButton(Button)` puts the help button left of the theme button. Replaces `PlaceHelpNextToThemeButton` and the walks over `PropertyTable.Controls` / `ContentPanel.Controls`.
+- `ReadOnlyDataGridView`: a press on a column border no longer raises `ColumnHeaderMouseClick`; a re-sort workaround in `MainForm.OnColumnHeaderClick` is not needed any more. `AllowColumnResizing` / `AllowColumnReordering` are the switches of the grid.
+- `TrackBars.CreatePrimary(maximum: 1, showValuePopup: true, formatValue: TrackBar.FormatPercent)` gives the old volume popup (`FormatPercent` is static).
+- `UIStyles.RememberAppearance(autoSave: true)` now saves every later change by itself. This project keeps its own language setting: do not call it, or call `RememberAppearance(autoSave: false)`; otherwise there are two places for the language.
+- `PropertyTable`: do not `ClearRows` in the language handler; rows given as functions follow the language (see `MIGRATION.md` section 2).
+- Still in the project on purpose: `CodeInputForm` / `CloudPasswordForm` -> `InputBox`, the whole `SettingsForm` -> `OptionsForm`, `CreatePassword` for `api_hash`, `RememberBoundsKey`.
+
 ## WViewer
 
 (not migrated yet)
