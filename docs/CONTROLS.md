@@ -257,6 +257,7 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `CanUnlock` | `bool` | `true` | get, set | Whether the user may unlock the box (true by default). False takes the pencil away and makes `BeginEdit`, the F2 key and the Enter key do nothing, while the box looks as it always does (it is not dimmed like a disabled one); `IsLocked` set from code still unlocks it. An editing that is going on is not interrupted: the box is locked again with the check mark and has no pencil then. |
 | `IsLocked` | `bool` | `true` | get, set | Whether the box is locked (true by default): read-only, with a pencil. Setting it from code locks or unlocks the box and raises `LockedChanged`, and nothing else: the text stays as it is, and the box does not take the focus (see `BeginEdit`, `AcceptEdit` and `CancelEdit` for what the user's buttons do). |
 
 | Event | Handler | Description |

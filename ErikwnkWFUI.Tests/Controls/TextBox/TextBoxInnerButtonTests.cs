@@ -77,6 +77,34 @@ public class TextBoxInnerButtonTests : IDisposable
     }
 
     [Fact]
+    public void CanUnlockFalse_TakesThePencilAway_AndTheKeysAndBeginEditDoNothing()
+    {
+        LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("name"));
+
+        Assert.True(box.CanUnlock);
+
+        box.CanUnlock = false;
+
+        Assert.Null(box.GetPrivateField<string>("_innerGlyph"));
+        Assert.True(box.Enabled);
+        Assert.False(Key(box, Keys.F2));
+        Assert.False(Key(box, Keys.Enter));
+        box.BeginEdit();
+        Assert.True(box.IsLocked);
+
+        // The code can still unlock it, and an editing in progress ends with the check mark, then no pencil.
+        box.IsLocked = false;
+        Assert.Equal("✔", box.GetPrivateField<string>("_innerGlyph"));
+        box.AcceptEdit();
+        Assert.Null(box.GetPrivateField<string>("_innerGlyph"));
+
+        box.CanUnlock = true;
+        Assert.Equal("✎", box.GetPrivateField<string>("_innerGlyph"));
+        box.BeginEdit();
+        Assert.False(box.IsLocked);
+    }
+
+    [Fact]
     public void TheButtonInTheBox_IsPainted_AtTheRightEnd_AndTheTextKeepsAwayFromIt()
     {
         LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("abc"));

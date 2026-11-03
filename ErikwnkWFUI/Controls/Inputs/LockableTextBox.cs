@@ -17,6 +17,7 @@ namespace ErikwnkWFUI.Controls
     public class LockableTextBox : TextField
     {
         private bool _locked = true;
+        private bool _canUnlock = true;
         private string _textBeforeEdit = "";
 
         /// <summary>Makes a box that is locked, with the pencil in it; <c>UIStyles.TextBoxes.CreateLockable</c> makes the usual one.</summary>
@@ -57,10 +58,29 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <summary>
+        /// Whether the user may unlock the box (true by default). False takes the pencil away and makes <see cref="BeginEdit"/>, the F2 key and the
+        /// Enter key do nothing, while the box looks as it always does (it is not dimmed like a disabled one); <see cref="IsLocked"/> set from
+        /// code still unlocks it. An editing that is going on is not interrupted: the box is locked again with the check mark and has no pencil then.
+        /// </summary>
+        [DefaultValue(true)]
+        public bool CanUnlock
+        {
+            get { return _canUnlock; }
+            set
+            {
+                if (value == _canUnlock)
+                    return;
+
+                _canUnlock = value;
+                ShowLockState();
+            }
+        }
+
         /// <summary>What the pencil does: unlocks the box, gives it the focus and selects its text.</summary>
         public void BeginEdit()
         {
-            if (!_locked || !Enabled)
+            if (!_locked || !Enabled || !_canUnlock)
                 return;
 
             _textBeforeEdit = Text;
@@ -103,7 +123,7 @@ namespace ErikwnkWFUI.Controls
         // The pencil while it is locked, the check mark while the text is being edited.
         private void ShowLockState()
         {
-            InnerGlyph = _locked ? "✎" : "✔";
+            InnerGlyph = !_locked ? "✔" : _canUnlock ? "✎" : null;
             InnerActive = !_locked;
             InnerToolTip = UIStrings.Get(_locked ? "TextBox.Edit" : "TextBox.Accept");
         }
@@ -126,7 +146,7 @@ namespace ErikwnkWFUI.Controls
         {
             if (_locked)
             {
-                if (keyData == Keys.F2 || (keyData == Keys.Enter && Enabled))
+                if (_canUnlock && (keyData == Keys.F2 || (keyData == Keys.Enter && Enabled)))
                 {
                     BeginEdit();
 

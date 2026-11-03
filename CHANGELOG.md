@@ -37,6 +37,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `LockableTextBox.CanUnlock`: false takes the pencil away and stops F2/Enter/`BeginEdit`, without dimming the box.
 - Color sets (`UIColorSet`) for every control; `UIStyles.Colors.Sets` and `CreateSet(color)`.
 - `TextBoxes`: `CreatePrimary`, `CreateLockable`, `CreatePassword`, a painted placeholder, the full text as a
   tool tip of a cut-off text. `MessageBox`: `ShowWithCheckBox`, `RetryCancel`, `AbortRetryIgnore`, a help
