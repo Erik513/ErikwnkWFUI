@@ -443,13 +443,16 @@ namespace ErikwnkWFUI.Forms
         }
 
         // A form without a frame is as big as the whole screen when it is maximized - over the taskbar. It is given the work area of its
-        // screen instead (a MaximumSize of the form stays what it was: the system takes that into account itself).
+        // screen instead (full screen, FullScreen, keeps the whole screen) (a MaximumSize of the form stays what it was: the system takes that into account itself).
         private void FitMaximizedToWorkArea(IntPtr minMaxInfo)
         {
             Screen screen = IsHandleCreated ? Screen.FromControl(this) : Screen.PrimaryScreen;
             Rectangle position;
 
-            GetMaximizedPlacement(screen.WorkingArea, screen.Bounds, out position);
+            if (_fullScreen)
+                position = GetFullScreenPlacement(screen.Bounds);
+            else
+                GetMaximizedPlacement(screen.WorkingArea, screen.Bounds, out position);
 
             MinMaxInfo info = (MinMaxInfo)Marshal.PtrToStructure(minMaxInfo, typeof(MinMaxInfo));
             info.MaxPosition = new NativePoint { X = position.X, Y = position.Y };

@@ -53,6 +53,7 @@ Nothing to change in the code, but look at the windows once.
   Cancel; Abort for Abort/Retry/Ignore). The safe button has the focus and answers Enter from anywhere.
   Look for `MessageBox.Show` with Yes/No whose result is compared with `Cancel`, and for code that relies
   on Enter = Yes (`defaultButton: Button1` brings it back).
+- **Full screen:** a maximized window covers the work area (not the taskbar); `AppForm.FullScreen = true` (or `ToggleFullScreen()`, say on F11) covers the whole screen.
 - **Windows (`AppForm`):** open centered (over the owner if there is one), a resizable one has a least size
   of 260 x 140 (set `MinimumSize` after the constructor to change it), a drop shadow, flat caption buttons
   that never take the focus, the version strip is `BackgroundDark` in every window, a maximized frameless

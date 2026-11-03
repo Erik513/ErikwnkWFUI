@@ -394,7 +394,7 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 | `AddRow(string labelText, int rowHeight, PropertyColumn[] columns)` |  |
 | `AddSection(Func<string> title)` | A section whose title follows the language: `title` is asked now and again each time the language changes (`UIStyles.LanguageChanged`) - for a program's own texts. |
 | `AddSection(string title)` | Adds a full-width section header row; the handle can hide or disable it. |
-| `ClearRows()` | Removes every row and section, leaving an empty table. The editor controls added via `AddRow` are only detached - `Dispose` is NOT called on them, so they keep whatever state they had (text, selection, checked state, ...) and can be re-added afterward via a fresh AddRow. Handy for rebuilding a table live (e.g. on a language switch, re-adding the same controls with new labels) without losing in-progress editor state; if a caller genuinely wants the old controls gone for good, dispose them explicitly first. Everything the table built itself (labels, cells) is disposed, and the `PropertyRow` handles of the old rows do nothing any more. |
+| `ClearRows()` | Removes every row and section, leaving an empty table. The editor controls added via `AddRow` are only detached - `Dispose` is NOT called on them, so they keep whatever state they had (text, selection, checked state, ...) and can be re-added afterward via a fresh AddRow; if a caller genuinely wants the old controls gone for good, dispose them explicitly first. Do not call it from the event of an editor that is in use (a combo box that has just been chosen from, on a language switch): taking the control out of the table while its drop-down is still open leaves it empty and dead. For a language switch give the labels as functions (`AddRow`) - the table follows the language by itself. Everything the table built itself (labels, cells) is disposed, and the `PropertyRow` handles of the old rows do nothing any more. |
 
 
 ## RadioButton
@@ -854,14 +854,20 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 | `ContentPanel` | `Panel` | - | get | The panel below the title bar - add your own UI here. |
 | `FormIcon` | `Image` | - | get, set | Shorthand for `TitleBar.IconImage` - the small logo shown at the top-left of the title bar, not the OS-level icon (see `WindowIcon` for that). |
 | `FormTitle` | `string` | `""` | get, set | The title of the window: the `Text` (taskbar, Alt-Tab) and the title bar show the same text, whichever of the two is set. `TitleBar.Title` changes the bar alone. |
+| `FullScreen` | `bool` | `false` | get, set | Whether the window covers the whole screen, the taskbar too (the title bar is hidden then). False (the default) is the normal window; a window that is maximized covers the work area of the screen, without the taskbar - the choice between the two is this property. Setting it back to false gives the window the state it had before (normal or maximized). The window needs a maximize button (`ShowMaximizeButton`) or `MaximizeBox` only for the user; code can always switch it. |
 | `RememberBoundsKey` | `string` | `null` | get, set | A name under which the window remembers its position and size between runs (`RememberBoundsKey`): it is saved when the window is closed and restored when it opens, as long as it is still on a screen that is there. Use one name per window of the program. Null (the default) remembers nothing. A fixed-size window remembers only its position. Set it before the window is shown. |
 | `TitleBar` | `TitleBarControl` | - | get | The title bar itself - reach through here for anything not already proxied by `FormTitle`/`FormIcon`, e.g. `TitleBar.TitleForeColor`. |
 | `VersionLabel` | `Label` | - | get | The reserved bottom-right version strip, or null when `VersionText` wasn't set - reach through here to restyle it (font, color) after construction. |
 | `VersionStrip` | `FlowLayoutPanel` | - | get | The reserved bottom-right strip holding `VersionLabel`, or null when it wasn't reserved at all (see `VersionText`). Flows right-to-left, so `VersionStrip.Controls.Add(someControl)` places it directly to the left of the version text - e.g. an `CreateUpdateAvailableButton` button. |
 
+| Event | Handler | Description |
+|---|---|---|
+| `FullScreenChanged` | `EventHandler` | Raised after the window went into full screen or back. |
+
 | Method | Description |
 |---|---|
 | `ShowSystemMenu(Point screenPosition)` | Shows the system menu (Restore, Minimize, Maximize, Close) at a place on the screen - what a right-click on the title bar and Alt+Space do. The entries the window cannot do are left out. |
+| `ToggleFullScreen()` | Switches between the normal window and full screen (`FullScreen`); a key like F11 calls it. |
 
 
 ## InfoPopupForm
