@@ -133,6 +133,12 @@ namespace ErikwnkWFUI.Factories
             return CreateButton<Button>(text, tooltip, size, isIcon, GetColoredLook(() => colors, 1));
         }
 
+        // The same for a set that is asked for again each time (the primary set follows the accent).
+        public static Button CreateColoredFollowing(string text, string tooltip, Size? size, bool isIcon, Func<UIColorSet> colors)
+        {
+            return CreateButton<Button>(text, tooltip, size, isIcon, GetColoredLook(colors, 1));
+        }
+
         // The look of a color set. The set is asked for again whenever the theme or the accent changes (the primary set
         // follows the accent).
         private static Func<ButtonLook> GetColoredLook(Func<UIColorSet> getColors, int borderSize)

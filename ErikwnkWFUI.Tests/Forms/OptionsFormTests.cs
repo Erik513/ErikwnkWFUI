@@ -910,7 +910,7 @@ public class OptionsFormTests : IDisposable
 
         Assert.Null(with.GetPrivateField<Button>("_themeButton"));
         Assert.True(corner.ClientSize.Height > with.ClientSize.Height);
-        Assert.Null(without.GetPrivateField<Button>("_themeStrip"));
+        Assert.Null(without.GetPrivateField<Button>("_headerStrip"));
     }
 
     [Fact]
@@ -1029,6 +1029,64 @@ public class OptionsFormTests : IDisposable
         Application.DoEvents();
 
         Assert.Equal(UIColors.PrimaryDarkDark.ToArgb(), primary.TitleBar.BackColor.ToArgb());
+    }
+
+    [Fact]
+    public void ThePrimaryWindow_GivesTheChoicesAndTheSwitchesTheAccent_AndTheStandardOneKeepsThemGray()
+    {
+        OptionsForm primary = _host.Show(UIStyles.Forms.CreateOptionsPrimary(presets: AllPresets));
+        OptionsForm yellow = _host.Add(UIStyles.Forms.CreateOptionsStandard("Yellow", UIStyles.Colors.Sets.Yellow, AllPresets));
+        OptionsForm standard = _host.Add(UIStyles.Forms.CreateOptionsStandard(presets: AllPresets));
+
+        foreach (string field in new[] { "_accentBox", "_languageBox" })
+        {
+            Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors.Basic.ToArgb());
+            Assert.Equal(UIStyles.Colors.Sets.Yellow.Basic.ToArgb(), yellow.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors.Basic.ToArgb());
+            Assert.Null(standard.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors);
+        }
+
+        foreach (string field in new[] { "_topMostSwitch", "_startSwitch" })
+        {
+            Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors.Basic.ToArgb());
+            Assert.Equal(UIStyles.Colors.Sets.Yellow.Basic.ToArgb(), yellow.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors.Basic.ToArgb());
+            Assert.Null(standard.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors);
+        }
+
+        // The accent changes: the primary window follows.
+        UIColors.SetAccent(Color.OrangeRed);
+        Application.DoEvents();
+        Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>("_topMostSwitch")!.Colors.Basic.ToArgb());
+    }
+
+    [Fact]
+    public void AHeaderButton_StandsLeftOfTheThemeButton_AsBigAsIt_AndTheStripIsMadeWithoutTheThemeButton()
+    {
+        OptionsForm form = _host.Show(UIStyles.Forms.CreateOptionsStandard());
+        Button help = UIStyles.Buttons.CreateStandard("?");
+        Button more = UIStyles.Buttons.CreateStandard("!");
+
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(more);
+        Application.DoEvents();
+
+        Button theme = Find(form, "_themeButton");
+
+        Assert.Same(theme.Parent, help.Parent);
+        Assert.Equal(theme.Size, help.Size);
+        Assert.Equal(theme.Size, more.Size);
+        Assert.True(help.Right <= theme.Left);
+        Assert.True(more.Right <= help.Left);
+        Assert.Equal(theme.Top, help.Top);
+
+        OptionsForm without = _host.Show(UIStyles.Forms.CreateOptionsStandard(presets: new OptionsPreset[0]));
+        Button alone = UIStyles.Buttons.CreateStandard("?");
+        without.AddHeaderButton(alone);
+        Application.DoEvents();
+
+        Assert.NotNull(alone.Parent);
+        Assert.Equal(alone.Parent!.ClientSize.Width, alone.Right);
+        Assert.Throws<ArgumentNullException>(() => without.AddHeaderButton(null!));
     }
 
     [Fact]

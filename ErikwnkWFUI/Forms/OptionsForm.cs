@@ -20,7 +20,9 @@ namespace ErikwnkWFUI.Forms
     /// are there - start with Windows, reset to defaults - and any selection is added with <see cref="AddOption"/>). They are applied as they are
     /// chosen and taken back when the window is closed without Save. Saving also writes the appearance when the program called
     /// <see cref="UIStyles.RememberAppearance"/>, and tells the user by a toast (<see cref="ShowToasts"/>). Make one with
-    /// <c>UIStyles.Forms.CreateOptionsStandard</c> or <c>CreateOptionsPrimary</c>.
+    /// <c>UIStyles.Forms.CreateOptionsStandard</c> or <c>CreateOptionsPrimary</c>. The color set of the window (the accent for the primary one, the
+    /// <c>colors</c> of the standard one) is also the color of the controls of the options: the choices, the switches, the theme button and the
+    /// button that restores the defaults.
     /// </summary>
     public partial class OptionsForm : AppForm
     {
@@ -129,6 +131,7 @@ namespace ErikwnkWFUI.Forms
             : base(options ?? FormOptions.CreateSettings(UIStrings.Get("OptionsForm.Title")))
         {
             _size = size ?? FormSize.Medium;
+            _optionColors = options?.ColorSource;
 
             // The sizes are given for 96 dpi and set by ApplyScale.
             _propertyTable = UIStyles.PropertyTables.CreateStandard();
@@ -252,11 +255,17 @@ namespace ErikwnkWFUI.Forms
             ContentPanel.Padding = new Padding(Scale(20));
             _buttonBar.Height = Scale(56);
 
-            if (_themeStrip != null)
+            if (_headerStrip != null)
             {
-                _themeStrip.Height = Scale(40);
-                _themeButton.Size = new Size(Scale(32), Scale(32));
-                PositionThemeButton();
+                _headerStrip.Height = Scale(40);
+
+                if (_themeButton != null)
+                    _themeButton.Size = new Size(Scale(32), Scale(32));
+
+                foreach (Button button in _headerButtons)
+                    button.Size = new Size(Scale(32), Scale(32));
+
+                PositionHeaderButtons();
             }
 
             Size buttonSize = new Size(Scale(100), Scale(32));
@@ -291,7 +300,7 @@ namespace ErikwnkWFUI.Forms
         {
             Size preferred = _propertyTable.PreferredSize;
 
-            int chrome = TitleBar.Height + (_showButtons ? _buttonBar.Height : 0) + (_themeStrip != null ? _themeStrip.Height : 0) + (VersionStrip != null ? VersionStrip.Height : 0)
+            int chrome = TitleBar.Height + (_showButtons ? _buttonBar.Height : 0) + (_headerStrip != null ? _headerStrip.Height : 0) + (VersionStrip != null ? VersionStrip.Height : 0)
                 + Scale(extraHeight) + Padding.Vertical + ContentPanel.Padding.Vertical;
             // An own size gives the least height of the window; the rows decide when they need more.
             int height = Math.Max(preferred.Height + chrome, Scale(_size.Resolve(FormKind.Options).Height));

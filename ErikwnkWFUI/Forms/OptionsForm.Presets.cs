@@ -7,6 +7,7 @@ using System.Linq;
 using System.Windows.Forms;
 using ErikwnkCore;
 using ErikwnkWFUI.Controls;
+using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Styles;
@@ -19,6 +20,8 @@ namespace ErikwnkWFUI.Forms
     // The ready-made options (OptionsPreset): the rows, how they are applied as they are chosen, and how they are taken back.
     public partial class OptionsForm
     {
+        private const int HeaderButtonGap96 = 4;
+
         private static readonly string[] AccentNames =
         {
             "Blue", "Red", "Orange", "Amber", "Yellow", "Green", "Teal", "Cyan", "Indigo", "Purple", "Magenta", "Pink", "Brown", "Gray", "BlackOrWhite"
@@ -26,8 +29,10 @@ namespace ErikwnkWFUI.Forms
 
         private readonly Dictionary<OptionsPreset, PropertyRow> _presetRows = new Dictionary<OptionsPreset, PropertyRow>();
         private PropertyRow _optionsSection;
-        private Panel _themeStrip;
+        private Panel _headerStrip;
         private Button _themeButton;
+        private readonly List<Button> _headerButtons = new List<Button>();
+        private Func<UIColorSet> _optionColors;
         private ComboBox _accentBox;
         private ComboBox _languageBox;
         private ToggleSwitch _topMostSwitch;
@@ -163,6 +168,7 @@ namespace ErikwnkWFUI.Forms
                 case OptionsPreset.StartWithWindows:
                     _originalStartWithWindows = WindowsAutoStart.IsEnabled();
                     _startSwitch = UIStyles.ToggleSwitches.CreateStandard(_originalStartWithWindows);
+                    ColorOption(_startSwitch);
 
                     // Written when the user saves; without the buttons there is no save, so at once.
                     _startSwitch.CheckedChanged += (s, e) =>
@@ -174,7 +180,9 @@ namespace ErikwnkWFUI.Forms
                     break;
 
                 case OptionsPreset.ResetToDefaults:
-                    _resetButton = UIStyles.Buttons.CreateStandard(UIStrings.Get("OptionsForm.ResetToDefaults"));
+                    _resetButton = _optionColors != null
+                        ? UIButtonFactory.CreateColoredFollowing(UIStrings.Get("OptionsForm.ResetToDefaults"), null, null, false, _optionColors)
+                        : UIStyles.Buttons.CreateStandard(UIStrings.Get("OptionsForm.ResetToDefaults"));
                     _resetButton.AutoSize = true;
                     _resetButton.AutoSizeMode = AutoSizeMode.GrowAndShrink;
                     _resetButton.Click += (s, e) => RestoreDefaults();
@@ -183,6 +191,7 @@ namespace ErikwnkWFUI.Forms
 
                 default: // OptionsPreset.AlwaysOnTop
                     _topMostSwitch = UIStyles.ToggleSwitches.CreateStandard(false);
+                    ColorOption(_topMostSwitch);
                     row = _propertyTable.AddRow(GetOptionText(preset), _topMostSwitch);
                     _topMostSwitch.CheckedChanged += (s, e) => ApplyOption(ApplyAlwaysOnTop);
                     SyncAlwaysOnTopSwitch();
@@ -336,12 +345,22 @@ namespace ErikwnkWFUI.Forms
 
         // ---- the texts and the items
 
-        private static ComboBox CreateOptionChoice()
+        private ComboBox CreateOptionChoice()
         {
             ComboBox box = UIStyles.ComboBoxes.CreateStandard();
             box.DropDownStyle = ComboBoxStyle.DropDownList;
 
+            if (_optionColors != null)
+                ((Controls.ComboBox)box).FollowColors(_optionColors);
+
             return box;
+        }
+
+        // The controls of the options have the color set of the window, when it has one.
+        private void ColorOption(ToggleSwitch toggle)
+        {
+            if (_optionColors != null)
+                toggle.FollowColors(_optionColors);
         }
 
         private static string GetOptionText(OptionsPreset preset)
@@ -395,31 +414,75 @@ namespace ErikwnkWFUI.Forms
 
         // ---- the theme button
 
+        // The strip at the top of the window, for the theme button and the buttons added with AddHeaderButton.
+        private void EnsureHeaderStrip()
+        {
+            if (_headerStrip != null)
+                return;
+
+            _headerStrip = UIStyles.Panels.CreateMedium();
+            _headerStrip.Dock = DockStyle.Top;
+            _headerStrip.Resize += (s, e) => PositionHeaderButtons();
+            ContentPanel.Controls.Add(_headerStrip);
+        }
+
+        /// <summary>
+        /// Puts a button into the strip in the top right corner of the window, to the left of the theme button (and of the buttons added before),
+        /// as big as the theme button - a help button, say. The strip is made when there is none (an options window without the theme button).
+        /// The window sizes and places the button; its look and its click are the caller's.
+        /// </summary>
+        public void AddHeaderButton(Button button)
+        {
+            if (button == null)
+                throw new ArgumentNullException(nameof(button));
+
+            if (_headerButtons.Contains(button))
+                return;
+
+            EnsureHeaderStrip();
+            _headerButtons.Add(button);
+            _headerStrip.Controls.Add(button);
+
+            ApplyScale();
+        }
+
         private void AddThemeButton()
         {
             if (_themeButton != null)
                 return;
 
-            _themeStrip = UIStyles.Panels.CreateMedium();
-            _themeStrip.Dock = DockStyle.Top;
-            _themeStrip.Resize += (s, e) => PositionThemeButton();
+            EnsureHeaderStrip();
 
             // The button of the library that switches the theme by itself, shows the theme it switches to and follows the language and any other
             // change of the theme; here only the note that an option was changed (what is only tried is taken back when the window is closed
             // without Save) is added - its own handler has switched the theme when this one runs.
-            _themeButton = UIStyles.Buttons.CreateThemeToggleStandard();
+            _themeButton = UIButtonFactory.CreateThemeToggle(null, _optionColors);
             _themeButton.Click += (s, e) => { if (!_loadingOptions) _optionsChanged = true; };
 
-            _themeStrip.Controls.Add(_themeButton);
-            ContentPanel.Controls.Add(_themeStrip);
+            _headerStrip.Controls.Add(_themeButton);
 
             ApplyScale();
         }
 
-        private void PositionThemeButton()
+        // From the right: the theme button, then the buttons that were added, each one to the left of the one before.
+        private void PositionHeaderButtons()
         {
+            if (_headerStrip == null)
+                return;
+
+            int right = _headerStrip.ClientSize.Width;
+
             if (_themeButton != null)
-                _themeButton.Location = new Point(_themeStrip.ClientSize.Width - _themeButton.Width, (_themeStrip.ClientSize.Height - _themeButton.Height) / 2);
+            {
+                _themeButton.Location = new Point(right - _themeButton.Width, (_headerStrip.ClientSize.Height - _themeButton.Height) / 2);
+                right = _themeButton.Left - Scale(HeaderButtonGap96);
+            }
+
+            foreach (Button button in _headerButtons)
+            {
+                button.Location = new Point(right - button.Width, (_headerStrip.ClientSize.Height - button.Height) / 2);
+                right = button.Left - Scale(HeaderButtonGap96);
+            }
         }
 
         // After a switch of the language: the names of the rows and the items.

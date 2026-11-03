@@ -88,7 +88,7 @@ Nothing to change in the code, but look at the windows once.
 - A text box that must look like the cell or card it stands in: `UIStyles.TextBoxes.CreateTransparent` (no hand-made `BackColor`).
 - A text box that is locked with a button: `UIStyles.TextBoxes.CreateLockable`; a password box:
   `CreatePassword`; `CanUnlock = false` takes the pencil away (and F2/Enter do nothing) while the box looks as usual; the placeholder is painted (`Placeholder`), no code for focus events needed.
-- Two hand-made settings windows (PropertyTable plus Save and Cancel): `OptionsForm`.
+- Two hand-made settings windows (PropertyTable plus Save and Cancel): `OptionsForm` (`CreateOptionsPrimary` gives its choices, switches and theme button the accent; `AddHeaderButton` puts an own button, a help button say, next to the theme button).
 - A window that asks for a text or a password: `InputBox.Show(...)`; a window with a bar and a status text:
   `ProgressForm`.
 - A window with the version and an update button: `UIStyles.Forms.CreateSettingsStandard(...)` and
