@@ -115,6 +115,15 @@ namespace ErikwnkWFUI.Forms
         /// </summary>
         public string VersionText { get; set; } = null;
 
+        /// <summary>
+        /// The version of the program as <see cref="CreateSettings"/> shows it ("v1.2.3", from the entry assembly; null when it has none): for a
+        /// window made with <see cref="CreateStandard"/> that wants the version strip too, <c>options.VersionText = FormOptions.EntryVersionText</c>.
+        /// </summary>
+        public static string EntryVersionText
+        {
+            get { return EntryAssemblyVersion.GetText(); }
+        }
+
         /// <summary>A normal, resizable window with minimize/maximize/close.</summary>
         public static FormOptions CreateStandard(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleCenter, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {

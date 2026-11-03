@@ -38,6 +38,13 @@ Names with an `[Obsolete]` alias still compile (with a warning); the others are 
 
 Search the project for each old name (`grep -rn "StyledForm\|UIColumn\|CreateBorderstyleNone\|MessageBoxSize"`).
 
+### Factories that return the standard types
+
+`UIStyles.TableLayoutPanels.Create...` and `UIStyles.FlowLayoutPanels.Create...` (and `UIStyles.Panels`) return the
+types of `System.Windows.Forms` (the objects are the library ones, but the declared type is the standard one). A field
+or variable written with an alias to the library type does not compile (CS0266): point the alias at
+`System.Windows.Forms` (`using TableLayoutPanel = System.Windows.Forms.TableLayoutPanel;`), or take `var`.
+
 ### Names that clash with `System.Windows.Forms`
 
 `Panel`, `TableLayoutPanel`, `FlowLayoutPanel`, `TrackBar`, `ComboBox`, `ListBox` and the other controls of the
@@ -92,6 +99,10 @@ Nothing to change in the code, but look at the windows once.
 - Two hand-made settings windows (PropertyTable plus Save and Cancel): `OptionsForm` (`CreateOptionsPrimary` gives its choices, switches and theme button the accent; `AddHeaderButton` puts an own button, a help button say, next to the theme button).
 - A window that asks for a text or a password: `InputBox.Show(...)`; a window with a bar and a status text:
   `ProgressForm`.
+- The version in the strip of a window made with `FormOptions.CreateStandard`: `options.VersionText = FormOptions.EntryVersionText`
+  (the same text as `CreateSettings`). `UpdateCheckResult` and `UpdateOutcome` live in `ErikwnkCore.Updater` /
+  `ErikwnkWFUI.Forms` - add the `using` of `ErikwnkCore.Updater`. `ShowUpdatePromptAsync(allowSkip: true)` returns
+  `UpdateOutcome.Skipped` but stores nothing: the program keeps the skipped version itself.
 - A window with the version and an update button: `UIStyles.Forms.CreateSettingsStandard(...)` and
   `VersionPanel`.
 - A color of your own that must differ per theme (a helper that picks by brightness and re-applies on `ThemeChanged`): `UIStyles.Colors.FollowBackColor(control, dark, light)`, `FollowForeColor`, or `Follow(control, () => ...)` with `UIStyles.Colors.IsLight`.

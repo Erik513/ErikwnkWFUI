@@ -57,6 +57,12 @@ public class AppFormFullScreenTests : IDisposable
     }
 
     [Fact]
+    public void EntryVersionText_IsTheVersionOfTheProgramInTheFormOfTheSettingsWindow()
+    {
+        Assert.Equal(FormOptions.CreateSettings("Settings").VersionText, FormOptions.EntryVersionText);
+    }
+
+    [Fact]
     public void TheFullScreenPlacement_IsTheWholeScreenFromItsCorner()
     {
         Assert.Equal(new Rectangle(0, 0, 1920, 1080), AppForm.GetFullScreenPlacement(new Rectangle(-1920, 0, 1920, 1080)));

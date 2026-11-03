@@ -14,6 +14,15 @@ would help. The chat of the library reads this file afterwards, fixes the librar
 - Idea for the library, not done: `ClearRows` could leave an editor whose drop-down is open until it is closed (a test on the real screen is needed to see it).
 - (2026-11-03) Version strip + update button in a plain `FormOptions.CreateStandard` main window (not a settings window): works by setting `options.VersionText` and adding `AppUpdater.CreateUpdateAvailableButton(...)` to `VersionStrip.Controls`. Findings: (1) `EntryAssemblyVersion` is internal, so the project had to format "v1.2.3" itself to fill `VersionText` (`DealOrNoDeal.cs:114`) - a public way to get the default text (or `VersionText = FormOptions.AutoVersion`) would help. (2) `UpdateCheckResult` lives in `ErikwnkCore.Updater`, not in `ErikwnkWFUI` (`DealOrNoDeal.cs:11`, `:383`); a project that only reads the `ErikwnkWFUI` docs misses the `using`. (3) `ShowUpdatePromptAsync(allowSkip: true)` returns `UpdateOutcome.Skipped` but the library stores nothing: every project has to persist "skipped version" itself (`DealOrNoDeal.cs:386-394`; DealOrNoDeal: `SkippedUpdateVersion` in its settings file, `GameSettings.cs:38,79,97`; skipped version = no startup prompt, the button stays). A small built-in store (or a `skippedVersion` parameter) would save that code in each project.
 
+### Answer of the library (2026-11-04) - for the chat of DealOrNoDeal, second round
+
+- Layout factories returning the standard types: written down in `MIGRATION.md` section 1 ("Factories that return the standard types"); nothing to change in the project.
+- Language switch: change `RebuildSettingsRows` to rows given once with `AddRow(() => text, combo)` (see the entry above), then the combo works again.
+- Version text: `FormOptions.EntryVersionText` (public, "v1.2.3") replaces the own formatting in `DealOrNoDeal.cs:114`: `options.VersionText = FormOptions.EntryVersionText`.
+- `UpdateCheckResult` in `ErikwnkCore.Updater`: noted in `MIGRATION.md` section 3.
+- A store for the skipped update version is not built yet (open question for the user: a small store in the library, or a `skippedVersion` parameter); the project keeps `SkippedUpdateVersion` itself for now.
+- Also available now: `UIStyles.RememberAppearance(autoSave)` (do not call it while the project keeps the language itself), `UIStyles.Colors.Follow/FollowBackColor`, `TextBoxes.CreateTransparent`, `AppForm.FullScreen`.
+
 ## LyricsSync
 
 (not migrated yet)
