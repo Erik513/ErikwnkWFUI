@@ -220,6 +220,51 @@ namespace ErikwnkWFUI
                 UIColors.ApplyTheme(theme);
             }
 
+            /// <summary>Whether the theme that is applied now is a light one (the usual surface of the window is light).</summary>
+            public static bool IsLight
+            {
+                get { return UIColors.IsLight(UIColors.BackgroundMedium); }
+            }
+
+            /// <summary>
+            /// Does <paramref name="apply"/> now and again every time the theme or the accent changes, on the thread of the control, for as long as
+            /// the control lives - for what an application colors itself and that must follow the theme (a color copied into a control stays as
+            /// it was). Read <see cref="IsLight"/> or the colors of this class inside <paramref name="apply"/>. A control that has no window when
+            /// the theme changes catches up when it gets one.
+            /// </summary>
+            public static void Follow(System.Windows.Forms.Control control, Action apply)
+            {
+                if (control == null)
+                    throw new ArgumentNullException(nameof(control));
+
+                if (apply == null)
+                    throw new ArgumentNullException(nameof(apply));
+
+                apply();
+                ErikwnkWFUI.Controls.ThemeWatcher.Attach(control, apply);
+            }
+
+            /// <summary>
+            /// Gives the control <paramref name="dark"/> as its background in a dark theme and <paramref name="light"/> in a light one, and
+            /// changes it when the theme changes - as long as the color still is the one this gave (a color set by hand afterwards stays).
+            /// </summary>
+            public static void FollowBackColor(System.Windows.Forms.Control control, Color dark, Color light)
+            {
+                if (control == null)
+                    throw new ArgumentNullException(nameof(control));
+
+                ErikwnkWFUI.Controls.ThemeWatcher.FollowBackColor(control, () => IsLight ? light : dark);
+            }
+
+            /// <summary>The same for the text color (<see cref="System.Windows.Forms.Control.ForeColor"/>).</summary>
+            public static void FollowForeColor(System.Windows.Forms.Control control, Color dark, Color light)
+            {
+                if (control == null)
+                    throw new ArgumentNullException(nameof(control));
+
+                ErikwnkWFUI.Controls.ThemeWatcher.FollowForeColor(control, () => IsLight ? light : dark);
+            }
+
             /// <summary>
             /// Raised after the theme or the accent has changed. The controls of the library follow it by
             /// themselves (a color set on a control by hand stays), so an application only needs this for what it

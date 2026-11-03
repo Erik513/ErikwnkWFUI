@@ -93,6 +93,7 @@ Nothing to change in the code, but look at the windows once.
   `ProgressForm`.
 - A window with the version and an update button: `UIStyles.Forms.CreateSettingsStandard(...)` and
   `VersionPanel`.
+- A color of your own that must differ per theme (a helper that picks by brightness and re-applies on `ThemeChanged`): `UIStyles.Colors.FollowBackColor(control, dark, light)`, `FollowForeColor`, or `Follow(control, () => ...)` with `UIStyles.Colors.IsLight`.
 - Colors: instead of single colors per state give a color set, `colors: UIStyles.Colors.Sets.Green` or
   `UIStyles.Colors.CreateSet(color)`, to any `CreateStandard`.
 - Remember the theme, accent and language: `UIStyles.RememberAppearance()` once at the start.

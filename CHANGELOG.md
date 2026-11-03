@@ -37,6 +37,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `UIStyles.Colors.IsLight`, `Follow(control, apply)`, `FollowBackColor(control, dark, light)` and `FollowForeColor(control, dark, light)`: an application colors a control per theme (an emphasised bar: dark gray in the dark theme, pale blue in the light one) and the color follows a change of the theme.
 - `OptionsForm.AddHeaderButton(Button)`: a button (a help button, say) in the strip in the top right corner, left of the theme button and as big as it; the strip is made when the window has no theme button.
 - `OptionsForm`: the choices (accent, language), the switches, the theme button and the reset button have the color set of the window (the accent for `CreateOptionsPrimary`, the `colors` of `CreateOptionsStandard`) instead of the gray one.
 - `UIStyles.TextBoxes.CreateTransparent`: a frameless text box that has the color of the surface it stands on (first opaque parent) and follows it and the theme.
