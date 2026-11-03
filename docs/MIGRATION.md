@@ -59,7 +59,7 @@ Nothing to change in the code, but look at the windows once.
   window respects the taskbar.
 - **PropertyTable:** the frame of every editor cell is visible now; row labels wrap onto two lines; a row
   grows with a tall editor; row heights are scaled to the screen.
-- **PropertyTable and a language switch:** a row given as a function (`AddRow(() => text, ...)`) follows the
+- **PropertyTable and a language switch (found in two projects):** a row given as a function (`AddRow(() => text, ...)`) follows the
   language by itself. Do not `ClearRows` and add the rows again in the language handler (the usual pattern before):
   that takes the editor in use out of the table - an open drop-down or a focused box of the language row itself
   goes empty.

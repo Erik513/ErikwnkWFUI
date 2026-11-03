@@ -120,11 +120,13 @@ namespace ErikwnkWFUI.Controls
         /// controls added via <see cref="AddRow(string,Control[])"/> are only
         /// detached - <see cref="Control.Dispose"/> is NOT called on them, so they
         /// keep whatever state they had (text, selection, checked state,
-        /// ...) and can be re-added afterward via a fresh AddRow. Handy for
-        /// rebuilding a table live (e.g. on a language switch, re-adding the
-        /// same controls with new labels) without losing in-progress editor
-        /// state; if a caller genuinely wants the old controls gone for
-        /// good, dispose them explicitly first. Everything the table built
+        /// ...) and can be re-added afterward via a fresh AddRow; if a caller
+        /// genuinely wants the old controls gone for good, dispose them
+        /// explicitly first. Do not call it from the event of an editor that is in use
+        /// (a combo box that has just been chosen from, on a language switch): taking the
+        /// control out of the table while its drop-down is still open leaves it empty and
+        /// dead. For a language switch give the labels as functions
+        /// (<see cref="AddRow(Func{string},Control[])"/>) - the table follows the language by itself. Everything the table built
         /// itself (labels, cells) is disposed, and the <see cref="PropertyRow"/>
         /// handles of the old rows do nothing any more.
         /// </summary>

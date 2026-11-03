@@ -7,7 +7,11 @@ would help. The chat of the library reads this file afterwards, fixes the librar
 
 ## DealOrNoDeal
 
-(not migrated yet)
+- `UIStyles.TableLayoutPanels.CreateStandard` and `UIStyles.FlowLayoutPanels.CreateStandard` return the standard `System.Windows.Forms` types, although the library has its own `TableLayoutPanel` / `FlowLayoutPanel` with the same names (`ucHomeScreen.cs:105,133,237`). With both `using System.Windows.Forms;` and `using ErikwnkWFUI.Controls;` the names are ambiguous (CS0104), and an alias to the library type does not compile (CS0266). I used aliases to the `System.Windows.Forms` types. Help: say in `MIGRATION.md` section 1 that these factories return the standard types, so the alias must point to `System.Windows.Forms`.
+- The project had already partly moved to `ErikwnkCore` / `ErikwnkWFUI` (aliases for `MessageBox`, `UIStyles.SetLanguage`); only `StyledForm`, `StyledFormOptions` and `MessageBoxSize` were left. Nothing else found.
+
+- Language switch (found by the user, 2026-11-03, the same fault as in ViewerForTelegram): `DealOrNoDeal/ucHomeScreen.cs` `RebuildSettingsRows()` runs `settingsTable.ClearRows()` and adds both rows again on each language change, including `languageCombo`, in whose `SelectedIndexChanged` the switch started. The combo is taken out of the table while its drop-down is open: the first switch works, then the box does not react and its open list is painted empty. Not a library bug. Fix in the project: add the rows once with labels as functions - `settingsTable.AddRow(() => AppLocalization.Get("Options.Language"), languageCombo)` and the same for the currency row - and delete `RebuildSettingsRows` and its call in `RefreshLanguage`; the table follows the language by itself. The library already says so in `MIGRATION.md` section 2 and now in the remarks of `PropertyTable.ClearRows`.
+- Idea for the library, not done: `ClearRows` could leave an editor whose drop-down is open until it is closed (a test on the real screen is needed to see it).
 
 ## LyricsSync
 
