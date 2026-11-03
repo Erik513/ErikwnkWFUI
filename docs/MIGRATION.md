@@ -96,7 +96,7 @@ Nothing to change in the code, but look at the windows once.
 - A color of your own that must differ per theme (a helper that picks by brightness and re-applies on `ThemeChanged`): `UIStyles.Colors.FollowBackColor(control, dark, light)`, `FollowForeColor`, or `Follow(control, () => ...)` with `UIStyles.Colors.IsLight`.
 - Colors: instead of single colors per state give a color set, `colors: UIStyles.Colors.Sets.Green` or
   `UIStyles.Colors.CreateSet(color)`, to any `CreateStandard`.
-- Remember the theme, accent and language: `UIStyles.RememberAppearance()` once at the start.
+- Remember the theme, accent and language: `UIStyles.RememberAppearance()` once at the start - it loads them and saves every later change by itself (`autoSave: false` to switch that off; a program that keeps the language itself should not call it or pass `false`).
 - Windows that remember their place: `FormOptions.RememberBoundsKey`.
 
 ## 4. Last item: remove the aliases from the library

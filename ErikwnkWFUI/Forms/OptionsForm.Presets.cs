@@ -43,6 +43,9 @@ namespace ErikwnkWFUI.Forms
         // True while the items of the choices are filled: setting them is no choice of the user and applies nothing.
         private bool _loadingOptions;
 
+        // Whether this window holds back the automatic saving of the appearance (see UIStyles.RememberAppearance).
+        private bool _holdsAutoSave;
+
         // Whether the user chose anything, so that closing without Save has something to take back.
         private bool _optionsChanged;
 
@@ -318,6 +321,22 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnLoad(e);
             SyncAlwaysOnTopSwitch();
+
+            // What is tried here is taken back on Cancel: the remembered appearance is not written at every change while the window is open.
+            if (_showButtons && !_holdsAutoSave)
+            {
+                _holdsAutoSave = true;
+                UIStyles.HoldAutoSave();
+            }
+        }
+
+        private void ReleaseAutoSave(bool restored = false)
+        {
+            if (!_holdsAutoSave)
+                return;
+
+            _holdsAutoSave = false;
+            UIStyles.ReleaseAutoSave(restored);
         }
 
         // Closed without Save: what the user tried is taken back.
@@ -326,8 +345,12 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnFormClosed(e);
 
-            if (_optionsChanged && _showButtons && DialogResult != DialogResult.OK)
+            bool restored = _optionsChanged && _showButtons && DialogResult != DialogResult.OK;
+
+            if (restored)
                 RestoreOriginalSettings();
+
+            ReleaseAutoSave(restored);
         }
 
         private void RestoreOriginalSettings()

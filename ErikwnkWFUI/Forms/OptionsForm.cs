@@ -219,6 +219,7 @@ namespace ErikwnkWFUI.Forms
             if (disposing)
             {
                 UIStrings.LanguageChanged -= OnLanguageChanged;
+                ReleaseAutoSave();
             }
 
             base.Dispose(disposing);
