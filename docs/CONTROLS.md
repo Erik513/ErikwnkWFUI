@@ -1456,6 +1456,7 @@ Themed `TextBox`es.
 | `CreatePassword(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box for a password: what is typed is hidden, and an eye in the box (or the keys Alt+F8) shows it with a click and hides it again with the next one (the tooltip with the whole text of a box that is too narrow only appears while the password is shown). |
 | `CreatePrimary(string text = "", string placeholder = "")` | Same, but the frame has the theme accent while the box has the focus (the other parameters as there). |
 | `CreateStandard(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box with a quiet frame that has the text color while the box has the focus, or the color of a color set. |
+| `CreateTransparent(string text = "", string placeholder = "")` | A text box without a frame and without a fill of its own: it has the color of the surface it stands on (a cell of a `PropertyTable`, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there. |
 
 ### UIStyles.TitledListBoxes
 

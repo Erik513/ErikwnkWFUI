@@ -46,6 +46,20 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A text box without a frame and without a fill of its own: it has the color of the surface it stands on (a cell of a
+            /// <see cref="PropertyTable"/>, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be
+            /// transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there.
+            /// </summary>
+            public static TextBox CreateTransparent(
+                string text = "",
+                string placeholder = "")
+            {
+                return UITextBoxFactory.CreateTransparent(
+                    text,
+                    placeholder);
+            }
+
+            /// <summary>
             /// A text box that is locked (read-only) until the user unlocks it with the pencil in the box: the pencil starts the editing (the box is
             /// unlocked, has the focus and has its text selected), the check mark or the Enter key accepts the text and locks it again, the Escape
             /// key gives the old text back; F2 or Enter on the locked box start the editing too. <see cref="LockableTextBox.IsLocked"/>,

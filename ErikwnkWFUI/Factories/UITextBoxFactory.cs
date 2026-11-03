@@ -35,6 +35,14 @@ namespace ErikwnkWFUI.Factories
             return Create<TextField>(text, placeholder, BorderStyle.None);
         }
 
+        // Without a frame, and with the color of the page it stands on instead of the field color.
+        public static TextBox CreateTransparent(
+            string text = "",
+            string placeholder = "")
+        {
+            return Create<TextField>(text, placeholder, BorderStyle.None, true);
+        }
+
         // Locked (read-only) until the pencil in the box is used.
         public static LockableTextBox CreateLockable(
             string text = "",
@@ -61,7 +69,7 @@ namespace ErikwnkWFUI.Factories
             return textBox;
         }
 
-        private static T Create<T>(string text, string placeholder, BorderStyle borderStyle) where T : TextField, new()
+        private static T Create<T>(string text, string placeholder, BorderStyle borderStyle, bool onPage = false) where T : TextField, new()
         {
             T textBox = new T
             {
@@ -70,7 +78,7 @@ namespace ErikwnkWFUI.Factories
                 Font = UIFonts.Normal
             };
 
-            Follow(textBox);
+            Follow(textBox, onPage);
 
             if (!string.IsNullOrWhiteSpace(placeholder))
                 textBox.Placeholder = placeholder;
@@ -79,12 +87,15 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The fill and the text follow the theme as long as they still are the colors the factory gave.
-        private static void Follow(TextField textBox)
+        private static void Follow(TextField textBox, bool onPage)
         {
             System.Drawing.Color primary = UIColors.TextPrimary;
             textBox.ForeColor = primary;
 
-            Controls.InputField.FollowBackground(textBox);
+            if (onPage)
+                Controls.InputField.FollowPage(textBox);
+            else
+                Controls.InputField.FollowBackground(textBox);
 
             // Scroll bars of a multi-line box: the system's dark ones on a dark theme.
             Helpers.NativeControlTheme.Track(textBox);

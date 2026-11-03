@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Helpers;
@@ -50,7 +51,23 @@ namespace ErikwnkWFUI.Controls
         /// </summary>
         public static void FollowBackground(Control control)
         {
-            Color applied = Resolve(control);
+            FollowBackground(control, () => Background);
+        }
+
+        /// <summary>
+        /// The same for a field that has no fill of its own: the background is the page it stands on (the first opaque background of its
+        /// parents), taken anew when the page, its parents or the theme change. A text box cannot be transparent (the system paints it), so it
+        /// is given the color of what is behind it.
+        /// </summary>
+        public static void FollowPage(Control control)
+        {
+            Func<Color> page = () => GetPageColor(control);
+            FollowBackground(control, page, TrackPage(control));
+        }
+
+        private static void FollowBackground(Control control, Func<Color> background, Action<Action> onPageChanged = null)
+        {
+            Color applied = Resolve(control, background);
             control.BackColor = applied;
 
             Action refresh = () =>
@@ -58,9 +75,11 @@ namespace ErikwnkWFUI.Controls
                 if (control.BackColor != applied)
                     return; // set by hand
 
-                applied = Resolve(control);
+                applied = Resolve(control, background);
                 control.BackColor = applied;
             };
+
+            onPageChanged?.Invoke(refresh);
 
             control.EnabledChanged += (sender, e) => refresh();
 
@@ -72,14 +91,59 @@ namespace ErikwnkWFUI.Controls
             ThemeWatcher.Attach(control, refresh);
         }
 
-        private static Color Resolve(Control control)
+        private static Color Resolve(Control control, Func<Color> background)
         {
+            Color enabled = background();
+
             if (!control.Enabled)
-                return GetDisabledBackground(Background);
+                return GetDisabledBackground(enabled);
 
             TextBoxBase textBox = control as TextBoxBase;
 
-            return textBox != null && textBox.ReadOnly ? GetReadOnlyBackground(Background) : Background;
+            return textBox != null && textBox.ReadOnly ? GetReadOnlyBackground(enabled) : enabled;
+        }
+
+        // Tells what to do when the page of the control changes: another parent, or a color of one of its parents. The events of the parents
+        // are taken on again each time (the chain changes) and let go when the control is disposed, so that a parent does not keep it alive.
+        private static Action<Action> TrackPage(Control control)
+        {
+            return refresh =>
+            {
+                List<Control> hooked = new List<Control>();
+                EventHandler changed = null;
+
+                Action unhook = () =>
+                {
+                    foreach (Control parent in hooked)
+                    {
+                        parent.BackColorChanged -= changed;
+                        parent.ParentChanged -= changed;
+                    }
+
+                    hooked.Clear();
+                };
+
+                Action hook = () =>
+                {
+                    for (Control parent = control.Parent; parent != null; parent = parent.Parent)
+                    {
+                        parent.BackColorChanged += changed;
+                        parent.ParentChanged += changed;
+                        hooked.Add(parent);
+                    }
+                };
+
+                changed = (sender, e) =>
+                {
+                    unhook();
+                    hook();
+                    refresh();
+                };
+
+                control.ParentChanged += changed;
+                control.Disposed += (sender, e) => unhook();
+                hook();
+            };
         }
 
         /// <summary>The color of the page a control stands on: the first opaque background of its parents.</summary>

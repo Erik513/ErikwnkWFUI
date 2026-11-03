@@ -85,6 +85,7 @@ Nothing to change in the code, but look at the windows once.
   and the stand-alone strip with the update button is `VersionPanel`. In a form that is already an `AppForm`
   and has its update button (`AppUpdater.CreateUpdateAvailableButton` added to `VersionStrip.Controls`) leave it as it
   is - it works; take `VersionPanel` (`ShowUpdate(appUpdater, result)`) only for a window or page that has no strip.
+- A text box that must look like the cell or card it stands in: `UIStyles.TextBoxes.CreateTransparent` (no hand-made `BackColor`).
 - A text box that is locked with a button: `UIStyles.TextBoxes.CreateLockable`; a password box:
   `CreatePassword`; `CanUnlock = false` takes the pencil away (and F2/Enter do nothing) while the box looks as usual; the placeholder is painted (`Placeholder`), no code for focus events needed.
 - Two hand-made settings windows (PropertyTable plus Save and Cancel): `OptionsForm`.
