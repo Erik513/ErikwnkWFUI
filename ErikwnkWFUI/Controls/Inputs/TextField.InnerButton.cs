@@ -97,6 +97,8 @@ namespace ErikwnkWFUI.Controls
         // or two pixels, which looked as if the text touched the frame); one without a frame keeps the narrow margin of the font.
         private void ApplyInnerMargin()
         {
+            UpdateShield();
+
             if (!IsHandleCreated)
                 return;
 
@@ -259,12 +261,13 @@ namespace ErikwnkWFUI.Controls
             return _innerFont;
         }
 
-        private void PaintInnerButton(Graphics graphics)
+        private void PaintInnerButton(Graphics graphics, Point offset)
         {
             if (_innerGlyph == null || !IsHandleCreated)
                 return;
 
             Rectangle bounds = InnerBounds;
+            bounds.Offset(offset);
             Color back = BackColor;
             Color fore = Enabled ? ForeColor : UIColors.GetDisabledText(back);
 

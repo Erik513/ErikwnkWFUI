@@ -56,11 +56,14 @@ namespace ErikwnkWFUI.Controls
         }
 
         // What is painted over what the system painted: the edge at the right, the placeholder, and the button in the box.
-        private void PaintOver(Graphics graphics)
+        private void PaintOver(Graphics graphics, bool printing)
         {
             PaintRightEdge(graphics);
             PaintPlaceholder(graphics);
-            PaintInnerButton(graphics);
+
+            // (On the screen the button has a window of its own; a print of the box (DrawToBitmap) may not ask the child windows.)
+            if (printing || _shield == null)
+                PaintInnerButton(graphics, Point.Empty);
         }
 
         // A single line that is longer than the box is drawn by the system right up to the frame (the margin at the right keeps the caret and

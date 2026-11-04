@@ -58,6 +58,32 @@ public class TextBoxInnerButtonTests : IDisposable
         return ((ErikwnkWFUI.Controls.TextField)box).ToolTipTextNow;
     }
 
+    // ---- the symbol has a window of its own (no flicker while a selection is dragged) ----
+
+    [Fact]
+    public void TheSymbol_HasAWindowOnTheBox_ThatTakesNoMouse_AndGoesWithTheSymbol()
+    {
+        LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("name", "hint"));
+        Control shield = box.Controls.Cast<Control>().Single();
+
+        Assert.Equal(InnerBounds(box), shield.Bounds);
+        Assert.True(shield.IsHandleCreated);
+
+        // The mouse goes through to the box (the hit test of the window says "transparent").
+        Message hit = Message.Create(shield.Handle, 0x0084, IntPtr.Zero, IntPtr.Zero);
+        object[] args = { hit };
+        shield.GetType().GetMethod("WndProc", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(shield, args);
+        Assert.Equal(-1, (int)((Message)args[0]).Result);
+
+        // Wider box: the window stays at the right end.
+        box.Width += 50;
+        Assert.Equal(InnerBounds(box), shield.Bounds);
+
+        // No symbol, no window.
+        box.GetType().GetProperty("InnerGlyph", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(box, null);
+        Assert.Empty(box.Controls);
+    }
+
     // ---- the box that is locked ----
 
     [Fact]

@@ -201,13 +201,13 @@ namespace ErikwnkWFUI.Controls
             if (m.Msg == WM_PAINT)
             {
                 using (Graphics graphics = CreateGraphics())
-                    PaintOver(graphics);
+                    PaintOver(graphics, false);
             }
             else if (m.Msg == WM_PRINT && ((long)m.LParam & PRF_CLIENT) != 0)
             {
                 // (What DrawToBitmap and printing ask for: the client area is painted onto the device context that comes with the message.)
                 using (Graphics graphics = Graphics.FromHdc(m.WParam))
-                    PaintOver(graphics);
+                    PaintOver(graphics, true);
             }
         }
     }
