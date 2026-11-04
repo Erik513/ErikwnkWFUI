@@ -887,6 +887,7 @@ Made by `UIStyles.InfoPopups` (see the end of this file).
 | `Delay` | `PopupDelay` | `Medium` | get, set | How long `ShowAtMouseDelayed` waits before it shows the popup: not at all, 0.2, 0.4 (the default) or 0.8 seconds. |
 | `Duration` | `PopupDuration` | `Medium` | get, set | How long the popup stays after it was shown (or moved) before it hides itself: 3, 5 (the default) or 8 seconds. Every show call starts the time again, so a popup that is shown from a MouseMove handler stays while the mouse moves over its control. |
 | `FixedSize` | `Size` | - | get, set | The client size the popup keeps whatever its content, with the content centered; for one short value that changes while the popup is shown ("9%" and "100%" must not resize it). Empty (the default) sizes the popup to its content. In pixels. |
+| `ShowAlways` | `bool` | `false` | get, set | Whether the popup is shown also while its window is not in front (false by default, as `ShowAlways`): a hover popup that the user expects as for a normal tooltip while another program has the focus. The window must be on the screen (not minimized). Such a popup is shown without an owner, above the other windows, and goes when it is hidden - as every popup does when the mouse leaves; it does not take the focus. |
 
 | Method | Description |
 |---|---|

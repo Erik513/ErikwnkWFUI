@@ -91,6 +91,18 @@ namespace ErikwnkWFUI.Forms
 
         private Control _lastAnchor;
 
+        // Whether the popup was shown without an owner (ShowAlways, while its window was not in front).
+        private bool _shownUnowned;
+
+        /// <summary>
+        /// Whether the popup is shown also while its window is not in front (false by default, as <see cref="System.Windows.Forms.ToolTip.ShowAlways"/>):
+        /// a hover popup that the user expects as for a normal tooltip while another program has the focus. The window must be on the screen (not
+        /// minimized). Such a popup is shown without an owner, above the other windows, and goes when it is hidden - as every popup does when the mouse
+        /// leaves; it does not take the focus.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool ShowAlways { get; set; }
+
         private Timer _showDelayTimer;
 
         private Control _pendingAnchor;
@@ -401,13 +413,20 @@ namespace ErikwnkWFUI.Forms
         private void Place(Control anchor, Point location)
         {
             Form ownerForm = anchor.FindForm();
+            bool unowned = false;
 
             if (!PopupSupport.CanShowOver(ownerForm))
-                return;
+            {
+                // (Not in front: with ShowAlways the popup is shown without an owner, so that it does not pull the window up over the others.)
+                if (!ShowAlways || ownerForm == null || ownerForm.IsDisposed || ownerForm.WindowState == FormWindowState.Minimized || !ownerForm.Visible)
+                    return;
+
+                unowned = true;
+            }
 
             // Another window's control: the popup is shown again as that window's own, not kept
             // above the window it was shown for before.
-            if (Visible && Owner != ownerForm)
+            if (Visible && (_shownUnowned != unowned || (!unowned && Owner != ownerForm)))
                 Hide();
 
             BackColor = GetBackColor();
@@ -417,7 +436,15 @@ namespace ErikwnkWFUI.Forms
             // SWP_NOACTIVATE - the popup then became the window in front, and with its hiding Windows chose the next one,
             // which could be another program.
             if (!Visible)
-                Show(ownerForm);
+            {
+                _shownUnowned = unowned;
+                TopMost = unowned;
+
+                if (unowned)
+                    Show();
+                else
+                    Show(ownerForm);
+            }
 
             Follower.Attach(this, ownerForm);
             _lastAnchor = anchor;

@@ -39,6 +39,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `InfoPopupForm.ShowAlways`: the popup is shown also while its window is not in front (like `ToolTip.ShowAlways`; without an owner, above the other windows, no focus). Off by default.
 - `TextField.ErrorText` and `ClearErrorOnTyping`: a message for a wrong entry - red frame, the message as the tooltip (before the tooltip of a cut text) and as the accessible description; it goes when the text changes.
 - `FormOptions.EntryVersionText`: the version text ("v1.2.3") of the program, for `options.VersionText` of a window made with `CreateStandard`.
 - `AppForm.FullScreen`, `FullScreenChanged` and `ToggleFullScreen()`: the window covers the whole screen, taskbar included (the title bar is hidden); maximized stays the work area of the screen. Back gives the state from before.
