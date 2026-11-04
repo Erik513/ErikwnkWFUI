@@ -506,6 +506,8 @@ namespace ErikwnkWFUI.Controls
         {
             ThemeWatcher.Attach(this, OnThemeChanged);
             NativeControlTheme.Track(this); // the scroll bars are the system's own
+            _borderColor.SetDefault(() => UIColors.GetQuietFrameColor(GetFrameSurface()));
+            ParentChanged += (s, e) => RedrawFrame();
 
             DrawMode = DrawMode.OwnerDrawFixed;
             base.ItemHeight = _itemHeight;

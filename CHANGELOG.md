@@ -23,6 +23,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Changed - behavior
 
+- `ListBox` / `TitledListBox`: the frame is a quiet line (1.3:1 against the surface the list stands on, worked out from the parent color) instead of the theme border color; `BorderColor` still sets another one. `TitledListBox.ShowBorder = false` leaves it without a frame.
 - `UIStyles.RememberAppearance(autoSave: true)`: after the call a change of the theme, the accent or the language is written by itself a moment after the last one (and when the program ends); an open `OptionsForm` with Save and Cancel holds it back (Save writes, Cancel writes nothing). `autoSave: false` keeps the old behavior (only Save of the options window and `SaveAppearance`).
 - **MessageBox:** a box closed without a button returns the safe answer (No for Yes/No, it was Cancel;
   Abort for Abort/Retry/Ignore). The safe button has the focus and answers Enter from anywhere

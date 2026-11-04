@@ -79,6 +79,7 @@ namespace ErikwnkWFUI.Controls
             Title = headerTitle;
             HeaderTextAlign = headerTextAlign;
             ApplyBorderColor();
+            ParentChanged += (s, e) => ApplyBorderColor();
 
             SetStyle(
                 ControlStyles.OptimizedDoubleBuffer |
@@ -150,6 +151,17 @@ namespace ErikwnkWFUI.Controls
         internal void ApplyBorderColor()
         {
             BackColor = _listBox.BorderColor;
+        }
+
+        /// <summary>
+        /// Whether a frame is drawn around the title and the list (true by default). False leaves it without one, the title bar and the list
+        /// reach the edge of the control.
+        /// </summary>
+        [DefaultValue(true)]
+        public bool ShowBorder
+        {
+            get { return Padding.All != 0; }
+            set { Padding = new Padding(value ? 1 : 0); }
         }
 
         private void ApplyHeaderColors()

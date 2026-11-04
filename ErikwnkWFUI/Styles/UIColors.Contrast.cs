@@ -107,6 +107,26 @@ namespace ErikwnkWFUI.Styles
         }
 
         private const double QuietLineContrast = 1.5;
+        private const double QuietFrameContrast = 1.3;
+
+        /// <summary>
+        /// The quietest frame that is still seen on <paramref name="surface"/>: the surface moved toward the best text color just far enough
+        /// for a ratio of 1.3:1 (the frame of a list, which has no fill of its own that sets it apart).
+        /// </summary>
+        internal static Color GetQuietFrameColor(Color surface)
+        {
+            Color text = GetBestTextColor(surface);
+
+            for (double amount = 0.02; amount < 1.0; amount += 0.02)
+            {
+                Color frame = BlendToward(surface, text, amount);
+
+                if (GetContrastRatio(frame, surface) >= QuietFrameContrast)
+                    return frame;
+            }
+
+            return text;
+        }
 
         /// <summary>
         /// <paramref name="color"/> moved lighter (on a dark page) or darker (on a light one), in

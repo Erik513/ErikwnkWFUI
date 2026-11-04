@@ -11,14 +11,22 @@ namespace ErikwnkWFUI.Controls
     // has painted its own; BorderStyle.None leaves the list without a frame (the list inside a TitledListBox, which frames the title too).
     public partial class ListBox
     {
-        // Follows the theme until it is set: the neutral border color, in every variant (a frame in the color of a set or of the accent would be
-        // very striking around a whole list).
-        private readonly ThemeColor _borderColor = new ThemeColor(() => UIColors.BorderMedium);
+        // Follows the theme until it is set: a quiet frame, only just seen against the surface the list stands on, in every variant (a frame in the
+        // color of a set or of the accent would be very striking around a whole list). The surface is asked for again each time.
+        private readonly ThemeColor _borderColor = new ThemeColor(() => UIColors.GetQuietFrameColor(UIColors.BackgroundMedium));
+
+        // The surface behind the list; for the list inside a TitledListBox the one behind that control (it paints the frame itself).
+        private Color GetFrameSurface()
+        {
+            Control surface = Parent is TitledListBox ? Parent.Parent : Parent;
+
+            return surface != null ? ErikwnkWFUI.Helpers.SurfaceColor.Of(surface) : UIColors.BackgroundMedium;
+        }
 
         /// <summary>
-        /// The color of the frame (<see cref="System.Windows.Forms.ListBox.BorderStyle"/> <c>FixedSingle</c>, the default). Left alone it is the
-        /// neutral gray border color of the theme in every variant, also for a list made with a color set or <c>CreatePrimary</c>; set it for a frame in
-        /// another color (<c>UIStyles.Colors.Sets.Green.Hover</c>, say).
+        /// The color of the frame (<see cref="System.Windows.Forms.ListBox.BorderStyle"/> <c>FixedSingle</c>, the default). Left alone it is a quiet
+        /// gray line, just seen against the surface the list stands on, in every variant, also for a list made with a color set or <c>CreatePrimary</c>; set it
+        /// for a frame in another color (<c>UIStyles.Colors.Sets.Green.Hover</c>, say). <c>BorderStyle = None</c> takes the frame away.
         /// </summary>
         public Color BorderColor
         {

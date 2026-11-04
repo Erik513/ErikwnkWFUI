@@ -173,7 +173,7 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 |---|---|---|---|---|
 | `AllowReorder` | `bool` | `true` | get, set | Whether items can be dragged to reorder them (drag handle on the right of each item) - also controls `AllowDrop`. Not with `MultiColumn`, `Sorted` or a `DataSource`. |
 | `BackColor` | `Color` | `#232323` | get, set | The color behind and below the items (the items have `ItemBackColor`); follows the theme until it is set. |
-| `BorderColor` | `Color` | `#464646` | get, set | The color of the frame (`BorderStyle``FixedSingle`, the default). Left alone it is the neutral gray border color of the theme in every variant, also for a list made with a color set or `CreatePrimary`; set it for a frame in another color (`UIStyles.Colors.Sets.Green.Hover`, say). |
+| `BorderColor` | `Color` | `#373737` | get, set | The color of the frame (`BorderStyle``FixedSingle`, the default). Left alone it is a quiet gray line, just seen against the surface the list stands on, in every variant, also for a list made with a color set or `CreatePrimary`; set it for a frame in another color (`UIStyles.Colors.Sets.Green.Hover`, say). `BorderStyle = None` takes the frame away. |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default. |
 | `DisabledBackColor` | `Color` | `#191919` | get, set | Background color for an item where `IsItemDisabled` returns true. (The selected item of a list that is disabled as a whole shows the selection color dimmed.) |
 | `DisabledForeColor` | `Color` | `#6E6E6E` | get, set | Text color for an item where `IsItemDisabled` returns true, and for every item of a list that is disabled as a whole. Left alone it is worked out from the background the text is on (light or dark, blended toward it); set to `Empty` to have it worked out again. |
@@ -666,7 +666,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `AllowReorder` | `bool` | `false` | get, set |  |
-| `BorderColor` | `Color` | `#464646` | get, set | The color of the frame around the title and the list: the one of `InnerListBox` (the neutral gray border color in every variant; set it for another color). |
+| `BorderColor` | `Color` | `#373737` | get, set | The color of the frame around the title and the list: the one of `InnerListBox` (the neutral gray border color in every variant; set it for another color). |
 | `ColumnWidth` | `int` | `0` | get, set |  |
 | `ContextMenuStrip` | `ContextMenuStrip` | - | get, set | The context menu of the list (a right click on an item or on the room below the items). |
 | `DataSource` | `object` | - | get, set |  |
@@ -705,6 +705,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `SelectedItems` | `SelectedObjectCollection` | - | get |  |
 | `SelectedValue` | `object` | - | get, set |  |
 | `SelectionMode` | `SelectionMode` | `One` | get, set |  |
+| `ShowBorder` | `bool` | `true` | get, set | Whether a frame is drawn around the title and the list (true by default). False leaves it without one, the title bar and the list reach the edge of the control. |
 | `ShowEnumeration` | `bool` | `false` | get, set |  |
 | `Sorted` | `bool` | `false` | get, set |  |
 | `Title` | `string` | `""` | get, set | The title in the bar above the list; the bar is not shown while it is empty. |
@@ -733,7 +734,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `GetItemRectangle(int index)` |  |
 | `GetItemText(object item)` |  |
 | `GetSelected(int index)` |  |
-| `IndexFromPoint(Point point)` |  |
+| `IndexFromPoint(Point point)` | The index of the item at `point`, or `NoMatches`. The point is in the coordinates of this control, as the mouse events of it are (`list.IndexFromPoint(e.Location)` in `MouseMove` finds the row under the mouse); `InnerListBox` has its own `IndexFromPoint` in the coordinates of the list. |
 | `MoveItem(int fromIndex, int toIndex)` |  |
 | `Select()` | Selects the list (it is the one that takes the keys). |
 | `SetSelected(int index, bool value)` |  |
