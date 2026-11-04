@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using ErikwnkWFUI.Localization;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 
@@ -22,6 +24,64 @@ namespace ErikwnkWFUI.Factories
         {
             Controls.ComboBox comboBox = Create(comboBoxStyle);
             comboBox.FollowColors(() => UIColors.PrimarySet);
+
+            return comboBox;
+        }
+
+        // The language of the library, as a choice: every language with its own name, the current one selected. A choice sets UIStyles.Language
+        // (so every dialog and tooltip of the library follows, and the program's own texts, which are asked for the same setting), and a
+        // change of the language from elsewhere moves the selection - as the theme button follows the theme.
+        public static ComboBox CreateLanguage(UIColorSet colors, bool primary)
+        {
+            Controls.ComboBox comboBox = Create(ComboBoxStyle.DropDownList);
+
+            if (primary)
+                comboBox.FollowColors(() => UIColors.PrimarySet);
+            else
+                comboBox.Colors = colors;
+
+            string[] names = { "English", "Deutsch" };
+            UILanguage[] languages = (UILanguage[])Enum.GetValues(typeof(UILanguage));
+            bool syncing = false;
+
+            foreach (UILanguage language in languages)
+                comboBox.Items.Add(names[(int)language]);
+
+            Action select = () =>
+            {
+                syncing = true;
+
+                try
+                {
+                    comboBox.SelectedIndex = Array.IndexOf(languages, UIStyles.Language);
+                }
+                finally
+                {
+                    syncing = false;
+                }
+            };
+
+            select();
+
+            comboBox.SelectedIndexChanged += (sender, e) =>
+            {
+                if (!syncing && comboBox.SelectedIndex >= 0)
+                    UIStyles.Language = languages[comboBox.SelectedIndex];
+            };
+
+            EventHandler changed = (sender, e) =>
+            {
+                if (comboBox.IsDisposed)
+                    return;
+
+                if (comboBox.InvokeRequired)
+                    comboBox.BeginInvoke(select);
+                else
+                    select();
+            };
+
+            UIStrings.LanguageChanged += changed;
+            comboBox.Disposed += (sender, e) => UIStrings.LanguageChanged -= changed;
 
             return comboBox;
         }

@@ -1218,6 +1218,8 @@ A themed `ComboBox`: the closed box, the rows and the frame of the open list fol
 
 | Method | Description |
 |---|---|
+| `CreateLanguagePrimary()` | The language choice (see `UIStyles.ComboBoxes.CreateLanguageStandard`) with the selected row in the current accent. |
+| `CreateLanguageStandard(UIColorSet colors = null)` | A choice of the language of the library and of the program's own texts (`UIStyles.Language`): every language with its own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so do the program's own texts that are given as functions or asked for `UIStyles.LanguageChanged` - and a change of the language from elsewhere moves the selection (as the theme button follows the theme). With `UIStyles.RememberAppearance` the choice is kept. |
 | `CreatePrimary(ComboBoxStyle comboBoxStyle = DropDownList)` | Like `UIStyles.ComboBoxes.CreateStandard` but with the selected row in the current accent instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(ComboBoxStyle comboBoxStyle = DropDownList, UIColorSet colors = null)` | A themed combo box; the selected (or hovered) row of the list is the neutral gray. |
 | `ReplaceItems(ComboBox comboBox, IEnumerable<object> items, bool keepSelection = true)` | Clears the items of `comboBox` and fills it from `items` - for example because a language switch changed the texts - and selects again what was selected before, by its POSITION in the list (so the same choices in the same order are assumed, only relabeled). `SelectedIndexChanged` can be raised once by the clearing and once by the selecting. |

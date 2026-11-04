@@ -36,6 +36,24 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A choice of the language of the library and of the program's own texts (<see cref="UIStyles.Language"/>): every language with its
+            /// own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so
+            /// do the program's own texts that are given as functions or asked for <c>UIStyles.LanguageChanged</c> - and a change of the language from
+            /// elsewhere moves the selection (as the theme button follows the theme). With <see cref="UIStyles.RememberAppearance"/> the choice is kept.
+            /// </summary>
+            /// <param name="colors">A color set for the selected row of the list, as on <see cref="CreateStandard"/>.</param>
+            public static System.Windows.Forms.ComboBox CreateLanguageStandard(UIColorSet colors = null)
+            {
+                return UIComboBoxFactory.CreateLanguage(colors, false);
+            }
+
+            /// <summary>The language choice (see <see cref="CreateLanguageStandard"/>) with the selected row in the current accent.</summary>
+            public static System.Windows.Forms.ComboBox CreateLanguagePrimary()
+            {
+                return UIComboBoxFactory.CreateLanguage(null, true);
+            }
+
+            /// <summary>
             /// Clears the items of <paramref name="comboBox"/> and fills it from <paramref name="items"/> - for example because
             /// a language switch changed the texts - and selects again what was selected before, by its POSITION in the list
             /// (so the same choices in the same order are assumed, only relabeled). <c>SelectedIndexChanged</c> can be raised
