@@ -59,6 +59,20 @@ public class PropertyTableDpiTests : IDisposable
     }
 
     [Fact]
+    public void AnEditorThatSizesItself_GivesTheRowItsOwnHeight_NotTheDefaultOfAPanel()
+    {
+        PropertyTable table = _host.Show(new PropertyTable());
+        System.Windows.Forms.FlowLayoutPanel flow = new System.Windows.Forms.FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        flow.Controls.Add(new System.Windows.Forms.CheckBox { Text = "One" });
+        flow.Controls.Add(new System.Windows.Forms.CheckBox { Text = "Two" });
+        table.AddRow("Auto", flow);
+        Relayout(table);
+
+        // (A flow panel that has not been measured is 100 high; the row would have been 100 + the cell.)
+        Assert.True(LabelOf(table, "Auto").Height < 80, "the row is as high as the panel needs, not as high as an unmeasured panel");
+    }
+
+    [Fact]
     public void ATallEditor_StillFitsItsCell_OnAHigherScreen()
     {
         PropertyTable table = _host.Show(new PropertyTable { DpiOverride = 144 });

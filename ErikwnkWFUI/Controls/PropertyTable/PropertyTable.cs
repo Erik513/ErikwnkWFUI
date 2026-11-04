@@ -343,11 +343,21 @@ namespace ErikwnkWFUI.Controls
                 foreach (PropertyColumn column in columns)
                 {
                     if (column != null && column.Control != null)
-                        required = Math.Max(required, column.Control.Height + CellChromeHeight);
+                        required = Math.Max(required, GetEditorHeight(column.Control) + CellChromeHeight);
                 }
             }
 
             return (int)Math.Ceiling(required * 96.0 / Dpi96);
+        }
+
+        // The height an editor needs. A control that sizes itself (AutoSize, a flow panel with two switches say) has not been measured when it
+        // is added: its Height is the default one of a panel (100), which made the row far too high. It is asked what it needs instead.
+        private static int GetEditorHeight(Control control)
+        {
+            if (!control.AutoSize)
+                return control.Height;
+
+            return control.GetPreferredSize(Size.Empty).Height;
         }
 
         private PropertyColumn[] CreateAutoColumns(Control[] controls)
