@@ -58,7 +58,9 @@ namespace ErikwnkWFUI.Forms
         private readonly Label _statusLabel;
         private readonly Label _timeLabel;
         private readonly ProgressBar _bar;
-        private readonly Button _cancelButton;
+        private Button _cancelButton;
+        private UIColorSet _buttonColors;
+        private bool _buttonPrimary;
         private readonly CancellationTokenSource _cancellation = new CancellationTokenSource();
         private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer { Interval = 500 };
         private readonly Stopwatch _stopwatch = new Stopwatch();
@@ -124,9 +126,7 @@ namespace ErikwnkWFUI.Forms
             _timeLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             _timeLabel.TextAlign = ContentAlignment.TopLeft;
 
-            _cancelButton = UIStyles.Buttons.CreateStandard(UIStrings.Get("ProgressForm.Cancel"));
-            _cancelButton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-            _cancelButton.Click += (sender, e) => OnButtonClick();
+            _cancelButton = CreateCancelButton(UIStrings.Get("ProgressForm.Cancel"));
             _cancelButton.Visible = false;
 
             ContentPanel.Controls.AddRange(new Control[] { _statusLabel, _bar, _timeLabel, _cancelButton });
@@ -155,6 +155,72 @@ namespace ErikwnkWFUI.Forms
                 _barColors = value;
                 ApplyBarColors();
             }
+        }
+
+        /// <summary>
+        /// The colors of the button (Cancel, and Close once the task has ended). Null (the default) is the color set of the window when it has
+        /// one (<see cref="FormOptions.Colors"/>), else the standard gray button. Set it on the thread of the window.
+        /// </summary>
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public UIColorSet ButtonColors
+        {
+            get { return _buttonColors; }
+            set
+            {
+                _buttonColors = value;
+                ReplaceButton();
+            }
+        }
+
+        /// <summary>The button is in the accent of the program (and follows a change of it), as <c>UIStyles.Buttons.CreatePrimary</c>. False by default; it wins over <see cref="ButtonColors"/>.</summary>
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool ButtonPrimary
+        {
+            get { return _buttonPrimary; }
+            set
+            {
+                _buttonPrimary = value;
+                ReplaceButton();
+            }
+        }
+
+        /// <summary>The button of the window (Cancel, then Close), for a tooltip, an accessible name or a test. It is made again when <see cref="ButtonColors"/> or <see cref="ButtonPrimary"/> changes: ask for it when you need it.</summary>
+        [Browsable(false)]
+        public Button CancelButtonControl
+        {
+            get { return _cancelButton; }
+        }
+
+        private Button CreateCancelButton(string text)
+        {
+            Button button = UIButtonFactory.CreateStandardOrColored(text, () => _buttonPrimary ? UIColors.PrimarySet : _buttonColors ?? _windowColors);
+            button.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            button.Click += (sender, e) => OnButtonClick();
+
+            return button;
+        }
+
+        // The look of a button is worked out when it is made: another look is another button, at the same place and in the same state.
+        private void ReplaceButton()
+        {
+            Button old = _cancelButton;
+
+            if (old == null)
+                return;
+
+            Button next = CreateCancelButton(old.Text);
+            next.Bounds = old.Bounds;
+            next.Visible = old.Visible;
+            next.Enabled = old.Enabled;
+
+            ContentPanel.Controls.Add(next);
+            ContentPanel.Controls.Remove(old);
+            _cancelButton = next;
+            old.Dispose();
+
+            UpdateButton();
         }
 
         private void ApplyBarColors()

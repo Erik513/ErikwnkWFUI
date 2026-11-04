@@ -139,6 +139,17 @@ namespace ErikwnkWFUI.Factories
             return CreateButton<Button>(text, tooltip, size, isIcon, GetColoredLook(colors, 1));
         }
 
+        // A button in the colors of a set that is asked for again each time; none (null) is the standard look.
+        public static Button CreateStandardOrColored(string text, Func<UIColorSet> colors)
+        {
+            return CreateButton<Button>(text, "", null, false, () =>
+            {
+                UIColorSet set = colors();
+
+                return set == null ? GetStandardLook() : GetColoredLook(() => set, 1)();
+            });
+        }
+
         // The look of a color set. The set is asked for again whenever the theme or the accent changes (the primary set
         // follows the accent).
         private static Func<ButtonLook> GetColoredLook(Func<UIColorSet> getColors, int borderSize)
