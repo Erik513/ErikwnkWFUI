@@ -178,6 +178,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("CreateStandard", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard()));
             table.AddRow("CreatePrimary", CreateVersionPanelDemo(UIStyles.VersionPanels.CreatePrimary()));
             table.AddRow("CreateStandard(colors: Yellow)", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard(yellow)));
+            table.AddRow("CreateElevated", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateElevated()));
 
             // An update is known: the green button appears next to the version (a click shows the prompt of the AppUpdater).
             VersionPanel updateAvailable = CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard());

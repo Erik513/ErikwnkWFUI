@@ -24,6 +24,12 @@ namespace ErikwnkWFUI.Factories
             return Create(() => UIColors.PrimaryDarkDark);
         }
 
+        // The strip in the surface of the panels of a page (the dark gray that the button panels have), not the darkest background.
+        public static VersionPanel CreateElevated()
+        {
+            return Create(() => UIColors.BackgroundDarkElevated);
+        }
+
         private static VersionPanel Create(Func<Color> backColor)
         {
             VersionPanel panel = new VersionPanel { Dock = DockStyle.Bottom };

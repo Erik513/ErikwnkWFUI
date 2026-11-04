@@ -23,6 +23,12 @@ namespace ErikwnkWFUI
                 return UIVersionPanelFactory.CreateStandard(colors);
             }
 
+            /// <summary>The strip in the surface of the panels of a page (the dark gray of a button panel, <c>BackgroundDarkElevated</c>) instead of the darkest background; it follows the theme.</summary>
+            public static VersionPanel CreateElevated()
+            {
+                return UIVersionPanelFactory.CreateElevated();
+            }
+
             /// <summary>The strip in a very dark shade of the accent, the same as <see cref="Panels.CreatePrimary"/>.</summary>
             public static VersionPanel CreatePrimary()
             {

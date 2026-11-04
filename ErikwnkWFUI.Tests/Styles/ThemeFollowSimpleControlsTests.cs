@@ -143,6 +143,7 @@ public class ThemeFollowSimpleControlsTests : IDisposable
             ("MultiPanels.CardPrimary", () => WithPages(UIStyles.MultiPanels.CreateCardPrimary())),
             ("VersionPanels.Standard", () => UIStyles.VersionPanels.CreateStandard()),
             ("VersionPanels.Primary", () => UIStyles.VersionPanels.CreatePrimary()),
+            ("VersionPanels.Elevated", () => UIStyles.VersionPanels.CreateElevated()),
             ("VersionPanels.Standard(colors)", () => UIStyles.VersionPanels.CreateStandard(UIStyles.Colors.Sets.Green)),
             ("Labels.Standard", () => UIStyles.Labels.CreateStandard("Text")),
             ("Labels.Primary", () => UIStyles.Labels.CreatePrimary("Text")),
