@@ -181,6 +181,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnDropDown(EventArgs e)
         {
+            BeginListOpening();
             base.OnDropDown(e);
             Invalidate();
         }
@@ -191,6 +192,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnDropDownClosed(EventArgs e)
         {
+            EndListOpening();
             base.OnDropDownClosed(e);
             _isHot = IsMouseOver();
             Invalidate();

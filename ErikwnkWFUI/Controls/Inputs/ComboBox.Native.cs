@@ -50,6 +50,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnHandleDestroyed(EventArgs e)
         {
             _listFrame.ReleaseHandle();
+            EndListOpening();
             StopWatchingClicks();
             base.OnHandleDestroyed(e);
         }
@@ -67,6 +68,10 @@ namespace ErikwnkWFUI.Controls
             /// <inheritdoc/>
             protected override void WndProc(ref Message m)
             {
+                // (Before the system: it places the list, and the box says where.)
+                if (m.Msg == WM_WINDOWPOSCHANGING)
+                    _owner.PlaceList(m.LParam, Handle);
+
                 base.WndProc(ref m);
 
                 if (m.Msg != WM_NCPAINT)
