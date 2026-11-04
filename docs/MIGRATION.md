@@ -84,6 +84,9 @@ Nothing to change in the code, but look at the windows once.
 - **Colors:** `UIColors.White` is a fixed white (invisible on a light surface); `TextPrimary`,
   `BackgroundDark/Medium/Light` and the other named colors follow the theme. A color copied into a control
   (`BackColor = UIStyles.Colors.BackgroundLight`) is a snapshot and does not follow a later theme change.
+  Pass no color to `FormOptions.CreateStandard / CreateDialog / CreateSettings` (`backColor`) unless the title bar must not change with the
+  theme (a color given there is fixed; `null` follows); for the pages and panels of your own use `UIStyles.Colors.Follow(control, () => control.BackColor = ...)`
+  or `FollowBackColor`.
 - **Check boxes, radio buttons, group boxes:** the text is readable on any surface; a `ForeColor` you set is used.
 - **Sizes:** the title bar, the ring, the slim bar and the default button follow the screen scaling.
 - **Tab key:** progress bars are no Tab stops.
@@ -116,6 +119,11 @@ Nothing to change in the code, but look at the windows once.
 - Colors: instead of single colors per state give a color set, `colors: UIStyles.Colors.Sets.Green` or
   `UIStyles.Colors.CreateSet(color)`, to any `CreateStandard`.
 - A language choice in an own window (no hand-made combo box): `UIStyles.ComboBoxes.CreateLanguageStandard()` / `CreateLanguagePrimary()` - it sets `UIStyles.Language` and follows a change from elsewhere.
+- A German / English program in five steps (found in SmartRoutine): (1) a table of your texts per language (`AppLocalization`, key to text);
+  (2) `Loc.S(key)` for a text made on demand and `Loc.F(key)` (a `Func<string>`) for rows and labels; (3) `UIStyles.Localize(control, () => text)` and
+  `PropertyTable.AddRow(() => text, ...)` so that nothing is rebuilt on a switch; (4) `UIStyles.ComboBoxes.CreateLanguagePrimary()` as the choice;
+  (5) `UIStyles.RememberAppearance()` keeps it. Tooltips of the library controls follow a switch through `UIStyles.Localize(button, b => UIStyles.Buttons.UpdateTooltip(b, text))`.
+- A version strip in the surface of the panels of a page (dark gray, not the darkest background): `UIStyles.VersionPanels.CreateElevated()`.
 - Remember the theme, accent and language: `UIStyles.RememberAppearance()` once at the start - it loads them and saves every later change by itself (`autoSave: false` to switch that off; a program that keeps the language itself should not call it or pass `false`).
 - Windows that remember their place: `FormOptions.RememberBoundsKey`.
 

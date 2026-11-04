@@ -39,6 +39,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `ComboBox.DropDownDirection` (`Down` by default, `Up`, `Auto`): where the list opens. `Auto` opens it above the box when it would not fit below inside the window of the program (and the screen); a list that opens upwards does not slide. `ComboBox.DropDownAnimation = false` opens the list at once, for this box only (the setting of the system is put aside while the list opens, in memory, and put back).
+- `ProgressForm.ButtonColors` and `ButtonPrimary`: the colors of the Cancel / Close button (it takes the color set of the window when it has one); `CancelButtonControl` gives the button.
+- `UIStyles.VersionPanels.CreateElevated()`: the version strip in the dark gray of the panels of a page, not the darkest background.
 - `UIStyles.ComboBoxes.CreateLanguageStandard(colors)` / `CreateLanguagePrimary()`: a choice of the language (English, Deutsch) that sets `UIStyles.Language` and follows a change of it from elsewhere.
 - `InfoPopupForm.ShowAlways`: the popup is shown also while its window is not in front (like `ToolTip.ShowAlways`; without an owner, above the other windows, no focus). Off by default.
 - `TextField.ErrorText` and `ClearErrorOnTyping`: a message for a wrong entry - red frame, the message as the tooltip (before the tooltip of a cut text) and as the accessible description; it goes when the text changes.
@@ -59,10 +62,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- Text boxes with a symbol in them: the symbol has a window of its own on the box (invisible to the mouse), so the system can no longer paint over it while a selection is dragged - no flicker at all (it was painted again after the system had painted over it).
+- `PropertyTable`: a row with an editor that sizes itself (`AutoSize`, say a flow panel with two switches) is as high as the editor needs, not as high as an unmeasured panel (100).
 - `TitledListBox.IndexFromPoint` takes the coordinates of the `TitledListBox` (as its mouse events), not those of the inner list.
 - `ListBox` / `TitledListBox`: a disabled item that is selected keeps the dimmed text.
 - `ProgressForm`: the bar keeps the shade of the color set when the task has ended (no jump to the darker green or red).
-- Text boxes with a symbol in them (`LockableTextBox`, `PasswordTextBox`): the symbol no longer flickers while a selection is dragged with the mouse.
 - `ReadOnlyDataGridView`: a press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`, so a project that sorts by itself in that event does not re-sort when a column border is let go.
 - Colors: `OverlayDark/Medium/Light` were transparent (wrong order of the arguments of `FromArgb`).
 - Theme: `ThemeWatcher` and `FocusReleaseWatcher` no longer fail when a window goes while a theme changes on

@@ -98,6 +98,8 @@ Made by `UIStyles.ComboBoxes` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `Colors` | `UIColorSet` | - | get, set | The colors of the box: the selected (hovered) row of the list, and for the closed box the border when hovered and dropped down (the open list's frame has the latter). Left null, the neutral gray (`UIStyles.Colors.Sets.Gray`) for the closed box and the gray of the selection in other controls for the row; `UIStyles.ComboBoxes.CreatePrimary` makes one in the accent color. |
+| `DropDownAnimation` | `bool` | `true` | get, set | Whether the list slides open (true by default: the setting of the system for the animation of a list). False opens it at once. Only for this box: the setting of the system is put aside while its list opens and put back at once (in memory only; the setting in the Windows settings is not touched). |
+| `DropDownDirection` | `DropDownDirection` | `Down` | get, set | Where the list opens: `Down` (the default, as the system does), `Up`, or `Auto`: below the box, above it when the list would not fit below inside the window of the program (and the screen) - for a box at the bottom of a window. A list that opens upwards does not slide (the slide of the system always goes down). |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
 
 
@@ -1009,6 +1011,9 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BarColors` | `UIColorSet` | - | get, set | The colors of the bar while the task runs (its main color, as `UIStyles.ProgressBars.CreateStandard(colors)` uses it): for example `UIStyles.Colors.Sets.Green` for an update, as green as its Update now button. Null (the default) is the color set of the window when it has one, else the accent. Once the task has ended the bar is green (`Succeed`) or red (`Fail`) whatever this is. Set it on the thread of the window. |
+| `ButtonColors` | `UIColorSet` | - | get, set | The colors of the button (Cancel, and Close once the task has ended). Null (the default) is the color set of the window when it has one (`Colors`), else the standard gray button. Set it on the thread of the window. |
+| `ButtonPrimary` | `bool` | `false` | get, set | The button is in the accent of the program (and follows a change of it), as `UIStyles.Buttons.CreatePrimary`. False by default; it wins over `ButtonColors`. |
+| `CancelButtonControl` | `Button` | - | get | The button of the window (Cancel, then Close), for a tooltip, an accessible name or a test. It is made again when `ButtonColors` or `ButtonPrimary` changes: ask for it when you need it. |
 | `CancelButtonText` | `string` | `"Cancel"` | get, set | The text of the Cancel button ("Cancel" or "Abbrechen"), or null for the text of the library. When the task has ended (`Succeed`, `Fail`) the button says "Close" whatever this is. |
 | `Cancelable` | `bool` | `false` | get, set | Whether the window has a Cancel button, which Escape presses too. Cancelling only asks: `IsCancelled` and `CancellationToken` say so, and the task stops and the program closes the window. |
 | `CancellationToken` | `CancellationToken` | - | get | Is cancelled when the user asks to stop: give it to the task, which looks at it (or passes it on) and ends. |
@@ -1141,6 +1146,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `AppCurrency` | `Euro`, `Dollar` | The currencies `AppCurrencyFormatter` writes amounts in. |
 | `CellBorderLines` | `All`, `OuterOnly`, `InnerOnly` | Which lines of a table with `CellBorderStyle.Single` are shown (`CellBorderLines`). |
 | `CopyConfirmationStyle` | `Toast`, `ToolTip`, `None` | How `ListView` confirms a Ctrl+C/Ctrl+Shift+C copy. |
+| `DropDownDirection` | `Down`, `Up`, `Auto` | Where the list of a `ComboBox` opens. |
 | `LabelScrollDirection` | `Left`, `Right` | Which way the text of a `ScrollingLabel` moves in the endless mode. |
 | `LabelScrollMode` | `None`, `BackAndForth`, `Endless` | Whether and how the text of a `ScrollingLabel` moves when it is too long for the label. |
 | `LabelScrollPause` | `Short`, `Medium`, `Long` | How long the text of a `ScrollingLabel` rests at its start and at its end while it scrolls: 1, 2.2 or 4 seconds. |
@@ -1528,6 +1534,7 @@ A narrow strip with the version of the program (the entry assembly, like "v1.2.3
 
 | Method | Description |
 |---|---|
+| `CreateElevated()` | The strip in the surface of the panels of a page (the dark gray of a button panel, `BackgroundDarkElevated`) instead of the darkest background; it follows the theme. |
 | `CreatePrimary()` | The strip in a very dark shade of the accent, the same as `UIStyles.Panels.CreatePrimary`. |
 | `CreateStandard(UIColorSet colors = null)` | The strip in the darkest background of the theme (the same as the version strip of a settings window), or with a color set in its basic color. |
 

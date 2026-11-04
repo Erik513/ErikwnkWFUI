@@ -125,6 +125,11 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>A normal, resizable window with minimize/maximize/close.</summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateStandard(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleCenter, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             return new FormOptions
@@ -144,6 +149,11 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>A fixed-size dialog: no minimize/maximize, can't be snapped or maximized by dragging.</summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateDialog(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleCenter, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             return new FormOptions
@@ -172,6 +182,11 @@ namespace ErikwnkWFUI.Forms
         /// that's what makes the version strip show up consistently across
         /// all of them instead of each app wiring it up separately.
         /// </summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateSettings(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleLeft, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             FormOptions options = CreateDialog(title, titleTextAlign, backColor, icon, windowIcon);
