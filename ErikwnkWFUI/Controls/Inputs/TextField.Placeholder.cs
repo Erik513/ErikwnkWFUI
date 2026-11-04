@@ -97,7 +97,10 @@ namespace ErikwnkWFUI.Controls
             int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96));
             Rectangle client = ClientRectangle;
 
+            // (Painted at once, not at the next idle time: the system has just painted over the symbol, and a selection that is dragged with the
+            // mouse would show it flicker between two paints.)
             Invalidate(new Rectangle(client.Right - width, client.Top, width, client.Height));
+            Update();
         }
 
         private void PaintRightEdge(Graphics graphics)

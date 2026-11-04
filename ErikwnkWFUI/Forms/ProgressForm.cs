@@ -482,7 +482,7 @@ namespace ErikwnkWFUI.Forms
             if (state != ProgressState.Running)
             {
                 UIColorSet set = state == ProgressState.Succeeded ? UIStyles.Colors.Sets.Green : UIStyles.Colors.Sets.Red;
-                _bar.ForeColor = set.Basic;
+                _bar.ForeColor = UIProgressBarFactory.FillOf(() => set)();
             }
 
             if (_statusLabel.Text != status)

@@ -323,7 +323,7 @@ public class ProgressFormTests : IDisposable
         Assert.Equal(100, Bar(form).Value);
         Assert.Equal("Done.", StatusLabel(form).Text);
         Assert.Equal(ProgressBarStyle.Continuous, Bar(form).Style);
-        Assert.Equal(UIStyles.Colors.Sets.Green.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Green)().ToArgb(), Bar(form).ForeColor.ToArgb());
 
         ProgressForm failed = _host.Show(UIStyles.Forms.CreateProgressStandard("Loading"));
         failed.Percent = 35;
@@ -662,7 +662,7 @@ public class ProgressFormTests : IDisposable
 
         Assert.Equal(ProgressState.Succeeded, form.State);
         Assert.Equal(100, Bar(form).Value);
-        Assert.Equal(UIStyles.Colors.Sets.Green.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Green)().ToArgb(), Bar(form).ForeColor.ToArgb());
         Assert.Equal("All done.", StatusLabel(form).Text);
         Assert.True(form.CloseEnabled);
         Assert.True(CancelButton(form).Visible);
@@ -680,7 +680,7 @@ public class ProgressFormTests : IDisposable
 
         Assert.Equal(ProgressState.Failed, form.State);
         Assert.Equal(40, Bar(form).Value);
-        Assert.Equal(UIStyles.Colors.Sets.Red.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Red)().ToArgb(), Bar(form).ForeColor.ToArgb());
         Assert.Equal("The server did not answer.", StatusLabel(form).Text);
         Assert.True(form.CloseEnabled);
         Assert.Equal("Close", CancelButton(form).Text);

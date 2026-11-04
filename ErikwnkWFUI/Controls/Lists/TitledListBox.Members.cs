@@ -460,10 +460,14 @@ namespace ErikwnkWFUI.Controls
             _listBox.Select();
         }
 
-        /// <inheritdoc cref="System.Windows.Forms.ListBox.IndexFromPoint(Point)"/>
+        /// <summary>
+        /// The index of the item at <paramref name="point"/>, or <see cref="System.Windows.Forms.ListBox.NoMatches"/>. The point is in the
+        /// coordinates of this control, as the mouse events of it are (<c>list.IndexFromPoint(e.Location)</c> in <c>MouseMove</c> finds the row
+        /// under the mouse); <see cref="InnerListBox"/> has its own <c>IndexFromPoint</c> in the coordinates of the list.
+        /// </summary>
         public int IndexFromPoint(Point point)
         {
-            return _listBox.IndexFromPoint(point);
+            return _listBox.IndexFromPoint(new Point(point.X - _listBox.Left, point.Y - _listBox.Top));
         }
 
         /// <summary>Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default.</summary>

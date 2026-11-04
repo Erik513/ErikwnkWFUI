@@ -16,6 +16,7 @@ Names with an `[Obsolete]` alias still compile (with a warning); the others are 
 |---|---|
 | `ThemedLabel` | `ScrollingLabel` |
 | `UIStyles.Labels.CreateNormal` | `CreateStandard` |
+| `ListBoxControl` | `TitledListBox` (made with `UIStyles.TitledListBoxes.CreateStandard(headerTitle:, displayMember:, ...)`; the parameter `displayTextMember` is `displayMember` now, `ItemHeightCustom` is `ItemHeight`, default 35) |
 | `SliderBar`, `VolumeSlider` | `TrackBar` (the volume slider is the same control; for a mute button plus slider use `VolumeControl`). The percent popup of `VolumeSliders.CreatePrimary` is not on by default: `TrackBars.CreatePrimary(maximum: 1, showValuePopup: true, formatValue: TrackBar.FormatPercent)` (`FormatPercent` is a static method). |
 | `SliderBar.TrackInset` | `TrackBar.TrackInset` (const, 96 dpi); on a scaled screen use the instance property `TrackInsetPixels` |
 | `Spinner.Progress` (`int?`) | `Value` plus `ShowPercentage` (`null` -> `ShowPercentage = false`) |
@@ -75,6 +76,11 @@ Nothing to change in the code, but look at the windows once.
   `AllowColumnReordering`, both default true). The standard `AllowUserToResizeColumns` and
   `DataGridViewColumn.Resizable` are ignored; set the two of the grid to stop a resize.
   A press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`.
+- **Lists:** a click somewhere else in the window takes the selection of a `ListBox` / `TitledListBox` away
+  (`DeselectOnOutsideClick`, on by default; buttons, tool bars and menus are exempt). A list whose selection drives a
+  detail view next to it (an editor with boxes): set `DeselectOnOutsideClick = false`, or a click into the editor
+  empties the selection and closes the editor. `TitledListBox.IndexFromPoint` takes the coordinates of the
+  `TitledListBox` (as its mouse events); `InnerListBox.IndexFromPoint` those of the inner list.
 - **Colors:** `UIColors.White` is a fixed white (invisible on a light surface); `TextPrimary`,
   `BackgroundDark/Medium/Light` and the other named colors follow the theme. A color copied into a control
   (`BackColor = UIStyles.Colors.BackgroundLight`) is a snapshot and does not follow a later theme change.

@@ -243,11 +243,12 @@ namespace ErikwnkWFUI.Controls
             if (!Enabled)
                 return _disabledForeColor ?? UIColors.GetDisabledText(backColor);
 
-            if (isSelected)
-                return SelectedForeColor;
-
+            // A disabled item stays dimmed while it is selected too (only its background shows the selection).
             if (isDisabled)
                 return _disabledForeColor ?? UIColors.GetDisabledText(backColor);
+
+            if (isSelected)
+                return SelectedForeColor;
 
             return ItemForeColor;
         }

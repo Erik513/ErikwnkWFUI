@@ -157,7 +157,8 @@ public class ListBoxStandardBehaviorTests : IDisposable
     {
         using WfuiListBox listBox = new WfuiListBox();
 
-        Assert.Equal(listBox.SelectedForeColor, listBox.InvokePrivate<Color>("GetTextColor", true, true));
+        // A disabled item stays dimmed while it is selected.
+        Assert.NotEqual(listBox.SelectedForeColor, listBox.InvokePrivate<Color>("GetTextColor", true, true));
         Assert.Equal(UIColors.GetDisabledText(listBox.ItemBackColor), listBox.InvokePrivate<Color>("GetTextColor", false, true));
         Assert.Equal(listBox.DisabledBackColor, listBox.InvokePrivate<Color>("GetBackColor", 0, false, false, true));
         // A selected item that is disabled shows the selection, as before.

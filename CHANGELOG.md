@@ -55,6 +55,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- `TitledListBox.IndexFromPoint` takes the coordinates of the `TitledListBox` (as its mouse events), not those of the inner list.
+- `ListBox` / `TitledListBox`: a disabled item that is selected keeps the dimmed text.
+- `ProgressForm`: the bar keeps the shade of the color set when the task has ended (no jump to the darker green or red).
+- Text boxes with a symbol in them (`LockableTextBox`, `PasswordTextBox`): the symbol no longer flickers while a selection is dragged with the mouse.
 - `ReadOnlyDataGridView`: a press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`, so a project that sorts by itself in that event does not re-sort when a column border is let go.
 - Colors: `OverlayDark/Medium/Light` were transparent (wrong order of the arguments of `FromArgb`).
 - Theme: `ThemeWatcher` and `FocusReleaseWatcher` no longer fail when a window goes while a theme changes on
