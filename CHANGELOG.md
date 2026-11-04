@@ -39,6 +39,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `TextField.ErrorText` and `ClearErrorOnTyping`: a message for a wrong entry - red frame, the message as the tooltip (before the tooltip of a cut text) and as the accessible description; it goes when the text changes.
 - `FormOptions.EntryVersionText`: the version text ("v1.2.3") of the program, for `options.VersionText` of a window made with `CreateStandard`.
 - `AppForm.FullScreen`, `FullScreenChanged` and `ToggleFullScreen()`: the window covers the whole screen, taskbar included (the title bar is hidden); maximized stays the work area of the screen. Back gives the state from before.
 - `UIStyles.Colors.IsLight`, `Follow(control, apply)`, `FollowBackColor(control, dark, light)` and `FollowForeColor(control, dark, light)`: an application colors a control per theme (an emphasised bar: dark gray in the dark theme, pale blue in the light one) and the color follows a change of the theme.

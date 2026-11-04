@@ -70,13 +70,13 @@ namespace ErikwnkWFUI.Controls
             if (_toolTip == null)
                 return;
 
-            string inner = overInnerButton && _innerToolTip.Length > 0 ? _innerToolTip : string.Empty;
+            string inner = overInnerButton && _innerToolTip.Length > 0 ? _innerToolTip : _errorText;
 
             if (_toolTip.GetToolTip(this) != inner)
                 _toolTip.SetToolTip(this, inner);
 
             // (The text of the box, whether it is cut or not at the moment: Popup decides. Not for a text that is never shown.)
-            string whole = _toolTipWhenCut && !Multiline && !HidesText ? Text : string.Empty;
+            string whole = _toolTipWhenCut && !Multiline && !HidesText && !HasError ? Text : string.Empty;
 
             if (_cutToolTip != null && _cutToolTip.GetToolTip(this) != whole)
                 _cutToolTip.SetToolTip(this, whole);
@@ -85,13 +85,13 @@ namespace ErikwnkWFUI.Controls
         // What the tooltips say now, as the mouse would see them (for the tests): the button in the box, or the cut text, or nothing.
         internal string ToolTipTextNow
         {
-            get { return _innerHot && _innerToolTip.Length > 0 ? _innerToolTip : IsTextCut() ? Text : string.Empty; }
+            get { return _innerHot && _innerToolTip.Length > 0 ? _innerToolTip : HasError ? _errorText : IsTextCut() ? Text : string.Empty; }
         }
 
         // The tooltip of the cut text pops up only when the text is cut and the mouse is not over the button in the box.
         private void OnCutToolTipPopup(object sender, PopupEventArgs e)
         {
-            if (_innerHot || !IsTextCut())
+            if (_innerHot || HasError || !IsTextCut())
                 e.Cancel = true;
         }
 

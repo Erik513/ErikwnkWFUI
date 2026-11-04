@@ -32,7 +32,7 @@ namespace ErikwnkWFUI.Controls
             _redrawFrame = InputField.AttachFrame(
                 this,
                 () => BorderStyle == BorderStyle.FixedSingle,
-                () => InputField.GetFrameColor(this, Colors, Focused),
+                () => HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused),
                 () => InputField.GetTextTopInset(this));
 
             _toolTip = UIToolTipFactory.CreateHoverToolTip(this);
@@ -70,6 +70,10 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnTextChanged(EventArgs e)
         {
+            // (Before the event: a handler that checks the new text and sets a message again keeps it.)
+            if (_clearErrorOnTyping)
+                ErrorText = null;
+
             base.OnTextChanged(e);
             Invalidate();
             UpdateToolTip(_innerHot);
