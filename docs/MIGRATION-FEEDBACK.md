@@ -59,7 +59,7 @@ Done in the library (committed on `Erikwnk` once the user says so; `CHANGELOG.md
 - `LockableTextBox` (and every text box with a symbol in it): the symbol is painted at once after the system painted over it while a selection is dragged; to be looked at on the screen by the user.
 - `DisabledBackColor` / `DisabledForeColor` follow the theme (the back color is `BackgroundDarkElevated`, the text is worked out from the background); the values in `CONTROLS.md` are those of the dark theme.
 
-Still open (needs a decision of the user, see the list in the chat of the library): a lighter frame of `TitledListBox` (`ShowBorder` / `BorderColor`), `TextField.ErrorText`, `InfoPopupForm` while the application is not in front, a ready-made language box (`ComboBoxes.CreateLanguageStandard/Primary`) and the language strip for a main window.
+Built afterwards, one commit each: `TitledListBox`/`ListBox` have a quiet frame (worked out from the surface behind the list; `TitledListBox.ShowBorder = false` takes it away); `TextField.ErrorText` (red frame, tooltip, accessible description, gone when the text changes; replaces the own `ToolTip` of the URL box); `InfoPopupForm.ShowAlways = true` shows a hover popup while another program is in front (set it on the popup of `ExecutionForm`); `UIStyles.ComboBoxes.CreateLanguageStandard()` / `CreateLanguagePrimary()` (replaces the hand-made language box; the strip with theme button, language box and version is not built - put the three controls into a `FlowLayoutPanel` yourself).
 
 ## ViewerForTelegram
 
