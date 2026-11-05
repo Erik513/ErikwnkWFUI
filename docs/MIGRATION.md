@@ -73,8 +73,9 @@ Nothing to change in the code, but look at the windows once.
   that takes the editor in use out of the table - an open drop-down or a focused box of the language row itself
   goes empty.
 - **ReadOnlyDataGridView:** the grid resizes and reorders its columns itself (`AllowColumnResizing`,
-  `AllowColumnReordering`, both default true). The standard `AllowUserToResizeColumns` and
-  `DataGridViewColumn.Resizable` are ignored; set the two of the grid to stop a resize.
+  `AllowColumnReordering`, both default true). A column with the standard `DataGridViewColumn.Resizable = False`
+  stays as it is (that works as before); the standard `AllowUserToResizeColumns` and `AllowUserToOrderColumns` of the
+  grid have no effect - set `AllowColumnResizing` / `AllowColumnReordering` to stop a resize or a reorder.
   A press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`.
 - **Lists:** a click somewhere else in the window takes the selection of a `ListBox` / `TitledListBox` away
   (`DeselectOnOutsideClick`, on by default; buttons, tool bars and menus are exempt). A list whose selection drives a

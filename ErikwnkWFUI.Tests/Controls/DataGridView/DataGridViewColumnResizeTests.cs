@@ -47,6 +47,22 @@ public class DataGridViewColumnResizeTests
     }
 
     [Fact]
+    public void TheStandardFlagOfAColumn_Resizable_False_IsHonored()
+    {
+        // Code written for the standard grid locks a column this way (found in ReleaseUpdaterGui); it keeps working without a change.
+        BindingList<TestItem> items = GridTestHelpers.CreateItems(("A", 1));
+        using WfuiReadOnlyDataGridView grid = GridTestHelpers.CreateReadOnlyGrid(items);
+
+        grid.Columns[0].Resizable = DataGridViewTriState.False;
+
+        Assert.False(grid.IsColumnResizable(0));
+        Assert.True(grid.IsColumnResizable(1));
+
+        grid.Columns[0].Resizable = DataGridViewTriState.NotSet;
+        Assert.True(grid.IsColumnResizable(0));
+    }
+
+    [Fact]
     public void NativeAllowUserToResizeColumns_StaysFalse()
     {
         // Resizing is entirely hand-rolled so it can repaint live while
