@@ -81,6 +81,7 @@ public class TextBoxScrollBarFrameTests
 
             SendMessage(box.Handle, 0x0115, (IntPtr)1, IntPtr.Zero);
             SendMessage(box.Handle, 0x00A0, (IntPtr)7, IntPtr.Zero);
+            SendMessage(box.Handle, 0x0085, (IntPtr)1, IntPtr.Zero);
             Application.DoEvents();
         }
     }

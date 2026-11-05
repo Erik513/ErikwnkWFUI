@@ -219,6 +219,14 @@ namespace ErikwnkWFUI.Native
         [DllImport("gdi32.dll")]
         public static extern bool DeleteObject(IntPtr obj);
 
+        [DllImport("gdi32.dll")]
+        public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+
+        [DllImport("gdi32.dll")]
+        public static extern int CombineRgn(IntPtr result, IntPtr source1, IntPtr source2, int mode);
+
+        public const int RGN_AND = 1;
+
         public const int WS_EX_LAYERED = 0x00080000;
         public const int ULW_ALPHA = 0x00000002;
         public const byte AC_SRC_OVER = 0x00;

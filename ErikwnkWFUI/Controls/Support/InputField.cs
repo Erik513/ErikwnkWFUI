@@ -283,6 +283,16 @@ namespace ErikwnkWFUI.Controls
                 if (m.Msg == WM_NCCALCSIZE && m.LParam != IntPtr.Zero)
                     proposedTop = ((NativeRect)System.Runtime.InteropServices.Marshal.PtrToStructure(m.LParam, typeof(NativeRect))).Top;
 
+                // The system paints the border of the window in its own colors (a white edge) whenever it paints the non-client area, as the
+                // mouse crosses the frame, say - and the frame was painted over again after that: a flash. The paint is asked to leave the line of
+                // the frame alone, which is painted here and nowhere else.
+                if (m.Msg == WM_NCPAINT && _hasBorder())
+                {
+                    PaintNonClientWithoutTheFrame(ref m);
+
+                    return;
+                }
+
                 base.WndProc(ref m);
 
                 if (m.Msg == WM_NCCALCSIZE)
@@ -310,6 +320,62 @@ namespace ErikwnkWFUI.Controls
                 else if (m.Msg == WM_PRINT && ((long)m.LParam & PRF_NONCLIENT) != 0)
                 {
                     PaintNonClient(m.WParam);
+                }
+            }
+
+            // WM_NCPAINT for the whole non-client area except the outermost line (the region of the paint: all of the window, or the part the system
+            // wants painted, without that line); then the frame is painted over what the system left.
+            private void PaintNonClientWithoutTheFrame(ref Message m)
+            {
+                NativeRect window;
+
+                if (!GetWindowRect(Handle, out window))
+                {
+                    base.WndProc(ref m);
+
+                    return;
+                }
+
+                int width = window.Right - window.Left;
+                int height = window.Bottom - window.Top;
+                IntPtr inner = CreateRectRgn(1, 1, Math.Max(2, width - 1), Math.Max(2, height - 1));
+                IntPtr clipped = inner;
+                IntPtr given = m.WParam;
+
+                // (Coordinates of the region: those of the window, as the paint of the non-client area has them.)
+                if (given != IntPtr.Zero && given != (IntPtr)1)
+                {
+                    clipped = CreateRectRgn(0, 0, 0, 0);
+                    CombineRgn(clipped, given, inner, RGN_AND);
+                }
+
+                try
+                {
+                    m.WParam = clipped;
+                    base.WndProc(ref m);
+                }
+                finally
+                {
+                    m.WParam = given;
+
+                    if (clipped != inner)
+                        DeleteObject(clipped);
+
+                    DeleteObject(inner);
+                }
+
+                IntPtr hdc = GetWindowDC(Handle);
+
+                if (hdc == IntPtr.Zero)
+                    return;
+
+                try
+                {
+                    PaintNonClient(hdc);
+                }
+                finally
+                {
+                    ReleaseDC(Handle, hdc);
                 }
             }
 
