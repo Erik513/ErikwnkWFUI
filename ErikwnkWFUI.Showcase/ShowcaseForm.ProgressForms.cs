@@ -83,6 +83,8 @@ namespace ErikwnkWFUI.Showcase
                 ? UIStyles.Forms.CreateProgressPrimary("Loading the sample data ...", "Sample task", cancelable, size)
                 : UIStyles.Forms.CreateProgressStandard("Loading the sample data ...", "Sample task", cancelable, look == "colors: Yellow" ? UIStyles.Colors.Sets.Yellow : null, size);
 
+            // (The button follows the colors of the window; ButtonPrimary / ButtonColors set it by hand.)
+            form.ButtonPrimary = look == "Primary";
             form.ShowTime = _progressTime.Checked;
             form.ShowPercentage = _progressPercentage.Checked;
             form.IsIndeterminate = _progressIndeterminate.Checked;

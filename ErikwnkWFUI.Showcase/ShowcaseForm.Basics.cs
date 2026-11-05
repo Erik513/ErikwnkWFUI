@@ -471,6 +471,38 @@ namespace ErikwnkWFUI.Showcase
             AddComboBoxRow(table, "CreateStandard", () => UIStyles.ComboBoxes.CreateStandard());
             AddComboBoxRow(table, "CreatePrimary", () => UIStyles.ComboBoxes.CreatePrimary());
             AddComboBoxRow(table, "CreateStandard(colors: Yellow)", () => UIStyles.ComboBoxes.CreateStandard(colors: UIStyles.Colors.Sets.Yellow));
+
+            // The choice of the language (it sets UIStyles.Language and follows a change from elsewhere): Standard, Primary, Standard(colors: Yellow).
+            AddComboBoxesInARow(table, "CreateLanguage: Standard, Primary, colors",
+                UIStyles.ComboBoxes.CreateLanguageStandard(),
+                UIStyles.ComboBoxes.CreateLanguagePrimary(),
+                UIStyles.ComboBoxes.CreateLanguageStandard(UIStyles.Colors.Sets.Yellow));
+
+            // Where the list opens and whether it slides: Up (above the box), Auto (below, above where it would not fit inside the window - a box at
+            // the bottom of a window), and no animation (opens at once).
+            AddComboBoxesInARow(table, "DropDownDirection: Up, Auto; DropDownAnimation: false",
+                WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Up, true, "Up"),
+                WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Auto, true, "Auto"),
+                WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Down, false, "No animation"));
+        }
+
+        // Boxes side by side in one row.
+        private void AddComboBoxesInARow(PropertyTable table, string label, params System.Windows.Forms.ComboBox[] boxes)
+        {
+            float share = 100f / boxes.Length;
+
+            table.AddRow(label, boxes.Select(box => PropertyColumn.Percent(box, share)).ToArray());
+        }
+
+        private static System.Windows.Forms.ComboBox WithDrop(System.Windows.Forms.ComboBox box, DropDownDirection direction, bool animation, string text)
+        {
+            ErikwnkWFUI.Controls.ComboBox own = (ErikwnkWFUI.Controls.ComboBox)box;
+            own.DropDownDirection = direction;
+            own.DropDownAnimation = animation;
+            box.Items.AddRange(new object[] { text, "Option B", "Option C" });
+            box.SelectedIndex = 0;
+
+            return box;
         }
 
         // Enabled on the left, disabled on the right.
