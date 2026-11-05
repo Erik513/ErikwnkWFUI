@@ -61,12 +61,16 @@ public class TextBoxInnerButtonTests : IDisposable
     // ---- the symbol has a window of its own (no flicker while a selection is dragged) ----
 
     [Fact]
-    public void TheSymbol_HasAWindowOnTheBox_ThatTakesNoMouse_AndGoesWithTheSymbol()
+    public void TheFrameAndTheSymbol_HaveAWindowOnTheBox_ThatTakesNoMouse_AndGoesWithBoth()
     {
         LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("name", "hint"));
         Control shield = box.Controls.Cast<Control>().Single();
 
-        Assert.Equal(InnerBounds(box), shield.Bounds);
+        // As big as the client area, its region is the lines of the frame, the edge and the symbol: the box can never paint over them.
+        Assert.Equal(box.ClientRectangle, shield.Bounds);
+        Assert.NotNull(shield.Region);
+        Assert.True(shield.Region!.IsVisible(InnerBounds(box).Location + new Size(2, 2)), "the symbol is in the region");
+        Assert.False(shield.Region.IsVisible(new Point(box.ClientSize.Width / 3, box.ClientSize.Height / 2)), "the text is not");
         Assert.True(shield.IsHandleCreated);
 
         // The mouse goes through to the box (the hit test of the window says "transparent").
@@ -75,11 +79,12 @@ public class TextBoxInnerButtonTests : IDisposable
         shield.GetType().GetMethod("WndProc", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(shield, args);
         Assert.Equal(-1, (int)((Message)args[0]).Result);
 
-        // Wider box: the window stays at the right end.
+        // Wider box: the window follows.
         box.Width += 50;
-        Assert.Equal(InnerBounds(box), shield.Bounds);
+        Assert.Equal(box.ClientRectangle, shield.Bounds);
 
-        // No symbol, no window.
+        // No frame and no symbol, no window.
+        box.BorderStyle = BorderStyle.None;
         box.GetType().GetProperty("InnerGlyph", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(box, null);
         Assert.Empty(box.Controls);
     }

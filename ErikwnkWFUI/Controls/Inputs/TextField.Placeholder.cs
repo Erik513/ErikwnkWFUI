@@ -58,11 +58,16 @@ namespace ErikwnkWFUI.Controls
         // What is painted over what the system painted: the edge at the right, the placeholder, and the button in the box.
         private void PaintOver(Graphics graphics, bool printing)
         {
-            PaintRightEdge(graphics);
+            // (On the screen the edge and the button are painted by the window above the box; a print of the box (DrawToBitmap) may not ask
+            // the child windows.)
+            bool byShield = !printing && _shield != null;
+
+            if (!byShield)
+                PaintRightEdge(graphics);
+
             PaintPlaceholder(graphics);
 
-            // (On the screen the button has a window of its own; a print of the box (DrawToBitmap) may not ask the child windows.)
-            if (printing || _shield == null)
+            if (!byShield)
                 PaintInnerButton(graphics, Point.Empty);
         }
 
@@ -74,36 +79,10 @@ namespace ErikwnkWFUI.Controls
             get { return !Multiline && BorderStyle != BorderStyle.None && TextLength > 0; }
         }
 
-        // The system does not paint a single line only in answer to WM_PAINT: after a click, a key, a change of the selection or of the focus it
-        // paints the line (and the background around it) at once, over the symbol in the box and over the edge at the right. Those messages ask
-        // for a paint of the right end of the box, which paints what belongs there again.
-        private static readonly int[] DirectPaintMessages =
+        // How wide the edge at the right is (the last column of the frame included), 0 where there is none: a box with a button in it has the button there.
+        private int GetRightEdge()
         {
-            0x0007, 0x0008, 0x000C, 0x0100, 0x0102, 0x0201, 0x0202, 0x0203, 0x00B1, 0x0300, 0x0301, 0x0302, 0x0303, 0x0304
-        };
-
-        private static bool PaintsDirectly(Message m)
-        {
-            // (WM_SETFOCUS, WM_KILLFOCUS, WM_SETTEXT, WM_KEYDOWN, WM_CHAR, the left button down, up and double click, EM_SETSEL, and cut, copy,
-            // paste, clear, undo; a mouse move only while the left button is down: the selection is dragged.)
-            if (m.Msg == 0x0200)
-                return ((long)m.WParam & 0x0001) != 0;
-
-            return Array.IndexOf(DirectPaintMessages, m.Msg) >= 0;
-        }
-
-        private void InvalidateOver()
-        {
-            if (!IsHandleCreated || (_innerGlyph == null && !HasRightEdge))
-                return;
-
-            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96));
-            Rectangle client = ClientRectangle;
-
-            // (Painted at once, not at the next idle time: the system has just painted over the symbol, and a selection that is dragged with the
-            // mouse would show it flicker between two paints.)
-            Invalidate(new Rectangle(client.Right - width, client.Top, width, client.Height));
-            Update();
+            return !Multiline && BorderStyle != BorderStyle.None && _innerGlyph == null ? Dpi.Scale(this, RightEdge96) : 0;
         }
 
         private void PaintRightEdge(Graphics graphics)

@@ -62,7 +62,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
-- Text boxes with a symbol in them: the symbol has a window of its own on the box (invisible to the mouse), so the system can no longer paint over it while a selection is dragged - no flicker at all (it was painted again after the system had painted over it).
+- Text boxes with a frame: the frame, the edge at the right and the symbol in the box are painted by a window of their own on the box (invisible to the mouse), so the system can no longer paint over them while a selection is dragged - no flicker (they were painted again after the system had painted over them, and the edge at every step of the mouse).
 - `PropertyTable`: a row with an editor that sizes itself (`AutoSize`, say a flow panel with two switches) is as high as the editor needs, not as high as an unmeasured panel (100).
 - `TitledListBox.IndexFromPoint` takes the coordinates of the `TitledListBox` (as its mouse events), not those of the inner list.
 - `ListBox` / `TitledListBox`: a disabled item that is selected keeps the dimmed text.

@@ -32,12 +32,18 @@ namespace ErikwnkWFUI.Controls
             _redrawFrame = InputField.AttachFrame(
                 this,
                 () => BorderStyle == BorderStyle.FixedSingle,
-                () => HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused),
+                () => GetFrameColorNow(),
                 () => InputField.GetTextTopInset(this));
 
             _toolTip = UIToolTipFactory.CreateHoverToolTip(this);
             _cutToolTip = UIToolTipFactory.CreateHoverToolTip(this);
             _cutToolTip.Popup += OnCutToolTipPopup;
+        }
+
+        // The color of the frame now: red for a wrong entry, else the quiet outline, or the color of the set with the focus.
+        internal Color GetFrameColorNow()
+        {
+            return HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused);
         }
 
         /// <summary>
@@ -189,9 +195,6 @@ namespace ErikwnkWFUI.Controls
 
             if (m.Msg == WM_MOUSEMOVE)
                 UpdateInnerHot(GetPoint(m.LParam));
-
-            if (PaintsDirectly(m))
-                InvalidateOver();
 
             // (Only a paint message matters - and the question below asks the window for its text length, so it must not be asked for every
             // message. Most boxes have nothing to paint over: no window context is asked for then.)
