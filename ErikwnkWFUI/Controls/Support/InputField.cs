@@ -153,18 +153,45 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// The frame around a field: a quiet outline seen against the page, and with the focus the color of the color
-        /// set (brought to where it is seen against the field) - or, without a set, the text color of the field.
+        /// The frame around a field: a quiet outline seen against the page (in the tint of the color set, if the field has one), and with the
+        /// focus a stronger one - for a field without a set a lighter gray (not the color of the text), with a set the color of the set (brought
+        /// to where it is seen against the field).
         /// </summary>
         public static Color GetFrameColor(Control control, UIColorSet colors, bool focused)
         {
-            if (!focused || !control.Enabled)
-                return UIColors.GetOutlineColor(GetPageColor(control));
-
-            Color source = colors != null ? colors.Hover : control.ForeColor;
-
-            return UIColors.EnsureContrast(source, control.BackColor, colors != null ? 3.0 : 4.5);
+            return GetFrameColor(control, colors, focused, Color.Empty, Color.Empty);
         }
+
+        /// <summary>
+        /// The same, where <paramref name="borderColor"/> (at rest) and <paramref name="focusBorderColor"/> (with the focus) replace the colors the
+        /// library works out when they are set (not empty).
+        /// </summary>
+        public static Color GetFrameColor(Control control, UIColorSet colors, bool focused, Color borderColor, Color focusBorderColor)
+        {
+            if (!focused || !control.Enabled)
+            {
+                if (!borderColor.IsEmpty)
+                    return borderColor;
+
+                Color page = GetPageColor(control);
+
+                return colors == null ? UIColors.GetOutlineColor(page) : UIColors.GetTintedOutline(colors.Hover, page);
+            }
+
+            if (!focusBorderColor.IsEmpty)
+                return focusBorderColor;
+
+            if (colors != null)
+                return UIColors.EnsureContrast(colors.Hover, control.BackColor, 3.0);
+
+            // (Not the color of the text - white in the dark theme: the outline moved most of the way to it.)
+            Color outline = UIColors.GetOutlineColor(GetPageColor(control));
+
+            return UIColors.EnsureContrast(UIColors.BlendToward(outline, control.ForeColor, FocusFrameShare), control.BackColor, 3.0);
+        }
+
+        // How far the frame of a field with the focus is from its quiet outline toward the color of the text (without a color set).
+        private const double FocusFrameShare = 0.6;
 
         /// <summary>
         /// How far the single line of a text box is moved down to stand in the middle of the box. The system puts the line

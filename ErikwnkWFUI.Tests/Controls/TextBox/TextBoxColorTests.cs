@@ -132,8 +132,10 @@ public class TextBoxColorTests : IDisposable
             using Bitmap first = Draw(gray);
             using Bitmap second = Draw(yellow);
 
-            // (Without the focus the frame is not in the color of the set either: the two boxes look the same.)
-            if (!SamePixels(first, second))
+            // (The frame of a box with a set has its tint, so it is left out: the inside of the box - the symbol - looks the same.)
+            Rectangle inside = new Rectangle(3, 3, first.Width - 6, first.Height - 6);
+
+            if (!SamePixels(first, second, inside))
                 shortfalls.Add("the check mark of a box with the colors of a set looks different from the gray one: it is colored");
         });
     }

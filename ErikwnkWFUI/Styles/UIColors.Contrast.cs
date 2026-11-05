@@ -97,6 +97,23 @@ namespace ErikwnkWFUI.Styles
         }
 
         /// <summary>
+        /// The outline of a control on <paramref name="page"/> in the tint of <paramref name="accent"/>: the accent moved toward the page just far
+        /// enough to keep 3:1 against it - the quiet frame of a field that carries a color, as <see cref="GetOutlineColor"/> is the one of a neutral field.
+        /// </summary>
+        internal static Color GetTintedOutline(Color accent, Color page)
+        {
+            for (double toward = 0.6; toward > 0; toward -= 0.05)
+            {
+                Color outline = BlendToward(accent, page, toward);
+
+                if (GetContrastRatio(outline, page) >= 3.0)
+                    return outline;
+            }
+
+            return EnsureContrast(accent, page, 3.0);
+        }
+
+        /// <summary>
         /// The quiet line of a panel (frame, lines of a table or a card) on <paramref name="surface"/>: the theme's
         /// <see cref="BorderMedium"/>, moved only as far as needed to keep a ratio of 1.5:1 against the surface - on a color (green,
         /// accent) the gray of the theme can be as dark as the surface itself.

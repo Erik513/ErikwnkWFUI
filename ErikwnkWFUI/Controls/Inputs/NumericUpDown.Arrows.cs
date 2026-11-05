@@ -186,7 +186,7 @@ namespace ErikwnkWFUI.Controls
             {
                 // One pixel, drawn inside the field, like the line around the whole control (two pixels made a heavy ring in a field of 14 pixels).
                 // (Without a set the frame has the color of the one around the whole control, so the two match.)
-                Color frame = Colors == null ? InputField.GetFrameColor(this, null, true) : GetFocusColor(colors, fill);
+                Color frame = !_focusBorderColor.IsEmpty ? _focusBorderColor : Colors == null ? InputField.GetFrameColor(this, null, true) : GetFocusColor(colors, fill);
 
                 using (Pen pen = new Pen(frame, Math.Max(1, Px(1))))
                 {

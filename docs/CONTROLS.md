@@ -327,7 +327,9 @@ Made by `UIStyles.NumericUpDowns` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arrow fields: their fill at rest, hovered, pressed and disabled, and the arrow on each. Left null, the neutral look of the theme: the gray set of the library on a dark theme, pale gray fields with a dark arrow on a light one; `UIStyles.NumericUpDowns.CreatePrimary` makes one in the accent color. |
+| `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none. |
 | `Prefix` | `string` | `""` | get, set | Text shown before the number in the field (for example "$ "); the `Value` stays the plain number. Empty by default. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
 | `Suffix` | `string` | `""` | get, set | Text shown after the number in the field (for example " %" or " px"); the `Value` stays the plain number. Empty by default. |
@@ -628,9 +630,11 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
 | `ClearErrorOnTyping` | `bool` | `true` | get, set | Whether `ErrorText` goes when the text of the box changes (true by default: the user is correcting it). |
 | `Colors` | `UIColorSet` | - | get, set | The color of the frame while the box has the focus: the `Hover` color of the set is the main color (brought to where it is seen against the field). Null (the default) is the text color of the field; `UIStyles.TextBoxes.CreatePrimary` makes one that follows the accent; `CreateStandard(colors: ...)` takes a color set or simply a color. The fill and the text stay those of the theme. Not written by the designer (a set is code). |
 | `ErrorText` | `string` | `null` | get, set | The message for a wrong entry, null or empty (the default) when there is none: the frame turns red (of a box with a frame), the message is the tooltip while the mouse is over the box - instead of the whole text of a text that is cut - and a screen reader reads it as the description of the box. It goes when the program sets it to null, and when the text changes (`ClearErrorOnTyping`). |
+| `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus. Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none; a color set here replaces either. A message for a wrong entry (`ErrorText`) is red whatever this is. |
 | `Placeholder` | `string` | `""` | get, set | A hint that is shown in the muted color while the box is empty and has not the focus (as the placeholder of a web page); it is painted over the box and never is its `Text`. Empty (the default) is none. |
 | `PlaceholderText` | `string` | `""` | get, set | The `PlaceholderText` of the standard box (.NET 5 and later) is the `Placeholder` of this one: code that sets it gets the hint of the library (in the colors of the theme, where a text would stand) instead of the system's, which is drawn in a gray of its own. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |

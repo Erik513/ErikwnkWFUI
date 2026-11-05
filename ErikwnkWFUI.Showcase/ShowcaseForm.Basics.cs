@@ -466,6 +466,13 @@ namespace ErikwnkWFUI.Showcase
 
             AddSingleRow(table, "CreateStandard(colors: Yellow)", Framed(UIStyles.TextBoxes.CreateStandard("", "Yellow", UIStyles.Colors.Sets.Yellow)));
 
+            // The frame in a color of your own: BorderColor (no focus) on the left, FocusBorderColor (click into it) on the right.
+            TextBox ownBorder = UIStyles.TextBoxes.CreateStandard("", "BorderColor");
+            ((TextField)ownBorder).BorderColor = Color.OrangeRed;
+            TextBox ownFocus = UIStyles.TextBoxes.CreateStandard("", "FocusBorderColor");
+            ((TextField)ownFocus).FocusBorderColor = Color.LimeGreen;
+            AddTwoColumnRow(table, "BorderColor, FocusBorderColor", Framed(ownBorder), Framed(ownFocus));
+
             // A single color instead of a color set: it is taken as the main color.
             AddSingleRow(table, "CreateStandard(colors: MediumPurple)", Framed(UIStyles.TextBoxes.CreateStandard("", "MediumPurple", System.Drawing.Color.MediumPurple)));
 

@@ -43,7 +43,45 @@ namespace ErikwnkWFUI.Controls
         // The color of the frame now: red for a wrong entry, else the quiet outline, or the color of the set with the focus.
         internal Color GetFrameColorNow()
         {
-            return HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused);
+            return HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused, _borderColor, _focusBorderColor);
+        }
+
+        private Color _borderColor = Color.Empty;
+        private Color _focusBorderColor = Color.Empty;
+
+        /// <summary>
+        /// The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set
+        /// for a box that has one (<c>CreatePrimary</c>: the accent); a color set here stays as it is whatever the theme does.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color BorderColor
+        {
+            get { return _borderColor; }
+            set
+            {
+                _borderColor = value;
+                _redrawFrame();
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// The color of the frame while the box has the focus. Empty (the default) is the color of the set for a box that has one, and a lighter
+        /// gray than the quiet outline for one that has none; a color set here replaces either. A message for a wrong entry
+        /// (<see cref="ErrorText"/>) is red whatever this is.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color FocusBorderColor
+        {
+            get { return _focusBorderColor; }
+            set
+            {
+                _focusBorderColor = value;
+                _redrawFrame();
+                Invalidate();
+            }
         }
 
         /// <summary>

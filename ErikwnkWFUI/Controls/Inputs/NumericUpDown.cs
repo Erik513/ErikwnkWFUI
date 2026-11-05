@@ -100,10 +100,45 @@ namespace ErikwnkWFUI.Controls
             // The border of BorderStyle.FixedSingle (the factory's) is part of the window outside its client area, in the
             // system's gray: the library paints its own frame over it - a quiet outline, with the focus the color of the
             // set.
-            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, () => InputField.GetFrameColor(this, Colors, ContainsFocus));
+            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, () => InputField.GetFrameColor(this, Colors, ContainsFocus, _borderColor, _focusBorderColor));
 
             // The colors are read while painting: a change of the theme only needs a repaint.
             ThemeWatcher.Attach(this, RepaintAll);
+        }
+
+        private Color _borderColor = Color.Empty;
+        private Color _focusBorderColor = Color.Empty;
+
+        /// <summary>
+        /// The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set
+        /// for a box that has one (<c>CreatePrimary</c>: the accent); a color set here stays as it is whatever the theme does.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color BorderColor
+        {
+            get { return _borderColor; }
+            set
+            {
+                _borderColor = value;
+                RepaintAll();
+            }
+        }
+
+        /// <summary>
+        /// The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set
+        /// for a box that has one, and a lighter gray than the quiet outline for one that has none.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color FocusBorderColor
+        {
+            get { return _focusBorderColor; }
+            set
+            {
+                _focusBorderColor = value;
+                RepaintAll();
+            }
         }
 
         /// <summary>
