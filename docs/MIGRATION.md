@@ -41,17 +41,22 @@ Search the project for each old name (`grep -rn "StyledForm\|UIColumn\|CreateBor
 
 ### Factories that return the standard types
 
-`UIStyles.TableLayoutPanels.Create...` and `UIStyles.FlowLayoutPanels.Create...` (and `UIStyles.Panels`) return the
-types of `System.Windows.Forms` (the objects are the library ones, but the declared type is the standard one). A field
-or variable written with an alias to the library type does not compile (CS0266): point the alias at
-`System.Windows.Forms` (`using TableLayoutPanel = System.Windows.Forms.TableLayoutPanel;`), or take `var`.
+`UIStyles.TableLayoutPanels.Create...` and `UIStyles.FlowLayoutPanels.Create...` (and `UIStyles.Panels`),
+`UIStyles.ProgressBars.Create...`, `UIStyles.NumericUpDowns.Create...`, `UIStyles.ComboBoxes.Create...`,
+`UIStyles.ListBoxes.Create...` and the text boxes return the types of `System.Windows.Forms` (the objects are the library
+ones, but the declared type is the standard one). A field or variable written with an alias to the library type does not
+compile (CS0266): point the alias at `System.Windows.Forms` (`using TableLayoutPanel = System.Windows.Forms.TableLayoutPanel;`),
+or take `var`. To reach a property that only the library control has (`ProgressBar.ShowPercentage`, `ComboBox.DropDownDirection`),
+cast the result: `(ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard()`.
 
 ### Names that clash with `System.Windows.Forms`
 
-`Panel`, `TableLayoutPanel`, `FlowLayoutPanel`, `TrackBar`, `ComboBox`, `ListBox` and the other controls of the
-library carry the names of the standard ones. A file with both `using System.Windows.Forms;` and
-`using ErikwnkWFUI.Controls;` gets CS0104 (ambiguous) on each of them: write the full name or an alias
-(`using Panel = ErikwnkWFUI.Controls.Panel;`).
+`Panel`, `TableLayoutPanel`, `FlowLayoutPanel`, `ProgressBar`, `NumericUpDown`, `TrackBar`, `ComboBox`, `ListBox`
+and the other controls of the library carry the names of the standard ones. A file with both
+`using System.Windows.Forms;` and `using ErikwnkWFUI.Controls;` gets CS0104 (ambiguous) on each of them: write the
+full name or an alias (`using Panel = ErikwnkWFUI.Controls.Panel;`). Better than the whole namespace: an alias for each
+control the file really uses (`using PropertyTable = ErikwnkWFUI.Controls.PropertyTable;`) - it does not break again
+when the library gets another control with a standard name.
 
 ## 2. What looks or behaves differently
 
@@ -82,6 +87,9 @@ Nothing to change in the code, but look at the windows once.
   detail view next to it (an editor with boxes): set `DeselectOnOutsideClick = false`, or a click into the editor
   empties the selection and closes the editor. `TitledListBox.IndexFromPoint` takes the coordinates of the
   `TitledListBox` (as its mouse events); `InnerListBox.IndexFromPoint` those of the inner list.
+- **The accent:** `CreateStandard` is neutral gray (the accent moved to `CreatePrimary`). A program that calls
+  `SetAccent(...)` and used `CreateStandard` for its inputs (combo boxes, number boxes, text boxes, labels, buttons) loses
+  the color without a message: use `CreatePrimary` for the ones that should carry the accent.
 - **Colors:** `UIColors.White` is a fixed white (invisible on a light surface); `TextPrimary`,
   `BackgroundDark/Medium/Light` and the other named colors follow the theme. A color copied into a control
   (`BackColor = UIStyles.Colors.BackgroundLight`) is a snapshot and does not follow a later theme change.
