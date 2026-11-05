@@ -82,7 +82,7 @@ namespace ErikwnkWFUI.Controls
         // How wide the edge at the right is (the last column of the frame included), 0 where there is none: a box with a button in it has the button there.
         private int GetRightEdge()
         {
-            return !Multiline && BorderStyle != BorderStyle.None && _innerGlyph == null ? Dpi.Scale(this, RightEdge96) : 0;
+            return !Multiline && BorderStyle != BorderStyle.None && _innerGlyph == null ? Dpi.Scale(this, RightEdge96 - 1) : 0;
         }
 
         private void PaintRightEdge(Graphics graphics)
@@ -90,7 +90,7 @@ namespace ErikwnkWFUI.Controls
             if (!HasRightEdge)
                 return;
 
-            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96));
+            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96 - 1));
             Rectangle client = ClientRectangle;
 
             using (SolidBrush brush = new SolidBrush(BackColor))

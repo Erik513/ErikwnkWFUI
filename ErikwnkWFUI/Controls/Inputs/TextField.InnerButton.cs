@@ -16,10 +16,10 @@ namespace ErikwnkWFUI.Controls
         private const int EC_LEFTMARGIN = 0x0001;
         private const int EC_RIGHTMARGIN = 0x0002;
         private const int EC_USEFONTINFO = 0xFFFF;
-        private const int LeftMargin96 = 4;
+        private const int LeftMargin96 = 3;
         // (The frame is painted over the last column of the window, and the text runs up to the margin: five at the right leave as much room
         // between the text and the frame as four do at the left, where the frame is the first column and the letters have a little room of their own.)
-        private const int RightMargin96 = 5;
+        private const int RightMargin96 = 4;
 
         // The width of the edge at the right that no letter reaches (the frame is painted over its last column).
         private const int RightEdge96 = 6;

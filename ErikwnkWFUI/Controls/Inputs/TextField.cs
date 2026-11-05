@@ -130,6 +130,26 @@ namespace ErikwnkWFUI.Controls
             UpdateToolTip(_innerHot);
         }
 
+        // The standard box keeps no border of the window for BorderStyle.FixedSingle: it paints a line of its own at the edge of its client area, and
+        // a scroll bar reaches the edge of the window, where the frame is - the two were painted over each other (a doubled line, a frame that
+        // flickered around the bar). A static edge (a border of one pixel that the system keeps for itself) gives the frame pixels of its own: the
+        // client area and the scroll bars lie inside it. The frame of the library is painted over it (InputField.AttachFrame).
+        private const int WS_EX_STATICEDGE = 0x00020000;
+
+        /// <inheritdoc/>
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams parameters = base.CreateParams;
+
+                if (BorderStyle == BorderStyle.FixedSingle)
+                    parameters.ExStyle |= WS_EX_STATICEDGE;
+
+                return parameters;
+            }
+        }
+
         /// <inheritdoc/>
         protected override void OnHandleCreated(EventArgs e)
         {

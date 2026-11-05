@@ -250,11 +250,17 @@ namespace ErikwnkWFUI.Controls
 
             protected override void WndProc(ref Message m)
             {
+                // (The top of the window the system is about to measure: the first rectangle of the parameters, or the only one.)
+                int proposedTop = 0;
+
+                if (m.Msg == WM_NCCALCSIZE && m.LParam != IntPtr.Zero)
+                    proposedTop = ((NativeRect)System.Runtime.InteropServices.Marshal.PtrToStructure(m.LParam, typeof(NativeRect))).Top;
+
                 base.WndProc(ref m);
 
                 if (m.Msg == WM_NCCALCSIZE)
                 {
-                    Inset(m);
+                    Inset(m, proposedTop);
                 }
                 else if (m.Msg == WM_NCPAINT || m.Msg == WM_PAINT)
                 {
@@ -281,7 +287,7 @@ namespace ErikwnkWFUI.Controls
             }
 
             // The client area the system worked out (the first rectangle of the parameters, or the only one) starts lower.
-            private void Inset(Message m)
+            private void Inset(Message m, int proposedTop)
             {
                 int inset = _topInset();
 
@@ -293,7 +299,8 @@ namespace ErikwnkWFUI.Controls
                 if (client.Bottom - client.Top <= inset + 4)
                     return;
 
-                client.Top += inset;
+                // (The border of the window the system keeps (one pixel) is part of the room that the line is moved down by.)
+                client.Top += Math.Max(0, inset - (client.Top - proposedTop));
                 System.Runtime.InteropServices.Marshal.StructureToPtr(client, m.LParam, false);
             }
 
@@ -311,7 +318,7 @@ namespace ErikwnkWFUI.Controls
                 int height = window.Bottom - window.Top;
                 int inset = _topInset();
                 bool hasBorder = _hasBorder();
-                int border = hasBorder ? Math.Max(0, (width - (client.Right - client.Left)) / 2) : 0;
+                int border = hasBorder ? Math.Min(1, Math.Max(0, (width - (client.Right - client.Left)) / 2)) : 0;
 
                 using (Graphics g = Graphics.FromHdc(hdc))
                 {

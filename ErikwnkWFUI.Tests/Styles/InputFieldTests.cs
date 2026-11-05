@@ -150,7 +150,11 @@ public class InputFieldTests : IDisposable
         Application.DoEvents();
         var space = DigitSpace(box);
 
-        Assert.True(Math.Abs(space.Above - space.Below) <= 1, $"{points} pt: {space.Above} above, {space.Below} below");
+        // (A line taller than 22 pixels is not moved down by the box (see GetTextTopInset), and the border of the window that the system keeps - one pixel
+        // on every side - puts it one pixel lower than it was: two pixels of difference for those.)
+        int allowed = box.Font.Height > 22 ? 2 : 1;
+
+        Assert.True(Math.Abs(space.Above - space.Below) <= allowed, $"{points} pt: {space.Above} above, {space.Below} below");
     }
 
     [Fact]
