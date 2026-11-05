@@ -338,11 +338,11 @@ namespace ErikwnkWFUI.Controls
 
                 int width = window.Right - window.Left;
                 int height = window.Bottom - window.Top;
-                IntPtr inner = CreateRectRgn(1, 1, Math.Max(2, width - 1), Math.Max(2, height - 1));
+                // (The region of WM_NCPAINT is in the coordinates of the screen, not of the window.)
+                IntPtr inner = CreateRectRgn(window.Left + 1, window.Top + 1, window.Left + Math.Max(2, width - 1), window.Top + Math.Max(2, height - 1));
                 IntPtr clipped = inner;
                 IntPtr given = m.WParam;
 
-                // (Coordinates of the region: those of the window, as the paint of the non-client area has them.)
                 if (given != IntPtr.Zero && given != (IntPtr)1)
                 {
                     clipped = CreateRectRgn(0, 0, 0, 0);

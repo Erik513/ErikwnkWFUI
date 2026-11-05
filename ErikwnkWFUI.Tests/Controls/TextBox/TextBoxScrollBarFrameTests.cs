@@ -39,6 +39,42 @@ public class TextBoxScrollBarFrameTests
     }
 
     [Fact]
+    public void ThePaintOfTheNonClientArea_PaintsTheScrollBar_AndLeavesTheFrameLineToTheLibrary()
+    {
+        using Form form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(50, 50), ClientSize = new Size(300, 200), ShowInTaskbar = false };
+        TextBox box = UIStyles.TextBoxes.CreateStandard("", "");
+        box.Multiline = true;
+        box.ScrollBars = ScrollBars.Vertical;
+        box.Location = new Point(20, 20);
+        box.Size = new Size(150, 80);
+        box.Text = string.Join("\r\n", Enumerable.Range(0, 30).Select(i => "Line " + i));
+        form.Controls.Add(box);
+        form.Show();
+        Application.DoEvents();
+        RedrawWindow(box.Handle, IntPtr.Zero, IntPtr.Zero, 0x1 | 0x4 | 0x80 | 0x100 | 0x400);
+        Application.DoEvents();
+
+        int bar = box.Width - box.ClientSize.Width - 2;
+        Color frame = FrameOf(box);
+
+        // The bar is wiped out (magenta), then the system is asked to paint the non-client area as it does when the mouse crosses the frame.
+        IntPtr dc = GetWindowDC(box.Handle);
+
+        using (Graphics g = Graphics.FromHdc(dc))
+        using (SolidBrush wipe = new SolidBrush(Color.Magenta))
+            g.FillRectangle(wipe, box.Width - 1 - bar, 2, bar, box.Height - 4);
+
+        ReleaseDC(box.Handle, dc);
+        SendMessage(box.Handle, 0x0085, (IntPtr)1, IntPtr.Zero);
+
+        using Bitmap picture = Grab(box);
+        int middle = picture.Height / 2;
+
+        Assert.NotEqual(Color.Magenta.ToArgb(), picture.GetPixel(picture.Width - 1 - bar / 2, middle).ToArgb());
+        Assert.Equal(frame.ToArgb(), picture.GetPixel(picture.Width - 1, middle).ToArgb());
+    }
+
+    [Fact]
     public void AScrollBar_LiesInsideTheFrame_AndTheFrameIsOneLineOnEverySide()
     {
         using Form form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(50, 50), ClientSize = new Size(300, 200), ShowInTaskbar = false };
@@ -76,6 +112,15 @@ public class TextBoxScrollBarFrameTests
                 Assert.NotEqual(frame.ToArgb(), picture.GetPixel(w - 2, middle).ToArgb());
                 int fieldEdge = w - 2 - bar;
                 Assert.Equal(box.BackColor.ToArgb(), picture.GetPixel(fieldEdge, middle).ToArgb());
+
+                // The bar itself is painted: the system's paint of the non-client area has not been taken away with the frame line.
+                int barMiddle = w - 2 - bar / 2;
+                bool barShows = false;
+
+                for (int y = 4; y < h - 4; y++)
+                    barShows |= picture.GetPixel(barMiddle, y).ToArgb() != box.BackColor.ToArgb();
+
+                Assert.True(barShows, "the scroll bar is not painted");
                 Assert.Equal(box.BackColor.ToArgb(), picture.GetPixel(1, middle).ToArgb());
             }
 
