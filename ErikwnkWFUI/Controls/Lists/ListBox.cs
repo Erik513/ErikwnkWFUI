@@ -627,6 +627,17 @@ namespace ErikwnkWFUI.Controls
                 CapturePendingToggleDeselect(m.LParam);
             }
 
+            // The system erases the area that is painted again - an item that the mouse enters or leaves - in the color of the list, straight onto
+            // the screen, and the item is drawn over it afterwards: the item flashes. Every item fills its whole rectangle itself, so only the
+            // area below the last item is erased.
+            if (m.Msg == WM_ERASEBKGND && IsHandleCreated)
+            {
+                EraseBelowItems(m.WParam);
+                m.Result = (IntPtr)1;
+
+                return;
+            }
+
             base.WndProc(ref m);
 
             if (m.Msg == WM_NCPAINT)
@@ -641,6 +652,19 @@ namespace ErikwnkWFUI.Controls
             // The items move under a mouse that stands still: the hover goes with the item that is there now.
             if ((m.Msg == WM_MOUSEWHEEL || m.Msg == WM_VSCROLL) && IsHandleCreated)
                 UpdateHoverIndex(PointToClient(Cursor.Position));
+        }
+
+        private void EraseBelowItems(IntPtr hdc)
+        {
+            int top = Items.Count == 0 ? 0 : GetItemRectangle(Items.Count - 1).Bottom;
+
+            // (An item that is scrolled out of sight has a rectangle above the client area: the last one is where the items end.)
+            if (top >= ClientSize.Height)
+                return;
+
+            using (Graphics graphics = Graphics.FromHdc(hdc))
+            using (SolidBrush brush = new SolidBrush(BackColor))
+                graphics.FillRectangle(brush, 0, Math.Max(0, top), ClientSize.Width, ClientSize.Height - Math.Max(0, top));
         }
 
         /// <inheritdoc/>
