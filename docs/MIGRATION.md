@@ -94,7 +94,7 @@ Nothing to change in the code, but look at the windows once.
   `BackgroundDark/Medium/Light` and the other named colors follow the theme. A color copied into a control
   (`BackColor = UIStyles.Colors.BackgroundLight`) is a snapshot and does not follow a later theme change.
   Pass no color to `FormOptions.CreateStandard / CreateDialog / CreateSettings` (`backColor`) unless the title bar must not change with the
-  theme (a color given there is fixed; `null` follows); for the pages and panels of your own use `UIStyles.Colors.Follow(control, () => control.BackColor = ...)`
+  theme (a color given there is fixed; `null` follows; a title bar in the elevated gray that still follows the theme: `options.TitleBarBackColorSource = () => UIStyles.Colors.BackgroundDarkElevated`); for the pages and panels of your own use `UIStyles.Colors.Follow(control, () => control.BackColor = ...)`
   or `FollowBackColor`.
 - **Check boxes, radio buttons, group boxes:** the text is readable on any surface; a `ForeColor` you set is used.
 - **Sizes:** the title bar, the ring, the slim bar and the default button follow the screen scaling.

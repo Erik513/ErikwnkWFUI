@@ -54,6 +54,18 @@ namespace ErikwnkWFUI.Forms
         public Color? TitleBarBackColor { get; set; }
 
         /// <summary>
+        /// The background of the title bar as a function that is asked again whenever the theme or the accent changes, so the bar follows them
+        /// while it has the color you want in each: <c>options.TitleBarBackColorSource = () =&gt; UIStyles.Colors.BackgroundDarkElevated</c> for a
+        /// title bar in the same dark gray as the content of the window. Not used when <see cref="TitleBarBackColor"/> (a fixed color) is set; it
+        /// replaces the color that <see cref="Colors"/> gives the bar. Null (the default) leaves the bar as it is.
+        /// </summary>
+        public Func<Color> TitleBarBackColorSource
+        {
+            get { return BarSource; }
+            set { BarSource = value; }
+        }
+
+        /// <summary>
         /// The color of the thin edge around a window without a frame (1 px, 2 px when the window can be resized). Null (the default) is the
         /// darkest background of the theme - black in the dark theme - for every window, whatever <see cref="Colors"/> the title bar has.
         /// </summary>
