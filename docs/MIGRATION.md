@@ -122,6 +122,7 @@ Nothing to change in the code, but look at the windows once.
   (the same text as `CreateSettings`). `UpdateCheckResult` and `UpdateOutcome` live in `ErikwnkCore.Updater` /
   `ErikwnkWFUI.Forms` - add the `using` of `ErikwnkCore.Updater`. `ShowUpdatePromptAsync(allowSkip: true)` returns
   `UpdateOutcome.Skipped` but stores nothing: the program keeps the skipped version itself.
+- A picture of a window for a test, a check or a document, without showing it: `UITesting.Render(form, path)` (or `Bitmap UITesting.Render(control)`) instead of an own harness with an off-screen form.
 - A button that switches between two looks (sign in / sign out, edit / save): one symbol button and `UIStyles.Buttons.SetPreset(button, UIStyles.Buttons.Presets.Check, "Save")` on a click - no pair of buttons in a host panel. A state color (ok, warning, error) on one button: `UIStyles.Buttons.SetColors(button, UIStyles.Colors.Sets.Orange)` instead of coloring it by hand (the hover colors stay).
 - A window with the version and an update button: `UIStyles.Forms.CreateSettingsStandard(...)` and
   `VersionPanel`.

@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 ### Added
 
 - `ComboBox.DropDownDirection` (`Down` by default, `Up`, `Auto`): where the list opens. `Auto` opens it above the box when it would not fit below inside the window of the program (and the screen); a list that opens upwards does not slide. `ComboBox.DropDownAnimation = false` opens the list at once, for this box only (the setting of the system is put aside while the list opens, in memory, and put back).
+- `UITesting.Render(control)` / `Render(control, path)`: a picture (or a PNG file) of a window or a control without showing it - off the screen, no activation, no message loop. A window that was never shown is made visible to the system for the moment of the print and hidden again.
 - `UIStyles.Buttons.SetPreset(button, preset, tooltip)` and `SetColors(button, colors)`: an existing symbol button takes the symbol, the colors and the tooltip of another preset, or only other colors (a state color: green, orange, red) - a button that switches between two looks needs no second button.
 - `FormOptions.TitleBarBackColorSource`: the background of the title bar as a function that follows the theme (`() => UIStyles.Colors.BackgroundDarkElevated` for a title bar in the dark gray of the content), where `TitleBarBackColor` (and the `backColor` of `CreateStandard`) is a fixed color.
 - `ProgressForm.ButtonColors` and `ButtonPrimary`: the colors of the Cancel / Close button (it takes the color set of the window when it has one); `CancelButtonControl` gives the button.
