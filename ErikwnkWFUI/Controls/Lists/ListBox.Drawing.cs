@@ -15,7 +15,29 @@ namespace ErikwnkWFUI.Controls
             if (e.Index < 0)
                 return;
 
-            Rectangle rect = e.Bounds;
+            // The item is drawn in two steps (the background, then the text), and the system draws the item that has the focus more than once
+            // with every paint of the list - straight onto the screen the text was gone for a moment each time (the selected item flickered
+            // while the mouse moved over the list). So it is drawn into a picture of its own and put on the screen in one step. (In the
+            // coordinates of the picture: the text is drawn with TextRenderer, which does not follow a moved origin.)
+            Rectangle bounds = e.Bounds;
+
+            if (bounds.Width <= 0 || bounds.Height <= 0)
+                return;
+
+            using (Bitmap picture = new Bitmap(bounds.Width, bounds.Height))
+            {
+                using (Graphics buffer = Graphics.FromImage(picture))
+                    DrawItemTo(buffer, e, new Rectangle(Point.Empty, bounds.Size));
+
+                e.Graphics.DrawImageUnscaled(picture, bounds.Location);
+            }
+
+            base.OnDrawItem(e);
+        }
+
+        // The item in the rectangle rect of the graphics (the item's own bounds, or at the origin of a picture).
+        private void DrawItemTo(Graphics graphics, DrawItemEventArgs e, Rectangle rect)
+        {
             object item = Items[e.Index];
 
             // A list that is disabled as a whole shows every item the way a disabled item looks.
@@ -26,36 +48,34 @@ namespace ErikwnkWFUI.Controls
             Color backColor = GetBackColor(e.Index, isSelected, isHovered, isDisabled);
             Color textColor = GetTextColorOn(isSelected, isDisabled, backColor);
 
-            FillItemBackground(e.Graphics, rect, backColor);
+            FillItemBackground(graphics, rect, backColor);
 
             Rectangle dragRect = Rectangle.Empty;
 
             if (CanReorder)
             {
                 dragRect = GetDragHandleRectangle(rect);
-                DrawDragHandle(e.Graphics, dragRect, GetDragHandleColor(textColor, backColor));
+                DrawDragHandle(graphics, dragRect, GetDragHandleColor(textColor, backColor));
             }
 
-            DrawItemContent(e.Graphics, rect, item, e.Index, textColor, dragRect);
+            DrawItemContent(graphics, rect, item, e.Index, textColor, dragRect);
 
             // In a multiple selection the item that has the focus can be one that is not selected: the keyboard
             // needs to see where it is (a single selection shows it by the selection itself).
             if (SelectionMode != SelectionMode.One && Focused && ShowFocusCues && (e.State & DrawItemState.Focus) != 0)
-                ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(rect, -1, -1), textColor, backColor);
+                ControlPaint.DrawFocusRectangle(graphics, Rectangle.Inflate(rect, -1, -1), textColor, backColor);
 
             if (_isDragging && _dragInsertPosition != -1)
             {
                 if (_dragInsertPosition == e.Index)
                 {
-                    DrawIndicatorLine(e.Graphics, rect.Top);
+                    DrawIndicatorLine(graphics, rect.Top);
                 }
                 else if (_dragInsertPosition >= Items.Count && e.Index == Items.Count - 1)
                 {
-                    DrawIndicatorLine(e.Graphics, rect.Bottom);
+                    DrawIndicatorLine(graphics, rect.Bottom);
                 }
             }
-
-            base.OnDrawItem(e);
         }
 
         private void FillItemBackground(Graphics graphics, Rectangle rect, Color backColor)

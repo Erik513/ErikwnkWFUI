@@ -813,9 +813,15 @@ namespace ErikwnkWFUI.Controls
             return Math.Max(0, yPosition);
         }
 
+        // (For the hover: the item is painted again when the mouse enters or leaves it.)
         private void InvalidateItem(int index)
         {
             if (index < 0 || index >= Items.Count)
+                return;
+
+            // A selected item looks the same with the mouse over it and without (the selection wins), so there is nothing to paint again: painting it
+            // anyway made it flash - the item is drawn in two steps, the background and the text.
+            if (Enabled && GetSelected(index))
                 return;
 
             Invalidate(GetItemRectangle(index));
