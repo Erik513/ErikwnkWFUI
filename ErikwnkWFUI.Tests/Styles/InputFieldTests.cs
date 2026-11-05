@@ -321,8 +321,8 @@ public class InputFieldTests : IDisposable
         TextBox primary = Show(UIStyles.TextBoxes.CreatePrimary("x"));
 
         Assert.Equal(UIColors.GetOutlineColor(UIColors.BackgroundMedium).ToArgb(), Edge(plain).ToArgb());
-        Assert.Equal(UIColors.GetTintedOutline(UIStyles.Colors.Sets.Green.Hover, UIColors.BackgroundMedium).ToArgb(), Edge(colored).ToArgb());
-        Assert.Equal(UIColors.GetTintedOutline(UIColors.PrimarySet.Hover, UIColors.BackgroundMedium).ToArgb(), Edge(primary).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIStyles.Colors.Sets.Green.Hover, colored.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(colored).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIColors.PrimarySet.Hover, primary.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(primary).ToArgb());
         Assert.NotEqual(Edge(plain).ToArgb(), Edge(primary).ToArgb());
     }
 
@@ -339,7 +339,7 @@ public class InputFieldTests : IDisposable
     public void TheNumericUpDownFrame_IsTheTintedOutline_AndWithTheFocusTheColorOfTheSet()
     {
         ErikwnkWFUI.Controls.NumericUpDown box = (ErikwnkWFUI.Controls.NumericUpDown)Show(UIStyles.NumericUpDowns.CreatePrimary());
-        Assert.Equal(UIColors.GetTintedOutline(UIColors.PrimarySet.Hover, UIColors.BackgroundMedium).ToArgb(), Edge(box).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIColors.PrimarySet.Hover, box.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(box).ToArgb());
 
         box.Focus();
         Application.DoEvents();

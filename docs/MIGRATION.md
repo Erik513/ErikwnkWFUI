@@ -96,7 +96,7 @@ Nothing to change in the code, but look at the windows once.
   Pass no color to `FormOptions.CreateStandard / CreateDialog / CreateSettings` (`backColor`) unless the title bar must not change with the
   theme (a color given there is fixed; `null` follows; a title bar in the elevated gray that still follows the theme: `options.TitleBarBackColorSource = () => UIStyles.Colors.BackgroundDarkElevated`); for the pages and panels of your own use `UIStyles.Colors.Follow(control, () => control.BackColor = ...)`
   or `FollowBackColor`.
-- **Frame of text and number boxes:** without the focus the frame of a box with a color set (`CreatePrimary`, `colors:`) is the gray outline with a touch of the set's color (it was plain gray); with the focus a box without a set has a lighter gray (it was the text color, nearly white). Own colors: `BorderColor` and `FocusBorderColor` of `TextField` and `NumericUpDown`.
+- **Frame of text and number boxes:** without the focus the frame of a box with a color set (`CreatePrimary`, `colors:`) is the color of the frame with the focus at about half its strength (it was plain gray); with the focus a box without a set has a lighter gray (it was the text color, nearly white). Own colors: `BorderColor` and `FocusBorderColor` of `TextField` and `NumericUpDown`.
 - **Check boxes, radio buttons, group boxes:** the text is readable on any surface; a `ForeColor` you set is used.
 - **Sizes:** the title bar, the ring, the slim bar and the default button follow the screen scaling.
 - **Tab key:** progress bars are no Tab stops.

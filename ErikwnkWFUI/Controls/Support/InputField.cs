@@ -175,7 +175,7 @@ namespace ErikwnkWFUI.Controls
 
                 Color page = GetPageColor(control);
 
-                return colors == null ? UIColors.GetOutlineColor(page) : UIColors.GetTintedOutline(colors.Hover, page);
+                return colors == null ? UIColors.GetOutlineColor(page) : UIColors.GetTintedOutline(UIColors.EnsureContrast(colors.Hover, control.BackColor, 3.0), page);
             }
 
             if (!focusBorderColor.IsEmpty)

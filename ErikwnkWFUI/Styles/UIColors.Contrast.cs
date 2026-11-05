@@ -97,13 +97,13 @@ namespace ErikwnkWFUI.Styles
         }
 
         /// <summary>
-        /// The outline of a control on <paramref name="page"/> with a touch of <paramref name="accent"/>: the neutral outline moved a third of the way
-        /// to the accent and kept at 3:1 against the page - the quiet frame of a field that carries a color, which the frame with the focus (the accent
-        /// itself) stands clearly out of.
+        /// The resting frame of a field that carries a color: <paramref name="focusFrame"/> - the color of its frame with the focus - at a little over
+        /// half its strength on <paramref name="page"/> (the same color, less opaque), and at least 2:1 against the page so that it is seen. The frame
+        /// with the focus is the full color, so it stands out of the resting one in both themes.
         /// </summary>
-        internal static Color GetTintedOutline(Color accent, Color page)
+        internal static Color GetTintedOutline(Color focusFrame, Color page)
         {
-            return EnsureContrast(BlendToward(GetOutlineColor(page), accent, 0.35), page, 3.0);
+            return EnsureContrast(BlendToward(focusFrame, page, 0.45), page, 2.0);
         }
 
         /// <summary>
