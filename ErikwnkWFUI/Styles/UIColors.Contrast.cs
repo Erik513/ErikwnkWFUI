@@ -97,20 +97,13 @@ namespace ErikwnkWFUI.Styles
         }
 
         /// <summary>
-        /// The outline of a control on <paramref name="page"/> in the tint of <paramref name="accent"/>: the accent moved toward the page just far
-        /// enough to keep 3:1 against it - the quiet frame of a field that carries a color, as <see cref="GetOutlineColor"/> is the one of a neutral field.
+        /// The outline of a control on <paramref name="page"/> with a touch of <paramref name="accent"/>: the neutral outline moved a third of the way
+        /// to the accent and kept at 3:1 against the page - the quiet frame of a field that carries a color, which the frame with the focus (the accent
+        /// itself) stands clearly out of.
         /// </summary>
         internal static Color GetTintedOutline(Color accent, Color page)
         {
-            for (double toward = 0.6; toward > 0; toward -= 0.05)
-            {
-                Color outline = BlendToward(accent, page, toward);
-
-                if (GetContrastRatio(outline, page) >= 3.0)
-                    return outline;
-            }
-
-            return EnsureContrast(accent, page, 3.0);
+            return EnsureContrast(BlendToward(GetOutlineColor(page), accent, 0.35), page, 3.0);
         }
 
         /// <summary>
