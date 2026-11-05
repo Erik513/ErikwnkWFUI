@@ -16,6 +16,19 @@ namespace ErikwnkWFUI.Factories
         private const double DisabledDarkenAmount = 0.35;
         private const double LightDisabledDarkenAmount = 0.1;
 
+        // What a button does when its look is asked for again (a change of the theme or of the accent; Refresh does it on request, for a
+        // button whose colors the program has changed).
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, Action> Refreshers =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Button, Action>();
+
+        public static void Refresh(Button button)
+        {
+            Action refresh;
+
+            if (Refreshers.TryGetValue(button, out refresh))
+                refresh();
+        }
+
         public static void Attach(Button button, Func<ButtonLook> getLook)
         {
             ButtonLook[] current = { getLook() };
@@ -28,7 +41,7 @@ namespace ErikwnkWFUI.Factories
 
             // The theme or the accent changed while the button is shown: what still has the color the factory gave
             // it takes the new one; a color set by hand stays.
-            ThemeWatcher.Attach(button, () =>
+            Action change = () =>
             {
                 ButtonLook old = current[0];
                 ButtonLook next = getLook();
@@ -48,7 +61,11 @@ namespace ErikwnkWFUI.Factories
                 followStateColors(old, next);
                 followEnabledStyle(old, next);
                 button.Invalidate();
-            });
+            };
+
+            Refreshers.Remove(button);
+            Refreshers.Add(button, change);
+            ThemeWatcher.Attach(button, change);
         }
 
         // FlatAppearance can only change the fill per mouse state, not the text

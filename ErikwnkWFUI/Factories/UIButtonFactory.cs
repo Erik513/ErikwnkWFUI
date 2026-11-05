@@ -101,28 +101,107 @@ namespace ErikwnkWFUI.Factories
         // The same with a color set that is asked for again each time (the primary set follows the accent).
         public static Button CreateSymbol(string symbol, string tooltip, Size? size, Func<UIColorSet> colors)
         {
-            Size buttonSize = size ?? DefaultButtonSize;
+            // The colors are read from a holder, so that the program can exchange them later (SetSymbolColors); none is the neutral look.
+            SymbolState state = new SymbolState { Colors = colors, Height = (size ?? DefaultButtonSize).Height };
 
             // Its own kind of button: it draws the symbol itself, centered on
             // what is actually visible of it (see SymbolButton).
-            Button button = colors != null
-                ? CreateButton<SymbolButton>(symbol, tooltip, size, true, GetColoredLook(colors, 1))
-                : CreateButton<SymbolButton>(symbol, tooltip, size, true, GetStandardLook);
+            Button button = CreateButton<SymbolButton>(symbol, tooltip, size, true, () =>
+                state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
 
-            float points = buttonSize.Height * SymbolPointsPerPixel * UIStyles.Symbols.GetSizeFactor(symbol);
+            SymbolStates.Add(button, state);
+            button.Disposed += delegate
+            {
+                if (state.OwnedFont != null)
+                    state.OwnedFont.Dispose();
+            };
+
+            ApplySymbolFont(button, state, symbol);
+
+            return button;
+        }
+
+        // What a symbol button needs to change its symbol and colors while it lives.
+        private sealed class SymbolState
+        {
+            public Func<UIColorSet> Colors;
+            public Font OwnedFont;
+
+            // The height the button was asked for (the symbol grows with it, in points - not the pixels of a scaled screen).
+            public int Height;
+        }
+
+        private static readonly ConditionalWeakTable<Button, SymbolState> SymbolStates = new ConditionalWeakTable<Button, SymbolState>();
+
+        // The font of the symbol: it grows with the height of the button, and a few symbols are drawn smaller or in another font.
+        private static void ApplySymbolFont(Button button, SymbolState state, string symbol)
+        {
+            float points = state.Height * SymbolPointsPerPixel * UIStyles.Symbols.GetSizeFactor(symbol);
             string family = UIStyles.Symbols.GetFontName(symbol);
 
             // At the standard size, in the usual symbol font and at full size, it is
             // the shared icon font already (and a font equal to the current one would
             // not be taken over anyway).
             if (family == UIFonts.Icon.FontFamily.Name && Math.Abs(points - UIFonts.Icon.Size) < 0.01f)
-                return button;
+            {
+                button.Font = UIFonts.Icon;
+            }
+            else
+            {
+                Font font = new Font(family, points);
+                button.Font = font;
 
-            Font font = new Font(family, points);
-            button.Font = font;
-            button.Disposed += delegate { font.Dispose(); };
+                if (state.OwnedFont != null)
+                    state.OwnedFont.Dispose();
 
-            return button;
+                state.OwnedFont = font;
+
+                return;
+            }
+
+            if (state.OwnedFont != null)
+            {
+                state.OwnedFont.Dispose();
+                state.OwnedFont = null;
+            }
+        }
+
+        // Another symbol on an existing symbol button (its font follows the symbol), and, when colors is given, other colors.
+        public static void SetSymbol(Button button, string symbol, bool changeColors, Func<UIColorSet> colors)
+        {
+            SymbolState state;
+
+            if (button == null)
+                throw new ArgumentNullException(nameof(button));
+
+            if (!SymbolStates.TryGetValue(button, out state))
+                throw new ArgumentException("The button is not a symbol button (made by UIStyles.Buttons.CreateSymbol).", nameof(button));
+
+            if (symbol != null)
+            {
+                button.Text = symbol;
+                ApplySymbolFont(button, state, symbol);
+            }
+
+            if (changeColors)
+                SetSymbolColors(button, colors);
+            else
+                button.Invalidate();
+        }
+
+        // Other colors on an existing symbol button; none is the neutral look.
+        public static void SetSymbolColors(Button button, Func<UIColorSet> colors)
+        {
+            SymbolState state;
+
+            if (button == null)
+                throw new ArgumentNullException(nameof(button));
+
+            if (!SymbolStates.TryGetValue(button, out state))
+                throw new ArgumentException("The button is not a symbol button (made by UIStyles.Buttons.CreateSymbol).", nameof(button));
+
+            state.Colors = colors;
+            ButtonLookBehavior.Refresh(button);
         }
 
         // A button in the colors of a set: the fill and the text for every

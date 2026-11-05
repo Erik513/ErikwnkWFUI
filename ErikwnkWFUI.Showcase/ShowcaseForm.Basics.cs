@@ -144,6 +144,10 @@ namespace ErikwnkWFUI.Showcase
             // A symbol of your own (any character), in three sizes: the symbol grows with the height of the button. Neutral, in a color set, and in a plain Color.
             AddTwoColumnRow(table, "CreateSymbol (symbol, size, colors)", CreateOwnSymbolButtons(enabled: true), CreateOwnSymbolButtons(enabled: false), rowHeight: 64);
 
+            // One button that changes its look while it lives: SetPreset (symbol, colors and tooltip of another preset - edit / save) and SetColors (a state
+            // color - ok, warning, error - with the symbol kept). Click them.
+            AddTwoColumnRow(table, "SetPreset, SetColors", CreateSwitchingButtons(enabled: true), CreateSwitchingButtons(enabled: false), rowHeight: 46);
+
             // The button that switches the theme by itself: it shows the sun or the moon (the theme a click leads to), switches the theme when
             // it is clicked and follows any other change of the theme and of the language. Click one: all three follow.
             AddTwoColumnRow(table, "CreateThemeToggleStandard", CreateThemeToggleButtons(enabled: true), CreateThemeToggleButtons(enabled: false), rowHeight: 46);
@@ -163,6 +167,41 @@ namespace ErikwnkWFUI.Showcase
                 84,
                 PropertyColumn.Percent(CreateSetButtons(custom, enabled: true), TwoColumnPercent),
                 PropertyColumn.Percent(CreateSetButtons(custom, enabled: false), TwoColumnPercent));
+        }
+
+        private static Control CreateSwitchingButtons(bool enabled)
+        {
+            FlowLayoutPanel flow = UIStyles.FlowLayoutPanels.CreateTransparent();
+            flow.FlowDirection = FlowDirection.LeftToRight;
+            flow.WrapContents = false;
+            flow.Height = 36;
+
+            // Edit <-> save: the same button, another preset on every click.
+            Button edit = UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Edit, "Edit (click: Save)");
+            edit.Click += (sender, e) =>
+            {
+                bool editing = edit.Text == UIStyles.Buttons.Presets.Check.Symbol;
+                UIStyles.Buttons.SetPreset(edit, editing ? UIStyles.Buttons.Presets.Edit : UIStyles.Buttons.Presets.Check, editing ? "Edit (click: Save)" : "Save (click: Edit)");
+            };
+
+            // A state: ok (green), warning (orange), error (red), one after the other.
+            UIColorSet[] states = { UIStyles.Colors.Sets.Green, UIStyles.Colors.Sets.Orange, UIStyles.Colors.Sets.Red };
+            int state = 0;
+            Button status = UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Info.WithColors(states[0]), "Status: click to change");
+            status.Click += (sender, e) =>
+            {
+                state = (state + 1) % states.Length;
+                UIStyles.Buttons.SetColors(status, states[state]);
+            };
+
+            foreach (Button button in new[] { edit, status })
+            {
+                button.Margin = new Padding(0, 0, 6, 6);
+                button.Enabled = enabled;
+                flow.Controls.Add(button);
+            }
+
+            return flow;
         }
 
         private static Control CreateOwnSymbolButtons(bool enabled)

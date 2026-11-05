@@ -199,6 +199,36 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// Gives an existing symbol button (made by <c>CreateSymbol</c>) the symbol and the colors of another preset, and a new tooltip: a button
+            /// that switches between two looks (sign in / sign out, edit / save) needs no second button.
+            /// </summary>
+            /// <param name="button">A button made by <see cref="CreateSymbol(UIButtonPreset, string, Size?)"/> or the other <c>CreateSymbol</c> overload.</param>
+            /// <param name="preset">The new symbol and colors, for example <c>UIStyles.Buttons.Presets.Check</c>.</param>
+            /// <param name="tooltip">The new tooltip text; null leaves it as it is.</param>
+            public static void SetPreset(Button button, UIButtonPreset preset, string tooltip = null)
+            {
+                if (preset == null)
+                    throw new ArgumentNullException(nameof(preset));
+
+                UIColorSet colors = preset.Colors;
+                UIButtonFactory.SetSymbol(button, preset.Symbol, true, colors == null ? (Func<UIColorSet>)null : () => colors);
+
+                if (tooltip != null)
+                    UpdateTooltip(button, tooltip);
+            }
+
+            /// <summary>
+            /// Gives an existing symbol button other colors - a state color: green for "ok", orange for a warning, red for an error - and keeps its
+            /// symbol. The hover, pressed and disabled looks come from the new set, as they do for a button made with it. Null is the neutral look.
+            /// </summary>
+            /// <param name="button">A button made by <c>CreateSymbol</c>.</param>
+            /// <param name="colors">One of <c>UIStyles.Colors.Sets</c>, a set of your own (<c>UIStyles.Colors.CreateSet(color)</c>) or a <see cref="Color"/>; null for the neutral look.</param>
+            public static void SetColors(Button button, UIColorSet colors)
+            {
+                UIButtonFactory.SetSymbolColors(button, colors == null ? (Func<UIColorSet>)null : () => colors);
+            }
+
+            /// <summary>
             /// A button that switches the theme, and does all of it by itself: it shows the symbol of the theme a click leads to (the sun
             /// for the light one, the moon for the dark one), switches the theme with <c>UIColors.ApplyTheme</c> when it is clicked, and
             /// shows the new state - also when the theme is changed by anything else (the options window, your own code). Its tooltip
