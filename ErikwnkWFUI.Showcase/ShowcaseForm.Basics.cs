@@ -503,6 +503,14 @@ namespace ErikwnkWFUI.Showcase
 
             AddSingleRow(table, "CreatePassword(colors: Yellow)", Framed(UIStyles.TextBoxes.CreatePassword("", "Password", UIStyles.Colors.Sets.Yellow)));
 
+            // A box of several lines with a scroll bar: the frame is one line, the bar lies inside it (cross the frame, press on the bar, drag the thumb).
+            TextBox lines = UIStyles.TextBoxes.CreateStandard("", "");
+            lines.Multiline = true;
+            lines.ScrollBars = ScrollBars.Vertical;
+            lines.Height = 90;
+            lines.Text = string.Join(Environment.NewLine, Enumerable.Range(1, 30).Select(i => "Line " + i));
+            AddSingleRow(table, "Multiline, ScrollBars = Vertical", Framed(lines));
+
             // A text that is wider than the box is the tooltip of the box (hover over it); ToolTipWhenCut = false switches it off.
             TextBox cut = UIStyles.TextBoxes.CreateStandard("A text that is much wider than this narrow box shows itself in a tooltip");
             TextBox noTip = UIStyles.TextBoxes.CreateStandard("A text that is much wider than this narrow box and has no tooltip");

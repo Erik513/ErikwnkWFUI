@@ -19,6 +19,18 @@ namespace ErikwnkWFUI.Factories
         private bool _isHot;
         private bool _isPressed;
 
+        // Whether the last input on this button was a click with the mouse. A button that was clicked does not show the dotted focus rectangle
+        // (as a button of a tool bar does not): once Windows has switched the keyboard cues on for a window - after a Tab, say - every focused
+        // button shows it, also the one that was clicked and gets the focus back when the window that it opened is closed. The keyboard
+        // (a key on the button, or the focus moving on to another control of the window) takes the mark away again.
+        private bool _lastInputWasMouse;
+
+        // Whether the focus rectangle is painted when the button has the focus.
+        internal bool FocusRectangleWanted
+        {
+            get { return !_lastInputWasMouse; }
+        }
+
         // Where the ink of the current text sits when the text is centered
         // by the framework - measured once per text, font and size.
         private Point _inkShift;
@@ -59,6 +71,8 @@ namespace ErikwnkWFUI.Factories
         {
             base.OnMouseDown(mevent);
 
+            _lastInputWasMouse = true;
+
             if (mevent.Button == MouseButtons.Left)
                 _isPressed = true;
 
@@ -75,6 +89,7 @@ namespace ErikwnkWFUI.Factories
         protected override void OnKeyDown(KeyEventArgs kevent)
         {
             base.OnKeyDown(kevent);
+            _lastInputWasMouse = false;
 
             if (kevent.KeyCode == Keys.Space)
             {
@@ -117,6 +132,14 @@ namespace ErikwnkWFUI.Factories
         {
             base.OnLostFocus(e);
             _isPressed = false;
+
+            // (The focus moved on inside the window the button is in: the next time it comes back by the keyboard. Not when the window itself
+            // was left - a window of its own that the button opened has taken the activation.)
+            Form form = FindForm();
+
+            if (form != null && Form.ActiveForm == form)
+                _lastInputWasMouse = false;
+
             Invalidate();
         }
 
@@ -177,7 +200,7 @@ namespace ErikwnkWFUI.Factories
                 TextRenderer.DrawText(g, Text, Font, area, ForeColor, SymbolFlags);
             }
 
-            if (Focused && ShowFocusCues)
+            if (Focused && ShowFocusCues && FocusRectangleWanted)
                 ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -3, -3), ForeColor, fill);
         }
 
