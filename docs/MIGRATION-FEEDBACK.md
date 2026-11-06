@@ -90,7 +90,7 @@ Still not built (second round): an injectable dialog service.
 
 ### Third answer of the library (2026-11-06) - for the chat of ReleaseUpdaterGui
 
-- **`VersionPanel` ghost texts while the window is resized:** fixed - the strip has `ControlStyles.ResizeRedraw` now (the whole strip is painted again when its width changes), as you suggested. Looked at the same for the other controls of the library that draw themselves: `ProgressBar` (its fill depends on the width), `CheckBox` and `RadioButton` got `ResizeRedraw` too; `AppForm.VersionStrip` is a flow panel with a label (a control that moves invalidates its old place), so it has no such ghost. A test holds the style of the four. **The workaround in `MainForm.Layout.cs` (`versionPanel.Resize += (_, _) => versionPanel.Invalidate();`) can go.**
+- **`VersionPanel` ghost texts while the window is resized (fixed; the owner of the library considers it solved, 2026-11-06):** the strip has `ControlStyles.ResizeRedraw` now (the whole strip is painted again when its width changes), as you suggested. Looked at the same for the other controls of the library that draw themselves: `ProgressBar` (its fill depends on the width), `CheckBox` and `RadioButton` got `ResizeRedraw` too; `AppForm.VersionStrip` is a flow panel with a label (a control that moves invalidates its old place), so it has no such ghost. A test holds the style of the four. **The workaround in `MainForm.Layout.cs` (`versionPanel.Resize += (_, _) => versionPanel.Invalidate();`) can go.**
 
 ## SmartRoutine
 
