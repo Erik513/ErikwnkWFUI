@@ -31,6 +31,14 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Raised when the box has been locked or unlocked (by the user or by code).</summary>
         public event EventHandler LockedChanged;
 
+        /// <summary>
+        /// Raised when the user has accepted the text with the check mark or the Enter key, before the box is locked: a handler that finds the text
+        /// wrong sets <see cref="CancelEventArgs.Cancel"/> and the box stays open with the text as it is (and the focus), for example
+        /// <c>box.EditAccepting += (s, e) => { if (!Valid(box.Text)) { box.ErrorText = "..."; e.Cancel = true; } };</c> - the red frame and the
+        /// message of <see cref="TextField.ErrorText"/> go when the user changes the text. Not raised for <see cref="CancelEdit"/>.
+        /// </summary>
+        public event CancelEventHandler EditAccepting;
+
         /// <summary>Raised when the user has accepted the text with the check mark or the Enter key; the box is locked again then.</summary>
         public event EventHandler EditAccepted;
 
@@ -89,15 +97,27 @@ namespace ErikwnkWFUI.Controls
             SelectAll();
         }
 
-        /// <summary>What the check mark does: locks the box with the text that was typed and raises <see cref="EditAccepted"/>.</summary>
-        public void AcceptEdit()
+        /// <summary>
+        /// What the check mark does: asks <see cref="EditAccepting"/> (a handler can refuse), then locks the box with the text that was typed and
+        /// raises <see cref="EditAccepted"/>. Returns false when the box is still open because a handler refused, true otherwise (also for a
+        /// box that was locked already).
+        /// </summary>
+        public bool AcceptEdit()
         {
             if (_locked)
-                return;
+                return true;
+
+            CancelEventArgs asking = new CancelEventArgs();
+            EditAccepting?.Invoke(this, asking);
+
+            if (asking.Cancel)
+                return false;
 
             SetLocked(true);
             SelectionLength = 0;
             EditAccepted?.Invoke(this, EventArgs.Empty);
+
+            return true;
         }
 
         /// <summary>What the Escape key does: gives the old text back, locks the box and raises <see cref="EditCancelled"/>.</summary>

@@ -201,6 +201,45 @@ public class TextBoxInnerButtonTests : IDisposable
     }
 
     [Fact]
+    public void AHandlerOfEditAccepting_CanRefuseTheText_TheBoxStaysOpen_AndAcceptsOnceTheTextIsRight()
+    {
+        StaThread.Run(() =>
+        {
+            LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("old name"));
+            int accepted = 0;
+            box.EditAccepted += (s, e) => accepted++;
+            box.EditAccepting += (s, e) =>
+            {
+                if (box.Text.Length == 0)
+                {
+                    box.ErrorText = "A name is needed.";
+                    e.Cancel = true;
+                }
+            };
+
+            box.BeginEdit();
+            box.Text = "";
+
+            Assert.False(box.AcceptEdit());
+            Assert.False(box.IsLocked);
+            Assert.Equal(0, accepted);
+            Assert.Equal("A name is needed.", box.ErrorText);
+
+            // The user types: the message goes, and the text is accepted.
+            box.Text = "new name";
+            Assert.Null(box.ErrorText);
+            Assert.True(box.AcceptEdit());
+            Assert.True(box.IsLocked);
+            Assert.Equal(1, accepted);
+            Assert.Equal("new name", box.Text);
+
+            // A box that is locked already has nothing to accept.
+            Assert.True(box.AcceptEdit());
+            Assert.Equal(1, accepted);
+        });
+    }
+
+    [Fact]
     public void AClickOnTheTextOfALockedBox_DoesNotUnlockIt()
     {
         LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("abc"));

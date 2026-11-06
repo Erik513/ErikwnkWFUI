@@ -498,6 +498,18 @@ namespace ErikwnkWFUI.Showcase
             events.EditCancelled += delegate { eventText.Text = "EditCancelled: " + events.Text; };
             AddTwoColumnRow(table, "Lockable events", Framed(events), eventText);
 
+            // EditAccepting: the program can refuse the text; the box stays open with a message (ErrorText) until the text is changed. Empty the box and accept it.
+            LockableTextBox veto = UIStyles.TextBoxes.CreateLockable("Name", "", false);
+            veto.EditAccepting += (sender, e) =>
+            {
+                if (veto.Text.Trim().Length == 0)
+                {
+                    veto.ErrorText = "A name is needed.";
+                    e.Cancel = true;
+                }
+            };
+            AddSingleRow(table, "EditAccepting (veto)", Framed(veto));
+
             // What is typed is hidden; the eye in the box shows it, the next click hides it again.
             AddSingleRow(table, "CreatePassword", Framed(UIStyles.TextBoxes.CreatePassword("secret", "Password")));
 
