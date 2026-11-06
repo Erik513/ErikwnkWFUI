@@ -265,12 +265,13 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 | Event | Handler | Description |
 |---|---|---|
 | `EditAccepted` | `EventHandler` | Raised when the user has accepted the text with the check mark or the Enter key; the box is locked again then. |
+| `EditAccepting` | `CancelEventHandler` | Raised when the user has accepted the text with the check mark or the Enter key, before the box is locked: a handler that finds the text wrong sets `Cancel` and the box stays open with the text as it is (and the focus), for example `box.EditAccepting += (s, e) => { if (!Valid(box.Text)) { box.ErrorText = "..."; e.Cancel = true; } };` - the red frame and the message of `ErrorText` go when the user changes the text. Not raised for `CancelEdit`. |
 | `EditCancelled` | `EventHandler` | Raised when the user has given up the editing with the Escape key; the old text is back and the box is locked again. |
 | `LockedChanged` | `EventHandler` | Raised when the box has been locked or unlocked (by the user or by code). |
 
 | Method | Description |
 |---|---|
-| `AcceptEdit()` | What the check mark does: locks the box with the text that was typed and raises `EditAccepted`. |
+| `AcceptEdit()` | What the check mark does: asks `EditAccepting` (a handler can refuse), then locks the box with the text that was typed and raises `EditAccepted`. Returns false when the box is still open because a handler refused, true otherwise (also for a box that was locked already). |
 | `BeginEdit()` | What the pencil does: unlocks the box, gives it the focus and selects its text. |
 | `CancelEdit()` | What the Escape key does: gives the old text back, locks the box and raises `EditCancelled`. |
 
