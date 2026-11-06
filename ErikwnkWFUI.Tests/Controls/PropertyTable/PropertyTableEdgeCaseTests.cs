@@ -45,7 +45,8 @@ public class PropertyTableEdgeCaseTests : IDisposable
         Assert.Equal(DockStyle.Fill, text.Dock);
         Assert.Equal(BorderStyle.None, text.BorderStyle);
         Assert.False(text.Multiline);
-        Assert.Equal(DockStyle.Left, number.Dock);
+        Assert.Equal(DockStyle.None, number.Dock);
+        Assert.Equal(AnchorStyles.Left, number.Anchor);
         Assert.Equal(BorderStyle.None, number.BorderStyle);
         Assert.Equal(DockStyle.Fill, plain.Dock);
     }

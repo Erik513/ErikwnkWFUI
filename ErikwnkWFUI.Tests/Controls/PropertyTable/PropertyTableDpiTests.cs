@@ -59,6 +59,25 @@ public class PropertyTableDpiTests : IDisposable
     }
 
     [Fact]
+    public void ANumericUpDown_IsCenteredInItsCell_AsATextBoxAndAButtonAre()
+    {
+        PropertyTable table = _host.Show(new PropertyTable());
+        System.Windows.Forms.NumericUpDown number = UIStyles.NumericUpDowns.CreateStandard();
+        System.Windows.Forms.Button button = new System.Windows.Forms.Button { Height = 24 };
+        table.AddRow("Number", number);
+        table.AddRow("Button", button);
+        Relayout(table);
+
+        // (The box is as high as it is, in the middle of the cell that is as high as its row: not at the top.)
+        Control wrapper = number.Parent!;
+        int above = number.Top;
+        int below = wrapper.Height - number.Bottom;
+
+        Assert.True(Math.Abs(above - below) <= 1, $"the box has {above} above and {below} below it");
+        Assert.Equal(DockStyle.None, number.Dock);
+    }
+
+    [Fact]
     public void AnEditorThatSizesItself_GivesTheRowItsOwnHeight_NotTheDefaultOfAPanel()
     {
         PropertyTable table = _host.Show(new PropertyTable());

@@ -491,10 +491,46 @@ namespace ErikwnkWFUI.Controls
             wrapper.RowStyles.Add(
                 new RowStyle(SizeType.Percent, 50));
 
+            // A number box is centered in the cell by hand: the layout places it as if it were as high as the row asked for (about 5 pixels more than
+            // the box keeps itself - it takes its height from its font), and the box sat at the top of that. The place is put right after every layout.
+            if (control is System.Windows.Forms.NumericUpDown)
+                CenterVertically(control, wrapper);
+
             wrapper.Controls.Add(control, 0, 1);
             _editors.Add(control);
 
             cellPanel.Controls.Add(wrapper);
+        }
+
+        private static void CenterVertically(Control control, Control cell)
+        {
+            bool moving = false;
+
+            EventHandler center = (sender, e) =>
+            {
+                if (moving)
+                    return;
+
+                int top = Math.Max(0, (cell.ClientSize.Height - control.Height) / 2);
+
+                if (control.Top == top)
+                    return;
+
+                moving = true;
+
+                try
+                {
+                    control.Top = top;
+                }
+                finally
+                {
+                    moving = false;
+                }
+            };
+
+            control.LocationChanged += center;
+            control.SizeChanged += center;
+            cell.SizeChanged += center;
         }
 
         private int AddRowStyle(int height)
@@ -730,7 +766,11 @@ namespace ErikwnkWFUI.Controls
             {
                 // The cell has its own frame.
                 ((System.Windows.Forms.NumericUpDown)control).BorderStyle = BorderStyle.None;
-                control.Dock = DockStyle.Left;
+
+                // Anchored at the left and not docked: the box keeps its own width, and the cell centers it vertically (a box docked at the left sat
+                // at the top of the middle row, which is as high as the preferred size of the box asks for - taller than the box itself).
+                control.Dock = DockStyle.None;
+                control.Anchor = AnchorStyles.Left;
                 control.Margin = new Padding(0);
                 return;
             }
