@@ -37,6 +37,10 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Makes a strip 24 pixels high with the version of the program at its right end; <c>UIStyles.VersionPanels</c> makes the usual ones.</summary>
         public VersionPanel()
         {
+            // The text is painted at the right end: a change of the width has to paint the whole strip again (it invalidated the new part at the
+            // right only, and the old text stayed behind at every old position while the window was dragged wider).
+            SetStyle(ControlStyles.ResizeRedraw, true);
+
             Height = Dpi.Scale(this, Height96);
             Padding = new Padding(0);
             Margin = new Padding(0);

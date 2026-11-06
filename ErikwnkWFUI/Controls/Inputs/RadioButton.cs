@@ -38,7 +38,8 @@ namespace ErikwnkWFUI.Controls
             // As the CheckBox: no shared double buffer (OnPaint draws into a private bitmap), no native drawing.
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
-                ControlStyles.UserPaint,
+                ControlStyles.UserPaint |
+                ControlStyles.ResizeRedraw,
                 true);
 
             AutoSize = false;

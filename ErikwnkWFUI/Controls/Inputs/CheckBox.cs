@@ -92,7 +92,8 @@ namespace ErikwnkWFUI.Controls
             // bitmap of its own instead.
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
-                ControlStyles.UserPaint,
+                ControlStyles.UserPaint |
+                ControlStyles.ResizeRedraw,
                 true);
 
             // The size is the caller's (the factory sets it for the text and font, see ComputePreferredSize): the native

@@ -49,7 +49,7 @@ namespace ErikwnkWFUI.Controls
             TabStop = false;
 
             // The native bar ignores ForeColor and BackColor while visual styles are on, so it is not used for painting at all.
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
             _textScroller = new ProgressTextScroller(this);
             UIStrings.LanguageChanged += OnLanguageChanged;
