@@ -507,9 +507,13 @@ namespace ErikwnkWFUI.Showcase
             TextBox lines = UIStyles.TextBoxes.CreateStandard("", "");
             lines.Multiline = true;
             lines.ScrollBars = ScrollBars.Vertical;
-            lines.Height = 90;
             lines.Text = string.Join(Environment.NewLine, Enumerable.Range(1, 30).Select(i => "Line " + i));
-            AddSingleRow(table, "Multiline, ScrollBars = Vertical", Framed(lines));
+
+            // (In a holder of its own: a box that is given to the table directly is made a single line there, and the holder is as high as the box is to be.)
+            Panel linesHolder = new Panel { BackColor = Color.Transparent, Padding = new Padding(0, 2, 0, 2), Height = 98 };
+            lines.Dock = DockStyle.Fill;
+            linesHolder.Controls.Add(lines);
+            AddSingleRow(table, "Multiline, ScrollBars = Vertical", linesHolder);
 
             // A text that is wider than the box is the tooltip of the box (hover over it); ToolTipWhenCut = false switches it off.
             TextBox cut = UIStyles.TextBoxes.CreateStandard("A text that is much wider than this narrow box shows itself in a tooltip");
