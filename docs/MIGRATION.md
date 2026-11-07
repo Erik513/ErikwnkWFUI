@@ -82,6 +82,7 @@ Nothing to change in the code, but look at the windows once.
   stays as it is (that works as before); the standard `AllowUserToResizeColumns` and `AllowUserToOrderColumns` of the
   grid have no effect - set `AllowColumnResizing` / `AllowColumnReordering` to stop a resize or a reorder.
   A press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`.
+- **Splitting the width of a grid between columns:** give the columns `AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill` with a `FillWeight` each (the delete-row column and your own narrow columns stay `None` with their width), and do not work the widths out in the `Resize` event: the grid has laid itself out at the new width before that event is raised, so for a moment the columns are too wide and a horizontal scroll bar - faded, as the scroll bars of the theme come and go - shows up and disappears again while a window is made narrower. With `Fill` the grid does it inside its own layout and no bar shows (checked while narrowing a window in steps, with the delete-row column and a fixed column).
 - **Disabled tables:** a `ListView` or a grid with `Enabled = false` is darker as a whole (rows, header, background), not only gray in its text.
 - **Lists:** a click somewhere else in the window takes the selection of a `ListBox` / `TitledListBox` away
   (`DeselectOnOutsideClick`, on by default; buttons, tool bars and menus are exempt). A list whose selection drives a
