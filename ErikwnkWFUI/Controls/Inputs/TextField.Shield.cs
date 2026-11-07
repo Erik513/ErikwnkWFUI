@@ -17,7 +17,7 @@ namespace ErikwnkWFUI.Controls
         // Makes, fits or takes away the window.
         private void UpdateShield()
         {
-            if (BorderStyle != BorderStyle.FixedSingle && _innerGlyph == null)
+            if (BorderStyle != BorderStyle.FixedSingle && _innerGlyph == null && !ShowsPlaceholder)
             {
                 if (_shield != null)
                 {
@@ -100,6 +100,9 @@ namespace ErikwnkWFUI.Controls
                 if (_owner._innerGlyph != null)
                     region.Union(_owner.InnerBounds);
 
+                if (_owner.ShowsPlaceholder)
+                    region.Union(_owner.GetPlaceholderArea());
+
                 Region = region;
                 Invalidate();
             }
@@ -112,7 +115,13 @@ namespace ErikwnkWFUI.Controls
 
                     if (_owner._innerGlyph != null)
                         e.Graphics.FillRectangle(back, _owner.InnerBounds);
+
+                    if (_owner.ShowsPlaceholder)
+                        e.Graphics.FillRectangle(back, _owner.GetPlaceholderArea());
                 }
+
+                if (_owner.ShowsPlaceholder)
+                    _owner.DrawPlaceholder(e.Graphics);
 
                 _owner.PaintInnerButton(e.Graphics, Point.Empty);
 

@@ -26,6 +26,7 @@ namespace ErikwnkWFUI.Controls
             set
             {
                 _placeholder = value ?? "";
+                UpdatePlaceholderShield();
                 Invalidate();
             }
         }
@@ -65,7 +66,10 @@ namespace ErikwnkWFUI.Controls
             if (!byShield)
                 PaintRightEdge(graphics);
 
-            PaintPlaceholder(graphics);
+            // (On the screen the placeholder is painted by the window above the box too: painted over what the system painted, it flashed while the box
+            // was resized - the system paints the empty field, and the text comes after.)
+            if (!byShield)
+                PaintPlaceholder(graphics);
 
             if (!byShield)
                 PaintInnerButton(graphics, Point.Empty);
@@ -97,11 +101,36 @@ namespace ErikwnkWFUI.Controls
                 graphics.FillRectangle(brush, client.Right - width, client.Top, width, client.Height);
         }
 
-        private void PaintPlaceholder(Graphics graphics)
+        // Whether the hint is shown now: the box is empty and has not the focus.
+        private bool ShowsPlaceholder
         {
-            if (_placeholder.Length == 0 || TextLength > 0 || Focused || !IsHandleCreated)
+            get { return _placeholder.Length > 0 && TextLength == 0 && !Focused && IsHandleCreated; }
+        }
+
+        private bool _placeholderShield;
+
+        // The window above the box has the hint to paint while it is shown (and not any more when it is not): looked at again when something that decides
+        // it changes - the text, the focus, the hint itself.
+        private void UpdatePlaceholderShield()
+        {
+            if (ShowsPlaceholder == _placeholderShield)
                 return;
 
+            _placeholderShield = ShowsPlaceholder;
+            UpdateShield();
+        }
+
+        private void PaintPlaceholder(Graphics graphics)
+        {
+            if (!ShowsPlaceholder)
+                return;
+
+            DrawPlaceholder(graphics);
+        }
+
+        // The hint in its place, as the system would draw a text there.
+        private void DrawPlaceholder(Graphics graphics)
+        {
             TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding
                 | (Multiline ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 

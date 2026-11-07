@@ -119,6 +119,7 @@ namespace ErikwnkWFUI.Controls
                 ErrorText = null;
 
             base.OnTextChanged(e);
+            UpdatePlaceholderShield();
             UpdateVerticalScrollBar();
             Invalidate();
             UpdateToolTip(_innerHot);
@@ -128,6 +129,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnGotFocus(EventArgs e)
         {
             base.OnGotFocus(e);
+            UpdatePlaceholderShield();
             StartWatchingClicks();
             Invalidate();
         }
@@ -136,6 +138,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
+            UpdatePlaceholderShield();
             StopWatchingClicks();
             Invalidate();
         }
@@ -196,6 +199,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnHandleCreated(e);
             ApplyInnerMargin();
+            UpdatePlaceholderShield();
             UpdateVerticalScrollBar();
 
             // (The text and the width are there before the window is: the first look at them had no window to measure in.)
