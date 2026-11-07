@@ -240,6 +240,36 @@ public class TextBoxInnerButtonTests : IDisposable
     }
 
     [Fact]
+    public void TheMultilineLockableBox_HasLinesAndABar_AndTheButtonStaysAtTheTopRight()
+    {
+        StaThread.Run(() =>
+        {
+            LockableTextBox box = UIStyles.TextBoxes.CreateLockableMultiline("one" + Environment.NewLine + "two", "Description", lines: 5);
+            box = _host.Show(box);
+
+            Assert.True(box.Multiline);
+            Assert.True(box.WordWrap);
+            Assert.True(box.AcceptsReturn);
+            Assert.Equal(ScrollBars.Vertical, box.ScrollBars);
+            Assert.True(box.IsLocked);
+            Assert.True(box.Height >= 5 * box.Font.Height);
+
+            // The pencil is a square of its own at the top right, not as high as the box.
+            Rectangle button = InnerBounds(box);
+            Assert.Equal(0, button.Top);
+            Assert.True(button.Height < box.ClientSize.Height / 2, "the button is one line high, not the whole box");
+            Assert.True(button.Right >= box.ClientSize.Width - 1);
+
+            // Unlocked, the check mark is there, Enter is a new line and Ctrl+Enter accepts.
+            box.BeginEdit();
+            Assert.Equal(button, InnerBounds(box));
+            Assert.False(Key(box, Keys.Enter), "Enter is left to the box: a new line");
+            Assert.True(Key(box, Keys.Enter | Keys.Control));
+            Assert.True(box.IsLocked);
+        });
+    }
+
+    [Fact]
     public void AClickOnTheTextOfALockedBox_DoesNotUnlockIt()
     {
         LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("abc"));

@@ -84,6 +84,31 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A <see cref="CreateLockable">lockable text box</see> of several lines, for a description or a note: a vertical scroll bar, lines that wrap,
+            /// Enter for a new line, Ctrl+Enter for the check mark. The pencil and the check mark stay at the top right corner, however high the box is.
+            /// In a <c>PropertyTable</c> row it keeps its lines (a box that is multi-line is left as it is there).
+            /// </summary>
+            /// <param name="text">The text it starts with.</param>
+            /// <param name="placeholder">A hint that is shown while the box is empty and has not the focus.</param>
+            /// <param name="lines">How many lines high the box is (3 by default); the height of the control, the text scrolls beyond them.</param>
+            /// <param name="locked">Whether it starts locked (true by default).</param>
+            /// <param name="colors">The color of the frame while the box has the focus, as on <see cref="CreateStandard"/>.</param>
+            public static LockableTextBox CreateLockableMultiline(
+                string text = "",
+                string placeholder = "",
+                int lines = 3,
+                bool locked = true,
+                UIColorSet colors = null)
+            {
+                return UITextBoxFactory.CreateLockableMultiline(
+                    text,
+                    placeholder,
+                    lines,
+                    locked,
+                    colors);
+            }
+
+            /// <summary>
             /// A text box for a password: what is typed is hidden, and an eye in the box (or the keys Alt+F8) shows it with a click and hides it again with the next one
             /// (the tooltip with the whole text of a box that is too narrow only appears while the password is shown).
             /// </summary>

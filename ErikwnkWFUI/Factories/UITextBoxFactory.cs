@@ -57,6 +57,28 @@ namespace ErikwnkWFUI.Factories
             return textBox;
         }
 
+        // A locked box of several lines (a description): a vertical scroll bar, lines that wrap, Enter for a new line.
+        public static LockableTextBox CreateLockableMultiline(
+            string text = "",
+            string placeholder = "",
+            int lines = 3,
+            bool locked = true,
+            UIColorSet colors = null)
+        {
+            LockableTextBox textBox = Create<LockableTextBox>(text, placeholder, BorderStyle.FixedSingle);
+            textBox.Multiline = true;
+            textBox.WordWrap = true;
+            textBox.AcceptsReturn = true;
+            textBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+
+            // The room of the lines and of the frame and the margins around them.
+            textBox.Height = System.Math.Max(1, lines) * textBox.Font.Height + Helpers.Dpi.Scale(textBox, 10);
+            textBox.Colors = colors;
+            textBox.IsLocked = locked;
+
+            return textBox;
+        }
+
         // What is typed is hidden; the eye in the box shows it.
         public static TextBox CreatePassword(
             string text = "",

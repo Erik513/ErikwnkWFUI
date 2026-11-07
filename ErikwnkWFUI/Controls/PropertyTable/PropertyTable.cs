@@ -354,7 +354,8 @@ namespace ErikwnkWFUI.Controls
         // is added: its Height is the default one of a panel (100), which made the row far too high. It is asked what it needs instead.
         private static int GetEditorHeight(Control control)
         {
-            if (!control.AutoSize)
+            // (A box of several lines has the height it was given: its AutoSize is for the one-line box only.)
+            if (!control.AutoSize || (control is System.Windows.Forms.TextBoxBase && ((System.Windows.Forms.TextBoxBase)control).Multiline))
                 return control.Height;
 
             return control.GetPreferredSize(Size.Empty).Height;
@@ -729,7 +730,7 @@ namespace ErikwnkWFUI.Controls
             {
                 TextBox textBox = (TextBox)control;
 
-                textBox.Multiline = false;
+                // (A box that was made multi-line - a description - keeps its lines; the others are one line, as the cell is.)
                 textBox.BorderStyle = BorderStyle.None;
                 textBox.Dock = DockStyle.Fill;
                 textBox.Margin = new Padding(0);

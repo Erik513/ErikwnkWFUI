@@ -510,6 +510,12 @@ namespace ErikwnkWFUI.Showcase
             };
             AddSingleRow(table, "EditAccepting (veto)", Framed(veto));
 
+            // A locked box of several lines (a description): the pencil and the check mark stay at the top right corner; Enter is a new line, Ctrl+Enter accepts.
+            AddSingleRow(table, "CreateLockableMultiline", UIStyles.TextBoxes.CreateLockableMultiline(
+                "A description of the playlist" + Environment.NewLine + "that has several lines" + Environment.NewLine + "and can only be changed on purpose.",
+                "Description",
+                lines: 4));
+
             // What is typed is hidden; the eye in the box shows it, the next click hides it again.
             AddSingleRow(table, "CreatePassword", Framed(UIStyles.TextBoxes.CreatePassword("secret", "Password")));
 

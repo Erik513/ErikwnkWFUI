@@ -29,7 +29,7 @@ public class PropertyTableEdgeCaseTests : IDisposable
         System.Windows.Forms.CheckBox check = new System.Windows.Forms.CheckBox();
         ToggleSwitch toggle = new ToggleSwitch();
         System.Windows.Forms.ComboBox combo = new System.Windows.Forms.ComboBox();
-        System.Windows.Forms.TextBox text = new System.Windows.Forms.TextBox { Multiline = true };
+        System.Windows.Forms.TextBox text = new System.Windows.Forms.TextBox();
         System.Windows.Forms.NumericUpDown number = new System.Windows.Forms.NumericUpDown();
         Control plain = new Control();
 
@@ -45,10 +45,26 @@ public class PropertyTableEdgeCaseTests : IDisposable
         Assert.Equal(DockStyle.Fill, text.Dock);
         Assert.Equal(BorderStyle.None, text.BorderStyle);
         Assert.False(text.Multiline);
+
+        // (A box that was made multi-line is left so: see ABoxThatIsMultiline_KeepsItsLines.)
         Assert.Equal(DockStyle.None, number.Dock);
         Assert.Equal(AnchorStyles.Left, number.Anchor);
         Assert.Equal(BorderStyle.None, number.BorderStyle);
         Assert.Equal(DockStyle.Fill, plain.Dock);
+    }
+
+    [Fact]
+    public void ABoxThatIsMultiline_KeepsItsLines_AndMakesTheRowAsHighAsItIs()
+    {
+        PropertyTable table = _host.Show(new PropertyTable());
+        System.Windows.Forms.TextBox description = UIStyles.TextBoxes.CreateLockableMultiline("a" + Environment.NewLine + "b", lines: 4);
+        int asked = description.Height;
+        table.AddRow("Description", description);
+        Relayout(table);
+
+        Assert.True(description.Multiline);
+        Assert.Equal(DockStyle.Fill, description.Dock);
+        Assert.True(LabelOf(table, "Description").Height >= description.Height, $"the row {LabelOf(table, "Description").Height} is as high as the box {description.Height} (asked {asked})");
     }
 
     [Fact]
