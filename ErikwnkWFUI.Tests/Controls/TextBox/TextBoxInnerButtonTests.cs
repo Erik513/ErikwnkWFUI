@@ -270,6 +270,58 @@ public class TextBoxInnerButtonTests : IDisposable
     }
 
     [Fact]
+    public void AfterTheTextIsAccepted_OrTheEditingGivenUp_TheBoxDoesNotKeepTheFocus()
+    {
+        StaThread.Run(() =>
+        {
+            LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("old"));
+            LockableTextBox multi = _host.Show(UIStyles.TextBoxes.CreateLockableMultiline("old", lines: 3));
+
+            foreach (LockableTextBox each in new[] { box, multi })
+            {
+                // Accepted (the check mark, Enter or Ctrl+Enter all end in AcceptEdit): locked, and the focus is gone.
+                each.BeginEdit();
+                Assert.True(each.Focused, "the pencil gives the focus");
+                each.Text = "new";
+                Assert.True(each.AcceptEdit());
+                Assert.True(each.IsLocked);
+                Assert.False(each.Focused, "the focus is not kept");
+                Assert.Null(each.FindForm()!.ActiveControl);
+
+                // Given up with Escape: the same.
+                each.BeginEdit();
+                Assert.True(each.Focused);
+                each.CancelEdit();
+                Assert.True(each.IsLocked);
+                Assert.False(each.Focused);
+            }
+
+            // A refusal keeps the box open and focused (the user has to correct the text).
+            box.EditAccepting += (s, e) => e.Cancel = true;
+            box.BeginEdit();
+            Assert.False(box.AcceptEdit());
+            Assert.True(box.Focused);
+        });
+    }
+
+    [Fact]
+    public void AHandlerOfEditAccepted_CanGiveTheFocusToAnotherControl()
+    {
+        StaThread.Run(() =>
+        {
+            LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("old"));
+            TextBox other = _host.Show(UIStyles.TextBoxes.CreateStandard("x"));
+            box.EditAccepted += (s, e) => other.Focus();
+
+            box.BeginEdit();
+            box.AcceptEdit();
+
+            Assert.False(box.Focused);
+            Assert.True(other.Focused);
+        });
+    }
+
+    [Fact]
     public void AClickOnTheTextOfALockedBox_DoesNotUnlockIt()
     {
         LockableTextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable("abc"));

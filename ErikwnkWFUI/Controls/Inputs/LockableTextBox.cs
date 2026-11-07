@@ -98,8 +98,8 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// What the check mark does: asks <see cref="EditAccepting"/> (a handler can refuse), then locks the box with the text that was typed and
-        /// raises <see cref="EditAccepted"/>. Returns false when the box is still open because a handler refused, true otherwise (also for a
+        /// What the check mark does: asks <see cref="EditAccepting"/> (a handler can refuse), then locks the box with the text that was typed, takes
+        /// the focus away from it and raises <see cref="EditAccepted"/>. Returns false when the box is still open because a handler refused, true otherwise (also for a
         /// box that was locked already).
         /// </summary>
         public bool AcceptEdit()
@@ -115,12 +115,13 @@ namespace ErikwnkWFUI.Controls
 
             SetLocked(true);
             SelectionLength = 0;
+            LeaveFocus();
             EditAccepted?.Invoke(this, EventArgs.Empty);
 
             return true;
         }
 
-        /// <summary>What the Escape key does: gives the old text back, locks the box and raises <see cref="EditCancelled"/>.</summary>
+        /// <summary>What the Escape key does: gives the old text back, locks the box, takes the focus away from it and raises <see cref="EditCancelled"/>.</summary>
         public void CancelEdit()
         {
             if (_locked)
@@ -129,7 +130,22 @@ namespace ErikwnkWFUI.Controls
             Text = _textBeforeEdit;
             SetLocked(true);
             SelectionLength = 0;
+            LeaveFocus();
             EditCancelled?.Invoke(this, EventArgs.Empty);
+        }
+
+        // The editing is over: the box that has just locked does not keep the keyboard focus (it would still look active, with the frame of the
+        // focus, and the next key would go to a box that cannot be edited any more). The window has no control in focus then; a handler of
+        // EditAccepted / EditCancelled can give the focus to another control. Nothing happens when the focus is somewhere else already.
+        private void LeaveFocus()
+        {
+            if (!Focused)
+                return;
+
+            ContainerControl form = FindForm();
+
+            if (form != null)
+                form.ActiveControl = null;
         }
 
         private void SetLocked(bool locked)

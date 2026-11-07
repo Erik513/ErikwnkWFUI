@@ -119,6 +119,7 @@ namespace ErikwnkWFUI.Controls
                 ErrorText = null;
 
             base.OnTextChanged(e);
+            UpdateVerticalScrollBar();
             Invalidate();
             UpdateToolTip(_innerHot);
         }
@@ -157,6 +158,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnFontChanged(e);
             ApplyInnerMargin();
+            UpdateVerticalScrollBar();
             UpdateToolTip(_innerHot);
         }
 
@@ -165,6 +167,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnSizeChanged(e);
             ApplyInnerMargin();
+            UpdateVerticalScrollBar();
             UpdateToolTip(_innerHot);
         }
 
@@ -193,6 +196,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnHandleCreated(e);
             ApplyInnerMargin();
+            UpdateVerticalScrollBar();
 
             // (The text and the width are there before the window is: the first look at them had no window to measure in.)
             UpdateToolTip(_innerHot);
