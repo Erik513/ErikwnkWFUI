@@ -16,10 +16,7 @@ namespace ErikwnkWFUI.Controls
         // through NativeControlTheme.Track), and the grid is painted anew.
         private void OnThemeChanged()
         {
-            if (BackgroundColor == _followedBackgroundColor)
-                BackgroundColor = UIColors.BackgroundDark;
-
-            _followedBackgroundColor = UIColors.BackgroundDark;
+            FollowBackgroundColor();
 
             if (GridColor == _followedGridColor)
                 GridColor = UIColors.BorderMedium;
@@ -202,9 +199,27 @@ namespace ErikwnkWFUI.Controls
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
+            FollowBackgroundColor();
             ApplyStyles();
         }
 
+
+        // The color behind and below the rows follows the theme (and goes dark with the grid when it is disabled) until it was set by hand.
+        private void FollowBackgroundColor()
+        {
+            Color follow = Dimmed(UIColors.BackgroundDark);
+
+            if (BackgroundColor == _followedBackgroundColor)
+                BackgroundColor = follow;
+
+            _followedBackgroundColor = follow;
+        }
+
+        // A disabled grid is darker (as a disabled text box is): the same dimming as for the field of a text box.
+        private Color Dimmed(Color color)
+        {
+            return Enabled ? color : InputField.GetDisabledBackground(color);
+        }
 
         private void ApplyStyles()
         {
@@ -220,18 +235,18 @@ namespace ErikwnkWFUI.Controls
             // wrong text color.
             Color selectionForeColor = UIColors.GetBestTextColor(selectionBackColor);
 
-            ColumnHeadersDefaultCellStyle.BackColor = HeaderBackColor;
+            ColumnHeadersDefaultCellStyle.BackColor = Dimmed(HeaderBackColor);
             ColumnHeadersDefaultCellStyle.ForeColor = headerForeColor;
             ApplyHeaderFont();
-            ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderBackColor;
+            ColumnHeadersDefaultCellStyle.SelectionBackColor = Dimmed(HeaderBackColor);
             ColumnHeadersDefaultCellStyle.SelectionForeColor = headerForeColor;
 
-            DefaultCellStyle.BackColor = RowBackColor;
+            DefaultCellStyle.BackColor = Dimmed(RowBackColor);
             DefaultCellStyle.ForeColor = rowForeColor;
             DefaultCellStyle.SelectionBackColor = selectionBackColor;
             DefaultCellStyle.SelectionForeColor = selectionForeColor;
 
-            AlternatingRowsDefaultCellStyle.BackColor = UIColors.Darken(RowBackColor, 5);
+            AlternatingRowsDefaultCellStyle.BackColor = UIColors.Darken(Dimmed(RowBackColor), 5);
             AlternatingRowsDefaultCellStyle.ForeColor = rowForeColor;
             AlternatingRowsDefaultCellStyle.SelectionBackColor = selectionBackColor;
             AlternatingRowsDefaultCellStyle.SelectionForeColor = selectionForeColor;

@@ -338,7 +338,7 @@ namespace ErikwnkWFUI.Controls
 
                 if (below < ClientSize.Height)
                 {
-                    using (var plain = new SolidBrush(BackColor))
+                    using (var plain = new SolidBrush(Dimmed(BackColor)))
                     {
                         graphics.FillRectangle(plain, 0, below, Math.Min(rightEdge, ClientSize.Width), ClientSize.Height - below);
                     }
@@ -349,7 +349,7 @@ namespace ErikwnkWFUI.Controls
                     return;
                 }
 
-                using (var background = new SolidBrush(HeaderBackColor))
+                using (var background = new SolidBrush(Dimmed(HeaderBackColor)))
                 {
                     graphics.FillRectangle(background, rightEdge, _headerHeight, ClientSize.Width - rightEdge, ClientSize.Height - _headerHeight);
                 }
@@ -387,7 +387,7 @@ namespace ErikwnkWFUI.Controls
 
             Font font = HeaderFont;
 
-            using (var background = new SolidBrush(HeaderBackColor))
+            using (var background = new SolidBrush(Dimmed(HeaderBackColor)))
             using (var divider = new Pen(BorderColor))
             {
                 e.Graphics.FillRectangle(background, e.Bounds);
@@ -440,7 +440,7 @@ namespace ErikwnkWFUI.Controls
                 : e.Bounds;
 
             var baseBackColor = e.ItemIndex % 2 == 0 ? RowBackColor : UIColors.Darken(RowBackColor, 5);
-            using (var background = new SolidBrush(baseBackColor))
+            using (var background = new SolidBrush(Dimmed(baseBackColor)))
             {
                 e.Graphics.FillRectangle(background, bounds);
             }
@@ -507,6 +507,12 @@ namespace ErikwnkWFUI.Controls
                 : cell.X + Px(CellTextLeft96);
 
             return new Rectangle(left, cell.Y, Math.Max(0, cell.Right - Px(CellTextRight96) - left), cell.Height);
+        }
+
+        // A disabled list is darker (as a disabled text box is), worked out when painting like the gray of the text.
+        private Color Dimmed(Color color)
+        {
+            return Enabled ? color : InputField.GetDisabledBackground(color);
         }
 
         // The gray of a disabled control, worked out when painting, so that nothing needs to be given back.

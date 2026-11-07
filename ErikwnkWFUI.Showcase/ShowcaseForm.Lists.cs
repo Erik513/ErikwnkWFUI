@@ -77,6 +77,13 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("CreateStandard(colors: Yellow)", 260, PropertyColumn.Absolute(yellowListView, demoWidth));
             PinToDemoWidth(yellowListView, demoWidth);
 
+            // Enabled = false: the whole list is out - no input, gray text, and darker rows, header and background (as the field of a text box is).
+            var disabledListView = UIStyles.ListViews.CreateStandard();
+            PopulateListViewDemo(disabledListView);
+            disabledListView.Enabled = false;
+            table.AddRow("Enabled = false", 260, PropertyColumn.Absolute(disabledListView, demoWidth));
+            PinToDemoWidth(disabledListView, demoWidth);
+
             table.AddSection("Size");
 
             // A list as big as its columns and its rows (here 5), no scroll bars.

@@ -82,6 +82,7 @@ Nothing to change in the code, but look at the windows once.
   stays as it is (that works as before); the standard `AllowUserToResizeColumns` and `AllowUserToOrderColumns` of the
   grid have no effect - set `AllowColumnResizing` / `AllowColumnReordering` to stop a resize or a reorder.
   A press on a column border (a resize) no longer raises `ColumnHeaderMouseClick`.
+- **Disabled tables:** a `ListView` or a grid with `Enabled = false` is darker as a whole (rows, header, background), not only gray in its text.
 - **Lists:** a click somewhere else in the window takes the selection of a `ListBox` / `TitledListBox` away
   (`DeselectOnOutsideClick`, on by default; buttons, tool bars and menus are exempt). A list whose selection drives a
   detail view next to it (an editor with boxes): set `DeselectOnOutsideClick = false`, or a click into the editor
