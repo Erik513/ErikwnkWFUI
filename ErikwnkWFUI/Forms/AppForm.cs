@@ -163,7 +163,6 @@ namespace ErikwnkWFUI.Forms
             _menuColors = options.ColorSource;
             RememberBoundsKey = options.RememberBoundsKey;
             DoubleBuffered = true;
-            SetStyle(ControlStyles.ResizeRedraw, true);
 
             ApplyWindowIcon(options.WindowIcon);
             ApplyFrame(options);
@@ -434,56 +433,13 @@ namespace ErikwnkWFUI.Forms
             if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && !_closeEnabled)
                 return;
 
-            // Which edge is being dragged (the sizing loop of the system says it): the window is measured anew with every step.
-            if (m.Msg == WmSizing)
-                _sizingEdge = (int)m.WParam;
-            else if (m.Msg == WmExitSizeMove)
-                _sizingEdge = 0;
-
             base.WndProc(ref m);
-
-            // The system keeps what was painted and moves it to the new size, aligned to the top left corner. Dragging the left (or the top) edge
-            // moves that corner, so the right (the lower) part of the window - what is docked there - was shifted for a moment and jumped back
-            // when it was painted again: it jittered all the time while the left edge was dragged. With the old picture aligned to the right (the
-            // bottom) it stays where it is until the new one is there.
-            if (m.Msg == WmNcCalcSize && m.WParam != IntPtr.Zero && FormBorderStyle == FormBorderStyle.None)
-            {
-                int alignment = GetClientAlignment(_sizingEdge);
-
-                if (alignment != 0)
-                    m.Result = (IntPtr)alignment;
-            }
 
             if (m.Msg == WmGetMinMaxInfo && FormBorderStyle == FormBorderStyle.None && MaximumSize.IsEmpty)
                 FitMaximizedToWorkArea(m.LParam);
 
             if (_resizeHandler != null)
                 _resizeHandler.TryHandleMessage(ref m);
-        }
-
-        private const int WmSizing = 0x0214;
-        private const int WmExitSizeMove = 0x0232;
-        private const int WmNcCalcSize = 0x0083;
-        private const int WvrAlignTop = 0x0010;
-        private const int WvrAlignLeft = 0x0020;
-        private const int WvrAlignBottom = 0x0040;
-        private const int WvrAlignRight = 0x0080;
-        private int _sizingEdge;
-
-        /// <summary>
-        /// How the old picture of the window is placed in the new size while an edge is dragged (the result of <c>WM_NCCALCSIZE</c>): to the
-        /// right where the left edge moves, to the bottom where the top edge moves, else as the system does it (0, top left). The edges are the
-        /// <c>WMSZ_</c> values of <c>WM_SIZING</c>: 1 left, 2 right, 3 top, 4 top left, 5 top right, 6 bottom, 7 bottom left, 8 bottom right.
-        /// </summary>
-        internal static int GetClientAlignment(int sizingEdge)
-        {
-            bool left = sizingEdge == 1 || sizingEdge == 4 || sizingEdge == 7;
-            bool top = sizingEdge == 3 || sizingEdge == 4 || sizingEdge == 5;
-
-            if (!left && !top)
-                return 0;
-
-            return (left ? WvrAlignRight : WvrAlignLeft) | (top ? WvrAlignBottom : WvrAlignTop);
         }
 
         // A form without a frame is as big as the whole screen when it is maximized - over the taskbar. It is given the work area of its
