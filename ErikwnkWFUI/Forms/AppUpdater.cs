@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
+using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Localization;
 using ErikwnkCore.Updater;
@@ -28,6 +30,80 @@ namespace ErikwnkWFUI.Forms
 
         private readonly GitHubUpdateChecker _updateChecker;
         private readonly SelfUpdater _selfUpdater;
+
+        /// <summary>
+        /// Whether the version the user skips ("Skip this version" in the question) is remembered by the library: in
+        /// <c>%AppData%\ErikwnkWFUI\&lt;program&gt;\skipped-update.txt</c>. Off by default. When on, the combined
+        /// <see cref="CheckForUpdateAsync(Version, TimeSpan, Form)"/> shows the "Skip this version" button and does not ask again for a version that was
+        /// skipped (a newer one asks again); <see cref="IsSkipped"/> tells a program with the silent check the same. The update button of the
+        /// <see cref="ErikwnkWFUI.Controls.VersionPanel"/> stays: a click on it asks, whatever was skipped.
+        /// </summary>
+        public bool RememberSkippedVersion { get; set; }
+
+        // Where the skipped version is kept (for the tests: another folder).
+        internal static string SkippedVersionDirectory;
+
+        private static string GetSkippedVersionPath()
+        {
+            string folder = SkippedVersionDirectory
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ErikwnkWFUI", EntryAssemblyName.Get());
+
+            return Path.Combine(folder, "skipped-update.txt");
+        }
+
+        /// <summary>
+        /// Whether the version of <paramref name="result"/> was skipped by the user (and is not newer than the one skipped), for a program that
+        /// decides itself whether to show a notice after the silent check. Always false without <see cref="RememberSkippedVersion"/>.
+        /// </summary>
+        public bool IsSkipped(UpdateCheckResult result)
+        {
+            if (!RememberSkippedVersion || result == null)
+                return false;
+
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                return File.Exists(path)
+                    && Version.TryParse(File.ReadAllText(path).Trim(), out Version skipped)
+                    && result.LatestVersion <= skipped;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Takes the remembered skipped version away: the next check asks again.</summary>
+        public void ForgetSkippedVersion()
+        {
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch
+            {
+                // (Nothing to forget, or no right to: the question comes again at worst.)
+            }
+        }
+
+        private void RememberSkipped(UpdateCheckResult result)
+        {
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, result.LatestVersion.ToString());
+            }
+            catch
+            {
+                // (Not written: the question comes again at the next start.)
+            }
+        }
 
         /// <summary>checkHttpClient/downloadHttpClient are typically two separate <see cref="HttpClient"/>s so the download's own timeout/headers don't have to match the (usually much shorter) update-check ones.</summary>
         public AppUpdater(
@@ -62,8 +138,8 @@ namespace ErikwnkWFUI.Forms
             {
                 UpdateCheckResult result = await CheckForUpdateAsync(currentVersion, checkTimeout);
 
-                if (result != null)
-                    await ShowUpdatePromptAsync(result, currentVersion, owner);
+                if (result != null && !IsSkipped(result))
+                    await ShowUpdatePromptAsync(result, currentVersion, owner, RememberSkippedVersion);
             }
             catch
             {
@@ -140,6 +216,9 @@ namespace ErikwnkWFUI.Forms
                 true,
                 UIStrings.Get("Update.DownloadFailedMessage"),
                 UIStrings.Get("Update.ReadyClosing"));
+
+            if (outcome == UpdateOutcome.Skipped && RememberSkippedVersion)
+                RememberSkipped(result);
 
             // The update is in place: the program ends here, on the thread of the window, so that the swap helper can finish the job. The toast
             // that says so (over the owner) needs a moment to be read first; the window stays responsive meanwhile.

@@ -39,6 +39,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `AppUpdater.RememberSkippedVersion` (opt-in), `IsSkipped(result)`, `ForgetSkippedVersion()`: the library keeps the version the user skipped (`%AppData%\ErikwnkWFUI\<program>\skipped-update.txt`) and does not ask again for it; the update button stays.
 - `TextField.ThemedContextMenu` (on by default): a right click shows a menu of the library - Undo, Cut, Copy, Paste, Select all - in the theme and the language; read-only boxes: Copy and Select all; password boxes: never Cut or Copy; a `ContextMenuStrip` of your own wins.
 - `PropertyColumn.CenterControl()`: the control of the column (a button, a switch, a check box) sits in the middle of its cell.
 - `ComboBox.DropDownDirection` (`Down` by default, `Up`, `Auto`): where the list opens. `Auto` opens it above the box when it would not fit below inside the window of the program (and the screen); a list that opens upwards does not slide. `ComboBox.DropDownAnimation = false` opens the list at once, for this box only (the setting of the system is put aside while the list opens, in memory, and put back).
