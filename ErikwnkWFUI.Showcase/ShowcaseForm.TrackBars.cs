@@ -22,6 +22,7 @@ namespace ErikwnkWFUI.Showcase
         {
             AddTrackBarSection(table);
             AddVolumeControlSection(table);
+            AddSeekBarSection(table);
         }
 
         // Value/Enabled are set directly rather than via AnimateProgressBar - a slider represents a user-set position, not a moving

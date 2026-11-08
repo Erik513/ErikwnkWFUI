@@ -1,91 +1,60 @@
 # Findings of the project migrations
 
-The chats that move a project to the new ErikwnkWFUI (see `MIGRATE-A-PROJECT.md`) write here what is wrong,
-missing or surprising **in the library**: one bullet each - what, where (file:line in the project), what
-would help. The chat of the library reads this file afterwards, fixes the library, updates `MIGRATION.md`
-and `CHANGELOG.md` and answers in an "Answer of the library" block under the project. **What is fixed and taken over
-by the project is deleted from this file** (the history of git keeps it): what stands here is open, or an answer that the project
-has not confirmed yet.
+The chats that move a project to the new ErikwnkWFUI (see `MIGRATE-A-PROJECT.md`) write here what is wrong, missing or surprising **in the
+library**: one bullet each - what, where (file:line in the project), what would help. The chat of the library reads this file, fixes the
+library, updates `MIGRATION.md` and `CHANGELOG.md` and answers under the project. **This file holds only todos**: what is fixed and taken over
+by the project is deleted (git keeps the history).
 
-## For every project (library state 2026-11-08)
+## Todo in the library
 
-What changed in the library since the projects were migrated, and what a project does about it. Nothing is required; the list says where
-own code can go. Details in `CHANGELOG.md` and `MIGRATION.md`.
+Decided, to build next:
 
-- **Text boxes:** a right click shows the themed edit menu (Undo, Cut, Copy, Paste, Select all; in the language of the library; read-only: Copy and Select all; password: never Cut or Copy). `ThemedContextMenu = false` brings the Windows menu back; a `ContextMenuStrip` of your own wins. A hand-made edit menu can be deleted.
-- **Lists and grids:** `DeselectOnOutsideClick` no longer takes the selection away on a click on a control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, buttons, scroll bars); a label, a panel or the empty form still does. A `DeselectOnOutsideClick = false` that only guarded against this can go (keep it where the selection drives a detail view and a click on the background must not empty it).
-- **Disabled tables:** a `ListView` / grid with `Enabled = false` is darker as a whole. **Grids:** no scroll bar flash when the width shrinks; `DataGridViewColumn.Resizable = False` is respected.
-- **Text boxes, flicker:** frame, symbol, right edge and the hint (`Placeholder`) no longer flash while a box is resized or typed into; the multi-line box shows its vertical scroll bar only when the text needs it. Nothing to change.
-- **`PropertyColumn.CenterControl()`:** centers a button, switch or check box in its cell (new, optional). `VolumeControl.Colors` / `CreatePrimary` color the mute button too (was neutral).
-- **ErikwnkCore:** `IAudioVolume` docs with the rules and an example; `AudioVolumeSnapshot { Volume, IsMuted }` with `Capture` / `Apply` for saving and restoring a volume (needs the new ErikwnkCore, commit `974abab`).
-- Still open in the library (second round): content jitter when the left or top edge of an `AppForm` is dragged; a ready-made seek control; an injectable dialog service.
+- (nothing at the moment)
 
-## DealOrNoDeal
+Wishes, design first (second round):
 
-Migrated and finished. Open for the library:
+- **Injectable dialog service** (ReleaseUpdaterGui): `MessageBox.Show`, `ToastForm.ShowToast`, `InputBox.Show` are static and cannot be replaced in a test; a program needs an interface per window just to test its controller (about 25 forwarding members). Idea: `UIStyles.Dialogs` / `IDialogService` with a real default and a recording test double; `AppUpdater.CheckForUpdateAsync(..., Form owner)` needs a real `Form` (overload with `IWin32Window` or none).
+- **Marker for library controls** (SmartRoutine): the factories hand out plain `Button`, `Label`, `Panel`, `PictureBox` ... with a look attached, so an audit by runtime type cannot tell them from hand-made ones. Idea: `IStyledControl` / `IsLibraryControl` set by every factory, or a documented list of the factories that return plain types.
+- **Audio session identity** (SmartRoutine, also ViewerForTelegram / WViewer): sound from a WebView2 shows the logo of `msedgewebview2.exe` in the Windows volume mixer. Idea: `FormOptions.AudioSessionIdentity` or `UIStyles.AudioSessions.UseAppIdentity(displayName, icon)`: find the audio sessions of the program and its child processes (`IAudioSessionManager2`, `IAudioSessionNotification` or a short timer for new ones), set `SetDisplayName` / `SetIconPath`; never touch other programs. Optional: fill the media panel (`navigator.mediaSession`) when the page sets none.
+- **Tooltips that follow the language** (SmartRoutine): `CreateSymbol` / `ToggleSwitches.Create*` overloads with `Func<string>` tooltips (or `UIStyles.LocalizeTooltip(control, Func<string>)`); `ProgressForm.CancelButtonText` as `Func<string>`.
+- **Info symbol as one control** (SmartRoutine): `UIStyles.Labels.CreateInfoSymbol(Func<string> title, Func<string> text)` - popup on hover, hides on leave, follows theme, language and "another program in front".
+- `ClearRows` could leave an editor whose drop-down is open until it is closed (needs a test on the real screen).
+- `SelectAllOnClick` for a read-only text field that is there to be copied (ViewerForTelegram does it with a `Click` handler); build if wanted.
 
-- Idea for the library, not done: `ClearRows` could leave an editor whose drop-down is open until it is closed (a test on the real screen is needed to see it).
-- **Answered by the library 2026-11-08 (store for the skipped update version):** `AppUpdater.RememberSkippedVersion = true` (off by default). Then the combined `CheckForUpdateAsync(version, timeout, owner)` shows the "Skip this version" button, writes the skipped version to `%AppData%\ErikwnkWFUI\<program>\skipped-update.txt` and does not ask again for that version (a newer one asks again). The silent flow: `updater.IsSkipped(result)` says whether to show a notice; `ForgetSkippedVersion()` takes it back. The update button of `VersionPanel` stays and a click on it always asks. In DealOrNoDeal: delete `SkippedUpdateVersion` (`DealOrNoDeal.cs:386-394`, `GameSettings.cs:38,79,97`), set `RememberSkippedVersion = true` on the `AppUpdater`, and where `ShowUpdatePromptAsync(..., allowSkip: true)` is called yourself, skip when `IsSkipped(result)`; an old skipped version in the settings can simply be dropped (the user is asked once more).
+Second round of the library itself: content jitter when the left or top edge of an `AppForm` is dragged; resize / hover flicker check of every control; 7.5 DPI check; 8.3 remove the `[Obsolete]` aliases (see the memory notes).
 
-## LyricsSync
+## Todo in the projects
 
-(not migrated yet)
+Library state 2026-11-08 that every project may take over (nothing is required; own code can go): themed edit menu in text boxes (`ThemedContextMenu`), lists and grids keep the selection on a click on a control that takes input (a `DeselectOnOutsideClick = false` that only guarded against this can go), `PropertyColumn.CenterControl()`, the mute button of `VolumeControl` follows its colors, `AudioVolumeSnapshot` and the `IAudioVolume` rules in ErikwnkCore (commit `974abab`). Details in `CHANGELOG.md` / `MIGRATION.md`.
 
-## ReleaseUpdaterGui
+### DealOrNoDeal
 
-Migrated 2026-11-05 and taken over everything the library built for it (checked by the project and the user on the real window, 2026-11-06 / 07: `SetPreset` / `SetColors`, `UITesting.Render`, `ErrorText`, `CreateLanguagePrimary`, `TitleBarBackColorSource`, `Resizable = False`, `CreateLockable` with `EditAccepting`, the frame and the scroll bar, `NumericUpDown` in a `PropertyTable`, the focus rectangle of a symbol button, `VersionPanel` redraw, `Fill` per column). Open for the library:
+Migrated and finished.
 
-- Wish (user, 2026-11-05) for programs that want to test their windows: the static calls `MessageBox.Show(...)`, `ToastForm.ShowToast(text, owner)` and `InputBox.Show` cannot be replaced in a test, so a controller that uses them cannot run without a window. ReleaseUpdaterGui solved it by putting every dialog behind an interface of its own window (`IMainView`, `IUnreleasedSongsView`: `ShowInfo`, `ShowToast`, `ConfirmStart` ...), which is a lot of forwarding code (about 25 members). Help: an injectable seam in the library - for example `UIStyles.Dialogs` / `IDialogService` with a default that shows the real window and a test double that records the calls (and answers with a value the test sets) - so that a program does not need an interface per window just to test its controller. `AppUpdater.CheckForUpdateAsync(version, timeout, Form owner)` has the same problem (it needs a real `Form`); an overload with `IWin32Window` or without an owner would do.
-- Not for now (design questions, second round): an injectable dialog service, `Dialogs.AskYesNoCancel` of the project is one more static call of `MessageBox` that a test cannot replace (`IUnreleasedSongsView.ChooseImportMode` is the interface the project built around it).
+- **Skipped update version (answered by the library 2026-11-08):** `AppUpdater.RememberSkippedVersion = true` (off by default): the combined `CheckForUpdateAsync(version, timeout, owner)` then shows "Skip this version", keeps the version in `%AppData%\ErikwnkWFUI\<program>\skipped-update.txt` and does not ask again for it (a newer one asks again). Silent flow: `updater.IsSkipped(result)`; `ForgetSkippedVersion()` takes it back; the update button of `VersionPanel` stays and always asks. In the project: delete `SkippedUpdateVersion` (`DealOrNoDeal.cs:386-394`, `GameSettings.cs:38,79,97`), set the switch, and skip your own `ShowUpdatePromptAsync(..., allowSkip: true)` when `IsSkipped(result)`.
 
-For the second round of the project itself (not for the library):
+### LyricsSync
 
-- (done 2026-11-06 / 07, checked by the project) Larger things left in the project on purpose: the two edit buttons next to the playlist name and the Client ID (a read-only text box plus a pair of preset buttons, pencil and check mark, of which `MainForm.SymbolToggle` shows one) are a hand-made version of `UIStyles.TextBoxes.CreateLockable`; the language combo box (own `LanguageOption`, `SelectLanguageOption`, `CmbLanguage_SelectedIndexChanged`) could be `UIStyles.ComboBoxes.CreateLanguageStandard()` (the program keeps its language in its own settings file, so `RememberAppearance` is not used, as the brief says); the message for a wrong playlist name could be `ErrorText` instead of a warning box. - All three are taken over now: `CreateLockable` / `CreateLockableMultiline` (playlist name, Client ID, description), `CreateLanguagePrimary`, `ErrorText` for the playlist name.
+Not migrated yet.
 
-### Fifth answer of the library (2026-11-07) - for the chat of ReleaseUpdaterGui
+### ReleaseUpdaterGui
 
-- **Wish (user, 2026-11-07), from another project that uses the same pattern: a multi-line lockable text box** - a description of the playlist that can only be changed on purpose. Built: `UIStyles.TextBoxes.CreateLockableMultiline(text, placeholder, lines = 3, locked = true, colors = null)`: a `LockableTextBox` with `Multiline`, wrapping lines, a vertical scroll bar and `AcceptsReturn`; the box is `lines` lines high. Behavior: the pencil (locked) and the check mark (while editing) stay at the **top right corner**, one line high, however high the box is; **Enter is a new line, Ctrl+Enter accepts** (same as the check mark), Esc gives the old text back, F2 starts the editing of a locked box; `EditAccepting` (veto, `ErrorText`), `EditAccepted`, `EditCancelled`, `LockedChanged` and `CanUnlock` work as for the single-line box. The frame and the scroll bar are the ones of the box of several lines (the bar lies inside the frame). The Showcase page "Text boxes" has the row "CreateLockableMultiline".
-- **`PropertyTable` row:** a box that is multi-line is left as it is there now (the table made every text box a single line, so the box had to be put into a `Panel` of its own); `table.AddRow("Description", box)` works, and the row is as high as the box. The workaround of a holder panel can go where it was used. For ReleaseUpdaterGui nothing has to change (its two boxes are single-line `CreateLockable` boxes); this is for a description field.
+Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the project; open for the library: the dialog service above.
 
-### Sixth answer of the library (2026-11-07) - for the chat of ReleaseUpdaterGui
+### SmartRoutine
 
-- **No scroll bar while the text fits** (the multi-line `LockableTextBox`, `CreateLockableMultiline`): built, for every multi-line `TextField` with `ScrollBars.Vertical`. The bar is shown when the text has more lines than the box has, and goes when it has not (checked: empty box, two lines in a box of three, twenty lines, shortened again, a box made higher, a long line that wraps). With the bar shown the lines wrap narrower, so the bar goes away only when the text fits also with the wide lines (no flicker at the border); the pencil / check mark are inside the client area, left of the bar, when it is shown. `ScrollBars.None` never gets one.
-- **The focus leaves a `LockableTextBox` after accept or cancel** (for all `CreateLockable*` boxes, one change in `LockableTextBox`): after the check mark, Enter or Ctrl+Enter (all end in `AcceptEdit()`), and after Esc (`CancelEdit()`), the box locks and the window has no control in focus (`ActiveControl = null`), so it no longer shows the frame of the focus; a handler of `EditAccepted` / `EditCancelled` can give the focus to another control (the next key then goes there), and a refusal in `EditAccepting` keeps the box open with the focus (the user has to correct the text). Nothing happens when the focus was elsewhere already.
-- **The hint of a text box flashed while the box was resized (found by the user in `CreateLockableMultiline`, true for every box with a `Placeholder`):** fixed - the hint is painted by the window above the box now, which the system cannot paint over; nothing to change in the project.
+Migrated, released as v1.2.0 (2026-11-05). Open for the library: the wishes above. To look at by the user: disabled items of a `ListBox` in the light theme (colors follow the theme since 2026-11-05).
 
-## SmartRoutine
+Second round of the project: `FormOptions.RememberBoundsKey` for the main window.
 
-**Migration finished and released as v1.2.0 (2026-11-05)** with everything the library built for it (lists, text boxes, combo box direction and animation, `ProgressForm`, `VersionPanel`, language box, frames). Open for the library:
+### ViewerForTelegram
 
-- (answered by the library 2026-11-05: the colors follow the theme; the light theme is still to be looked at by the user) To check (user, 2026-11-04): a `TitledListBox` / `ListBox` shows disabled items (`IsItemDisabled`, the steps with `Show = false` in the step list) in a darkened color (`DisabledBackColor` `#191919`, `DisabledForeColor` `#6E6E6E` in `CONTROLS.md`). These defaults look like dark-theme values; it is not known whether the light theme changes them (readable, still visibly 'off'). Help: check both properties in `UIThemes.Light`, and say in `CONTROLS.md` whether they follow the theme.
-- Note (user, 2026-11-05) for programs that check that a window is made only of library controls: the library hands out plain `System.Windows.Forms` types with a look attached - `UIStyles.Buttons.CreateStandard` / `CreatePrimary` return a plain `Button`, the header of `TitledListBox` is a plain `Label` on a plain `Panel`, `AppForm.ContentPanel` is a plain `Panel`, the icon of the title bar is a `PictureBox`, the cells of `PropertyTable` are plain `Panel` / `TableLayoutPanel`, and the cancel button of `ProgressForm` is a plain `Button`. An audit of the controls of SmartRoutine by their runtime type therefore lists these as "standard Windows controls" although they belong to the library (they are made inside it), and a real standard control made by hand looks the same. Help: a way to tell them apart, for example a marker (`IStyledControl`, or a `Tag`/property `IsLibraryControl`) that every factory sets, or a documented list of the factories that return plain types, so that a migration can be checked by a test instead of by reading the code.
-- Wish (user, 2026-11-05): the audio of a window should show the logo of the program in the Windows volume mixer. SmartRoutine shows web pages in a WebView2 inside its execution window (`ExecutionForm.WebView.cs`); when a song is played there, Windows lists a track for it in the volume mixer (Settings > System > Sound > Volume mixer) with the symbol of `msedgewebview2.exe`, while Chrome or Teams show their own logo for their track. The sound comes from a child process of the program (the audio service of the WebView2), so the icon is the one of that process. It belongs into the library (every program with a `WebView2`, a player or a video window has the same problem; ViewerForTelegram / WViewer also play media). Help: something like `AppForm` / `FormOptions` option `AudioSessionIdentity` (or `UIStyles.AudioSessions.UseAppIdentity(string displayName = null, Icon icon = null)`) that takes the window icon (`FormOptions.WindowIcon`) and the title, finds the audio sessions of the program and of its child processes (`IAudioSessionManager2` -> `GetSessionEnumerator`, process id of each session, the whole process tree of the program) and sets `IAudioSessionControl.SetDisplayName` / `SetIconPath` (the program exe with the icon index, or a .ico written to the temp folder) on them. New sessions appear when the sound starts, so it needs `IAudioSessionNotification` (or a short timer) to catch them, and it must not touch the sessions of other programs. Optional second part: the media panel of Windows (quick settings, lock screen) shows the metadata of the page (`navigator.mediaSession`); for a `WebView2` the library could fill title and picture of the program when the page sets none. `VolumeControl` / `IAudioVolume` already work on the audio of the program, so the audio session code would fit next to it.
-- Wish (user, 2026-11-05): texts of tooltips that follow the language. `UIStyles.Localize` (and `AddRow(() => ...)`) cover labels and rows, but the tooltips of the library controls need an own wrapper in the project: `UIStyles.Localize(button, b => UIStyles.Buttons.UpdateTooltip(b, text))` for symbol buttons, and `ToggleSwitch.ToolTipTextChecked` / `ToolTipTextUnchecked` set in an `Action` for the switches (the factories take `string` tooltips). SmartRoutine has `UI/Helpers/LocalizedControls.cs` for this. Help: `CreateSymbol` / `ToggleSwitches.Create*` overloads with `Func<string>` tooltips (or `UIStyles.LocalizeTooltip(control, Func<string>)`); also `ProgressForm.CancelButtonText` as `Func<string>` so that the button follows a switch while the window is open.
-- Wish (user, 2026-11-05): the info symbol of a window as one control. The execution window shows the details of a step in an `InfoPopupForm` while the mouse is over a symbol (`UIStyles.Symbols.Info` in a `Label`, `MouseEnter` / `MouseLeave`, `ShowNextTo`, `ShowAlways`), 20 lines in `ExecutionForm.cs`. The user first took a symbol button (superfluous: nothing to click), then the plain symbol. Help: something like `UIStyles.Labels.CreateInfoSymbol(Func<string> title, Func<string> text)` that shows the popup on hover, hides it on leave, and follows theme, language and the "while another program is in front" case by itself.
+Migrated, released as 1.3.0. Open for the library: the audio session identity above (also WViewer).
 
-For the second round of the project itself (not for the library):
+- **Seek control and time display (answered by the library 2026-11-08):** `UIStyles.SeekBars.CreateStandard(colors, size, showTime, target)` / `CreatePrimary(size, showTime, target)` make a `SeekBar`: a `TrackBar` over `Duration` with the time beside it ("0:00 / 3:07", "1:03:05" from one hour on, "-:- / -:-" and a disabled bar while the length is unknown). `Position` from code (timer) moves it, is ignored while the user drags (`IsDragging`) and raises nothing; `PositionChanged` only from the user (drag with a time popup, click, arrow keys by `SeekStep` = 10 s, Page keys 30 s, wheel). `Target = player` couples an `IAudioPosition` (new in ErikwnkCore: `Position`, `Duration`, `PositionChanged`; ready-made `AudioPositionState`). `UIStyles.FormatTime(TimeSpan)` for the duration column of a list. In the project: replace `_seek` + `_time` + `Fmt` / `UpdateTime` / `SetPosition` in `PlayerPanel.cs` by one `SeekBar`, let `AudioPlayer` implement `IAudioPosition` (or hold an `AudioPositionState`), use `UIStyles.FormatTime` for `TrackFormat.Duration`. `UI/AppSurfaces.cs` stays (colors per theme).
 
-- Not done on purpose (bigger, listed for the user): (`AutoRunForm` has been moved to `ProgressForm` since.) `FormOptions.RememberBoundsKey` for the main window; (`VersionPanel` for the version strip with the update button is used now, in a bar at the bottom of the routine list; `FormOptions.EntryVersionText` / `AppForm.VersionStrip` are not used.)
+Second round of the project: `CodeInputForm` / `CloudPasswordForm` -> `InputBox`; `SettingsForm` -> `OptionsForm`; `CreatePassword` for `api_hash`; `RememberBoundsKey`; `RememberAppearance`.
 
-## ViewerForTelegram
+### WViewer
 
-**Status: migration finished** - released as ViewerForTelegram 1.3.0 (tag `v1.3.0`, 2026-11-03). All controls come from the library (buttons through `CreateSymbol` + presets, combo boxes / text boxes / toggles `CreatePrimary`, `VolumeControl` with `IAudioVolume`, `ReadOnlyDataGridView`, `OptionsForm` for the settings, themed tooltips and toasts); only the OS file dialogs are still the Windows ones. Own code that is left on purpose until the library has the feature (each is a bullet below): `UI/AppSurfaces.cs` (colors per theme for the player panel, top bar and playing row), the seek bar + time display of the player.
-
-Still open (the rest of the answer of the library of 2026-11-03 and 2026-11-08 is done and checked in the running app: the seek bar keeps the selection, the filter box no longer flickers):
-
-- Wish: a ready-made seek / position control for players, next to `VolumeControl` (`PlayerPanel.cs`, `_seek` + `_time`). Today every player builds it from a `TrackBar` plus a label and the same glue: set `Maximum` to the length, `Enabled` only when the length is known, feed `Value` from a timer unless `IsDragging`, a "0:00 / 3:07" text, a time popup while dragging, the keys for +/-10 s. Help: a `SeekBar`/`PositionControl` (made by `UIStyles.SeekBars`) with `Duration`, `Position`, `PositionChanged` (user only, like `VolumeChanged`), `ShowTime`, a time popup, coupled to an `IAudioPosition` interface in ErikwnkCore (`TimeSpan Position`, `TimeSpan Duration`) the same way `VolumeControl.Target` is coupled to `IAudioVolume`; then `AudioPlayer` only implements two interfaces.
-- The time display of the player should be part of the library control, too (see the seek-control wish above): this program draws it itself - a label "0:00 / 3:07" next to the seek bar (`PlayerPanel._time`, `Fmt`, `UpdateTime`, `SetPosition`; `TrackFormat.Duration`), with the same rules every player needs: "-:- / -:-" while the length is unknown, "0:00" for a zero or negative time, minutes without an hour part ("63:05" for a long track, or "1:03:05" - a choice the program should not have to make), the label updated from the same timer that moves the bar, and a language-neutral format. Help: `SeekBar`/`PositionControl` with `ShowTime` (text beside the bar, or in the popup while dragging) and a public `UIStyles.FormatTime(TimeSpan)` for programs that show a time somewhere else (the duration column of a list, a file info panel).
-
-### Answer of the library (2026-11-08) - for the chat of ViewerForTelegram
-
-Do these in the project, then delete the entry from this file:
-
-- Done in the project 2026-11-08 and taken out of this list: `PropertyColumn.CenterControl()` on all seven narrow columns (own `CenterInCell` deleted), the mute button is blue through `VolumeControl.CreatePrimary` (checked in a rendered player), the own edit menu of the folder fields deleted (the `Click` handler for the read-only cache path stays), volume and mute through `AudioVolumeSnapshot` (`UiState.Volume`; a `ui-state.json` of an older version still gives its volume and mute through the legacy fields, tested). `AudioPlayer` was not touched: it already follows the rules of the `IAudioVolume` docs.
-
-For the second round of the project itself (not for the library):
-
-- Not done on purpose (bigger or a change of behavior, listed for the user): `CodeInputForm` / `CloudPasswordForm` -> `InputBox`; the whole `SettingsForm` -> `OptionsForm`; `CreatePassword` for `api_hash`; `RememberBoundsKey` for the main window; `RememberAppearance` (the app keeps its own language setting).
-
-## WViewer
-
-(not migrated yet)
+Not migrated yet.

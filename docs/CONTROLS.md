@@ -32,6 +32,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [ReadOnlyDataGridView](#readonlydatagridview) | Controls | `UIStyles.DataGridViews` |
 | [ReadOnlyTabControl](#readonlytabcontrol) | Controls | `UIStyles.TabControls` |
 | [ScrollingLabel](#scrollinglabel) | Controls | `UIStyles.Labels` |
+| [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
 | [TabControl](#tabcontrol) | Controls | `UIStyles.TabControls` |
@@ -505,6 +506,31 @@ The defaults below are those of `UIStyles.Labels.CreateStandard()`: the type has
 | `ScrollSeparator` | `LabelScrollSeparator` | `Dot` | get, set | The sign between the end of the text and its next appearance in the endless mode: a dot (the default), a bar, a diamond or none. |
 | `ScrollSpeed` | `LabelScrollSpeed` | `Medium` | get, set | How fast the moving text moves: slowly, at a medium speed (the default) or fast. |
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text moves because it is too long for the label (on by default). A text that fits has none, and neither has one that does not move (a standard label with `AutoEllipsis` has a tooltip of its own). |
+
+
+## SeekBar
+
+`ErikwnkWFUI.Controls.SeekBar` - based on `Panel`
+
+A ready-made position control for players: a `TrackBar` that runs over the length of a track, with the time written beside it ("0:00 / 3:07"). `Duration` is the length (zero while it is not known: the bar is disabled and the time reads "-:- / -:-"), `Position` where the player is. A position set from code moves the bar (not while the user drags it, so a timer can feed it all the time) and raises nothing; `PositionChanged` comes only when the user seeks (drag, click on the bar, the arrow keys by `SeekStep`, Page Up and Down by three steps, the mouse wheel). While the user drags, a popup above the thumb shows the time that a release would seek to. Make one with `UIStyles.SeekBars`. It makes no sound itself: a player that implements `IAudioPosition` (of ErikwnkCore) is coupled with `Target` - the control seeks it, and follows it when it moves by itself. `Slider` is reachable for what is not offered here; right-to-left layouts are not supported.
+
+Made by `UIStyles.SeekBars` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Colors` | `UIColorSet` | - | get, set | The colors of the bar and its popup (a color set, or simply a color). Null (the default) is gray; `UIStyles.SeekBars.CreatePrimary` follows the accent. |
+| `Duration` | `TimeSpan` | - | get, set | The length of the track; zero (the default) while it is not known. Setting it keeps the position inside. |
+| `IsDragging` | `bool` | `false` | get | True while the user drags the bar; code that feeds `Position` from a timer can pause meanwhile (setting it is ignored anyway). |
+| `Position` | `TimeSpan` | - | get, set | Where the player is. Limited to 0 and `Duration`; setting it moves the bar and the time without raising `PositionChanged`, and is ignored while the user drags the bar. |
+| `SeekStep` | `TimeSpan` | - | get, set | How far the arrow keys seek (10 seconds by default); Page Up and Down seek three times as far. |
+| `ShowTime` | `bool` | `true` | get, set | Whether the time ("0:00 / 3:07") is written beside the bar. On by default. |
+| `Slider` | `TrackBar` | - | get | The bar, for what the control does not offer by itself (the colors of the popup ...). Do not change its range or value. |
+| `Target` | `IAudioPosition` | - | get, set | The player this control is coupled to; null (the default) is none. On assigning, the control takes over its length and position; from then on every seek by the user is passed on to it and the control follows `PositionChanged` of the player (also when it is raised on another thread). The control lets go of it when it is disposed. |
+| `TimeLabel` | `Label` | - | get | The label with the time. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `PositionChanged` | `EventHandler` | Raised when the user seeks (drag, click on the bar, keys, wheel), once for each other position; not when code sets `Position`. |
 
 
 ## SlimProgressBar
@@ -1418,6 +1444,15 @@ Themed `RadioButton`s, drawn by the library: `UIStyles.RadioButtons.CreateStanda
 | `CreatePrimaryCompact(bool isChecked = false)` | Like `UIStyles.RadioButtons.CreateStandardCompact` but in the current accent - the compact counterpart to `UIStyles.RadioButtons.CreatePrimary`. |
 | `CreateStandard(string text = "", bool isChecked = false, UIColorSet colors = null)` |  |
 | `CreateStandardCompact(bool isChecked = false, UIColorSet colors = null)` | A button without a label, 25 x 25 (for table cells and the like). |
+
+### UIStyles.SeekBars
+
+A `SeekBar` for audio: the position in a track as a slider with the time beside it ("0:00 / 3:07"). Feed `Duration` and `Position` from the player and react to `PositionChanged` (the user seeks), or couple a player that implements `IAudioPosition` with `Target`.
+
+| Method | Description |
+|---|---|
+| `CreatePrimary(Size? size = null, bool showTime = true, IAudioPosition target = null)` | Same, but the slider and its popup follow the theme accent (`size`, `showTime` and `target` as there). |
+| `CreateStandard(UIColorSet colors = null, Size? size = null, bool showTime = true, IAudioPosition target = null)` | A seek bar with a gray slider, or one in the color of a color set. |
 
 ### UIStyles.SlimProgressBars
 
