@@ -7,6 +7,19 @@ and `CHANGELOG.md` and answers in an "Answer of the library" block under the pro
 by the project is deleted from this file** (the history of git keeps it): what stands here is open, or an answer that the project
 has not confirmed yet.
 
+## For every project (library state 2026-11-08)
+
+What changed in the library since the projects were migrated, and what a project does about it. Nothing is required; the list says where
+own code can go. Details in `CHANGELOG.md` and `MIGRATION.md`.
+
+- **Text boxes:** a right click shows the themed edit menu (Undo, Cut, Copy, Paste, Select all; in the language of the library; read-only: Copy and Select all; password: never Cut or Copy). `ThemedContextMenu = false` brings the Windows menu back; a `ContextMenuStrip` of your own wins. A hand-made edit menu can be deleted.
+- **Lists and grids:** `DeselectOnOutsideClick` no longer takes the selection away on a click on a control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, buttons, scroll bars); a label, a panel or the empty form still does. A `DeselectOnOutsideClick = false` that only guarded against this can go (keep it where the selection drives a detail view and a click on the background must not empty it).
+- **Disabled tables:** a `ListView` / grid with `Enabled = false` is darker as a whole. **Grids:** no scroll bar flash when the width shrinks; `DataGridViewColumn.Resizable = False` is respected.
+- **Text boxes, flicker:** frame, symbol, right edge and the hint (`Placeholder`) no longer flash while a box is resized or typed into; the multi-line box shows its vertical scroll bar only when the text needs it. Nothing to change.
+- **`PropertyColumn.CenterControl()`:** centers a button, switch or check box in its cell (new, optional). `VolumeControl.Colors` / `CreatePrimary` color the mute button too (was neutral).
+- **ErikwnkCore:** `IAudioVolume` docs with the rules and an example; `AudioVolumeSnapshot { Volume, IsMuted }` with `Capture` / `Apply` for saving and restoring a volume (needs the new ErikwnkCore, commit `974abab`).
+- Still open in the library (second round): content jitter when the left or top edge of an `AppForm` is dragged; a ready-made seek control; an injectable dialog service.
+
 ## DealOrNoDeal
 
 Migrated and finished. Open for the library:
@@ -61,14 +74,19 @@ For the second round of the project itself (not for the library):
 The entries below were not marked as handled in the answer of the library of 2026-11-03 and are still to be looked at (the filter box flicker may be gone with the frame work of 2026-11-05):
 
 - Wish: a ready-made seek / position control for players, next to `VolumeControl` (`PlayerPanel.cs`, `_seek` + `_time`). Today every player builds it from a `TrackBar` plus a label and the same glue: set `Maximum` to the length, `Enabled` only when the length is known, feed `Value` from a timer unless `IsDragging`, a "0:00 / 3:07" text, a time popup while dragging, the keys for +/-10 s. Help: a `SeekBar`/`PositionControl` (made by `UIStyles.SeekBars`) with `Duration`, `Position`, `PositionChanged` (user only, like `VolumeChanged`), `ShowTime`, a time popup, coupled to an `IAudioPosition` interface in ErikwnkCore (`TimeSpan Position`, `TimeSpan Duration`) the same way `VolumeControl.Target` is coupled to `IAudioVolume`; then `AudioPlayer` only implements two interfaces.
-- **Answered by the library 2026-11-08:** `DeselectOnOutsideClick` (list box, list view, grid) now ignores a click on every control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, buttons, scroll bars); only a label, a panel or the empty form deselects. `DeselectOnOutsideClick = false` in `MainForm.cs` can go. Noted in `MIGRATION.md`.
-- **Answered by the library 2026-11-08 (in ErikwnkCore):** the `IAudioVolume` docs now give the rules (raise `VolumeChanged` for every change, keep the volume while muted, a mixer mirror mutes through the scalar 0) with an example of an own implementation; new `AudioVolumeSnapshot { Volume, IsMuted }` with `Capture(IAudioVolume)` / `Apply(IAudioVolume)` (volume first, then mute) replaces the hand-written save and restore. A `RememberKey` on `VolumeControl` is not built.
-- **Answered by the library 2026-11-08:** see `AudioVolumeSnapshot` above.
 - The time display of the player should be part of the library control, too (see the seek-control wish above): this program draws it itself - a label "0:00 / 3:07" next to the seek bar (`PlayerPanel._time`, `Fmt`, `UpdateTime`, `SetPosition`; `TrackFormat.Duration`), with the same rules every player needs: "-:- / -:-" while the length is unknown, "0:00" for a zero or negative time, minutes without an hour part ("63:05" for a long track, or "1:03:05" - a choice the program should not have to make), the label updated from the same timer that moves the bar, and a language-neutral format. Help: `SeekBar`/`PositionControl` with `ShowTime` (text beside the bar, or in the popup while dragging) and a public `UIStyles.FormatTime(TimeSpan)` for programs that show a time somewhere else (the duration column of a list, a file info panel).
-- **Answered by the library 2026-11-08:** `VolumeControl.Colors` and `CreatePrimary` color the mute button, too (the same set, also after the button is made again for another height).
-- **Answered by the library 2026-11-08:** a right click on a library text box shows the themed edit menu (Undo, Cut, Copy, Paste, Select all; localized; read-only: Copy and Select all; password: never Cut or Copy) by default; `ThemedContextMenu = false` brings the Windows one back, a `ContextMenuStrip` of your own always wins - `SettingsForm.AttachTextMenu` can go. `SelectAllOnClick` is not built (say if it is wanted).
-- **Answered by the library 2026-11-08:** `PropertyColumn.Absolute(button, 52).CenterControl()` puts the control (button, switch, check box) in the middle of its cell with the same room on both sides (padding 7 + 7 instead of 6 + 8); without it nothing changes. The width of an `Absolute` column is still the width of the cell including its padding.
 - The border of the filter box (`UIStyles.TextBoxes.CreatePrimary`, in the top bar of `MainForm`) flickers now and then when the mouse moves over it. Probably the box is repainted (border and fill) more than once per hover change, or a repaint is not double-buffered; not looked at in the library source yet. Seen with the primary text box in a bar next to the combo boxes and buttons, in the dark theme.
+
+### Answer of the library (2026-11-08) - for the chat of ViewerForTelegram
+
+Do these in the project, then delete the entry from this file:
+
+- **Seek bar clears the selection:** remove `DeselectOnOutsideClick = false` from `MainForm.cs` (the grid now ignores clicks on `TrackBar`, `VolumeControl`, `ToggleSwitch` ...). Check that a click on the seek bar while a track plays keeps the track selected.
+- **Button off-center in `PropertyTable`:** `PropertyColumn.Absolute(button, 52).CenterControl()` in `SettingsForm.ButtonColumn`; the width of the column is still the width of the cell including its padding (7 + 7 px at 96 dpi).
+- **Mute button gray next to a blue slider:** nothing to do, `VolumeControl.CreatePrimary` colors the button now (also after a height change). Look at `PlayerPanel._volume`.
+- **Edit menu of the text fields:** delete `SettingsForm.AttachTextMenu` and its `Loc` texts; the boxes have the themed menu by default. `SelectAllOnClick` was not built - keep the `Click` handler for the read-only fields that are there to be copied.
+- **Volume and mute between runs:** with the new ErikwnkCore: `UiState.Volume = AudioVolumeSnapshot.Capture(audio)` when saving, `UiState.Volume.Apply(audio)` at the start (volume first, then mute) instead of `VolumePercent` + `VolumeMuted`. `AudioPlayer` keeps implementing `IAudioVolume` itself; its docs now state the rules (raise `VolumeChanged` for every change, keep the level while muted, mute through the scalar 0 for a mixer mirror) - compare `AudioPlayer` with the example there.
+- **Filter box border flicker:** please look again at the real window (the frame work of 2026-11-05..07 may have removed it) and tell the library chat.
 
 For the second round of the project itself (not for the library):
 
