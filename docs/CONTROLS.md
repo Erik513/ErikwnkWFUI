@@ -271,9 +271,9 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 
 | Method | Description |
 |---|---|
-| `AcceptEdit()` | What the check mark does: asks `EditAccepting` (a handler can refuse), then locks the box with the text that was typed and raises `EditAccepted`. Returns false when the box is still open because a handler refused, true otherwise (also for a box that was locked already). |
+| `AcceptEdit()` | What the check mark does: asks `EditAccepting` (a handler can refuse), then locks the box with the text that was typed, takes the focus away from it and raises `EditAccepted`. Returns false when the box is still open because a handler refused, true otherwise (also for a box that was locked already). |
 | `BeginEdit()` | What the pencil does: unlocks the box, gives it the focus and selects its text. |
-| `CancelEdit()` | What the Escape key does: gives the old text back, locks the box and raises `EditCancelled`. |
+| `CancelEdit()` | What the Escape key does: gives the old text back, locks the box, takes the focus away from it and raises `EditCancelled`. |
 
 
 ## MultiPanel
@@ -639,6 +639,7 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 | `Placeholder` | `string` | `""` | get, set | A hint that is shown in the muted color while the box is empty and has not the focus (as the placeholder of a web page); it is painted over the box and never is its `Text`. Empty (the default) is none. |
 | `PlaceholderText` | `string` | `""` | get, set | The `PlaceholderText` of the standard box (.NET 5 and later) is the `Placeholder` of this one: code that sets it gets the hint of the library (in the colors of the theme, where a text would stand) instead of the system's, which is drawn in a gray of its own. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
+| `ThemedContextMenu` | `bool` | `true` | get, set | Whether a right click shows the menu of the library (Undo, Cut, Copy, Paste, Select all - in the theme, in the language of the application) instead of the plain one of Windows. On by default. A read-only box has Copy and Select all only; a box for a password never offers Cut or Copy. A `ContextMenuStrip` of your own always wins. |
 | `ToolTipWhenCut` | `bool` | `true` | get, set | Whether the whole text is shown as a tooltip while the mouse is over the box and the text is wider than the box (true by default). Not while the box hides what is typed (a password that is not shown), and not for a multi-line box, which shows its text. |
 
 
@@ -833,7 +834,7 @@ Made by `UIStyles.VolumeControls` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
-| `Colors` | `UIColorSet` | - | get, set | The colors of the slider and its popup (a color set, or simply a color; the mute button has the neutral look). Null (the default) is gray; `UIStyles.VolumeControls.CreatePrimary` makes one that follows the accent. Not written by the designer. |
+| `Colors` | `UIColorSet` | - | get, set | The colors of the slider, its popup and the mute button (a color set, or simply a color). Null (the default) is gray; `UIStyles.VolumeControls.CreatePrimary` makes one that follows the accent. Not written by the designer. |
 | `EffectiveVolume` | `double` | `1` | get | What the audio output is to get: 0 while the control is muted, else the `Volume`. |
 | `IsMuted` | `bool` | `false` | get, set | Whether the sound is off. The slider stands at 0 while it is, and the `Volume` is remembered. |
 | `MuteButton` | `Button` | - | get | The mute button. |

@@ -49,15 +49,24 @@ public class VolumeControlColorTests : IDisposable
     }
 
     [Fact]
-    public void TheMuteButton_IsNeutral_WhateverTheColorsOfTheSlider()
+    public void TheMuteButton_HasTheColorsOfTheSlider_AlsoAfterItIsMadeAgainForAnotherHeight()
     {
         using VolumeControl gray = UIStyles.VolumeControls.CreateStandard(0.5);
         using VolumeControl yellow = UIStyles.VolumeControls.CreateStandard(0.5, UIStyles.Colors.Sets.Yellow);
         using VolumeControl primary = UIStyles.VolumeControls.CreatePrimary(0.5);
 
-        Assert.Equal(gray.MuteButton.BackColor, yellow.MuteButton.BackColor);
-        Assert.Equal(gray.MuteButton.ForeColor, yellow.MuteButton.ForeColor);
-        Assert.Equal(gray.MuteButton.BackColor, primary.MuteButton.BackColor);
-        Assert.Equal(gray.MuteButton.ForeColor, primary.MuteButton.ForeColor);
+        Assert.NotEqual(gray.MuteButton.BackColor, yellow.MuteButton.BackColor);
+        Assert.NotEqual(gray.MuteButton.BackColor, primary.MuteButton.BackColor);
+
+        Color before = yellow.MuteButton.BackColor;
+        Button old = yellow.MuteButton;
+        yellow.Height = 50;
+        yellow.PerformLayout();
+
+        Assert.NotSame(old, yellow.MuteButton);
+        Assert.Equal(before, yellow.MuteButton.BackColor);
+
+        yellow.Colors = UIStyles.Colors.Sets.Green;
+        Assert.NotEqual(before, yellow.MuteButton.BackColor);
     }
 }

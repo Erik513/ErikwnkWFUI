@@ -450,7 +450,11 @@ namespace ErikwnkWFUI.Controls
                 if (column.Control != null)
                 {
                     ConfigureEditorControl(column.Control);
-                    AddControlToCell(cellPanel, column.Control);
+
+                    if (column.Centered && column.Control.Dock == DockStyle.None)
+                        column.Control.Anchor = AnchorStyles.None;
+
+                    AddControlToCell(cellPanel, column.Control, column.Centered);
                 }
 
                 layout.Controls.Add(cellPanel, i, 0);
@@ -461,7 +465,8 @@ namespace ErikwnkWFUI.Controls
 
         private void AddControlToCell(
             System.Windows.Forms.Panel cellPanel,
-            Control control)
+            Control control,
+            bool centered = false)
         {
             if (cellPanel == null || control == null)
                 return;
@@ -471,7 +476,7 @@ namespace ErikwnkWFUI.Controls
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 3,
-                Padding = new Padding(Scale(6), 0, Scale(8), 0),
+                Padding = centered ? new Padding(Scale(7), 0, Scale(7), 0) : new Padding(Scale(6), 0, Scale(8), 0),
                 // (A Dock=Fill child in a Panel ignores its Margin: the room for the
                 // border of the cell panel is the Padding of that panel, see
                 // CreateEditorCellPanel.)

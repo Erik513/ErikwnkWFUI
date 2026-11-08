@@ -45,6 +45,7 @@ namespace ErikwnkWFUI.Controls
         // The level when a slide began: a slide down to 0 mutes, and what the button brings back is this, not the sliver the thumb passed last.
         private double _volumeBeforeDrag = 1.0;
         private bool _muted;
+        private Func<UIColorSet> _buttonColors;
         private IAudioVolume _target;
 
         // True while the control sets the player: the event the player raises for that is not an answer to follow.
@@ -155,7 +156,7 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// The colors of the slider and its popup (a color set, or simply a color; the mute button has the neutral look). Null (the
+        /// The colors of the slider, its popup and the mute button (a color set, or simply a color). Null (the
         /// default) is gray; <c>UIStyles.VolumeControls.CreatePrimary</c> makes one that follows the accent. Not written by the designer.
         /// </summary>
         [Browsable(false)]
@@ -163,12 +164,26 @@ namespace ErikwnkWFUI.Controls
         public UIColorSet Colors
         {
             get { return _slider.Colors; }
-            set { _slider.Colors = value; }
+            set
+            {
+                _slider.Colors = value;
+                SetButtonColors(value == null ? (Func<UIColorSet>)null : () => value);
+            }
         }
 
         internal void FollowColors(Func<UIColorSet> source)
         {
             _slider.FollowColors(source);
+            SetButtonColors(source);
+        }
+
+        // The mute button has the colors of the slider; they are kept for the button that is made again when the height changes.
+        private void SetButtonColors(Func<UIColorSet> source)
+        {
+            _buttonColors = source;
+
+            if (_button != null)
+                UIButtonFactory.SetSymbolColors(_button, source);
         }
 
         /// <summary>The slider, for what the control does not offer by itself (the popup, the steps of the keys, its own events).</summary>
@@ -185,14 +200,14 @@ namespace ErikwnkWFUI.Controls
             get { return _button; }
         }
 
-        // The mute button: a symbol button the size of the height, in the neutral look. It takes no focus (the focus stays on the slider,
+        // The mute button: a symbol button the size of the height, in the look of the slider (neutral without colors). It takes no focus (the focus stays on the slider,
         // where the key M does the same); it is made again when the control gets another height, because the symbol grows with the button.
         private void BuildButton(int height)
         {
             Button old = _button;
             int size = Math.Max(1, Math.Min(height, Math.Max(1, ClientSize.Width / 2)));
 
-            _button = UIButtonFactory.CreateSymbol(GetSymbol(), string.Empty, new Size(size, size), (UIColorSet)null);
+            _button = UIButtonFactory.CreateSymbol(GetSymbol(), string.Empty, new Size(size, size), _buttonColors);
             _buttonHeight = size;
             ((SymbolButton)_button).TakeNoFocus();
             _button.Click += OnButtonClick;

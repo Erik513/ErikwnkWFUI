@@ -39,6 +39,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `TextField.ThemedContextMenu` (on by default): a right click shows a menu of the library - Undo, Cut, Copy, Paste, Select all - in the theme and the language; read-only boxes: Copy and Select all; password boxes: never Cut or Copy; a `ContextMenuStrip` of your own wins.
+- `PropertyColumn.CenterControl()`: the control of the column (a button, a switch, a check box) sits in the middle of its cell.
 - `ComboBox.DropDownDirection` (`Down` by default, `Up`, `Auto`): where the list opens. `Auto` opens it above the box when it would not fit below inside the window of the program (and the screen); a list that opens upwards does not slide. `ComboBox.DropDownAnimation = false` opens the list at once, for this box only (the setting of the system is put aside while the list opens, in memory, and put back).
 - `TextField` and `NumericUpDown`: `BorderColor` (the frame without the focus) and `FocusBorderColor` (with the focus); empty is the color the library works out. A box with a color set (`CreatePrimary`, `colors:`) has the color of its frame with the focus at about half its strength without the focus (it was the plain gray outline) and the full color with it, and a box without one has a lighter gray with the focus (it was the color of the text, nearly white in the dark theme).
 - `UITesting.Render(control)` / `Render(control, path)`: a picture (or a PNG file) of a window or a control without showing it - off the screen, no activation, no message loop. A window that was never shown is made visible to the system for the moment of the print and hidden again.
@@ -66,6 +68,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- `VolumeControl.Colors` / `CreatePrimary` color the mute button as well (it was always neutral).
+- Lists and grids (`DeselectOnOutsideClick`): a click on a control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, scroll bars) no longer takes the selection away; a click on a label, a panel or the empty form still does.
 - Text boxes with a frame: the frame, the edge at the right and the symbol in the box are painted by a window of their own on the box (invisible to the mouse), so the system can no longer paint over them while a selection is dragged - no flicker (they were painted again after the system had painted over them, and the edge at every step of the mouse).
 - `ReadOnlyDataGridView`: a column with the standard `DataGridViewColumn.Resizable = False` is not resized by the user (it was ignored, the grid has its own resizing). `AllowUserToResizeColumns` / `AllowUserToOrderColumns` stay without effect - use `AllowColumnResizing` / `AllowColumnReordering`.
 - `TextField` (every text box with a hint, `Placeholder`): the hint is painted by the window above the box, which the system cannot paint over - it flashed while the box was resized (the system painted the empty field, and the text came after). While the box is empty and has not the focus the hint belongs to the region of that window.

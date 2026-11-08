@@ -23,6 +23,23 @@ public class PropertyTableRowTests : IDisposable
     }
 
     [Fact]
+    public void ACenteredColumn_HoldsItsButtonInTheMiddleOfTheCell_AnOrdinaryOneAtTheLeft()
+    {
+        PropertyTable table = _host.Show(new PropertyTable());
+        Button centered = new Button { Text = "c", Size = new Size(30, 30) };
+        Button plain = new Button { Text = "p", Size = new Size(30, 30) };
+        table.AddRow("Centered", PropertyColumn.Absolute(centered, 80).CenterControl(), PropertyColumn.Auto(null));
+        table.AddRow("Plain", PropertyColumn.Absolute(plain, 80), PropertyColumn.Auto(null));
+        Relayout(table);
+
+        Control cell = centered.Parent.Parent;
+        int left = centered.Left;
+        int right = centered.Parent.Width - centered.Right;
+        Assert.InRange(Math.Abs(left - right), 0, 1);
+        Assert.True(plain.Left < plain.Parent.Width - plain.Right - 10, "an ordinary button stays at the left");
+    }
+
+    [Fact]
     public void AHiddenRow_TakesNoRoom_TheRowsBelowMoveUp_AndShowingItBringsItBack()
     {
         PropertyTable table = _host.Show(new PropertyTable());

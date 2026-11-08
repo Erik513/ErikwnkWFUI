@@ -234,6 +234,8 @@ namespace ErikwnkWFUI.Controls
                     _innerFont.Dispose();
                     _innerFont = null;
                 }
+
+                DisposeEditMenu();
             }
 
             base.Dispose(disposing);
@@ -244,7 +246,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
-            if (HandleInnerButtonMessage(ref m))
+            if (HandleInnerButtonMessage(ref m) || HandleContextMenuMessage(ref m))
                 return;
 
             bool wasPainting = _baseIsPainting;

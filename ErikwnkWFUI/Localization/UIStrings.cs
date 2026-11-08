@@ -194,6 +194,11 @@ namespace ErikwnkWFUI.Localization
             ["DataGridView.ContextMenuDeleteRows"] = "Delete rows",
             ["DataGridView.ContextMenuInsertRowAbove"] = "Insert row above",
             ["DataGridView.ContextMenuInsertRowBelow"] = "Insert row below",
+            ["TextField.Undo"] = "Undo",
+            ["TextField.Cut"] = "Cut",
+            ["TextField.Copy"] = "Copy",
+            ["TextField.Paste"] = "Paste",
+            ["TextField.SelectAll"] = "Select all",
         };
 
         private static readonly Dictionary<string, string> German = new Dictionary<string, string>
@@ -328,6 +333,11 @@ namespace ErikwnkWFUI.Localization
             ["DataGridView.ContextMenuDeleteRows"] = "Zeilen löschen",
             ["DataGridView.ContextMenuInsertRowAbove"] = "Zeile oberhalb hinzufügen",
             ["DataGridView.ContextMenuInsertRowBelow"] = "Zeile unterhalb hinzufügen",
+            ["TextField.Undo"] = "Rückgängig",
+            ["TextField.Cut"] = "Ausschneiden",
+            ["TextField.Copy"] = "Kopieren",
+            ["TextField.Paste"] = "Einfügen",
+            ["TextField.SelectAll"] = "Alles auswählen",
         };
 
         /// <summary>The text for the key in the current language; the key itself where there is none, an empty text for no key.</summary>
