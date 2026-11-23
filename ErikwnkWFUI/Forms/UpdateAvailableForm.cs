@@ -91,7 +91,7 @@ namespace ErikwnkWFUI.Forms
             UIStrings.LanguageChanged += OnLanguageChanged;
         }
 
-        /// <summary>The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. Plain text; the Markdown of a GitHub release is shown as it is written.</summary>
+        /// <summary>The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. The Markdown of a GitHub release is shown as plain text: headings without the hashes, bold and code without the marks, list dashes as bullets, links as their text.</summary>
         [DefaultValue("")]
         public string ReleaseNotes
         {
@@ -99,7 +99,7 @@ namespace ErikwnkWFUI.Forms
             set
             {
                 _releaseNotes = value == null ? "" : value.Trim();
-                _notesBox.Text = _releaseNotes.Replace("\r\n", "\n").Replace("\n", "\r\n");
+                _notesBox.Text = ReleaseNotesText.ToPlainText(_releaseNotes).Replace("\n", "\r\n");
                 _notesButton.Visible = _releaseNotes.Length > 0;
 
                 if (_releaseNotes.Length == 0)

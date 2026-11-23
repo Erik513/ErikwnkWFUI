@@ -19,10 +19,9 @@ namespace ErikwnkWFUI.Forms
             if (owner == null || owner.IsDisposed || message == string.Empty)
                 return;
 
-            UIStyles.Toasts.ShowStandard(
+            UIStyles.Toasts.ShowPrimary(
                 message ?? UIStrings.Get("Update.Ready"),
                 owner,
-                UIStyles.Colors.Sets.Green,
                 icon: ToastIcon.Success);
         }
 

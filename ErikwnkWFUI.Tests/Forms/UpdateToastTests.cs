@@ -59,6 +59,16 @@ public class UpdateToastTests : ToastTestBase
     }
 
     [Fact]
+    public void TheToast_HasTheAccentColor_NotAFixedGreen()
+    {
+        Form owner = Host();
+
+        Run(owner, true);
+
+        Assert.Equal(ErikwnkWFUI.Helpers.PopupSupport.GetBackground(UIColors.PrimarySet, Current()!.Opacity), Current()!.BackColor);
+    }
+
+    [Fact]
     public void TheWordsOfTheToast_CanBeGiven_OrLeftEmptyForNoToast()
     {
         Form owner = Host();

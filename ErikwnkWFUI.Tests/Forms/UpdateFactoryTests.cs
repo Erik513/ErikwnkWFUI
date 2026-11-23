@@ -116,7 +116,7 @@ public class UpdateFactoryTests : IDisposable
         Assert.True(NotesButton(form).Visible);
         Assert.StartsWith("What's new", NotesButton(form).Text);
         Assert.False(form.NotesExpanded);
-        Assert.Equal("- faster\r\n- fixed a bug\r\n\r\nThanks!", box.Text);
+        Assert.Equal("• faster\r\n• fixed a bug\r\n\r\nThanks!", box.Text);
 
         NotesButton(form).PerformClick();
 

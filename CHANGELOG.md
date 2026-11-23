@@ -23,6 +23,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Changed - behavior
 
+- The toast "update is ready" (`UpdatePrompt`, `AppUpdater`) has the accent color of the theme instead of a fixed green.
 - `ListBox` / `TitledListBox`: the frame is a quiet line (1.3:1 against the surface the list stands on, worked out from the parent color) instead of the theme border color; `BorderColor` still sets another one. `TitledListBox.ShowBorder = false` leaves it without a frame.
 - `UIStyles.RememberAppearance(autoSave: true)`: after the call a change of the theme, the accent or the language is written by itself a moment after the last one (and when the program ends); an open `OptionsForm` with Save and Cancel holds it back (Save writes, Cancel writes nothing). `autoSave: false` keeps the old behavior (only Save of the options window and `SaveAppearance`).
 - **MessageBox:** a box closed without a button returns the safe answer (No for Yes/No, it was Cancel;
@@ -70,6 +71,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- "What's new" of the update question: the Markdown of a GitHub release is shown as plain text (no `##` and `**`, list dashes as bullets, links as their text) instead of as it is written.
 - `VolumeControl.Colors` / `CreatePrimary` color the mute button as well (it was always neutral).
 - Lists and grids (`DeselectOnOutsideClick`): a click on a control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, scroll bars) no longer takes the selection away; a click on a label, a panel or the empty form still does.
 - Text boxes with a frame: the frame, the edge at the right and the symbol in the box are painted by a window of their own on the box (invisible to the mouse), so the system can no longer paint over them while a selection is dragged - no flicker (they were painted again after the system had painted over them, and the edge at every step of the mouse).
