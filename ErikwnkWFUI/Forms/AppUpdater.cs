@@ -105,6 +105,16 @@ namespace ErikwnkWFUI.Forms
             }
         }
 
+        /// <summary>
+        /// Asked on the thread of the windows after the user chose to update and before anything is downloaded, with the owner window of the
+        /// question (null: none): the place to ask for unsaved work - at the end of an update the program is closed with <c>Application.Exit()</c>, and
+        /// a dialog in <c>FormClosing</c> does not work then. False stops the update: nothing is downloaded, no release page is opened, the version is
+        /// not remembered as skipped (<see cref="UpdateOutcome.Cancelled"/>), and the update button asks again. Used for every way to the update
+        /// (the check at start, <see cref="ShowUpdatePromptAsync"/>, the update button and the <see cref="ErikwnkWFUI.Controls.VersionPanel"/>). Null
+        /// (the default): the update starts at once.
+        /// </summary>
+        public Func<Form, bool> BeforeUpdate { get; set; }
+
         /// <summary>checkHttpClient/downloadHttpClient are typically two separate <see cref="HttpClient"/>s so the download's own timeout/headers don't have to match the (usually much shorter) update-check ones.</summary>
         public AppUpdater(
             string repositoryOwner,
@@ -203,7 +213,8 @@ namespace ErikwnkWFUI.Forms
 
             string displayedCurrentVersion = FormatVersion(currentVersion);
 
-            UpdateOutcome outcome = await UpdatePrompt.ShowUpdateAvailableAsync(
+            UpdateOutcome outcome = await UpdatePrompt.ShowAsync(
+                BeforeUpdate,
                 displayedCurrentVersion,
                 result.LatestVersion.ToString(),
                 (progress, token) => ApplyUpdateAsync(result, progress, token),

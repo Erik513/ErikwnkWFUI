@@ -62,4 +62,15 @@ Second round of the project: `CodeInputForm` / `CloudPasswordForm` -> `InputBox`
 
 ### WViewer
 
-Not migrated yet.
+Migration in progress (WFUI `b89941a`, collected in `WViewer/LIBRARY-ISSUES.md`).
+
+Fixed in the library 2026-12-08, for the project: ErikwnkCore - the update swap tries again while the exe is locked (`Move-Item -ErrorAction Stop`); `AppUpdater.BeforeUpdate = owner => ...` is asked after "Update now" and before the download (false: nothing happens, `UpdateOutcome.Cancelled`) - ask to save the changed preset there. Both must be in the 1.0.0 build.
+
+Open for the library (noted only, not changed yet):
+
+- **`TextField` placeholder cut off after the box grows** (verified): an empty field widened by a `TableLayoutPanel` shows 38 of 356 px. Likely: `ApplyInnerMargin()` (`TextField.InnerButton.cs`) calls `UpdateShield()` before `EM_SETMARGINS`. Workaround: `UI/Controls/PlaceholderRefit.cs`.
+- **Dialogs behind a `TopMost` owner** (not verified): seen with `CreateOptionsStandard` + `FitToContent()` + `ShowDialog(owner)`; toasts are not topmost either. Assumed: the handle exists before the owner is set. Workarounds: `MainForm.TopMost.cs`, `ToastNotification.cs`.
+- **`InvalidOperationException` "cross-thread" when a `TextField` is disposed, debugger attached** (not verified, maybe WinForms): `Control.get_Handle` <- `SHAutoComplete` <- `TextBox.Dispose` <- `TextField.Dispose`. Workaround: `SafeDispose.cs`.
+- **`TextField` in an `AutoScroll` panel keeps a dark box at its right edge** (not verified): probably the shield window is not repainted. Workaround: `SettingsSidebar.cs`.
+- **`ComboBox.PreferredSize` smaller than its height** (23 vs 24 px, cause not verified): cut off in an auto-sized row. Workaround: minimum row height (`PresetsPage.cs`).
+- **A failed update swap is silent** (read in the code, not tried): e.g. exe in `Program Files` - the old program starts again and offers the same update; wanted: tell the user or open the release page.

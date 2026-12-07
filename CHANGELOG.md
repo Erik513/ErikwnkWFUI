@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `AppUpdater.BeforeUpdate`: asked after "Update now" and before the download (ask to save there); false stops the update (`UpdateOutcome.Cancelled`).
 - `SeekBar` (`UIStyles.SeekBars.CreateStandard` / `CreatePrimary`): the position in a track as a slider with the time ("0:00 / 3:07"), a time popup while dragging, keys and wheel, `Target` for an `IAudioPosition` (ErikwnkCore); `UIStyles.FormatTime(TimeSpan)`.
 - `AppUpdater.RememberSkippedVersion` (opt-in), `IsSkipped(result)`, `ForgetSkippedVersion()`: the library keeps the version the user skipped (`%AppData%\ErikwnkWFUI\<program>\skipped-update.txt`) and does not ask again for it; the update button stays.
 - `TextField.ThemedContextMenu` (on by default): a right click shows a menu of the library - Undo, Cut, Copy, Paste, Select all - in the theme and the language; read-only boxes: Copy and Select all; password boxes: never Cut or Copy; a `ContextMenuStrip` of your own wins.
@@ -71,6 +72,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Fixed
 
+- Updater (ErikwnkCore): the swap of the exe is tried again for 10 seconds while the file is still locked; it gave up after the first try and started the old program.
 - "What's new" of the update question: the Markdown of a GitHub release is shown as plain text (no `##` and `**`, list dashes as bullets, links as their text) instead of as it is written.
 - `VolumeControl.Colors` / `CreatePrimary` color the mute button as well (it was always neutral).
 - Lists and grids (`DeselectOnOutsideClick`): a click on a control that takes input (`TrackBar`, `VolumeControl`, `ToggleSwitch`, text / combo / spin boxes, check boxes, scroll bars) no longer takes the selection away; a click on a label, a panel or the empty form still does.

@@ -1123,7 +1123,7 @@ The defaults below are those of `UIStyles.Forms.CreateUpdateAvailableStandard(""
 |---|---|---|---|---|
 | `AllowSkip` | `bool` | `false` | get, set | Whether the window has a "Skip this version" button (the program then does not ask again for this version). Off by default. |
 | `NotesExpanded` | `bool` | `false` | get, set | Whether the text of `ReleaseNotes` is open (the window is higher then). Closed by default. |
-| `ReleaseNotes` | `string` | `""` | get, set | The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. Plain text; the Markdown of a GitHub release is shown as it is written. |
+| `ReleaseNotes` | `string` | `""` | get, set | The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. The Markdown of a GitHub release is shown as plain text: headings without the hashes, bold and code without the marks, list dashes as bullets, links as their text. |
 | `SkipChosen` | `bool` | `false` | get | Whether the user clicked "Skip this version" (the dialog is closed with `DialogResult.Ignore` then). The button is there only with `AllowSkip`. |
 | `UpdateChosen` | `bool` | `false` | get | Whether the user clicked "Update now" (the dialog is closed with `DialogResult.Yes` then); false for Later, Skip and for closing it. |
 
