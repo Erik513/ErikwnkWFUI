@@ -78,7 +78,14 @@ namespace ErikwnkWFUI.Forms
                     StopHover(binding);
             };
             binding.OnDisposed = (sender, e) => Detach(control);
-            binding.OnParentChanged = (sender, e) => HookParent(binding);
+            binding.OnParentChanged = (sender, e) =>
+            {
+                HookParent(binding);
+
+                // (A control that was taken out gets no MouseLeave: a popup that waits for it would stay.)
+                if (StayWhileHovered && control.Parent == null)
+                    StopHover(binding);
+            };
 
             // A disabled control gets no mouse events of its own: its parent sees the mouse and
             // the control is found by where it is.
@@ -174,6 +181,17 @@ namespace ErikwnkWFUI.Forms
 
             if (Visible && _lastAnchor == binding.Control)
                 Hide();
+        }
+
+        // The popup that is up belongs to an attached control the mouse is still on.
+        private bool IsHeldByHover
+        {
+            get
+            {
+                Binding binding;
+
+                return StayWhileHovered && _lastAnchor != null && _bindings.TryGetValue(_lastAnchor, out binding) && binding.Inside;
+            }
         }
 
         private void NoteShownFor(Control anchor)

@@ -922,6 +922,7 @@ Made by `UIStyles.InfoPopups` (see the end of this file).
 | `Duration` | `PopupDuration` | `Medium` | get, set | How long the popup stays after it was shown (or moved) before it hides itself: 3, 5 (the default) or 8 seconds. Every show call starts the time again, so a popup that is shown from a MouseMove handler stays while the mouse moves over its control. |
 | `FixedSize` | `Size` | - | get, set | The client size the popup keeps whatever its content, with the content centered; for one short value that changes while the popup is shown ("9%" and "100%" must not resize it). Empty (the default) sizes the popup to its content. In pixels. |
 | `ShowAlways` | `bool` | `false` | get, set | Whether the popup is shown also while its window is not in front (false by default, as `ShowAlways`): a hover popup that the user expects as for a normal tooltip while another program has the focus. The window must be on the screen (not minimized). Such a popup is shown without an owner, above the other windows, and goes when it is hidden - as every popup does when the mouse leaves; it does not take the focus. |
+| `StayWhileHovered` | `bool` | `false` | get, set | Whether a popup that was attached to a control (`AttachTo`) stays as long as the mouse rests on that control, past `Duration` - for a longer text that is still being read. It goes as before when the mouse leaves, on a click or a key press, when the control is hidden or taken out of its window and when the window is deactivated. A popup that was shown without `AttachTo` is not affected. Off by default. |
 
 | Method | Description |
 |---|---|
@@ -1347,8 +1348,8 @@ A small, borderless popup with extra info next to a control or the mouse: blocks
 
 | Method | Description |
 |---|---|
-| `CreatePrimary(Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium)` | Like `UIStyles.InfoPopups.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
-| `CreateStandard(UIColorSet colors = null, Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium)` | A popup in the neutral gray. |
+| `CreatePrimary(Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | Like `UIStyles.InfoPopups.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
+| `CreateStandard(UIColorSet colors = null, Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | A popup in the neutral gray. |
 
 ### UIStyles.Labels
 

@@ -19,15 +19,16 @@ namespace ErikwnkWFUI
             /// <param name="transparency">How see-through the popup is; medium by default.</param>
             /// <param name="duration">How long the popup stays before it hides itself (3, 5 or 8 seconds); medium by default. Every show call starts the time again.</param>
             /// <param name="delay">How long a delayed show (hover) waits before the popup appears: not at all, 0.2, 0.4 (the default) or 0.8 seconds.</param>
-            public static ErikwnkWFUI.Forms.InfoPopupForm CreateStandard(UIColorSet colors = null, Size? fixedSize = null, ErikwnkWFUI.Forms.PopupTransparency transparency = ErikwnkWFUI.Forms.PopupTransparency.Medium, ErikwnkWFUI.Forms.PopupDuration duration = ErikwnkWFUI.Forms.PopupDuration.Medium, ErikwnkWFUI.Forms.PopupDelay delay = ErikwnkWFUI.Forms.PopupDelay.Medium)
+            /// <param name="stayWhileHovered">Whether a popup attached with <c>AttachTo</c> stays as long as the mouse rests on the control, past <paramref name="duration"/> (<see cref="ErikwnkWFUI.Forms.InfoPopupForm.StayWhileHovered"/>). Off by default.</param>
+            public static ErikwnkWFUI.Forms.InfoPopupForm CreateStandard(UIColorSet colors = null, Size? fixedSize = null, ErikwnkWFUI.Forms.PopupTransparency transparency = ErikwnkWFUI.Forms.PopupTransparency.Medium, ErikwnkWFUI.Forms.PopupDuration duration = ErikwnkWFUI.Forms.PopupDuration.Medium, ErikwnkWFUI.Forms.PopupDelay delay = ErikwnkWFUI.Forms.PopupDelay.Medium, bool stayWhileHovered = false)
             {
-                return UIInfoPopupFactory.CreateStandard(colors, fixedSize, transparency, duration, delay);
+                return UIInfoPopupFactory.CreateStandard(colors, fixedSize, transparency, duration, delay, stayWhileHovered);
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but in the current accent color instead of the neutral gray - mirrors <see cref="Buttons.CreatePrimary"/>.</summary>
-            public static ErikwnkWFUI.Forms.InfoPopupForm CreatePrimary(Size? fixedSize = null, ErikwnkWFUI.Forms.PopupTransparency transparency = ErikwnkWFUI.Forms.PopupTransparency.Medium, ErikwnkWFUI.Forms.PopupDuration duration = ErikwnkWFUI.Forms.PopupDuration.Medium, ErikwnkWFUI.Forms.PopupDelay delay = ErikwnkWFUI.Forms.PopupDelay.Medium)
+            public static ErikwnkWFUI.Forms.InfoPopupForm CreatePrimary(Size? fixedSize = null, ErikwnkWFUI.Forms.PopupTransparency transparency = ErikwnkWFUI.Forms.PopupTransparency.Medium, ErikwnkWFUI.Forms.PopupDuration duration = ErikwnkWFUI.Forms.PopupDuration.Medium, ErikwnkWFUI.Forms.PopupDelay delay = ErikwnkWFUI.Forms.PopupDelay.Medium, bool stayWhileHovered = false)
             {
-                return UIInfoPopupFactory.CreatePrimary(fixedSize, transparency, duration, delay);
+                return UIInfoPopupFactory.CreatePrimary(fixedSize, transparency, duration, delay, stayWhileHovered);
             }
         }
     }

@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `InfoPopupForm.StayWhileHovered` (and `stayWhileHovered:` of `UIStyles.InfoPopups`): an attached popup stays as long as the mouse rests on its control, past its `Duration`. Off by default.
 - `AppUpdater.BeforeUpdate`: asked after "Update now" and before the download (ask to save there); false stops the update (`UpdateOutcome.Cancelled`).
 - `SeekBar` (`UIStyles.SeekBars.CreateStandard` / `CreatePrimary`): the position in a track as a slider with the time ("0:00 / 3:07"), a time popup while dragging, keys and wheel, `Target` for an `IAudioPosition` (ErikwnkCore); `UIStyles.FormatTime(TimeSpan)`.
 - `AppUpdater.RememberSkippedVersion` (opt-in), `IsSkipped(result)`, `ForgetSkippedVersion()`: the library keeps the version the user skipped (`%AppData%\ErikwnkWFUI\<program>\skipped-update.txt`) and does not ask again for it; the update button stays.

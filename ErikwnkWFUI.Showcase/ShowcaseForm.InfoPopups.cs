@@ -104,6 +104,13 @@ namespace ErikwnkWFUI.Showcase
             tooltip.AttachTo(disabledButton, "Disabled", "Also a disabled control can say why.");
             table.AddRow("Disabled control", disabledButton);
 
+            InfoPopupForm staying = UIStyles.InfoPopups.CreatePrimary(duration: PopupDuration.Short, stayWhileHovered: true);
+            _infoPopups.Add(staying);
+
+            Button stayButton = UIStyles.Buttons.CreateStandard("Stays while I rest here", size: new Size(200, 32));
+            staying.AttachTo(stayButton, "stayWhileHovered", "The popup stays as long as the mouse is on the button, also past its short duration of 3 seconds.");
+            table.AddRow("stayWhileHovered: true", stayButton);
+
             table.AddSection("Places");
 
             table.AddRow("ShowNextTo", CreateClickButton(UIStyles.InfoPopups.CreatePrimary(), "Show popup", 160,

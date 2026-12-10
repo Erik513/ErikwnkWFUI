@@ -11,9 +11,10 @@ namespace ErikwnkWFUI.Factories
             Size? fixedSize = null,
             PopupTransparency transparency = PopupTransparency.Medium,
             PopupDuration duration = PopupDuration.Medium,
-            PopupDelay delay = PopupDelay.Medium)
+            PopupDelay delay = PopupDelay.Medium,
+            bool stayWhileHovered = false)
         {
-            InfoPopupForm popup = new InfoPopupForm { Colors = colors, Transparency = transparency, Duration = duration, Delay = delay };
+            InfoPopupForm popup = new InfoPopupForm { Colors = colors, Transparency = transparency, Duration = duration, Delay = delay, StayWhileHovered = stayWhileHovered };
 
             if (fixedSize.HasValue)
                 popup.FixedSize = fixedSize.Value;
@@ -26,9 +27,10 @@ namespace ErikwnkWFUI.Factories
             Size? fixedSize = null,
             PopupTransparency transparency = PopupTransparency.Medium,
             PopupDuration duration = PopupDuration.Medium,
-            PopupDelay delay = PopupDelay.Medium)
+            PopupDelay delay = PopupDelay.Medium,
+            bool stayWhileHovered = false)
         {
-            InfoPopupForm popup = CreateStandard(null, fixedSize, transparency, duration, delay);
+            InfoPopupForm popup = CreateStandard(null, fixedSize, transparency, duration, delay, stayWhileHovered);
             popup.FollowColors(() => UIColors.PrimarySet);
 
             return popup;

@@ -103,6 +103,37 @@ namespace ErikwnkWFUI.Forms
         [DefaultValue(false)]
         public bool ShowAlways { get; set; }
 
+        /// <summary>
+        /// Whether a popup that was attached to a control (<see cref="AttachTo(Control, string)"/>) stays as long as the mouse rests on that control, past
+        /// <see cref="Duration"/> - for a longer text that is still being read. It goes as before when the mouse leaves, on a click or a key press,
+        /// when the control is hidden or taken out of its window and when the window is deactivated. A popup that was shown without
+        /// <c>AttachTo</c> is not affected. Off by default.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool StayWhileHovered { get; set; }
+
+        // The window that is watched while a popup stays for the mouse: it goes when the window is deactivated.
+        private Form _watchedOwner;
+
+        private void WatchOwner(Form owner)
+        {
+            if (_watchedOwner == owner)
+                return;
+
+            if (_watchedOwner != null)
+                _watchedOwner.Deactivate -= OnWatchedOwnerDeactivate;
+
+            _watchedOwner = owner;
+
+            if (_watchedOwner != null)
+                _watchedOwner.Deactivate += OnWatchedOwnerDeactivate;
+        }
+
+        private void OnWatchedOwnerDeactivate(object sender, EventArgs e)
+        {
+            Hide();
+        }
+
         private Timer _showDelayTimer;
 
         private Control _pendingAnchor;
@@ -137,6 +168,10 @@ namespace ErikwnkWFUI.Forms
             _hideTimer = new Timer { Interval = _duration.ToInfoMilliseconds() };
             _hideTimer.Tick += delegate
             {
+                // (The timer goes on and looks again: the popup goes when the mouse is no longer on the control.)
+                if (IsHeldByHover)
+                    return;
+
                 _hideTimer.Stop();
                 Hide();
             };
@@ -448,6 +483,7 @@ namespace ErikwnkWFUI.Forms
 
             Follower.Attach(this, ownerForm);
             _lastAnchor = anchor;
+            WatchOwner(StayWhileHovered && !unowned && _bindings.ContainsKey(anchor) ? ownerForm : null);
             NoteShownFor(anchor);
 
             _hideTimer.Stop();
@@ -465,6 +501,7 @@ namespace ErikwnkWFUI.Forms
                 Follower.Detach();
                 _hideTimer.Stop();
                 _lastAnchor = null;
+                WatchOwner(null);
             }
         }
 
