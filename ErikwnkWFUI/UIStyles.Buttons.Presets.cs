@@ -154,6 +154,9 @@ namespace ErikwnkWFUI
                 /// <summary>Full screen: arrows to the corners, on dark gray.</summary>
                 public static UIButtonPreset Fullscreen { get; } = new UIButtonPreset(Symbols.Fullscreen, WhiteOn(Colors.Sets.Dark));
 
+                /// <summary>Leaving the full screen: arrows to the middle, on dark gray.</summary>
+                public static UIButtonPreset ExitFullscreen { get; } = new UIButtonPreset(Symbols.ExitFullscreen, WhiteOn(Colors.Sets.Dark));
+
                 /// <summary>Sending: a paper plane, on blue.</summary>
                 public static UIButtonPreset Send { get; } = new UIButtonPreset(Symbols.Send, WhiteOn(Colors.Sets.Blue));
 

@@ -91,6 +91,7 @@ public class ButtonPresetTests
             ("ZoomIn", UIStyles.Symbols.ZoomIn, UIStyles.Colors.Sets.Dark),
             ("ZoomOut", UIStyles.Symbols.ZoomOut, UIStyles.Colors.Sets.Dark),
             ("Fullscreen", UIStyles.Symbols.Fullscreen, UIStyles.Colors.Sets.Dark),
+            ("ExitFullscreen", UIStyles.Symbols.ExitFullscreen, UIStyles.Colors.Sets.Dark),
             ("Send", UIStyles.Symbols.Send, UIStyles.Colors.Sets.Blue),
             ("ChevronUp", UIStyles.Symbols.ChevronUp, UIStyles.Colors.Sets.Dark),
             ("ChevronDown", UIStyles.Symbols.ChevronDown, UIStyles.Colors.Sets.Dark),

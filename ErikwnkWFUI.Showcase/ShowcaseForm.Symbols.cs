@@ -15,7 +15,7 @@ namespace ErikwnkWFUI.Showcase
     {
         private static readonly (string Title, string[] Names)[] SymbolGroups =
         {
-            ("Actions", new[] { "Add", "Remove", "Delete", "Edit", "Save", "Refresh", "Sync", "Update", "Search", "Settings", "Cancel", "Check", "Undo", "Redo", "Cut", "Copy", "Paste", "Print", "Download", "Upload", "Share", "Send", "Filter", "Sort", "ZoomIn", "ZoomOut", "Fullscreen" }),
+            ("Actions", new[] { "Add", "Remove", "Delete", "Edit", "Save", "Refresh", "Sync", "Update", "Search", "Settings", "Cancel", "Check", "Undo", "Redo", "Cut", "Copy", "Paste", "Print", "Download", "Upload", "Share", "Send", "Filter", "Sort", "ZoomIn", "ZoomOut", "Fullscreen", "ExitFullscreen" }),
             ("Files", new[] { "File", "Document", "Folder", "FolderOpen" }),
             ("Navigation", new[] { "Back", "Forward", "Up", "Down", "Home", "Menu", "ChevronLeft", "ChevronRight", "ChevronUp", "ChevronDown", "TriangleUp", "TriangleDown" }),
             ("Media", new[] { "Play", "Pause", "Stop", "Record", "SkipBack", "SkipForward", "Volume", "Mute", "Music", "Shuffle", "Repeat" }),

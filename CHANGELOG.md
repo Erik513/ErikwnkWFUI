@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `UIStyles.Symbols.ExitFullscreen` (`\uE73F`, arrows to the middle) and `UIStyles.Buttons.Presets.ExitFullscreen`: the counterpart of `Fullscreen` for leaving the full screen.
 - A pressed standard button with a black, white or gray accent is a shade of the resting fill (darker on the light theme, lighter on the dark one) instead of a black or white block; a colored accent is the fill as before.
 - Dialogs, toasts and popups over an owner that is always on top (`TopMost`) are always on top too, also when their window existed before the owner was set (`AppForm`, `PopupFormBase`).
 - `AppUpdater`: an exe in a folder that cannot be written to is not downloaded for; the progress window says so and the release page opens (`SelfUpdater.CanReplaceCurrentExe()` in ErikwnkCore).

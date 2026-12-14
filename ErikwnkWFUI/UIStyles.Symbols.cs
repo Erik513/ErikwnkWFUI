@@ -172,8 +172,10 @@ namespace ErikwnkWFUI
             public const string ZoomIn = "\uE8A3";
             /// <summary>A magnifier with a minus.</summary>
             public const string ZoomOut = "\uE71F";
-            /// <summary>Arrows to the corners.</summary>
+            /// <summary>Arrows to the corners (outward).</summary>
             public const string Fullscreen = "\uE740";
+            /// <summary>Arrows to the middle (inward): leaving the full screen, the counterpart of <see cref="Fullscreen"/>.</summary>
+            public const string ExitFullscreen = "\uE73F";
             /// <summary>A paper plane.</summary>
             public const string Send = "\uE724";
 
