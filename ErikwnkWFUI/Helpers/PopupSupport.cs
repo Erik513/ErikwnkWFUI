@@ -122,6 +122,29 @@ namespace ErikwnkWFUI.Helpers
         // A popup is owned by its window, and showing an owned window raises that window: with
         // another window or program in front the popup would pull its window up over it. So
         // nothing is shown unless that window is in front, and not over a minimized one.
+        // A window that is about to show over a window that is always on top is always on top too: the system ties the order of an owned window to its
+        // owner when the window is created, so one whose handle was there before the owner was set (a dialog that was measured first) lay behind it.
+        internal static bool ShouldBeTopMost(Form form)
+        {
+            if (form == null || form.TopMost || form.IsDisposed || !form.IsHandleCreated)
+                return false;
+
+            Form owner = form.Owner;
+
+            if (owner == null)
+            {
+                IntPtr ownerHandle = GetWindow(form.Handle, GW_OWNER);
+                owner = ownerHandle == IntPtr.Zero ? null : Control.FromHandle(ownerHandle) as Form;
+            }
+
+            return owner != null && !owner.IsDisposed && owner.TopMost;
+        }
+
+        private const int GW_OWNER = 4;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr window, int command);
+
         internal static bool CanShowOver(Form ownerForm)
         {
             if (ownerForm != null && (ownerForm.IsDisposed || ownerForm.WindowState == FormWindowState.Minimized))

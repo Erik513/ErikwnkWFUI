@@ -225,7 +225,8 @@ namespace ErikwnkWFUI.Forms
                 result.ReleaseNotes,
                 allowSkip,
                 true,
-                UIStrings.Get("Update.DownloadFailedMessage"),
+                // (An exe in a folder that cannot be written to cannot be replaced: nothing is downloaded, and the window says why.)
+                UIStrings.Get(ErikwnkCore.Updater.SelfUpdater.CanReplaceCurrentExe() ? "Update.DownloadFailedMessage" : "Update.FolderNotWritableMessage"),
                 UIStrings.Get("Update.ReadyClosing"));
 
             if (outcome == UpdateOutcome.Skipped && RememberSkippedVersion)

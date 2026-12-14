@@ -20,6 +20,10 @@ Wishes, design first (second round):
 - **Info symbol as one control** (SmartRoutine): `UIStyles.Labels.CreateInfoSymbol(Func<string> title, Func<string> text)` - popup on hover, hides on leave, follows theme, language and "another program in front".
 - `ClearRows` could leave an editor whose drop-down is open until it is closed (needs a test on the real screen).
 - `SelectAllOnClick` for a read-only text field that is there to be copied (ViewerForTelegram does it with a `Click` handler); build if wanted.
+- **Switches and combo boxes set from code** (WViewer, noted 2026-12-14): `ToggleSwitches.CreateStandard` needs the tooltip twice (value and `Localize`), size 44x24 and left anchor every time - wish: an overload with `Func<string>` texts and a default size (same wish as "Tooltips that follow the language"); setting a `ToggleSwitch` / `ComboBox` from code raises the changed event - wish: `SetCheckedSilently` / `SetSelectedSilently`.
+- **`PropertyTable` label column** (WViewer): about 110 px wide, a longer label does not fit (no wrap, no ellipsis) - wish: wrap or ellipsis with the full text as tooltip, or a width that follows the longest label.
+- **Building blocks WViewer made itself** (candidates, not bugs; code in `WViewer/UI/Controls/Library/`): `LibraryToolbar` (search box, sort `ComboBox` and add button above a list), `ConfirmBar` (a question with Delete / Cancel inside the page), `QuickLinkRow` (list row with a grip, Ctrl+Up/Down and a fitting cursor), `PresetTile` (owner-drawn card with "active" highlight, menu, drag to sort). Judge by general usefulness.
+- **Drag a text out of a text box / swap between two boxes** (WViewer, see its section): not built.
 
 Second round of the library itself: content jitter when the left or top edge of an `AppForm` is dragged; resize / hover flicker check of every control; 7.5 DPI check; 8.3 remove the `[Obsolete]` aliases (see the memory notes).
 
@@ -66,11 +70,12 @@ Migration in progress (WFUI `b89941a`, collected in `WViewer/LIBRARY-ISSUES.md`)
 
 Fixed in the library 2026-12-08, for the project: ErikwnkCore - the update swap tries again while the exe is locked (`Move-Item -ErrorAction Stop`); `AppUpdater.BeforeUpdate = owner => ...` is asked after "Update now" and before the download (false: nothing happens, `UpdateOutcome.Cancelled`) - ask to save the changed preset there. Both must be in the 1.0.0 build.
 
-Open for the library (noted only, not changed yet):
+Handled 2026-12-14 (library, not pushed):
 
-- **`TextField` placeholder cut off after the box grows** (verified): an empty field widened by a `TableLayoutPanel` shows 38 of 356 px. Likely: `ApplyInnerMargin()` (`TextField.InnerButton.cs`) calls `UpdateShield()` before `EM_SETMARGINS`. Workaround: `UI/Controls/PlaceholderRefit.cs`.
-- **Dialogs behind a `TopMost` owner** (not verified): seen with `CreateOptionsStandard` + `FitToContent()` + `ShowDialog(owner)`; toasts are not topmost either. Assumed: the handle exists before the owner is set. Workarounds: `MainForm.TopMost.cs`, `ToastNotification.cs`.
-- **`InvalidOperationException` "cross-thread" when a `TextField` is disposed, debugger attached** (not verified, maybe WinForms): `Control.get_Handle` <- `SHAutoComplete` <- `TextBox.Dispose` <- `TextField.Dispose`. Workaround: `SafeDispose.cs`.
-- **`TextField` in an `AutoScroll` panel keeps a dark box at its right edge** (not verified): probably the shield window is not repainted. Workaround: `SettingsSidebar.cs`.
-- **`ComboBox.PreferredSize` smaller than its height** (23 vs 24 px, cause not verified): cut off in an auto-sized row. Workaround: minimum row height (`PresetsPage.cs`).
-- **A failed update swap is silent** (read in the code, not tried): e.g. exe in `Program Files` - the old program starts again and offers the same update; wanted: tell the user or open the release page.
+- **`TextField` placeholder cut off after the box grows**: could not be reproduced in tests (widened box, width set before the handle, `TableLayoutPanel`, page shown later; net8 and net48 - the hint area and the window above the box always reached the new width). Hardened anyway: `ApplyInnerMargin` sets the margins before the window above the box measures the hint, and a size change fits that window once more when the messages are through. Four tests guard it. Keep `PlaceholderRefit` until the project checks it on screen without.
+- **Dialogs and toasts behind a `TopMost` owner**: fixed. `AppForm` (in `OnLoad`) and every popup / toast (in `OnVisibleChanged`) become `TopMost` when their owner is - also when their handle existed before the owner was set. `MainForm.TopMost.cs` and the `RaiseToasts` part of `ToastNotification.cs` can go once the project has checked it.
+- **`InvalidOperationException` when a `TextField` is disposed, debugger attached**: not reproduced (a box with auto-complete, removed first, form disposed first, `CheckForIllegalCrossThreadCalls = true`; the plain `TextBox` does the same without a problem). Nothing changed; probably WinForms - keep `SafeDispose`.
+- **Dark box at the right edge in an `AutoScroll` panel**: not reproduced (20 boxes scrolled into view, pixels of the right edge checked). Nothing changed; keep the workaround.
+- **`ComboBox.PreferredSize` smaller than its height**: not a library fault - a plain WinForms `ComboBox` reports the same sizes (the library box is the same as the standard one). Keep the minimum row height.
+- **A failed update swap is silent**: fixed in ErikwnkCore - `SelfUpdater.CanReplaceCurrentExe()`; `DownloadAndPrepareUpdateAsync` does not download when the folder of the exe cannot be written to, and `AppUpdater` says so in the progress window ("...cannot update itself. Opening the release page instead.") and opens the release page.
+- **Drag a text out of a text box / swap between two boxes** (wish): not built - a design decision (what is dragged, the caret in `WM_LBUTTONDOWN`); keep `LinkDrag.cs`.

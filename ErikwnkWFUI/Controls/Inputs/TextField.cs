@@ -172,6 +172,27 @@ namespace ErikwnkWFUI.Controls
             ApplyInnerMargin();
             UpdateVerticalScrollBar();
             UpdateToolTip(_innerHot);
+            RefitShieldWhenSettled();
+        }
+
+        private bool _refitPosted;
+
+        // The standard box works out its formatting rectangle for the new size in its own time: a hint measured from it right at the size change
+        // may be that of the old size. Once more when the messages of the change are through.
+        private void RefitShieldWhenSettled()
+        {
+            if (_refitPosted || !IsHandleCreated)
+                return;
+
+            _refitPosted = true;
+
+            BeginInvoke(new Action(() =>
+            {
+                _refitPosted = false;
+
+                if (!IsDisposed)
+                    UpdateShield();
+            }));
         }
 
         // The standard box keeps no border of the window for BorderStyle.FixedSingle: it paints a line of its own at the edge of its client area, and
@@ -211,6 +232,7 @@ namespace ErikwnkWFUI.Controls
         {
             if (disposing)
             {
+
                 if (_clickWatcher != null)
                 {
                     _clickWatcher.Dispose();

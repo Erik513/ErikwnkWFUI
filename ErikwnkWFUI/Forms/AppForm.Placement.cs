@@ -23,6 +23,10 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnLoad(e);
 
+            // (Over a window that is always on top, a window whose handle was there before its owner was set lay behind it.)
+            if (PopupSupport.ShouldBeTopMost(this))
+                TopMost = true;
+
             if (!string.IsNullOrEmpty(RememberBoundsKey)
                 && WindowPlacementStore.TryLoad(RememberBoundsKey, WindowPlacementStore.GetWorkingAreas(), out WindowPlacementStore.Placement placement))
             {

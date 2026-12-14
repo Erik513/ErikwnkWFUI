@@ -220,6 +220,11 @@ namespace ErikwnkWFUI.Forms
         protected override void OnVisibleChanged(EventArgs e)
         {
             base.OnVisibleChanged(e);
+
+            // (An owner that is always on top: a toast or a popup is not behind it.)
+            if (Visible && PopupSupport.ShouldBeTopMost(this))
+                TopMost = true;
+
             UpdateLayer();
         }
 

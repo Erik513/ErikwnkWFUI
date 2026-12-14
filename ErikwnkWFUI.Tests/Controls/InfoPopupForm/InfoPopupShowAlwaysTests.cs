@@ -1,11 +1,13 @@
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Forms;
+using ErikwnkWFUI.Tests.Infrastructure;
 using ErikwnkWFUI.Helpers;
 
 namespace ErikwnkWFUI.Tests.Controls.InfoPopupFormTests;
 
 /// <summary>A popup is held back while its window is not in front, unless ShowAlways says it is wanted (as a tooltip with ShowAlways).</summary>
+[Collection(AccentColorTestCollection.Name)]
 public class InfoPopupShowAlwaysTests : IDisposable
 {
     private readonly Func<Form, bool> _originalActiveCheck = PopupSupport.OwnerIsActive;

@@ -40,6 +40,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- Dialogs, toasts and popups over an owner that is always on top (`TopMost`) are always on top too, also when their window existed before the owner was set (`AppForm`, `PopupFormBase`).
+- `AppUpdater`: an exe in a folder that cannot be written to is not downloaded for; the progress window says so and the release page opens (`SelfUpdater.CanReplaceCurrentExe()` in ErikwnkCore).
 - `InfoPopupForm.StayWhileHovered` (and `stayWhileHovered:` of `UIStyles.InfoPopups`): an attached popup stays as long as the mouse rests on its control, past its `Duration`. Off by default.
 - `AppUpdater.BeforeUpdate`: asked after "Update now" and before the download (ask to save there); false stops the update (`UpdateOutcome.Cancelled`).
 - `SeekBar` (`UIStyles.SeekBars.CreateStandard` / `CreatePrimary`): the position in a track as a slider with the time ("0:00 / 3:07"), a time popup while dragging, keys and wheel, `Target` for an `IAudioPosition` (ErikwnkCore); `UIStyles.FormatTime(TimeSpan)`.

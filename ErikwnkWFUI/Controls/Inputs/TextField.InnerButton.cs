@@ -97,16 +97,21 @@ namespace ErikwnkWFUI.Controls
         // or two pixels, which looked as if the text touched the frame); one without a frame keeps the narrow margin of the font.
         private void ApplyInnerMargin()
         {
-            UpdateShield();
-
             if (!IsHandleCreated)
+            {
+                UpdateShield();
+
                 return;
+            }
 
             bool framed = BorderStyle != BorderStyle.None;
             int left = framed ? Dpi.Scale(this, LeftMargin96) : EC_USEFONTINFO;
             int right = InnerWidth > 0 ? InnerWidth : framed ? Dpi.Scale(this, RightMargin96) : EC_USEFONTINFO;
 
             SendMessage(Handle, EM_SETMARGINS, (IntPtr)(EC_LEFTMARGIN | EC_RIGHTMARGIN), (IntPtr)((right << 16) | left));
+
+            // (After the margins: the window above the box measures where the hint stands from the formatting rectangle, which the margins decide.)
+            UpdateShield();
         }
 
         /// <inheritdoc/>
