@@ -80,7 +80,25 @@ namespace ErikwnkWFUI.Factories
         {
             return new ButtonLook(
                 UIColors.BackgroundMedium, UIColors.TextPrimary, GetStandardBorderColor(), 1,
-                UIColors.BackgroundLighter, UIColors.Primary);
+                UIColors.BackgroundLighter, GetStandardPressedFill());
+        }
+
+        // A pressed standard button is filled with the accent. A black, white or gray accent has no color to show: it would turn the button
+        // fully black on the light theme (white on the dark one), so there the fill is a little darker (light theme) or lighter (dark theme)
+        // than the resting fill.
+        private const double NeutralAccentSaturation = 0.12;
+        private const double NeutralPressedShare = 0.18;
+
+        internal static Color GetStandardPressedFill()
+        {
+            Color accent = UIColors.Primary;
+
+            if (accent.GetSaturation() >= NeutralAccentSaturation)
+                return accent;
+
+            Color rest = UIColors.BackgroundMedium;
+
+            return UIColors.BlendToward(rest, rest.GetBrightness() > 0.5f ? Color.Black : Color.White, NeutralPressedShare);
         }
 
         // The one place a symbol button is made - UIStyles.Buttons.CreateSymbol

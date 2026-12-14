@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- A pressed standard button with a black, white or gray accent is a shade of the resting fill (darker on the light theme, lighter on the dark one) instead of a black or white block; a colored accent is the fill as before.
 - Dialogs, toasts and popups over an owner that is always on top (`TopMost`) are always on top too, also when their window existed before the owner was set (`AppForm`, `PopupFormBase`).
 - `AppUpdater`: an exe in a folder that cannot be written to is not downloaded for; the progress window says so and the release page opens (`SelfUpdater.CanReplaceCurrentExe()` in ErikwnkCore).
 - `InfoPopupForm.StayWhileHovered` (and `stayWhileHovered:` of `UIStyles.InfoPopups`): an attached popup stays as long as the mouse rests on its control, past its `Duration`. Off by default.
