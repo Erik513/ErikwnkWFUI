@@ -20,9 +20,18 @@ public class HandleLeakTests
     [DllImport("user32.dll")]
     private static extern uint GetGuiResources(IntPtr process, uint flags);
 
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr window, int command);
+
+    private const int ShowNoActivate = 4;
+
     private const uint GdiObjects = 0;
     private const uint UserObjects = 1;
     private const int Cycles = 120;
+
+    // A window of the library is made far fewer times: it takes the focus when it opens, and on the hidden desktop of the test run each window that is
+    // activated waits two seconds for the system. The tolerances shrink with the cycles.
+    private const int FormCycles = 12;
     private const int Warmup = 8;
 
     // What a cache may hold (fonts, a shared bitmap) and what the system makes on its own; a leak of one handle per cycle is a hundred and twenty.
@@ -78,7 +87,11 @@ public class HandleLeakTests
             form.StartPosition = FormStartPosition.Manual;
             form.Location = new Point(-4000, 0);
             form.ShowInTaskbar = false;
-            form.Show();
+
+            // (Shown without becoming the active window: on the hidden desktop of the test run each window that is activated waits two seconds for the
+            // system, and a hundred and twenty cycles of it are minutes for one window. The handle, the paint and the dispose are what is counted here.)
+            _ = form.Handle;
+            ShowWindow(form.Handle, ShowNoActivate);
             Application.DoEvents();
             form.Dispose();
         }
@@ -130,19 +143,23 @@ public class HandleLeakTests
     {
         MethodInfo method = Find(name);
 
-        for (int i = 0; i < Warmup; i++)
+        bool isForm = typeof(Form).IsAssignableFrom(method.ReturnType);
+        int cycles = isForm ? FormCycles : Cycles;
+        int warmup = isForm ? 2 : Warmup;
+
+        for (int i = 0; i < warmup; i++)
             OneCycle(method);
 
         (int gdi, int user, int handles) before = Count();
 
-        for (int i = 0; i < Cycles; i++)
+        for (int i = 0; i < cycles; i++)
             OneCycle(method);
 
         (int gdi, int user, int handles) after = Count();
 
-        Assert.True(after.gdi - before.gdi <= GdiTolerance, name + ": GDI objects " + before.gdi + " -> " + after.gdi + " in " + Cycles + " cycles");
-        Assert.True(after.user - before.user <= UserTolerance, name + ": USER objects " + before.user + " -> " + after.user + " in " + Cycles + " cycles");
-        Assert.True(after.handles - before.handles <= HandleTolerance, name + ": handles " + before.handles + " -> " + after.handles + " in " + Cycles + " cycles");
+        Assert.True(after.gdi - before.gdi <= GdiTolerance * cycles / Cycles, name + ": GDI objects " + before.gdi + " -> " + after.gdi + " in " + cycles + " cycles");
+        Assert.True(after.user - before.user <= UserTolerance * cycles / Cycles, name + ": USER objects " + before.user + " -> " + after.user + " in " + cycles + " cycles");
+        Assert.True(after.handles - before.handles <= HandleTolerance * cycles / Cycles, name + ": handles " + before.handles + " -> " + after.handles + " in " + cycles + " cycles");
     }
 
     [DllImport("gdi32.dll")]
