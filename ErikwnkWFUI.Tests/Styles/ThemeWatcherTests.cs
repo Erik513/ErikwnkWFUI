@@ -61,9 +61,7 @@ public class ThemeWatcherTests : IDisposable
 
     private static int Subscribers()
     {
-        FieldInfo field = typeof(UIColors).GetField("ThemeChanged", BindingFlags.NonPublic | BindingFlags.Static)!;
-
-        return LanguageTestHelper.ListenerCount();
+        return ThemeListeners.Count();
     }
 
     [Fact]

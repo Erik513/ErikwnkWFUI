@@ -812,9 +812,9 @@ public class OptionsFormTests : IDisposable
 
     private static int Listeners(Type type, string eventName)
     {
-        FieldInfo? field = type.GetField(eventName, BindingFlags.NonPublic | BindingFlags.Static);
+        Delegate? handlers = (Delegate?)type.GetPrivateStaticField<object>(eventName);
 
-        return LanguageTestHelper.ListenerCount();
+        return handlers == null ? 0 : handlers.GetInvocationList().Length;
     }
 
     [Fact]
