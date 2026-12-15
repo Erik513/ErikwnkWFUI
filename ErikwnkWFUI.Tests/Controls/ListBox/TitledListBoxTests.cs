@@ -1,6 +1,7 @@
 ﻿using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiTitledListBox = ErikwnkWFUI.Controls.TitledListBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListBox;
 
@@ -243,13 +244,7 @@ public class TitledListBoxTests : IDisposable
         return control;
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "PostMessageW")]
-    private static extern bool PostMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [Fact]
+            [Fact]
     public void TheMouseAndKeyEventsOfTheList_ReachTheOnesOnTheControl_WithTheControlAsSender()
     {
         WfuiTitledListBox control = ShownTitled();

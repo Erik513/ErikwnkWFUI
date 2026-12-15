@@ -5,6 +5,7 @@ using ErikwnkWFUI.Tests.Infrastructure;
 using Button = System.Windows.Forms.Button;
 using Label = System.Windows.Forms.Label;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ComboBoxes;
 
@@ -20,10 +21,7 @@ public class InputFocusReleaseTests : IDisposable
             form.Dispose();
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool PostMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_RBUTTONDOWN = 0x0204;
 
     public static IEnumerable<object[]> Boxes()

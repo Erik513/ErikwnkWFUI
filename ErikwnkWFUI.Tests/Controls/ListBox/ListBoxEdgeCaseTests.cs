@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiListBox = ErikwnkWFUI.Controls.ListBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListBox;
 
@@ -27,10 +28,7 @@ public class ListBoxEdgeCaseTests : IDisposable
 
     private readonly List<Form> _forms = new List<Form>();
 
-    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    public void Dispose()
+        public void Dispose()
     {
         foreach (Form form in _forms)
             form.Dispose();

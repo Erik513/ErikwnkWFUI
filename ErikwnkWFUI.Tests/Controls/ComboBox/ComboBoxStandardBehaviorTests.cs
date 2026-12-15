@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ComboBox;
 
@@ -149,10 +150,7 @@ public class ComboBoxStandardBehaviorTests
         host.Dispose();
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    // ---- taken over on purpose: these properties are ignored ----
+        // ---- taken over on purpose: these properties are ignored ----
 
     [Fact]
     public void FlatStyleAndRightToLeft_AreIgnored_ForTheClosedBoxOfADropDownList()

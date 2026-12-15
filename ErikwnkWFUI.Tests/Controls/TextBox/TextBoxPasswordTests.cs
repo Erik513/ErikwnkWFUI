@@ -5,6 +5,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -20,13 +21,7 @@ public class TextBoxPasswordTests : IDisposable
             form.Dispose();
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool PostMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    private TextBox Show(UIColorSet? colors = null)
+            private TextBox Show(UIColorSet? colors = null)
     {
         TextBox box = UIStyles.TextBoxes.CreatePassword("", "Password", colors);
         Form form = OffscreenForm.Create(new Size(320, 60), UIColors.BackgroundMedium);

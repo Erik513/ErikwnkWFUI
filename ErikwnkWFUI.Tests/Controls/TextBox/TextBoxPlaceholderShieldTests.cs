@@ -4,17 +4,14 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
 /// <summary>The hint of an empty box is painted by the window above the box, which the system cannot paint over (it flashed while the box was resized).</summary>
 public class TextBoxPlaceholderShieldTests
 {
-    [DllImport("user32.dll")] private static extern IntPtr GetWindowDC(IntPtr handle);
-    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr handle, IntPtr dc);
-    [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr destination, int x, int y, int width, int height, IntPtr source, int sourceX, int sourceY, int operation);
-
-    private static Bitmap Grab(Control box)
+                private static Bitmap Grab(Control box)
     {
         Bitmap picture = new Bitmap(box.Width, box.Height);
 

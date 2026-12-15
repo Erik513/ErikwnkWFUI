@@ -7,6 +7,7 @@ using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Tests.Infrastructure;
 using LibraryMenu = ErikwnkWFUI.Controls.ContextMenuStrip;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Forms;
 
@@ -120,10 +121,7 @@ public class AppFormEdgeCaseTests : IDisposable
         Assert.True(closed);
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [Fact]
+        [Fact]
     public void TheButtonsOfTheBar_NeverTakeTheFocus_SoNoThickFocusBorderStaysAfterAClick()
     {
         AppForm form = _host.Show(UIStyles.Forms.CreateStandard("Window"));

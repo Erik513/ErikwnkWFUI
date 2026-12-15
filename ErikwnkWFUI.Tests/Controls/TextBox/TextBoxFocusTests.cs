@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -18,10 +19,7 @@ public class TextBoxFocusTests : IDisposable
             form.Dispose();
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool PostMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_RBUTTONDOWN = 0x0204;
 
     // A form with a box, a label (which cannot take the focus), another box and a button; the first box has the focus.

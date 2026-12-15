@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -11,12 +12,7 @@ namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 public class TextBoxScrollBarFrameTests
 {
     [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr handle, IntPtr rectangle, IntPtr region, uint flags);
-    [DllImport("user32.dll")] private static extern IntPtr GetWindowDC(IntPtr handle);
-    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr handle, IntPtr dc);
-    [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr destination, int x, int y, int width, int height, IntPtr source, int sourceX, int sourceY, int operation);
-    [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    // What the window shows: the device context of the window, not a print of it.
+                    // What the window shows: the device context of the window, not a print of it.
     private static Bitmap Grab(Control box)
     {
         Bitmap picture = new Bitmap(box.Width, box.Height);

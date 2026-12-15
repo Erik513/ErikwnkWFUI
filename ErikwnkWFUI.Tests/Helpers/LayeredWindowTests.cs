@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Tests.Infrastructure;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Helpers;
 
@@ -15,10 +16,7 @@ public class LayeredWindowTests
 {
     private const uint GdiObjects = 0;
 
-    [DllImport("user32.dll")]
-    private static extern uint GetGuiResources(IntPtr process, uint flags);
-
-    private static uint Count()
+        private static uint Count()
     {
         return GetGuiResources(Process.GetCurrentProcess().Handle, GdiObjects);
     }

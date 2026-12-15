@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiContextMenuStrip = ErikwnkWFUI.Controls.ContextMenuStrip;
 using WfuiTabControl = ErikwnkWFUI.Controls.TabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -17,16 +18,7 @@ namespace ErikwnkWFUI.Tests.Controls.TabControl;
 /// </summary>
 public abstract class TabControlRenameTestBase
 {
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr GetFocus();
-
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr GetParent(System.IntPtr hWnd);
-
-    protected const int WM_KEYDOWN = 0x0100;
+                protected const int WM_KEYDOWN = 0x0100;
 
     protected const int WM_KEYUP = 0x0101;
 
@@ -38,10 +30,7 @@ public abstract class TabControlRenameTestBase
 
     protected const int WM_RBUTTONDOWN = 0x0204;
 
-    [DllImport("user32.dll")]
-    protected static extern bool PostMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    protected static Form Show(out WfuiTabControl tabs, out TextBox other, int pageCount = 3)
+        protected static Form Show(out WfuiTabControl tabs, out TextBox other, int pageCount = 3)
     {
         tabs = new WfuiTabControl { Dock = DockStyle.Fill };
 

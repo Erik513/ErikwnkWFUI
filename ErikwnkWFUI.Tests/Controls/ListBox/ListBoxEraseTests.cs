@@ -3,25 +3,14 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using WfuiListBox = ErikwnkWFUI.Controls.ListBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListBox;
 
 /// <summary>An item that the mouse enters is painted again; the system must not erase it in the color of the list first (the item flashed).</summary>
 public class ListBoxEraseTests
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetDC(IntPtr handle);
-
-    [DllImport("user32.dll")]
-    private static extern int ReleaseDC(IntPtr handle, IntPtr dc);
-
-    [DllImport("gdi32.dll")]
-    private static extern bool BitBlt(IntPtr destination, int x, int y, int width, int height, IntPtr source, int sourceX, int sourceY, int operation);
-
-    [Fact]
+                    [Fact]
     public void TheEraseOfTheBackground_LeavesTheItemsAlone_AndPaintsOnlyBelowThem()
     {
         using Form form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(50, 50), ClientSize = new Size(200, 300), ShowInTaskbar = false };

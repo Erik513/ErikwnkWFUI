@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.CheckBox;
 
@@ -343,10 +344,7 @@ public class CheckBoxStateTests
 [Collection(FocusTestCollection.Name)]
 public class CheckBoxFocusTests
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private static void Pump()
+        private static void Pump()
     {
         for (int i = 0; i < 4; i++)
         {

@@ -8,6 +8,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -15,17 +16,14 @@ namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 [Collection(AccentColorTestCollection.Name)]
 public class TextBoxEdgeCaseTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential)]
+        [StructLayout(LayoutKind.Sequential)]
     private struct RECT
     {
         public int Left, Top, Right, Bottom;
     }
 
     [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, ref RECT rect);
+    private static extern IntPtr SendMessageRect(IntPtr handle, int message, IntPtr wParam, ref RECT rect);
 
     private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_LBUTTONUP = 0x0202;
@@ -72,7 +70,7 @@ public class TextBoxEdgeCaseTests : IDisposable
     private static Rectangle TextArea(TextBox box)
     {
         RECT rect = new RECT();
-        SendMessage(box.Handle, 0x00B2, IntPtr.Zero, ref rect);
+        SendMessageRect(box.Handle, 0x00B2, IntPtr.Zero, ref rect);
 
         return new Rectangle(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
     }

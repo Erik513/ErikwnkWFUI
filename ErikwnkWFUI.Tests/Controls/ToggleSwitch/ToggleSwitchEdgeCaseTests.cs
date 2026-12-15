@@ -6,6 +6,7 @@ using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using ToggleSwitch = ErikwnkWFUI.Controls.ToggleSwitch;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 
@@ -13,10 +14,7 @@ namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 [Collection(AccentColorTestCollection.Name)]
 public class ToggleSwitchEdgeCaseTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
-
-    private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_LBUTTONUP = 0x0202;
     private const int WM_LBUTTONDBLCLK = 0x0203;
     private const int WM_RBUTTONDOWN = 0x0204;

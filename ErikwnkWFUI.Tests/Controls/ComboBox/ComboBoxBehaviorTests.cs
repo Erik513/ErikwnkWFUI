@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ComboBox;
 
@@ -24,10 +25,7 @@ public class ComboBoxBehaviorTests : IDisposable
             host.Dispose();
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private ErikwnkWFUI.Controls.ComboBox Show(params object[] items)
+        private ErikwnkWFUI.Controls.ComboBox Show(params object[] items)
     {
         ErikwnkWFUI.Controls.ComboBox box = (ErikwnkWFUI.Controls.ComboBox)UIStyles.ComboBoxes.CreateStandard();
         box.Items.AddRange(items.Length == 0 ? new object[] { "One", "Two", "Three" } : items);

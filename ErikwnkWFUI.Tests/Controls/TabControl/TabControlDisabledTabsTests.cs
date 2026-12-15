@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiReadOnlyTabControl = ErikwnkWFUI.Controls.ReadOnlyTabControl;
 using WfuiTabControl = ErikwnkWFUI.Controls.TabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -17,10 +18,7 @@ namespace ErikwnkWFUI.Tests.Controls.TabControl;
 [Collection(FocusTestCollection.Name)]
 public class TabControlDisabledTabsTests
 {
-    [DllImport("user32.dll")]
-    private static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    // Pages: 0 One, 1 Two (disabled), 2 Three, 3 Four (disabled), 4 Five.
+        // Pages: 0 One, 1 Two (disabled), 2 Three, 3 Four (disabled), 4 Five.
     private static WfuiReadOnlyTabControl CreateTabs(bool allowDisabled)
     {
         WfuiReadOnlyTabControl tabs = new WfuiReadOnlyTabControl { Size = new Size(500, 200), AllowSelectingDisabledTabs = allowDisabled };

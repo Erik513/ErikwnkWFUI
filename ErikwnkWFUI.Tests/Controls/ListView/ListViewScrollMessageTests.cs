@@ -3,16 +3,14 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiListView = ErikwnkWFUI.Controls.ListView;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListView;
 
 /// <summary>A scroll message is handled with the window locked and the list painted again, and a column can be made sortable again.</summary>
 public class ListViewScrollMessageTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private const int WM_VSCROLL = 0x0115;
+        private const int WM_VSCROLL = 0x0115;
     private const int SB_LINEDOWN = 1;
 
     private readonly List<Form> _forms = new List<Form>();

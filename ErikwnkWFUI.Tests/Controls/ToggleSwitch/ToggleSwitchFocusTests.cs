@@ -6,6 +6,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using ToggleSwitch = ErikwnkWFUI.Controls.ToggleSwitch;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 
@@ -14,10 +15,7 @@ namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 [Collection(FocusTestCollection.Name)]
 public class ToggleSwitchFocusTests
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
-
-    private static Form Show(ToggleSwitch toggle)
+        private static Form Show(ToggleSwitch toggle)
     {
         Form form = OffscreenForm.Show(toggle, new Size(toggle.Width + 10, toggle.Height + 10), Color.FromArgb(20, 20, 20), new Point(5, 5));
         form.Activate();

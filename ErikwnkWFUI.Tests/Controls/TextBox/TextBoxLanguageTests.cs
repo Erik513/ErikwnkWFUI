@@ -7,6 +7,7 @@ using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -14,10 +15,7 @@ namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 [Collection(LanguageTestCollection.Name)]
 public class TextBoxLanguageTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    private readonly TextBoxHost _host = new TextBoxHost();
+        private readonly TextBoxHost _host = new TextBoxHost();
 
     public void Dispose()
     {

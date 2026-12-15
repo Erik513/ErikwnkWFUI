@@ -7,6 +7,7 @@ using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using LibraryMenu = ErikwnkWFUI.Controls.ContextMenuStrip;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Forms;
 
@@ -19,10 +20,7 @@ public class FormExtrasTests : IDisposable
     private const int WmSysCommand = 0x0112;
     private const int ScClose = 0xF060;
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "wfui_placement_" + Guid.NewGuid().ToString("N"));
+        private readonly string _folder = Path.Combine(Path.GetTempPath(), "wfui_placement_" + Guid.NewGuid().ToString("N"));
     private readonly AppFormHost _host = new AppFormHost();
 
     public FormExtrasTests()

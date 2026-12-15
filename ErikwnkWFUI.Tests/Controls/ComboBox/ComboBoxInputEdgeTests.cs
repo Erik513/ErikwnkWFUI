@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ComboBox;
 
@@ -22,16 +23,7 @@ public class ComboBoxInputEdgeTests : IDisposable
             host.Dispose();
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetDC(IntPtr window);
-
-    [DllImport("user32.dll")]
-    private static extern int ReleaseDC(IntPtr window, IntPtr dc);
-
-    [DllImport("gdi32.dll")]
+                [DllImport("gdi32.dll")]
     private static extern int GetTextColor(IntPtr dc);
 
     private ErikwnkWFUI.Controls.ComboBox Show(ComboBoxStyle style = ComboBoxStyle.DropDownList, bool primary = false)

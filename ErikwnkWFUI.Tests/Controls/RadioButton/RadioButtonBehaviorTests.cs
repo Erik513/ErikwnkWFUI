@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.RadioButtons;
 
@@ -52,10 +53,7 @@ public class RadioButtonBehaviorTests : IDisposable
         return buttons;
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private static void Click(Control control)
+        private static void Click(Control control)
     {
         IntPtr at = (IntPtr)(8 | (8 << 16));
         SendMessage(control.Handle, 0x201, (IntPtr)1, at);

@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Helpers;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ToastFormTests;
 
@@ -30,10 +31,7 @@ public class PopupFormBaseTests
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr handle, int attribute, out int value, int size);
 
-    [DllImport("user32.dll")]
-    private static extern int GetWindowLong(IntPtr handle, int index);
-
-    private static Bitmap Layer(PopupFormBase popup, int width, int height)
+        private static Bitmap Layer(PopupFormBase popup, int width, int height)
     {
         popup.Transparency = PopupTransparency.Opaque;
         popup.Size = new Size(width, height);

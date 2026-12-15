@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Helpers;
 
@@ -17,10 +18,7 @@ namespace ErikwnkWFUI.Tests.Helpers;
 [Collection(AccentColorTestCollection.Name)]
 public class HandleLeakTests
 {
-    [DllImport("user32.dll")]
-    private static extern uint GetGuiResources(IntPtr process, uint flags);
-
-    [DllImport("user32.dll")]
+        [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr window, int command);
 
     private const int ShowNoActivate = 4;

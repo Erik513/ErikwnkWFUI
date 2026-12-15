@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiContextMenuStrip = ErikwnkWFUI.Controls.ContextMenuStrip;
 using WfuiTabControl = ErikwnkWFUI.Controls.TabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 

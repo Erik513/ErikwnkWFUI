@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.CheckBox;
 
@@ -57,10 +58,7 @@ public class CheckBoxBehaviorTests : IDisposable
         return box;
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    // A real click as Windows delivers it (a disabled control gets none of it).
+        // A real click as Windows delivers it (a disabled control gets none of it).
     private static void Click(Control control)
     {
         IntPtr at = (IntPtr)(8 | (8 << 16));

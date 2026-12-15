@@ -6,6 +6,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using TextBox = System.Windows.Forms.TextBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -250,10 +251,7 @@ public class TextBoxPlaceholderTests : IDisposable
         }
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
-
-    // The standard box paints a placeholder of its own as soon as its PlaceholderText says there is one (on the screen, in WM_PAINT): on
+        // The standard box paints a placeholder of its own as soon as its PlaceholderText says there is one (on the screen, in WM_PAINT): on
     // top of the one of the library there were two texts. What it asks for while it paints is empty; from outside the property still says it.
     [Fact]
     public void WhileTheStandardBoxPaints_ItIsToldThereIsNoPlaceholder_SoItPaintsNoneOfItsOwn()

@@ -3,17 +3,14 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Helpers;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.InfoPopupFormTests;
 
 /// <summary>A popup never takes the front from the window it is shown for: moving it with the mouse must not make it the active window (and so not hand the front to another program when it goes).</summary>
 public class InfoPopupActivationTests
 {
-    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr handle);
-
-    [Trait("Focus", "true")]
+            [Trait("Focus", "true")]
     [Fact]
     public void ShowingThePopupAtTheMouse_LeavesTheOwnerInFront()
     {

@@ -6,6 +6,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 using ToggleSwitch = ErikwnkWFUI.Controls.ToggleSwitch;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 
@@ -13,10 +14,7 @@ namespace ErikwnkWFUI.Tests.Controls.ToggleSwitches;
 [Collection(AccentColorTestCollection.Name)]
 public class ToggleSwitchBehaviorTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
-
-    public void Dispose()
+        public void Dispose()
     {
         UIColors.ApplyTheme(UIThemes.Dark);
         UIColors.SetAccent(UIAccentColors.Blue);
