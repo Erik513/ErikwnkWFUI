@@ -12,7 +12,7 @@ namespace ErikwnkWFUI.Tests.Forms;
 
 /// <summary>More button sets, own button texts, a check box ("do not ask again"), the sound of the icon and a help button.</summary>
 [Collection(AccentColorTestCollection.Name)]
-public class MessageBoxExtrasTests : IDisposable
+public class MessageBoxSetsTextsAndOptionsTests : IDisposable
 {
     private readonly AppFormHost _host = new AppFormHost();
 

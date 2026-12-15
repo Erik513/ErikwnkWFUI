@@ -10,14 +10,10 @@ using WfuiReadOnlyDataGridView = ErikwnkWFUI.Controls.ReadOnlyDataGridView;
 namespace ErikwnkWFUI.Tests.Controls.DataGridView;
 
 /// <summary>
-/// A grab-bag of smaller, previously-untested pieces from the same
-/// coverage audit as the other DataGridView*Tests files in this project:
-/// HandleContextMenuMouseDown (right-click into empty space),
-/// TryGetSelectedRowIndexRange (the "insert row above/below" range
-/// computation), SetSortComparer's custom-comparer path, and
-/// OnApplyingBatchedDataSourceChange's stale-hover-index reset.
+/// The smaller pieces of the grid: the context menu state after a click into empty space, the range of the selected rows
+/// (for "insert row above/below"), a custom sort comparer, and the hover index that is reset when a batched change is applied.
 /// </summary>
-public class DataGridViewMiscCoverageTests
+public class DataGridViewContextMenuRangeAndSortTests
 {
     [Fact]
     public void HandleContextMenuMouseDown_RightClickInEmptySpace_ResetsContextMenuState()

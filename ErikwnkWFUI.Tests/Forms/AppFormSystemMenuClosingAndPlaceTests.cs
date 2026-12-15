@@ -13,7 +13,7 @@ namespace ErikwnkWFUI.Tests.Forms;
 
 /// <summary>The system menu, Escape in a dialog, the shadow and the remembered place of an AppForm.</summary>
 [Collection(AccentColorTestCollection.Name)]
-public class FormExtrasTests : IDisposable
+public class AppFormSystemMenuClosingAndPlaceTests : IDisposable
 {
     private const int ClassStyleDropShadow = 0x00020000;
     private const int WmClose = 0x0010;
@@ -23,7 +23,7 @@ public class FormExtrasTests : IDisposable
         private readonly string _folder = Path.Combine(Path.GetTempPath(), "wfui_placement_" + Guid.NewGuid().ToString("N"));
     private readonly AppFormHost _host = new AppFormHost();
 
-    public FormExtrasTests()
+    public AppFormSystemMenuClosingAndPlaceTests()
     {
         WindowPlacementStore.Directory = _folder;
     }
