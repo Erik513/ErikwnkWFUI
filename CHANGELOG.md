@@ -37,6 +37,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - **Sizes:** the title bar (30 px, caption buttons 42 x 30), the ring (24), the slim bar (4) and the default
   button (30 x 30) are measures for 96 dpi and are scaled to the screen like the other controls.
 - **Tab key:** `ProgressBar` and `SlimProgressBar` are no Tab stops any more.
+- `TitleBarControl`: the logo is a small icon (22 px at 100 %), centered in the bar with room at the left and before the title, as in a native title bar - it was as high as the whole bar.
 
 ### Added
 

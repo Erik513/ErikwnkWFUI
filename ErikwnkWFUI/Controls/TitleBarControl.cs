@@ -23,8 +23,13 @@ namespace ErikwnkWFUI.Controls
 
         private int TitleBarHeight => Dpi.Scale(this, TitleBarHeight96);
         private const double TitleTextContrast = 4.5;
-        private int IconSize => TitleBarHeight;
-        private const int IconLeftMargin = 0;
+
+        // The logo is a small icon, centered in the bar with room around it, as in a native title bar - not as high as the whole bar.
+        private const int IconSize96 = 22;
+        private const int IconLeftMargin96 = 8;
+        private const int IconTitleGap96 = 6;
+        private int IconSize => Dpi.Scale(this, IconSize96);
+        private int IconLeftMargin => Dpi.Scale(this, IconLeftMargin96);
         private const int TitleHorizontalPadding = 10;
 
         private Size ButtonSize => new Size(Dpi.Scale(this, 42), TitleBarHeight);
@@ -482,10 +487,11 @@ namespace ErikwnkWFUI.Controls
 
             if (_iconPictureBox.Visible)
             {
-                _iconPictureBox.Location = new Point(IconLeftMargin, 0);
+                _iconPictureBox.Size = new Size(IconSize, IconSize);
+                _iconPictureBox.Location = new Point(IconLeftMargin, Math.Max(0, (TitleBarHeight - IconSize) / 2));
                 _iconPictureBox.BringToFront();
 
-                left = IconLeftMargin + IconSize;
+                left = IconLeftMargin + IconSize + Dpi.Scale(this, IconTitleGap96);
             }
 
             UpdateTitleLabelBounds(left, right);

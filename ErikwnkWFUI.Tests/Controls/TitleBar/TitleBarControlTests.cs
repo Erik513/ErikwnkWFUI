@@ -27,6 +27,22 @@ public class TitleBarControlTests
     }
 
     [Fact]
+    public void TheLogo_IsSmall_CenteredInTheBar_AndTheTitleStandsAfterItWithAGap()
+    {
+        using Bitmap logo = new Bitmap(64, 64);
+        using TitleBarControl bar = new TitleBarControl(logo, "Window");
+        using Form host = HostWith(bar);
+        PictureBox icon = (PictureBox)typeof(TitleBarControl).GetField("_iconPictureBox", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
+        Label title = (Label)typeof(TitleBarControl).GetField("_titleLabel", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
+
+        Assert.True(icon.Visible);
+        Assert.True(icon.Height <= bar.Height * 3 / 4, "not as high as the bar: " + icon.Height + " in " + bar.Height);
+        Assert.Equal((bar.Height - icon.Height) / 2, icon.Top);
+        Assert.True(icon.Left > 0, "room at the left");
+        Assert.True(title.Left >= icon.Right + 2, "the title after the logo: " + title.Left + " vs " + icon.Right);
+    }
+
+    [Fact]
     public void TheProperties_ShowAndHideWhatTheyAreFor_AndTheTitleIsNeverNull()
     {
         using TitleBarControl bar = new TitleBarControl(title: "Window");
