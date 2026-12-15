@@ -22,7 +22,7 @@ public class TextBoxEdgeCaseTests : IDisposable
         public int Left, Top, Right, Bottom;
     }
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", EntryPoint = "SendMessage")]
     private static extern IntPtr SendMessageRect(IntPtr handle, int message, IntPtr wParam, ref RECT rect);
 
     private const int WM_LBUTTONDOWN = 0x0201;
