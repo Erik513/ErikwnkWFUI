@@ -25,7 +25,7 @@ namespace ErikwnkWFUI.Controls
         private const double TitleTextContrast = 4.5;
 
         // The logo is a small icon, centered in the bar with room around it, as in a native title bar - not as high as the whole bar.
-        private const int IconSize96 = 22;
+        private const int IconSize96 = 26;
         private const int IconLeftMargin96 = 8;
         private const int IconTitleGap96 = 6;
         private int IconSize => Dpi.Scale(this, IconSize96);

@@ -36,7 +36,7 @@ public class TitleBarControlTests
         Label title = (Label)typeof(TitleBarControl).GetField("_titleLabel", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
 
         Assert.True(icon.Visible);
-        Assert.True(icon.Height <= bar.Height * 3 / 4, "not as high as the bar: " + icon.Height + " in " + bar.Height);
+        Assert.True(icon.Height <= bar.Height * 7 / 8, "not as high as the bar: " + icon.Height + " in " + bar.Height);
         Assert.Equal((bar.Height - icon.Height) / 2, icon.Top);
         Assert.True(icon.Left > 0, "room at the left");
         Assert.True(title.Left >= icon.Right + 2, "the title after the logo: " + title.Left + " vs " + icon.Right);
