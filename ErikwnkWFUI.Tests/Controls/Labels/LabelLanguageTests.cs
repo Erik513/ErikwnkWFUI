@@ -6,7 +6,7 @@ using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The label has no text of its own - the text comes from the caller, the separators of the endless mode are

@@ -5,7 +5,7 @@ using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// Several texts that move one behind the other (LabelScroll.Endless(texts)): the separator between each two,

@@ -8,7 +8,7 @@ using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Native.NativeMethods;
 using Panel = System.Windows.Forms.Panel;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// What the moving text respects: the animation setting of Windows (no movement where the user turned

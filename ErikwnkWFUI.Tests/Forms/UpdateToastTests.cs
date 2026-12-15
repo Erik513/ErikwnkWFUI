@@ -2,7 +2,7 @@
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Localization;
-using ErikwnkWFUI.Tests.Controls.ToastFormTests;
+using ErikwnkWFUI.Tests.Controls.ToastForms;
 using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Forms;

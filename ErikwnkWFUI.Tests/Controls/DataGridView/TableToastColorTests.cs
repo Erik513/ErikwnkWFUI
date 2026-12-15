@@ -3,7 +3,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Styles;
-using ErikwnkWFUI.Tests.Controls.ToastFormTests;
+using ErikwnkWFUI.Tests.Controls.ToastForms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiDataGridView = ErikwnkWFUI.Controls.DataGridView;
 using WfuiListView = ErikwnkWFUI.Controls.ListView;

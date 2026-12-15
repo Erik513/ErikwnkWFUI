@@ -4,7 +4,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using Panel = System.Windows.Forms.Panel;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// Readability of the label text in both themes against every background of the theme, by WCAG's contrast
