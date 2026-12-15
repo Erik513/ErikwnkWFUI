@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
+using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -10,7 +11,7 @@ public class TextBoxPlaceholderGrowTests
 {
     private static Rectangle PlaceholderArea(Control box)
     {
-        return (Rectangle)typeof(ErikwnkWFUI.Controls.TextField).GetMethod("GetPlaceholderArea", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(box, null)!;
+        return box.InvokePrivate<Rectangle>("GetPlaceholderArea")!;
     }
 
     private static void AssertReaches(System.Windows.Forms.TextBox box, string how)

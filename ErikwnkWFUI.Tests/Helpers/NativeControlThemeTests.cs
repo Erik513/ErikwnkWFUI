@@ -219,6 +219,6 @@ internal static class ControlTestExtensions
 {
     public static void RecreateHandleForTest(this Control control)
     {
-        typeof(Control).GetMethod("RecreateHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(control, null);
+        control.InvokePrivate("RecreateHandle");
     }
 }

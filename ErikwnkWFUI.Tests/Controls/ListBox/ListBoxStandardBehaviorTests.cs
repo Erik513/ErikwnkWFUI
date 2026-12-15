@@ -51,7 +51,7 @@ public class ListBoxStandardBehaviorTests : IDisposable
     }
 
     private static bool CanReorder(WfuiListBox listBox) =>
-        (bool)typeof(WfuiListBox).GetProperty("CanReorder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(listBox)!;
+        listBox.GetPrivateProperty<bool>("CanReorder");
 
     private static string TextOf(WfuiListBox listBox, object item) => listBox.InvokePrivate<string>("GetDisplayText", item)!;
 
@@ -277,7 +277,7 @@ public class ListBoxStandardBehaviorTests : IDisposable
 
         Exception? thrown = Record.Exception(() =>
         {
-            typeof(Control).GetMethod("RecreateHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(listBox, null);
+            listBox.InvokePrivate("RecreateHandle");
             Application.DoEvents();
         });
 

@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using TextBox = System.Windows.Forms.TextBox;
 using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
+using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -31,7 +32,7 @@ public class TextBoxScrollBarFrameTests
 
     private static Color FrameOf(TextBox box)
     {
-        return (Color)box.GetType().GetMethod("GetFrameColorNow", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(box, null)!;
+        return box.InvokePrivate<Color>("GetFrameColorNow")!;
     }
 
     [Fact]

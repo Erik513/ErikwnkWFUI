@@ -36,7 +36,7 @@ public class ToolTipWidthTests
     public void TheTooltipOfATab_IsLimited()
     {
         using ReadOnlyTabControl tabs = UIStyles.TabControls.CreateReadOnlyStandard();
-        ToolTip toolTip = (ToolTip)typeof(ReadOnlyTabControl).GetMethod("EnsureTabToolTip", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tabs, null)!;
+        ToolTip toolTip = tabs.InvokePrivate<ToolTip>("EnsureTabToolTip")!;
 
         Assert.Equal(Expected(tabs), MaxWidthOf(toolTip));
     }

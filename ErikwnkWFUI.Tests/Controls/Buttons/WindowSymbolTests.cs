@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
+using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Controls.Buttons;
 
@@ -12,7 +13,7 @@ public class WindowSymbolTests
 {
     private static Button Field(TitleBarControl bar, string name)
     {
-        return (Button)typeof(TitleBarControl).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
+        return bar.GetPrivateField<Button>(name)!;
     }
 
     [Fact]

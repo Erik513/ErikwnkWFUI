@@ -250,7 +250,7 @@ public class ListBoxEdgeCaseTests : IDisposable
     }
 
     private static bool CanReorder(WfuiListBox listBox) =>
-        (bool)typeof(WfuiListBox).GetProperty("CanReorder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(listBox)!;
+        listBox.GetPrivateProperty<bool>("CanReorder");
 
     // ---- empty, one item, scrolled ----
 

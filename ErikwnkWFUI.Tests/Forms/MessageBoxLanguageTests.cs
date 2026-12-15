@@ -138,14 +138,13 @@ public class MessageBoxLanguageTests : IDisposable
     [Fact]
     public void ADisposedBox_ListensToTheLanguageNoMore()
     {
-        System.Reflection.FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        int before = ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int before = LanguageTestHelper.ListenerCount();
 
         MessageBoxForm form = UIStyles.Forms.CreateMessageStandard("x");
         form.Dispose();
         form.Dispose();
 
-        Assert.Equal(before, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+        Assert.Equal(before, LanguageTestHelper.ListenerCount());
         UIStrings.Language = UILanguage.German;
     }
 }

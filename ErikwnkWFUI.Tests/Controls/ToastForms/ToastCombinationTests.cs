@@ -71,7 +71,7 @@ public class ToastCombinationTests : ToastTestBase
         Assert.Null(Current());
 
         PopupSupport.OwnerIsActive = _ => true;
-        typeof(ToastForm).GetMethod("OnOwnerActivated", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { host, EventArgs.Empty });
+        typeof(ToastForm).InvokePrivateStatic("OnOwnerActivated", host, EventArgs.Empty);
 
         AssertEverything(host.RectangleToScreen(host.ClientRectangle));
     }

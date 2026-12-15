@@ -49,7 +49,7 @@ public abstract class MultiPanelTestBase: IDisposable
     // PerformClick only works on buttons that can take the focus, which the arrows cannot (they are clicked with the mouse).
     protected static void Click(Button button)
     {
-        typeof(Button).GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(button, new object[] { EventArgs.Empty });
+        button.InvokePrivate("OnClick", EventArgs.Empty);
     }
 
     protected static Bitmap Render(Control control)

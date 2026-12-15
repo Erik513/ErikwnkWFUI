@@ -117,4 +117,56 @@ internal static class PrivateReflection
     {
         FindField(target.GetType(), fieldName).SetValue(target, value);
     }
+
+    private static PropertyInfo FindProperty(Type type, string propertyName)
+    {
+        for (Type? current = type; current != null; current = current.BaseType)
+        {
+            PropertyInfo? property = current.GetProperty(propertyName, InstanceNonPublicDeclaredOnly | BindingFlags.Public);
+            if (property != null)
+            {
+                return property;
+            }
+        }
+
+        throw new MissingMemberException(type.FullName, propertyName);
+    }
+
+    /// <summary>Reads a non-public (or hidden) property, also one declared on a base class.</summary>
+    public static T? GetPrivateProperty<T>(this object target, string propertyName)
+    {
+        return (T?)FindProperty(target.GetType(), propertyName).GetValue(target);
+    }
+
+    public static void SetPrivateProperty<T>(this object target, string propertyName, T value)
+    {
+        FindProperty(target.GetType(), propertyName).SetValue(target, value);
+    }
+
+    /// <summary>Calls a non-public static method of <paramref name="type"/>.</summary>
+    public static void InvokePrivateStatic(this Type type, string methodName, params object?[] args)
+    {
+        InvokePrivateStatic<object>(type, methodName, args);
+    }
+
+    public static T? InvokePrivateStatic<T>(this Type type, string methodName, params object?[] args)
+    {
+        MethodInfo method = FindMethod(type, methodName);
+
+        try
+        {
+            return (T?)method.Invoke(null, args);
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+            return default;
+        }
+    }
+
+    /// <summary>Reads a non-public static field of <paramref name="type"/>.</summary>
+    public static T? GetPrivateStaticField<T>(this Type type, string fieldName)
+    {
+        return (T?)FindField(type, fieldName).GetValue(null);
+    }
 }

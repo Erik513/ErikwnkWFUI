@@ -69,7 +69,7 @@ public abstract class ToastTestBase : IDisposable
     /// <summary>The toast that is up, or null.</summary>
     protected static ToastForm? Current()
     {
-        return (ToastForm?)typeof(ToastForm).GetField("_currentToast", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null);
+        return typeof(ToastForm).GetPrivateStaticField<ToastForm?>("_currentToast");
     }
 
     /// <summary>A part of the toast that is up (<c>_messageLabel</c>, <c>_titleLabel</c>, <c>_iconLabel</c>).</summary>
@@ -81,7 +81,7 @@ public abstract class ToastTestBase : IDisposable
     /// <summary>The toasts that wait for their window: window -> list of waiting toasts.</summary>
     protected static IDictionary Pending()
     {
-        return (IDictionary)typeof(ToastForm).GetField("_pending", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        return typeof(ToastForm).GetPrivateStaticField<IDictionary>("_pending")!;
     }
 
     /// <summary>How many toasts wait for this window.</summary>
@@ -95,13 +95,13 @@ public abstract class ToastTestBase : IDisposable
     /// <summary>The timers of the toasts that wait for their delay.</summary>
     protected static List<System.Windows.Forms.Timer> Scheduled()
     {
-        return (List<System.Windows.Forms.Timer>)typeof(ToastForm).GetField("_scheduled", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        return typeof(ToastForm).GetPrivateStaticField<List<System.Windows.Forms.Timer>>("_scheduled")!;
     }
 
     /// <summary>The window comes to the front: the toasts that wait for it are due.</summary>
     protected static void Activate(Form owner)
     {
-        typeof(ToastForm).GetMethod("OnOwnerActivated", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { owner, EventArgs.Empty });
+        typeof(ToastForm).InvokePrivateStatic("OnOwnerActivated", owner, EventArgs.Empty);
     }
 
     /// <summary>The time of the toast is up.</summary>

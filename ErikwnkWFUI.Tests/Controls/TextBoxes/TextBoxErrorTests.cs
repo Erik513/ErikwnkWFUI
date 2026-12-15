@@ -21,7 +21,7 @@ public class TextBoxErrorTests : IDisposable
 
     private static Color FrameColor(TextField box)
     {
-        return (Color)box.GetType().GetMethod("GetErrorFrameColor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(box, null)!;
+        return box.InvokePrivate<Color>("GetErrorFrameColor")!;
     }
 
     [Fact]

@@ -32,7 +32,7 @@ public class TextBoxInnerButtonTests : IDisposable
 
     private static Point Middle(Rectangle bounds) => new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
 
-    private static Rectangle InnerBounds(TextBox box) => (Rectangle)box.GetType().GetProperty("InnerBounds", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(box)!;
+    private static Rectangle InnerBounds(TextBox box) => box.GetPrivateProperty<Rectangle>("InnerBounds");
 
     // A real click on the button in the box: the messages that Windows sends.
     private static void ClickInner(TextBox box)

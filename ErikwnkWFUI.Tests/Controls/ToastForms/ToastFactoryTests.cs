@@ -99,7 +99,7 @@ public class ToastFactoryTests : ToastTestBase
         UIStyles.Toasts.ShowStandard("Waits", host, UIStyles.Colors.Sets.Teal);
 
         PopupSupport.OwnerIsActive = _ => true;
-        typeof(ToastForm).GetMethod("OnOwnerActivated", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { host, EventArgs.Empty });
+        typeof(ToastForm).InvokePrivateStatic("OnOwnerActivated", host, EventArgs.Empty);
 
         Assert.Same(UIStyles.Colors.Sets.Teal, Current()!.Colors);
     }

@@ -156,7 +156,7 @@ public class PanelFactoryTests
         };
 
         Assert.IsType(expected, control);
-        Assert.True((bool)typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(control)!);
+        Assert.True(control.GetPrivateProperty<bool>("DoubleBuffered"));
     }
 
     [Fact]

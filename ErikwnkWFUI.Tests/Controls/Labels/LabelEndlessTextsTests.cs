@@ -48,7 +48,7 @@ public class LabelEndlessTextsTests : IDisposable
 
     private static void SetOffset(ScrollingLabel label, float offset)
     {
-        typeof(ScrollingLabel).GetField("_offset", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(label, offset);
+        label.SetPrivateField("_offset", offset);
     }
 
     // The columns of ink, joined to groups wherever the gap between two columns is not wider than 8 pixels.

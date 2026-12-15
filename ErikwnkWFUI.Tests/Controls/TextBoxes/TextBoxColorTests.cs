@@ -42,7 +42,7 @@ public class TextBoxColorTests : IDisposable
 
     private static Rectangle Inner(TextBox box)
     {
-        Rectangle bounds = (Rectangle)box.GetType().GetProperty("InnerBounds", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(box)!;
+        Rectangle bounds = box.GetPrivateProperty<Rectangle>("InnerBounds");
 
         // (The picture of the control starts with the frame: the client area is one pixel inside it.)
         return Rectangle.Inflate(new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width, bounds.Height), -3, -4);

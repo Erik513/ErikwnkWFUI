@@ -814,7 +814,7 @@ public class OptionsFormTests : IDisposable
     {
         FieldInfo? field = type.GetField(eventName, BindingFlags.NonPublic | BindingFlags.Static);
 
-        return ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        return LanguageTestHelper.ListenerCount();
     }
 
     [Fact]
@@ -1106,8 +1106,7 @@ public class OptionsFormTests : IDisposable
     [Fact]
     public void TheOptionsWindow_StopsListeningToTheLanguage_WhenItIsDisposed()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-        int Listeners() => ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         OptionsForm form = UIStyles.Forms.CreateOptionsStandard();

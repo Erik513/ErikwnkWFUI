@@ -82,7 +82,7 @@ public class LabelEndlessScrollTests : IDisposable
     // Puts the text at a place of its round, as if the clock had brought it there.
     private static void SetOffset(ScrollingLabel label, float offset)
     {
-        typeof(ScrollingLabel).GetField("_offset", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(label, offset);
+        label.SetPrivateField("_offset", offset);
     }
 
     private static Bitmap Paint(ScrollingLabel label)

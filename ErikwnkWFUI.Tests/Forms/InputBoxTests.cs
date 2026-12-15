@@ -568,14 +568,13 @@ public class InputBoxTests : IDisposable
     [Fact]
     public void ADisposedWindow_ListensToTheLanguageNoMore()
     {
-        System.Reflection.FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        int before = ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int before = LanguageTestHelper.ListenerCount();
 
         InputBoxForm form = UIStyles.Forms.CreateInputStandard("Name?");
         form.Dispose();
         form.Dispose();
 
-        Assert.Equal(before, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+        Assert.Equal(before, LanguageTestHelper.ListenerCount());
     }
 
     [Fact]

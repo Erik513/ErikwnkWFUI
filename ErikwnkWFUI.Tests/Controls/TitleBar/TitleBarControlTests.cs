@@ -13,7 +13,7 @@ public class TitleBarControlTests
 {
     private static Button Field(TitleBarControl bar, string name)
     {
-        return (Button)typeof(TitleBarControl).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
+        return bar.GetPrivateField<Button>(name)!;
     }
 
     private static Form HostWith(TitleBarControl bar, int width = 400)
@@ -32,8 +32,8 @@ public class TitleBarControlTests
         using Bitmap logo = new Bitmap(64, 64);
         using TitleBarControl bar = new TitleBarControl(logo, "Window");
         using Form host = HostWith(bar);
-        PictureBox icon = (PictureBox)typeof(TitleBarControl).GetField("_iconPictureBox", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
-        Label title = (Label)typeof(TitleBarControl).GetField("_titleLabel", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar)!;
+        PictureBox icon = bar.GetPrivateField<PictureBox>("_iconPictureBox")!;
+        Label title = bar.GetPrivateField<Label>("_titleLabel")!;
 
         Assert.True(icon.Visible);
         Assert.True(icon.Height <= bar.Height * 7 / 8, "not as high as the bar: " + icon.Height + " in " + bar.Height);
@@ -139,7 +139,7 @@ public class TitleBarControlTests
         for (int i = 0; i < 5; i++)
             Application.DoEvents();
         Assert.True(watch.ElapsedMilliseconds < 3000);
-        Assert.Null(typeof(TitleBarControl).GetField("_parentForm", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar));
+        Assert.Null(bar.GetPrivateField<object>("_parentForm"));
 
         using Form host = OffscreenForm.Create(new Size(300, 100), Color.Black);
         host.Controls.Add(holder);
@@ -148,7 +148,7 @@ public class TitleBarControlTests
         bar.Visible = true;
         Application.DoEvents();
 
-        Assert.Same(host, typeof(TitleBarControl).GetField("_parentForm", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bar));
+        Assert.Same(host, bar.GetPrivateField<object>("_parentForm"));
     }
 
     [Fact]

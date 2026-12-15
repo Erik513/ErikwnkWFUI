@@ -54,9 +54,9 @@ public class ToastFormTests : ToastTestBase
         Assert.True(toast.Visible);
         Assert.False(toast.TopMost);
         Assert.Same(host, toast.Owner);
-        Assert.True((bool)typeof(ToastForm).GetProperty("ShowWithoutActivation", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(toast)!);
+        Assert.True(toast.GetPrivateProperty<bool>("ShowWithoutActivation"));
 
-        CreateParams parameters = (CreateParams)typeof(Form).GetProperty("CreateParams", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(toast)!;
+        CreateParams parameters = toast.GetPrivateProperty<CreateParams>("CreateParams");
         Assert.NotEqual(0, parameters.ExStyle & 0x08000000);
     }
 

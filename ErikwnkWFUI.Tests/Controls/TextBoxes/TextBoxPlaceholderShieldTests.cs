@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using TextBox = System.Windows.Forms.TextBox;
 using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
+using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Controls.TextBoxes;
 
@@ -34,7 +35,7 @@ public class TextBoxPlaceholderShieldTests
 
     private static Rectangle PlaceholderArea(TextBox box)
     {
-        return (Rectangle)typeof(ErikwnkWFUI.Controls.TextField).GetMethod("GetPlaceholderArea", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(box, null)!;
+        return box.InvokePrivate<Rectangle>("GetPlaceholderArea")!;
     }
 
     private static Form Show(TextBox box)

@@ -162,7 +162,7 @@ public class LabelFullTextToolTipTests : IDisposable
 
             // The window is made again when the form is activated (the library switches the tooltip off and on then).
             Form form = label.FindForm()!;
-            form.GetType().GetMethod("OnActivated", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(form, new object[] { EventArgs.Empty });
+            form.InvokePrivate("OnActivated", EventArgs.Empty);
         }
     }
 

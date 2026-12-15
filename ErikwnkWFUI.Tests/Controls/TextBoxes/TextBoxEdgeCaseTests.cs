@@ -40,7 +40,7 @@ public class TextBoxEdgeCaseTests : IDisposable
 
     private static IntPtr At(int x, int y) => (IntPtr)((y << 16) | (x & 0xFFFF));
 
-    private static Rectangle InnerBounds(TextBox box) => (Rectangle)box.GetType().GetProperty("InnerBounds", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(box)!;
+    private static Rectangle InnerBounds(TextBox box) => box.GetPrivateProperty<Rectangle>("InnerBounds");
 
     private static Point Middle(TextBox box)
     {
@@ -217,7 +217,7 @@ public class TextBoxEdgeCaseTests : IDisposable
     public void ABoxThatIsEnabledOrShownAgain_LooksAtTheMouse_ForTheButtonInTheBox()
     {
         TextField box = (TextField)_host.Show(UIStyles.TextBoxes.CreatePassword("abc"));
-        Rectangle button = (Rectangle)box.GetType().GetProperty("InnerBounds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(box)!;
+        Rectangle button = box.GetPrivateProperty<Rectangle>("InnerBounds");
 
         // (The mouse is on the button while the box is disabled, which gives it no MouseLeave: enabled again, the button is hot at once.)
         box.CursorPosition = () => box.PointToScreen(new Point(button.Left + 5, button.Top + 5));

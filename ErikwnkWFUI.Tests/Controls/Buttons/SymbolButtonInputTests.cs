@@ -290,7 +290,7 @@ public class SymbolButtonInputTests : SymbolButtonTestBase
 
     private static bool FocusRectangleWanted(Button button)
     {
-        return (bool)button.GetType().GetProperty("FocusRectangleWanted", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(button)!;
+        return button.GetPrivateProperty<bool>("FocusRectangleWanted");
     }
 
     [Fact]

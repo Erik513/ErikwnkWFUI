@@ -295,14 +295,13 @@ public class ProgressFormTests : IDisposable
     [Fact]
     public void ADisposedWindow_ListensToTheLanguageNoMore_AndDisposingTwiceIsNoProblem()
     {
-        System.Reflection.FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        int before = ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int before = LanguageTestHelper.ListenerCount();
 
         ProgressForm form = UIStyles.Forms.CreateProgressStandard("x", cancelable: true);
         form.Dispose();
         form.Dispose();
 
-        Assert.Equal(before, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+        Assert.Equal(before, LanguageTestHelper.ListenerCount());
     }
 
     // ---- the end is final

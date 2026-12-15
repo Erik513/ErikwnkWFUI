@@ -24,7 +24,7 @@ public class TextBoxLanguageTests : IDisposable
 
     private static void ClickEye(TextBox box)
     {
-        Rectangle bounds = (Rectangle)box.GetType().GetProperty("InnerBounds", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(box)!;
+        Rectangle bounds = box.GetPrivateProperty<Rectangle>("InnerBounds");
         int x = bounds.Left + bounds.Width / 2;
         int y = bounds.Top + bounds.Height / 2;
         IntPtr point = (IntPtr)((y << 16) | (x & 0xFFFF));
@@ -37,9 +37,7 @@ public class TextBoxLanguageTests : IDisposable
 
     private static int Listeners()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-
-        return (field?.GetValue(null) as MulticastDelegate)?.GetInvocationList().Length ?? 0;
+        return LanguageTestHelper.ListenerCount();
     }
 
     [Fact]

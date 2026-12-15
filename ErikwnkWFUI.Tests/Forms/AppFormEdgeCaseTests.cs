@@ -286,8 +286,7 @@ public class AppFormEdgeCaseTests : IDisposable
     [Fact]
     public void TheTitleBar_StopsListeningToTheLanguage_WhenTheFormIsDisposed()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-        int Listeners() => ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         AppForm form = _host.Show(UIStyles.Forms.CreateStandard("Window"));

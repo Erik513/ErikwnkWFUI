@@ -77,7 +77,7 @@ public class ToastLanguageTests : ToastTestBase
 
         LanguageTestHelper.RunWithLanguage(UILanguage.German, () =>
         {
-            typeof(ToastForm).GetMethod("OnOwnerActivated", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { host, EventArgs.Empty });
+            typeof(ToastForm).InvokePrivateStatic("OnOwnerActivated", host, EventArgs.Empty);
 
             Assert.Equal(english, Part("_messageLabel").Text);
             Assert.NotEqual(UIStrings.Get("MessageBox.Cancel"), Part("_messageLabel").Text);

@@ -200,7 +200,7 @@ public class UpdatePromptEdgeTests : IDisposable
     {
         using System.Net.Http.HttpClient client = new System.Net.Http.HttpClient();
         AppUpdater updater = new AppUpdater("owner", "repo", client, client);
-        typeof(AppUpdater).GetField("_updateApplied", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(updater, true);
+        updater.SetPrivateField("_updateApplied", true);
 
         // (No dialog is opened: the call would not come back from a modal window that nobody closes.)
         UpdateOutcome outcome = updater.ShowUpdatePromptAsync(new ErikwnkCore.Updater.UpdateCheckResult(new Version(2, 0, 0), "https://example.invalid/app.zip", null), new Version(1, 0, 0), null).Result;

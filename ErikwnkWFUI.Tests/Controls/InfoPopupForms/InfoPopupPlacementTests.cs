@@ -154,7 +154,7 @@ public class InfoPopupPlacementTests : InfoPopupTestBase
 
         popup.ShowNextTo(owner);
 
-        Assert.True((bool)typeof(InfoPopupForm).GetProperty("ShowWithoutActivation", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(popup)!);
+        Assert.True(popup.GetPrivateProperty<bool>("ShowWithoutActivation"));
         Assert.Same(host, popup.Owner);
 
         host.Close();

@@ -13,7 +13,7 @@ public class ToastInteractionTests : ToastTestBase
 {
     private static void Click(Control control)
     {
-        control.GetType().GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(control, new object[] { EventArgs.Empty });
+        control.InvokePrivate("OnClick", EventArgs.Empty);
     }
 
     [Fact]

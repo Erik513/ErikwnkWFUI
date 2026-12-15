@@ -63,7 +63,7 @@ public class ThemeWatcherTests : IDisposable
     {
         FieldInfo field = typeof(UIColors).GetField("ThemeChanged", BindingFlags.NonPublic | BindingFlags.Static)!;
 
-        return ((Delegate?)field.GetValue(null))?.GetInvocationList().Length ?? 0;
+        return LanguageTestHelper.ListenerCount();
     }
 
     [Fact]
