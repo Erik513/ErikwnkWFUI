@@ -42,7 +42,12 @@ Migrated and finished.
 Migrated, committed and checked by the user on the real windows (2026-12-16, library `e36b7d6`: 0 warnings, no `CS0618`, 391 tests). Nothing open for the library.
 
 - **Still standard controls** (no library counterpart found): `PictureBox` (small warning icon in `DeckLyricsPanel.cs`) and `SplitContainer` (`AnalysisDetailsForm.cs`).
-- **May take over** (not required): `Buttons.Presets.Fullscreen` / `ExitFullscreen` instead of the own icons of the deck's full-screen button (`UiIconFactory.CreateFullScreenIcon`).
+
+- **Pressed neutral button with a bright accent** (2026-12-16): the pressed fill of standard and symbol buttons is the accent itself; with a light accent such as (55, 224, 139) the white symbol is hardly visible while pressed. The project uses a darker green. Idea: derive the pressed fill so that the text keeps its contrast.
+- **`Presets.Help` / `Info` / `Refresh` are always blue** (2026-12-16): they do not follow `SetAccent`; the project uses `CreateSymbol(Symbols.Help, .., UIStyles.Colors.Sets.Primary)`. Idea: these presets take the primary set, or the doc says they are fixed.
+- **Text buttons lower than 26 px cut the letters with descenders** (2026-12-16, `SettingsForm.cs`, sign-in button 110 x 24 in a table row): at 96 dpi with `UIFonts.Normal` the "g" of "Sign out" loses its tail at 22 and 24 px; whole from 26 px (rendered with GDI text, as the program draws). It is the text layout of the flat WinForms button. Idea: the factory keeps a least height for buttons with text, or the button draws its text itself (vertically centered in the whole client area). The project uses 28 px now.
+- **Switches of `CreateStandard` are hard to read** (2026-12-16, `SettingsForm.cs`): gray while on, so on and off differ only by the position of the knob; the user took the accented ones. Idea: a clearer (lighter) "on" state in the neutral set. A matter of taste.
+- **Order of use, as seen by the project and passed on by the user** (2026-12-16): first what disturbs while using - (1) pressed button with a bright accent, (2) Help / Info / Refresh always blue, (3) cut descenders, (4) gray switches (the four bullets here); then what saves code in every program - (5) combo box with localized values, (6) tooltips that follow the language (wish above under "Todo in the library"), (7) symbol button with text, (8) toggle symbol button, (9) settings file, (10) open a folder or a link, (11) change a view without flashes (5 and 7 to 11 below). Recommended first: 1-3, then 5 and 6.
 
 #### Vorschläge zur Erweiterung (2026-12-16)
 
@@ -66,6 +71,7 @@ General building blocks LyricsSync made itself, sorted by use for other programs
 - **Zoom into and out of full screen** - `ZoomTransitionForm.cs:19` (a picture grows from the control to the screen; GDI halftone, GDI+ was too slow). Proposal: `AppForm.FullScreenAnimation = true`. M. Only with the transitions above; not urgent.
 - **Slide / ease helper** - `DeckLyricsPanel.cs:771` (a timer of its own to glide a control). Proposal: `UIStyles.Animations.MoveTo(control, location, milliseconds)` on the existing `AnimationClock`. S. Goes with the transitions.
 - **Accent color from a picture** - `CoverAccent.cs:11`: the strongest hue of an image, lightened until it reads on the background (WCAG 4.5:1). Proposal: `UIStyles.Colors.FromImage(image, background, fallback)`. S. Special; not recommended yet.
+- **Symbol button with text** (2026-12-16, wish): a button that shows a ready symbol followed by a label, such as the logout symbol and "Sign out". `SymbolButton` holds only the symbol in its `Text`, so a project has to draw its own image for a standard button. Proposal: `UIStyles.Buttons.CreateSymbolText(preset or symbol, text, tooltip, size, colors)` that draws the symbol in the symbol font and the text in `UIFonts.Normal`, with the same disabled and pressed looks. S-M. Recommended.
 
 ### ReleaseUpdaterGui
 
