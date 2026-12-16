@@ -22,6 +22,7 @@ Names with an `[Obsolete]` alias still compile (with a warning); the others are 
 | `Spinner.Progress` (`int?`) | `Value` plus `ShowPercentage` (`null` -> `ShowPercentage = false`) |
 | `ToggleSwitch` factory `checkedState:` | `isChecked:` |
 | `ToggleSwitches.CreateSmall` / `CreateLarge` | `CreateStandard(size: ...)` |
+| `UIStyles.Buttons.CreateBrowse(tooltip, size, isIcon)` | `UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Browse, tooltip, size)` (always a symbol button; the third argument chose the icon look and has no counterpart) |
 | `CheckedBackColor`, `UncheckedBackColor`, `KnobColor` of the switch | `colors:` (a `UIColorSet`) or `Colors` |
 
 ### Still works, but renamed (`[Obsolete]`): change them when you are there
@@ -49,6 +50,10 @@ compile (CS0266): point the alias at `System.Windows.Forms` (`using TableLayoutP
 or take `var`. To reach a property that only the library control has (`ProgressBar.ShowPercentage`, `ComboBox.DropDownDirection`),
 cast the result: `(ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard()`.
 
+Some factories also set a layout the standard constructor does not: the panels of `UIStyles.Panels` dock themselves to fill (except the
+variants that say otherwise) and `UIStyles.FlowLayoutPanels` size themselves to their content. A project that places controls by `Bounds`
+resets `Dock` (to `DockStyle.None`) or `AutoSize` after the call.
+
 ### Names that clash with `System.Windows.Forms`
 
 `Panel`, `TableLayoutPanel`, `FlowLayoutPanel`, `ProgressBar`, `NumericUpDown`, `TrackBar`, `ComboBox`, `ListBox`
@@ -62,6 +67,8 @@ when the library gets another control with a standard name.
 
 Nothing to change in the code, but look at the windows once.
 
+- **Settings window:** `FormOptions.CreateSettings` (and `CreateDialog`, on which it is built) also turns on `CloseOnEscape`: Esc closes the window.
+  A `StyledFormType.Settings` window did not.
 - **MessageBox:** a box closed without a button now returns the *safe* answer (No for Yes/No - it was
   Cancel; Abort for Abort/Retry/Ignore). The safe button has the focus and answers Enter from anywhere.
   Look for `MessageBox.Show` with Yes/No whose result is compared with `Cancel`, and for code that relies
