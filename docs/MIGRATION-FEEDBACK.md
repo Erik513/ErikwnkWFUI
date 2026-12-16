@@ -73,6 +73,25 @@ General building blocks LyricsSync made itself, sorted by use for other programs
 - **Accent color from a picture** - `CoverAccent.cs:11`: the strongest hue of an image, lightened until it reads on the background (WCAG 4.5:1). Proposal: `UIStyles.Colors.FromImage(image, background, fallback)`. S. Special; not recommended yet.
 - **Symbol button with text** (2026-12-16, wish): a button that shows a ready symbol followed by a label, such as the logout symbol and "Sign out". `SymbolButton` holds only the symbol in its `Text`, so a project has to draw its own image for a standard button. Proposal: `UIStyles.Buttons.CreateSymbolText(preset or symbol, text, tooltip, size, colors)` that draws the symbol in the symbol font and the text in `UIFonts.Normal`, with the same disabled and pressed looks. S-M. Recommended.
 
+#### Animations and transitions: take the logic of LyricsSync (2026-12-16)
+
+On the user's todo for the library; LyricsSync is built on it and its code can be the starting point. This also moves the morph and the grid rearrangement, first rated as project-specific, into the proposal. Paths in `src/LyricsSync.WinForms/`.
+
+- **Cross-fade on a view change** - `Transitions.cs` (`CrossFade`): picture before, change, picture after, an overlay blends and removes itself.
+- **Morph with a shared element** - `Transitions.cs` (`Morph`): the old view fades out, one picture (a cover) glides to its new place and size while the new view fades in. Generic form: `Morph(host, change, picture, fromBounds, toBounds)`.
+- **Rearranging boxes** - `DeckTransition.cs`: content out, boxes glide (a new one grows in from its edge, a leaving one shrinks out), content in; a box that only changes its content skips the move. Generic form: pass the child controls with their frame look.
+- **Zoom to and from full screen** - `ZoomTransitionForm.cs`.
+- **Small ones** - image cross-fade (`CoverImageControl.cs`), a control gliding to a new place (`DeckLyricsPanel.cs`, `StepTimingSlide`), ease in-out (`Transitions.Ease`).
+
+What it took to get them clean (worth building in):
+
+- Hold drawing back (`WM_SETREDRAW`) while the view is rebuilt and paint the first overlay frame at once; a panel that becomes visible otherwise flashes its background.
+- The overlay has to stay in front when the host reorders its children; on a `TableLayoutPanel` it has to live outside (on the form), or it takes a cell.
+- A picture by `Control.DrawToBitmap` has overlapping children in reverse order (`ControlSnapshot.cs`; `UITesting.Render` is fixed, a snapshot for running programs is still missing).
+- Scaling a screen-sized picture with GDI+ took over 50 ms a frame; GDI `StretchBlt` (halftone) 6-11 ms.
+- No animation for the first appearance, and a second request while one runs is ignored or finishes the first.
+- Not done in LyricsSync yet, but the library should: follow the Windows setting "animations off" (`AnimationSettings`).
+
 ### ReleaseUpdaterGui
 
 Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the project; open for the library: the dialog service above.
