@@ -81,6 +81,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - An info popup that does not fit into its window (a small tool window) is placed on the screen instead of over its own control, where it hid and showed itself without end under the mouse.
 - The symbol of a symbol button follows a button that is resized after it was made (it kept the size of the creation).
+- The picture of `UITesting.Render` of a window that was never shown has the logo and the buttons of the title bar (they were laid out for the narrow bar of a new window and covered by the title). `TitleBar.Show...Button` answers right before the window is shown.
 - Updater (ErikwnkCore): the swap of the exe is tried again for 10 seconds while the file is still locked; it gave up after the first try and started the old program.
 - "What's new" of the update question: the Markdown of a GitHub release is shown as plain text (no `##` and `**`, list dashes as bullets, links as their text) instead of as it is written.
 - `VolumeControl.Colors` / `CreatePrimary` color the mute button as well (it was always neutral).

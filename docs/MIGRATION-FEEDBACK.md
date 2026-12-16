@@ -48,6 +48,10 @@ Migrated, committed and checked by the user on the real windows (2026-12-16, lib
 
 Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the project; open for the library: the dialog service above.
 
+Handled 2026-12-16 (library):
+
+- **`UITesting.Render` left the title bar incomplete:** fixed - logo and caption buttons are in the picture of a window that was never shown.
+
 ### SmartRoutine
 
 Migrated, released as v1.2.0 (2026-11-05). Open for the library: the wishes above. To look at by the user: disabled items of a `ListBox` in the light theme (colors follow the theme since 2026-11-05).
@@ -63,11 +67,11 @@ Handled 2026-12-16 (library; findings from the mini player, `UI/Forms/ExecutionF
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0. Open for the library: the audio session identity above (also WViewer).
+Migrated, released as 1.3.0. Second round done on 2026-12-16 (library `21d086f`; `SeekBar`, `InputBoxForm`, `CreatePassword`, `RememberBoundsKey`), not committed yet. `SettingsForm` was on `OptionsForm` already. Open for the library: the audio session identity above (also WViewer) and:
 
-- **Seek control and time display (answered by the library 2026-11-08):** `UIStyles.SeekBars.CreateStandard(colors, size, showTime, target)` / `CreatePrimary(size, showTime, target)` make a `SeekBar`: a `TrackBar` over `Duration` with the time beside it ("0:00 / 3:07", "1:03:05" from one hour on, "-:- / -:-" and a disabled bar while the length is unknown). `Position` from code (timer) moves it, is ignored while the user drags (`IsDragging`) and raises nothing; `PositionChanged` only from the user (drag with a time popup, click, arrow keys by `SeekStep` = 10 s, Page keys 30 s, wheel). `Target = player` couples an `IAudioPosition` (new in ErikwnkCore: `Position`, `Duration`, `PositionChanged`; ready-made `AudioPositionState`). `UIStyles.FormatTime(TimeSpan)` for the duration column of a list. In the project: replace `_seek` + `_time` + `Fmt` / `UpdateTime` / `SetPosition` in `PlayerPanel.cs` by one `SeekBar`, let `AudioPlayer` implement `IAudioPosition` (or hold an `AudioPositionState`), use `UIStyles.FormatTime` for `TrackFormat.Duration`. `UI/AppSurfaces.cs` stays (colors per theme).
-
-Second round of the project: `CodeInputForm` / `CloudPasswordForm` -> `InputBox`; `SettingsForm` -> `OptionsForm`; `CreatePassword` for `api_hash`; `RememberBoundsKey`; `RememberAppearance`.
+- **`SeekBar` cuts its own time** (`UI/Controls/PlayerPanel.cs`, `FitTimeLabel`): at 96 dpi the time label gets 59 px and needs 60 (`PreferredWidth`), so "1:40 / 3:20" ends in "...". The same with a `SeekBar` alone, 600 px wide, `Duration` 200 s. `OnLayout` measures with `TextFormatFlags.NoPadding` plus the gap, the `ScrollingLabel` needs more. Help: take the label's `PreferredWidth` for the widest text. The project widens the label until then.
+- **No locked password box** (`UI/Forms/SettingsForm.cs`, `api_hash`): `CreatePassword` has no pencil, so the field lost the protection against an accidental change that `api_id` and the phone number next to it still have; a disabled one cannot be revealed. Wish: `CreateLockable(..., password: true)` or `LockableTextBox.HidesText` with the eye beside the pencil.
+- **`UITesting.Render` draws a placeholder twice**, a few pixels apart (the input box for the login code, `UI/Forms/LoginDialogs.cs`, empty `TextField` without focus): the box paints it because it is printing, and the window above the box is printed too. On the screen only one of them paints (by the code; not looked at).
 
 ### WViewer
 
