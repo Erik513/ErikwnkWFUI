@@ -41,6 +41,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Added
 
+- `UIStyles.TextBoxes.CreateLockable(..., password: true)` / `LockableTextBox.IsPassword`: a lockable box for a password, with the eye beside the pencil.
 - `UIStyles.Forms.DragToMove(control, allowSnapAndMaximize: false)`: a control moves its window like a title bar does, for a window whose title bar is hidden.
 - `UIStyles.Symbols.ExitFullscreen` (`\uE73F`, arrows to the middle) and `UIStyles.Buttons.Presets.ExitFullscreen`: the counterpart of `Fullscreen` for leaving the full screen.
 - A pressed standard button with a black, white or gray accent is a shade of the resting fill (darker on the light theme, lighter on the dark one) instead of a black or white block; a colored accent is the fill as before.
@@ -81,6 +82,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - An info popup that does not fit into its window (a small tool window) is placed on the screen instead of over its own control, where it hid and showed itself without end under the mouse.
 - The symbol of a symbol button follows a button that is resized after it was made (it kept the size of the creation).
+- A `SeekBar` no longer cuts off the last digit of its time.
+- The picture of `UITesting.Render` draws the placeholder and the button of a text box once, not twice a few pixels apart.
 - The picture of `UITesting.Render` of a window that was never shown has the logo and the buttons of the title bar (they were laid out for the narrow bar of a new window and covered by the title). `TitleBar.Show...Button` answers right before the window is shown.
 - Updater (ErikwnkCore): the swap of the exe is tried again for 10 seconds while the file is still locked; it gave up after the first try and started the old program.
 - "What's new" of the update question: the Markdown of a GitHub release is shown as plain text (no `##` and `**`, list dashes as bullets, links as their text) instead of as it is written.

@@ -72,7 +72,7 @@ public class TextBoxColorTests : IDisposable
             LockableTextBox hot = _host.Show(UIStyles.TextBoxes.CreateLockable("x"));
             LockableTextBox active = _host.Show(UIStyles.TextBoxes.CreateLockable("x", locked: false));
             LockableTextBox disabled = _host.Show(UIStyles.TextBoxes.CreateLockable("x"));
-            hot.SetPrivateField("_innerHot", true);
+            hot.SetPrivateField("_hotButton", 1);
             disabled.Enabled = false;
 
             double atRest = Strongest(rest, Inner(rest));

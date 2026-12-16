@@ -70,17 +70,20 @@ namespace ErikwnkWFUI
             /// <param name="placeholder">A hint that is shown while the box is empty and has not the focus.</param>
             /// <param name="locked">Whether it starts locked (true by default).</param>
             /// <param name="colors">The color of the frame while the box has the focus, as on <see cref="CreateStandard"/>.</param>
+            /// <param name="password">True: the box holds a password - hidden, with an eye left of the pencil that shows it (<see cref="LockableTextBox.IsPassword"/>).</param>
             public static LockableTextBox CreateLockable(
                 string text = "",
                 string placeholder = "",
                 bool locked = true,
-                UIColorSet colors = null)
+                UIColorSet colors = null,
+                bool password = false)
             {
                 return UITextBoxFactory.CreateLockable(
                     text,
                     placeholder,
                     locked,
-                    colors);
+                    colors,
+                    password);
             }
 
             /// <summary>

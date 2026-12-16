@@ -110,15 +110,15 @@ public class TextBoxToolTipTests : IDisposable
     public void OverTheButtonInTheBox_TheTooltipOfTheCutTextDoesNotPopUp_ThatOfTheButtonDoes()
     {
         TextBox box = _host.Show(UIStyles.TextBoxes.CreateLockable(LongText), 150);
-        System.Reflection.FieldInfo hot = typeof(TextField).GetField("_innerHot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        System.Reflection.FieldInfo hot = typeof(TextField).GetField("_hotButton", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
 
         Assert.False(PopupIsCancelled(box), "over the text");
 
-        hot.SetValue(box, true);
+        hot.SetValue(box, 1);
         Assert.True(PopupIsCancelled(box), "over the pencil: the tooltip of the pencil speaks");
         Assert.Equal(box.GetPrivateField<string>("_innerToolTip"), ((TextField)box).ToolTipTextNow);
 
-        hot.SetValue(box, false);
+        hot.SetValue(box, 0);
         Assert.False(PopupIsCancelled(box));
     }
 }

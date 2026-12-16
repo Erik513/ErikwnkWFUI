@@ -298,7 +298,8 @@ namespace ErikwnkWFUI.Controls
                 // The room for the widest text it can have: the length written twice (and the text of an unknown one).
                 string widest = UIStyles.FormatTime(_duration) + " / " + UIStyles.FormatTime(_duration);
                 Size unlimited = new Size(short.MaxValue, short.MaxValue);
-                TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+                // (With the padding of the text renderer: the label measures with it, and cut the last digit off where the room was measured without.)
+                TextFormatFlags flags = TextFormatFlags.SingleLine;
                 timeWidth = Math.Max(TextRenderer.MeasureText("-:- / -:-", _time.Font, unlimited, flags).Width, TextRenderer.MeasureText(widest, _time.Font, unlimited, flags).Width) + gap;
                 timeWidth = Math.Min(timeWidth, Math.Max(1, ClientSize.Width / 2));
                 _time.SetBounds(ClientSize.Width - timeWidth, 0, timeWidth, height);

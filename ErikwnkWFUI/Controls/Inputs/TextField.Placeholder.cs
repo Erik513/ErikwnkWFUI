@@ -53,14 +53,14 @@ namespace ErikwnkWFUI.Controls
         // the right of a text.
         private bool HasPaintOver
         {
-            get { return _innerGlyph != null || (_placeholder.Length > 0 && TextLength == 0 && !Focused) || HasRightEdge; }
+            get { return HasButtons || (_placeholder.Length > 0 && TextLength == 0 && !Focused) || HasRightEdge; }
         }
 
         // What is painted over what the system painted: the edge at the right, the placeholder, and the button in the box.
         private void PaintOver(Graphics graphics, bool printing)
         {
-            // (On the screen the edge and the button are painted by the window above the box; a print of the box (DrawToBitmap) may not ask
-            // the child windows.)
+            // (On the screen the edge and the button are painted by the window above the box. In a print (DrawToBitmap) the box paints them, and
+            // that window only covers the edges, see there.)
             bool byShield = !printing && _shield != null;
 
             if (!byShield)
@@ -86,7 +86,7 @@ namespace ErikwnkWFUI.Controls
         // How wide the edge at the right is (the last column of the frame included), 0 where there is none: a box with a button in it has the button there.
         private int GetRightEdge()
         {
-            return !Multiline && BorderStyle != BorderStyle.None && _innerGlyph == null ? Dpi.Scale(this, RightEdge96 - 1) : 0;
+            return !Multiline && BorderStyle != BorderStyle.None && !HasButtons ? Dpi.Scale(this, RightEdge96 - 1) : 0;
         }
 
         private void PaintRightEdge(Graphics graphics)

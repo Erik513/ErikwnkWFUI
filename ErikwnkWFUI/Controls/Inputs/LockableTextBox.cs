@@ -19,6 +19,12 @@ namespace ErikwnkWFUI.Controls
         private bool _locked = true;
         private bool _canUnlock = true;
         private string _textBeforeEdit = "";
+        private bool _password;
+        private bool _shown;
+
+        // The dot that hides a letter (as in the password box) and the eye that shows it.
+        private const char Dot = '\u25CF';
+        private const string Eye = "\U0001F441";
 
         /// <summary>Makes a box that is locked, with the pencil in it; <c>UIStyles.TextBoxes.CreateLockable</c> makes the usual one.</summary>
         public LockableTextBox()
@@ -83,6 +89,54 @@ namespace ErikwnkWFUI.Controls
                 _canUnlock = value;
                 ShowLockState();
             }
+        }
+
+        /// <summary>
+        /// Whether what the box holds is a password (false by default): the text is hidden (dots), and an eye left of the pencil shows it, also
+        /// while the box is locked (or the keys Alt+F8). Locking the box hides it again. Not for a box of several lines.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool IsPassword
+        {
+            get { return _password; }
+            set
+            {
+                if (value == _password)
+                    return;
+
+                _password = value;
+                _shown = false;
+                ShowPasswordState();
+            }
+        }
+
+        /// <summary>Whether the password is shown in plain text at the moment (false by default).</summary>
+        public bool IsPasswordShown
+        {
+            get { return _shown; }
+            set
+            {
+                if (!_password || value == _shown)
+                    return;
+
+                _shown = value;
+                ShowPasswordState();
+            }
+        }
+
+        private void ShowPasswordState()
+        {
+            PasswordChar = _password && !_shown ? Dot : '\0';
+            ExtraGlyph = _password ? Eye : null;
+            ExtraActive = _shown;
+            ExtraToolTip = UIStrings.Get(_shown ? "TextBox.HidePassword" : "TextBox.ShowPassword");
+            RefreshToolTip();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnExtraClick()
+        {
+            IsPasswordShown = !IsPasswordShown;
         }
 
         /// <summary>What the pencil does: unlocks the box, gives it the focus and selects its text.</summary>
@@ -152,6 +206,10 @@ namespace ErikwnkWFUI.Controls
         {
             _locked = locked;
             ReadOnly = locked;
+
+            if (locked)
+                IsPasswordShown = false;
+
             ShowLockState();
             LockedChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -180,6 +238,13 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (_password && keyData == (Keys.Alt | Keys.F8) && Enabled)
+            {
+                IsPasswordShown = !IsPasswordShown;
+
+                return true;
+            }
+
             if (_locked)
             {
                 if (_canUnlock && (keyData == Keys.F2 || (keyData == Keys.Enter && Enabled)))
@@ -212,6 +277,7 @@ namespace ErikwnkWFUI.Controls
         private void OnLanguageChanged(object sender, EventArgs e)
         {
             ShowLockState();
+            ShowPasswordState();
         }
 
         /// <inheritdoc/>

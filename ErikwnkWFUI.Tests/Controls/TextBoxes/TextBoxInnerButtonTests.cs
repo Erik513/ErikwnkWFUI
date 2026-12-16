@@ -340,7 +340,7 @@ public class TextBoxInnerButtonTests : IDisposable
         SendMessage(box.Handle, WM_LBUTTONUP, IntPtr.Zero, At(5, 8));
 
         Assert.True(box.IsLocked);
-        Assert.False(box.GetPrivateField<bool>("_innerPressed"));
+        Assert.Equal(0, box.GetPrivateField<int>("_pressedButton"));
     }
 
     [Fact]

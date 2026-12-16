@@ -147,4 +147,18 @@ public class SeekBarTests
         Assert.True(bar.Slider.Right <= bar.TimeLabel.Left);
         Assert.True(bar.Slider.Width > bar.TimeLabel.Width);
     }
+
+    [Fact]
+    public void TheTimeHasRoomForItsWidestText_AsItsLabelMeasuresIt()
+    {
+        using ErikwnkWFUI.Controls.SeekBar bar = UIStyles.SeekBars.CreateStandard();
+        bar.Size = new System.Drawing.Size(600, 24);
+        bar.Duration = TimeSpan.FromSeconds(200);
+        bar.Position = bar.Duration;
+        bar.PerformLayout();
+
+        System.Windows.Forms.Label time = bar.Controls.OfType<System.Windows.Forms.Label>().Single();
+
+        Assert.True(time.Width >= time.PreferredWidth, "label " + time.Width + ", needs " + time.PreferredWidth);
+    }
 }

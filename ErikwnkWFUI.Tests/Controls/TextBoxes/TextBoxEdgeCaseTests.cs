@@ -177,14 +177,14 @@ public class TextBoxEdgeCaseTests : IDisposable
         TextBox box = _host.Show(UIStyles.TextBoxes.CreatePassword("abc"));
 
         Press(box);
-        Assert.True(box.GetPrivateField<bool>("_innerPressed"));
+        Assert.NotEqual(0, box.GetPrivateField<int>("_pressedButton"));
 
         box.InvokePrivate("OnMouseCaptureChanged", EventArgs.Empty);
-        Assert.True(box.GetPrivateField<bool>("_innerPressed") || !box.Capture);
+        Assert.True(box.GetPrivateField<int>("_pressedButton") != 0 || !box.Capture);
         box.Capture = false;
         box.InvokePrivate("OnMouseCaptureChanged", EventArgs.Empty);
 
-        Assert.False(box.GetPrivateField<bool>("_innerPressed"));
+        Assert.Equal(0, box.GetPrivateField<int>("_pressedButton"));
         Release(box);
         Assert.True(PasswordProbe.Hides(box));
     }
@@ -193,24 +193,24 @@ public class TextBoxEdgeCaseTests : IDisposable
     public void DisablingTheBox_WhileTheMouseIsOverTheButton_ClearsTheHotAndPressedLook()
     {
         TextBox box = _host.Show(UIStyles.TextBoxes.CreatePassword("abc"));
-        box.SetPrivateField("_innerHot", true);
-        box.SetPrivateField("_innerPressed", true);
+        box.SetPrivateField("_hotButton", 1);
+        box.SetPrivateField("_pressedButton", 1);
 
         box.Enabled = false;
 
-        Assert.False(box.GetPrivateField<bool>("_innerHot"));
-        Assert.False(box.GetPrivateField<bool>("_innerPressed"));
+        Assert.Equal(0, box.GetPrivateField<int>("_hotButton"));
+        Assert.Equal(0, box.GetPrivateField<int>("_pressedButton"));
     }
 
     [Fact]
     public void HidingTheBox_ClearsTheHotLook()
     {
         TextBox box = _host.Show(UIStyles.TextBoxes.CreatePassword("abc"));
-        box.SetPrivateField("_innerHot", true);
+        box.SetPrivateField("_hotButton", 1);
 
         box.Visible = false;
 
-        Assert.False(box.GetPrivateField<bool>("_innerHot"));
+        Assert.Equal(0, box.GetPrivateField<int>("_hotButton"));
     }
 
     [Fact]
@@ -222,15 +222,15 @@ public class TextBoxEdgeCaseTests : IDisposable
         // (The mouse is on the button while the box is disabled, which gives it no MouseLeave: enabled again, the button is hot at once.)
         box.CursorPosition = () => box.PointToScreen(new Point(button.Left + 5, button.Top + 5));
         box.Enabled = false;
-        Assert.False(box.GetPrivateField<bool>("_innerHot"));
+        Assert.Equal(0, box.GetPrivateField<int>("_hotButton"));
         box.Enabled = true;
-        Assert.True(box.GetPrivateField<bool>("_innerHot"));
+        Assert.NotEqual(0, box.GetPrivateField<int>("_hotButton"));
 
         // (The mouse went away while the box was hidden: shown again, the button is not hot.)
         box.Visible = false;
         box.CursorPosition = () => new Point(-9000, -9000);
         box.Visible = true;
-        Assert.False(box.GetPrivateField<bool>("_innerHot"));
+        Assert.Equal(0, box.GetPrivateField<int>("_hotButton"));
     }
 
     [Fact]

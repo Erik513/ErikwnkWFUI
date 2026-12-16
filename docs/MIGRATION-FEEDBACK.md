@@ -73,6 +73,12 @@ Migrated, released as 1.3.0. Second round done on 2026-12-16 (library `21d086f`;
 - **No locked password box** (`UI/Forms/SettingsForm.cs`, `api_hash`): `CreatePassword` has no pencil, so the field lost the protection against an accidental change that `api_id` and the phone number next to it still have; a disabled one cannot be revealed. Wish: `CreateLockable(..., password: true)` or `LockableTextBox.HidesText` with the eye beside the pencil.
 - **`UITesting.Render` draws a placeholder twice**, a few pixels apart (the input box for the login code, `UI/Forms/LoginDialogs.cs`, empty `TextField` without focus): the box paints it because it is printing, and the window above the box is printed too. On the screen only one of them paints (by the code; not looked at).
 
+Handled 2026-12-16 (library):
+
+- **`SeekBar` cuts its own time:** fixed; the workaround (wider label) can go.
+- **No locked password box:** `UIStyles.TextBoxes.CreateLockable(..., password: true)` (`LockableTextBox.IsPassword`): pencil and eye, hidden again when locked.
+- **Placeholder drawn twice by `UITesting.Render`:** fixed.
+
 ### WViewer
 
 Migration in progress (WFUI `b89941a`, collected in `WViewer/LIBRARY-ISSUES.md`).

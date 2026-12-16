@@ -48,10 +48,12 @@ namespace ErikwnkWFUI.Factories
             string text = "",
             string placeholder = "",
             bool locked = true,
-            UIColorSet colors = null)
+            UIColorSet colors = null,
+            bool password = false)
         {
             LockableTextBox textBox = Create<LockableTextBox>(text, placeholder, BorderStyle.FixedSingle);
             textBox.Colors = colors;
+            textBox.IsPassword = password;
             textBox.IsLocked = locked;
 
             return textBox;

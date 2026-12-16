@@ -70,7 +70,7 @@ namespace ErikwnkWFUI.Controls
             if (_toolTip == null)
                 return;
 
-            string inner = overInnerButton && _innerToolTip.Length > 0 ? _innerToolTip : _errorText;
+            string inner = overInnerButton && HotToolTip.Length > 0 ? HotToolTip : _errorText;
 
             if (_toolTip.GetToolTip(this) != inner)
                 _toolTip.SetToolTip(this, inner);
@@ -82,10 +82,16 @@ namespace ErikwnkWFUI.Controls
                 _cutToolTip.SetToolTip(this, whole);
         }
 
+        // What the button under the mouse says.
+        private string HotToolTip
+        {
+            get { return _hotButton == ExtraButton ? _extraToolTip : _innerToolTip; }
+        }
+
         // What the tooltips say now, as the mouse would see them (for the tests): the button in the box, or the cut text, or nothing.
         internal string ToolTipTextNow
         {
-            get { return _innerHot && _innerToolTip.Length > 0 ? _innerToolTip : HasError ? _errorText : IsTextCut() ? Text : string.Empty; }
+            get { return _innerHot && HotToolTip.Length > 0 ? HotToolTip : HasError ? _errorText : IsTextCut() ? Text : string.Empty; }
         }
 
         // The tooltip of the cut text pops up only when the text is cut and the mouse is not over the button in the box.

@@ -487,6 +487,9 @@ namespace ErikwnkWFUI.Showcase
                 Framed(UIStyles.TextBoxes.CreateLockable("Playlist name")),
                 Framed(Disabled(UIStyles.TextBoxes.CreateLockable("Disabled"))));
 
+            // For a password: hidden text, and the eye left of the pencil shows it, also while the box is locked.
+            AddSingleRow(table, "password: true", Framed(UIStyles.TextBoxes.CreateLockable("secret", "Password", password: true)));
+
             // Unlocked at the start, with the colors of a set: the frame while the box has the focus (the symbols are gray or white, never colored).
             AddSingleRow(table, "locked: false, colors: Yellow", Framed(UIStyles.TextBoxes.CreateLockable("Unlocked", "", false, UIStyles.Colors.Sets.Yellow)));
 

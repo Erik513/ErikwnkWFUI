@@ -30,8 +30,21 @@ namespace ErikwnkWFUI.Controls
         private string _innerGlyph;
         private string _innerToolTip = "";
         private bool _innerActive;
-        private bool _innerHot;
-        private bool _innerPressed;
+        // Which button the mouse is over / presses: none, the one at the right end (the main one) or the one left of it.
+        private const int NoButton = 0;
+        private const int MainButton = 1;
+        private const int ExtraButton = 2;
+
+        private int _hotButton;
+        private int _pressedButton;
+        private string _extraGlyph;
+        private string _extraToolTip = "";
+        private bool _extraActive;
+
+        private bool _innerHot
+        {
+            get { return _hotButton != NoButton; }
+        }
         private Font _innerFont;
         private int _innerFontDpi;
 
@@ -72,24 +85,82 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
-        /// <summary>The width that the button takes, 0 without one.</summary>
-        internal int InnerWidth
+        /// <summary>The symbol of a second button, left of the first one (the eye of a password box that can be locked); null (the default) is none.</summary>
+        internal string ExtraGlyph
         {
-            get { return _innerGlyph == null ? 0 : Dpi.Scale(this, InnerWidth96); }
+            get { return _extraGlyph; }
+            set
+            {
+                _extraGlyph = value;
+                ApplyInnerMargin();
+                Invalidate();
+            }
         }
 
-        // Where the button is, in the client area of the box (at its right end).
+        /// <summary>What the tooltip says while the mouse is over the second button.</summary>
+        internal string ExtraToolTip
+        {
+            get { return _extraToolTip; }
+            set
+            {
+                _extraToolTip = value ?? "";
+                UpdateToolTip(_innerHot);
+            }
+        }
+
+        /// <summary>Whether the second button is switched on.</summary>
+        internal bool ExtraActive
+        {
+            get { return _extraActive; }
+            set
+            {
+                _extraActive = value;
+                Invalidate();
+            }
+        }
+
+        private bool HasButtons
+        {
+            get { return _innerGlyph != null || _extraGlyph != null; }
+        }
+
+        /// <summary>The width that the buttons take, 0 without one.</summary>
+        internal int InnerWidth
+        {
+            get { return (_innerGlyph == null ? 0 : ButtonWidth) + (_extraGlyph == null ? 0 : ButtonWidth); }
+        }
+
+        private int ButtonWidth
+        {
+            get { return Dpi.Scale(this, InnerWidth96); }
+        }
+
+        // Where the main button is, in the client area of the box (at its right end).
         internal Rectangle InnerBounds
         {
-            get
-            {
-                Rectangle client = ClientRectangle;
+            get { return GetButtonBounds(_innerGlyph == null ? 0 : ButtonWidth, 0); }
+        }
 
-                // (A box of several lines has its button at the top, as high as one line, not as high as the whole box.)
-                int height = Multiline ? Math.Min(client.Height, Dpi.Scale(this, InnerWidth96)) : client.Height;
+        // Where the second button is: left of the main one, at the right end when there is none.
+        internal Rectangle ExtraBounds
+        {
+            get { return GetButtonBounds(_extraGlyph == null ? 0 : ButtonWidth, _innerGlyph == null ? 0 : ButtonWidth); }
+        }
 
-                return new Rectangle(client.Right - InnerWidth, client.Top, InnerWidth, height);
-            }
+        private Rectangle GetButtonBounds(int width, int fromRight)
+        {
+            Rectangle client = ClientRectangle;
+
+            // (A box of several lines has its buttons at the top, as high as one line, not as high as the whole box.)
+            int height = Multiline ? Math.Min(client.Height, ButtonWidth) : client.Height;
+
+            return new Rectangle(client.Right - fromRight - width, client.Top, width, height);
+        }
+
+        // The room of both buttons together.
+        private Rectangle ButtonsBounds
+        {
+            get { return GetButtonBounds(InnerWidth, 0); }
         }
 
         // The text keeps away from the button: the right margin of the box (without a button a little room, so that the text does not touch
@@ -128,38 +199,46 @@ namespace ErikwnkWFUI.Controls
             return new Point((short)(value & 0xFFFF), (short)((value >> 16) & 0xFFFF));
         }
 
-        private bool IsOverInnerButton(Point point)
+        private int GetButtonAt(Point point)
         {
-            return _innerGlyph != null && InnerBounds.Contains(point);
+            if (_innerGlyph != null && InnerBounds.Contains(point))
+                return MainButton;
+
+            return _extraGlyph != null && ExtraBounds.Contains(point) ? ExtraButton : NoButton;
         }
 
         // The mouse over the button: the press and the release are the button's, nothing else sees them.
         private bool HandleInnerButtonMessage(ref Message m)
         {
-            if (_innerGlyph == null || !Enabled)
+            if (!HasButtons || !Enabled)
                 return false;
 
             if (m.Msg == WM_LBUTTONDOWN || m.Msg == WM_LBUTTONDBLCLK)
             {
-                if (!IsOverInnerButton(GetPoint(m.LParam)))
+                int button = GetButtonAt(GetPoint(m.LParam));
+
+                if (button == NoButton)
                     return false;
 
-                _innerPressed = true;
+                _pressedButton = button;
                 Capture = true;
                 Invalidate();
 
                 return true;
             }
 
-            if (m.Msg == WM_LBUTTONUP && _innerPressed)
+            if (m.Msg == WM_LBUTTONUP && _pressedButton != NoButton)
             {
-                bool inside = IsOverInnerButton(GetPoint(m.LParam));
-                _innerPressed = false;
+                int pressed = _pressedButton;
+                bool inside = GetButtonAt(GetPoint(m.LParam)) == pressed;
+                _pressedButton = NoButton;
                 Capture = false;
                 Invalidate();
 
-                if (inside)
+                if (inside && pressed == MainButton)
                     OnInnerClick();
+                else if (inside)
+                    OnExtraClick();
 
                 return true;
             }
@@ -176,14 +255,14 @@ namespace ErikwnkWFUI.Controls
 
         private void UpdateInnerHot(Point point)
         {
-            bool hot = _innerGlyph != null && Enabled && IsOverInnerButton(point);
+            int hot = Enabled ? GetButtonAt(point) : NoButton;
 
-            if (hot == _innerHot)
+            if (hot == _hotButton)
                 return;
 
-            _innerHot = hot;
+            _hotButton = hot;
             Invalidate();
-            UpdateToolTip(hot);
+            UpdateToolTip(_innerHot);
         }
 
         // Where the mouse is (the tests put it elsewhere).
@@ -193,7 +272,7 @@ namespace ErikwnkWFUI.Controls
         // button is looked at again, so that it does not look hot with the mouse elsewhere, nor cold with the mouse on it.
         internal void RefreshInnerHot()
         {
-            if (IsHandleCreated && _innerGlyph != null)
+            if (IsHandleCreated && HasButtons)
                 UpdateInnerHot(PointToClient(CursorPosition()));
         }
 
@@ -215,17 +294,17 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnMouseCaptureChanged(e);
 
-            if (_innerPressed && !Capture)
+            if (_pressedButton != NoButton && !Capture)
                 ResetInnerState();
         }
 
         internal void ResetInnerState()
         {
-            if (!_innerHot && !_innerPressed)
+            if (!_innerHot && _pressedButton == NoButton)
                 return;
 
-            _innerHot = false;
-            _innerPressed = false;
+            _hotButton = NoButton;
+            _pressedButton = NoButton;
             Invalidate();
             UpdateToolTip(false);
         }
@@ -235,9 +314,9 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnMouseLeave(e);
 
-            if (_innerHot || _innerPressed)
+            if (_innerHot || _pressedButton != NoButton)
             {
-                _innerHot = false;
+                _hotButton = NoButton;
                 Invalidate();
                 UpdateToolTip(false);
             }
@@ -247,6 +326,11 @@ namespace ErikwnkWFUI.Controls
         protected virtual void OnInnerClick()
         {
             InnerClick?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>A click on the second button.</summary>
+        protected virtual void OnExtraClick()
+        {
         }
 
         // The symbol in the font of the symbols, at the size of the screen.
@@ -268,20 +352,30 @@ namespace ErikwnkWFUI.Controls
 
         private void PaintInnerButton(Graphics graphics, Point offset)
         {
-            if (_innerGlyph == null || !IsHandleCreated)
+            if (!IsHandleCreated)
                 return;
 
-            Rectangle bounds = InnerBounds;
+            if (_innerGlyph != null)
+                PaintButton(graphics, offset, InnerBounds, _innerGlyph, _innerActive, MainButton);
+
+            if (_extraGlyph != null)
+                PaintButton(graphics, offset, ExtraBounds, _extraGlyph, _extraActive, ExtraButton);
+        }
+
+        private void PaintButton(Graphics graphics, Point offset, Rectangle bounds, string symbol, bool active, int button)
+        {
             bounds.Offset(offset);
             Color back = BackColor;
             Color fore = Enabled ? ForeColor : UIColors.GetDisabledText(back);
+            bool hot = _hotButton == button;
+            bool pressed = _pressedButton == button;
 
             // The state: a soft field behind the symbol while the mouse is over it or it is pressed.
-            if (Enabled && (_innerHot || _innerPressed))
+            if (Enabled && (hot || pressed))
             {
                 Rectangle field = Rectangle.Inflate(bounds, -Dpi.Scale(this, 2), -Dpi.Scale(this, 3));
 
-                using (SolidBrush brush = new SolidBrush(UIColors.BlendToward(back, fore, _innerPressed ? 0.22 : 0.12)))
+                using (SolidBrush brush = new SolidBrush(UIColors.BlendToward(back, fore, pressed ? 0.22 : 0.12)))
                     graphics.FillRectangle(brush, field);
             }
 
@@ -289,10 +383,10 @@ namespace ErikwnkWFUI.Controls
             // where it matters: while the mouse is over it, and while it is switched on (the check mark of a box that is being edited, the
             // eye of a password that is shown). (Disabled: fainter than at rest, 2:1 and a little more.)
             Color glyph = !Enabled ? UIColors.BlendToward(UIColors.GetBestTextColor(back), back, 0.65)
-                : _innerActive || _innerHot || _innerPressed ? UIColors.EnsureContrast(fore, back, 4.5)
+                : active || hot || pressed ? UIColors.EnsureContrast(fore, back, 4.5)
                 : UIColors.GetMutedText(back, 0.45, 3.5);
 
-            TextRenderer.DrawText(graphics, _innerGlyph, GetInnerFont(), bounds, glyph,
+            TextRenderer.DrawText(graphics, symbol, GetInnerFont(), bounds, glyph,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
     }

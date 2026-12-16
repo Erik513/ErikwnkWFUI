@@ -17,7 +17,7 @@ namespace ErikwnkWFUI.Controls
         // Makes, fits or takes away the window.
         private void UpdateShield()
         {
-            if (BorderStyle != BorderStyle.FixedSingle && _innerGlyph == null && !ShowsPlaceholder)
+            if (BorderStyle != BorderStyle.FixedSingle && !HasButtons && !ShowsPlaceholder)
             {
                 if (_shield != null)
                 {
@@ -53,7 +53,11 @@ namespace ErikwnkWFUI.Controls
             private const int WM_NCHITTEST = 0x0084;
             private static readonly IntPtr HtTransparent = (IntPtr)(-1);
 
+            private const int WM_PRINT = 0x0317;
+            private const int WM_PRINTCLIENT = 0x0318;
+
             private readonly TextField _owner;
+            private bool _printing;
 
             public Shield(TextField owner)
             {
@@ -97,8 +101,8 @@ namespace ErikwnkWFUI.Controls
 
                 region.Union(GetEdge());
 
-                if (_owner._innerGlyph != null)
-                    region.Union(_owner.InnerBounds);
+                if (_owner.HasButtons)
+                    region.Union(_owner.ButtonsBounds);
 
                 if (_owner.ShowsPlaceholder)
                     region.Union(_owner.GetPlaceholderArea());
@@ -109,12 +113,24 @@ namespace ErikwnkWFUI.Controls
 
             protected override void OnPaint(PaintEventArgs e)
             {
+                // In a print (DrawToBitmap, UITesting.Render) the box has painted the hint and the button itself: painted here as well, they stood
+                // twice in the picture, a few pixels apart. Only the edges are covered.
+                if (_printing)
+                {
+                    using (SolidBrush edge = new SolidBrush(_owner.BackColor))
+                        e.Graphics.FillRectangle(edge, GetEdge());
+
+                    PaintLines(e.Graphics);
+
+                    return;
+                }
+
                 using (SolidBrush back = new SolidBrush(_owner.BackColor))
                 {
                     e.Graphics.FillRectangle(back, GetEdge());
 
-                    if (_owner._innerGlyph != null)
-                        e.Graphics.FillRectangle(back, _owner.InnerBounds);
+                    if (_owner.HasButtons)
+                        e.Graphics.FillRectangle(back, _owner.ButtonsBounds);
 
                     if (_owner.ShowsPlaceholder)
                         e.Graphics.FillRectangle(back, _owner.GetPlaceholderArea());
@@ -125,10 +141,15 @@ namespace ErikwnkWFUI.Controls
 
                 _owner.PaintInnerButton(e.Graphics, Point.Empty);
 
+                PaintLines(e.Graphics);
+            }
+
+            private void PaintLines(Graphics graphics)
+            {
                 using (SolidBrush line = new SolidBrush(_owner.BackColor))
                 {
                     foreach (Rectangle rectangle in GetLines())
-                        e.Graphics.FillRectangle(line, rectangle);
+                        graphics.FillRectangle(line, rectangle);
                 }
             }
 
@@ -141,7 +162,17 @@ namespace ErikwnkWFUI.Controls
                     return;
                 }
 
-                base.WndProc(ref m);
+                bool wasPrinting = _printing;
+                _printing = wasPrinting || m.Msg == WM_PRINT || m.Msg == WM_PRINTCLIENT;
+
+                try
+                {
+                    base.WndProc(ref m);
+                }
+                finally
+                {
+                    _printing = wasPrinting;
+                }
             }
         }
     }
