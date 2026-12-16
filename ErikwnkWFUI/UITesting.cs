@@ -50,6 +50,9 @@ namespace ErikwnkWFUI
                 try
                 {
                     control.DrawToBitmap(picture, new Rectangle(0, 0, width, height));
+
+                    using (Graphics graphics = Graphics.FromImage(picture))
+                        PaintOverlapsAsOnScreen(control, graphics, ScreenLocation(control), new Rectangle(0, 0, width, height));
                 }
                 catch
                 {
@@ -67,6 +70,74 @@ namespace ErikwnkWFUI
             }
         }
 
+        // DrawToBitmap paints the children of a control from the front one to the back one, so of two that overlap the hidden one ends up on
+        // top. Those that overlap a neighbor are painted again, from the back to the front.
+        private static void PaintOverlapsAsOnScreen(Control parent, Graphics graphics, Point pictureOrigin, Rectangle clip)
+        {
+            if (parent.Controls.Count == 0 || !parent.IsHandleCreated)
+                return;
+
+            Rectangle client = parent.RectangleToScreen(parent.ClientRectangle);
+            client.Offset(-pictureOrigin.X, -pictureOrigin.Y);
+            clip = Rectangle.Intersect(clip, client);
+
+            if (clip.IsEmpty)
+                return;
+
+            for (int i = parent.Controls.Count - 1; i >= 0; i--)
+            {
+                Control child = parent.Controls[i];
+
+                if (!IsShownInParent(child) || child.Width <= 0 || child.Height <= 0)
+                    continue;
+
+                Point location = ScreenLocation(child);
+                location.Offset(-pictureOrigin.X, -pictureOrigin.Y);
+
+                if (OverlapsNeighbor(parent, child))
+                {
+                    using (Bitmap picture = new Bitmap(child.Width, child.Height, PixelFormat.Format32bppArgb))
+                    {
+                        child.DrawToBitmap(picture, new Rectangle(0, 0, child.Width, child.Height));
+
+                        using (Graphics own = Graphics.FromImage(picture))
+                            PaintOverlapsAsOnScreen(child, own, ScreenLocation(child), new Rectangle(0, 0, child.Width, child.Height));
+
+                        graphics.SetClip(clip);
+                        graphics.DrawImageUnscaled(picture, location);
+                        graphics.ResetClip();
+                    }
+                }
+                else
+                {
+                    PaintOverlapsAsOnScreen(child, graphics, pictureOrigin, clip);
+                }
+            }
+        }
+
+        private static bool OverlapsNeighbor(Control parent, Control child)
+        {
+            foreach (Control other in parent.Controls)
+            {
+                if (other != child && IsShownInParent(other) && other.Bounds.IntersectsWith(child.Bounds))
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Where the window of the control is on the screen.
+        private static Point ScreenLocation(Control control)
+        {
+            return control.Parent == null ? control.Location : control.Parent.PointToScreen(control.Location);
+        }
+
+        // Its own visible state: Control.Visible is false as well when only a parent is not shown.
+        private static bool IsShownInParent(Control control)
+        {
+            return control.IsHandleCreated && (GetWindowLong(control.Handle, GWL_STYLE) & WS_VISIBLE) != 0;
+        }
+
         private static void ShowOffScreen(Form form)
         {
             // (Not Form.Show: that activates the window, which takes the focus of whoever works. The window is only made visible to the system.)
@@ -79,6 +150,11 @@ namespace ErikwnkWFUI
         private const int SWP_NOSIZE = 0x0001;
         private const int SWP_NOZORDER = 0x0004;
         private const int SWP_NOACTIVATE = 0x0010;
+        private const int GWL_STYLE = -16;
+        private const int WS_VISIBLE = 0x10000000;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern int GetWindowLong(IntPtr handle, int index);
 
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool ShowWindow(IntPtr handle, int command);
