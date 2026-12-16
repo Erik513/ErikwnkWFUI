@@ -1324,6 +1324,7 @@ Windows with the title bar of the library, ready to use: `UIStyles.Forms.CreateS
 | `CreateStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A resizable window with minimize, maximize and close. |
 | `CreateUpdateAvailablePrimary(string currentVersion, string latestVersion, string title = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there, with the title bar in a very dark shade of the accent. |
 | `CreateUpdateAvailableStandard(string currentVersion, string latestVersion, string title = null, UIColorSet colors = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there (`UpdateAvailableForm`): the two versions and the buttons "Later" and "Update now". Show it with `ShowDialog`; `UpdateChosen` says whether "Update now" was clicked. `UpdatePrompt.ShowUpdateAvailableAsync` does all of it, with the download that follows. |
+| `DragToMove(Control control, bool allowSnapAndMaximize = false)` | Lets the user move a window by pressing `control` and dragging, the way a title bar does: for a window whose title bar is hidden or has none (a small tool window, a mini player). Controls on top of `control` take their own clicks, so pass every label or panel that should move the window too. Disposing the result stops it. |
 
 ### UIStyles.GroupBoxes
 

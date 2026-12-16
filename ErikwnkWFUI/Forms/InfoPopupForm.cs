@@ -358,7 +358,7 @@ namespace ErikwnkWFUI.Forms
             int gap = Scale(AnchorGap96);
             int y = anchorTop.Y - Height - gap;
 
-            if (y < PopupSupport.GetPlacementArea(anchor).Top + ScreenMargin)
+            if (y < PopupSupport.GetPlacementArea(anchor, Size).Top + ScreenMargin)
                 y = anchorTop.Y + anchor.Height + gap;
 
             Place(anchor, new Point(x, y));
@@ -465,7 +465,7 @@ namespace ErikwnkWFUI.Forms
                 Hide();
 
             BackColor = GetBackColor();
-            Location = PopupSupport.KeepInside(location, Size, PopupSupport.GetPlacementArea(anchor), Screen.FromControl(anchor).WorkingArea);
+            Location = PopupSupport.KeepInside(location, Size, PopupSupport.GetPlacementArea(anchor, Size), Screen.FromControl(anchor).WorkingArea);
 
             // Not BringToFront(): an owned window lies above its owner anyway, and BringToFront moves the window without
             // SWP_NOACTIVATE - the popup then became the window in front, and with its hiding Windows chose the next one,
@@ -518,7 +518,7 @@ namespace ErikwnkWFUI.Forms
         {
             int offset = Scale(MouseOffset96);
             Point result = new Point(mouseScreenPosition.X + offset, mouseScreenPosition.Y + offset);
-            Rectangle area = PopupSupport.GetPlacementArea(anchor);
+            Rectangle area = PopupSupport.GetPlacementArea(anchor, Size);
 
             if (result.X + Width > area.Right - ScreenMargin)
                 result.X = mouseScreenPosition.X - Width - offset;

@@ -1,4 +1,6 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
 
@@ -18,6 +20,18 @@ namespace ErikwnkWFUI
         /// </summary>
         public static class Forms
         {
+            /// <summary>
+            /// Lets the user move a window by pressing <paramref name="control"/> and dragging, the way a title bar does: for a window whose title
+            /// bar is hidden or has none (a small tool window, a mini player). Controls on top of <paramref name="control"/> take their own clicks,
+            /// so pass every label or panel that should move the window too. Disposing the result stops it.
+            /// </summary>
+            /// <param name="control">What is pressed to move the window it is on.</param>
+            /// <param name="allowSnapAndMaximize">True: a double click maximizes and dragging to the top edge of the screen does too, as with a title bar.</param>
+            public static IDisposable DragToMove(Control control, bool allowSnapAndMaximize = false)
+            {
+                return new ErikwnkWFUI.Helpers.FormDragHandle(control, allowSnapAndMaximize);
+            }
+
             /// <summary>A resizable window with minimize, maximize and close.</summary>
             /// <param name="title">The title of the window.</param>
             /// <param name="colors">A color set for the title bar: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="Color"/>; null (the default) is the normal dark frame.</param>

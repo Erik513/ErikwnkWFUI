@@ -133,7 +133,7 @@ namespace ErikwnkWFUI.Forms
 
             // A popup that is up and changes size must still fit inside the window.
             if (Visible && _lastAnchor != null && !_lastAnchor.IsDisposed)
-                Location = PopupSupport.KeepInside(Location, Size, PopupSupport.GetPlacementArea(_lastAnchor), Screen.FromControl(_lastAnchor).WorkingArea);
+                Location = PopupSupport.KeepInside(Location, Size, PopupSupport.GetPlacementArea(_lastAnchor, Size), Screen.FromControl(_lastAnchor).WorkingArea);
 
             Invalidate();
         }

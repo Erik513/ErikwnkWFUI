@@ -130,7 +130,7 @@ public class InfoPopupPlacementTests : InfoPopupTestBase
     }
 
     [Fact]
-    public void APopupLargerThanTheWindow_SitsAtItsTopLeft_WithoutFuss()
+    public void APopupLargerThanTheWindow_LeavesItAndStaysOnTheScreen_WithoutCoveringItsControl()
     {
         (Form host, Button owner) = CreateHost(new Point(100, 100), new Size(120, 70), new Point(10, 10));
         InfoPopupForm popup = CreatePopup();
@@ -140,7 +140,10 @@ public class InfoPopupPlacementTests : InfoPopupTestBase
 
         Assert.Null(thrown);
         Assert.True(popup.Visible);
-        Assert.Equal(Area(host).Location, popup.Location);
+        Assert.True(Screen.FromControl(host).WorkingArea.Contains(popup.Bounds), "outside the screen: " + popup.Bounds);
+
+        // (Kept inside the window it would lie over the control: the mouse would leave the control, the popup would hide, and so on.)
+        Assert.False(popup.Bounds.IntersectsWith(owner.RectangleToScreen(owner.ClientRectangle)), "over its control: " + popup.Bounds);
     }
 
     // ---- the window ----

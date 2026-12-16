@@ -97,6 +97,15 @@ namespace ErikwnkWFUI.Helpers
             return inside.IsEmpty ? screen : inside;
         }
 
+        // The same for a popup of a known size: a popup that does not fit into the window (a small tool window) may go anywhere on the
+        // screen - kept inside the window it would lie over its control, under the mouse, and hide and show itself without end.
+        internal static Rectangle GetPlacementArea(Control control, Size popup)
+        {
+            Rectangle area = GetPlacementArea(control);
+
+            return popup.Width > area.Width || popup.Height > area.Height ? Screen.FromControl(control).WorkingArea : area;
+        }
+
         // Moves a popup of this size inside the area, with a margin to its edge where there is
         // room for it. A popup larger than the area cannot fit: it sits at the start of the area
         // (the top left), as far as the screen shows it.

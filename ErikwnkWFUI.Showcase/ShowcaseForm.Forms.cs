@@ -97,10 +97,35 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("VersionText (own text)", _formVersion);
             table.AddRow("RememberBoundsKey", _formRemember);
 
+            Button openBar = UIStyles.Buttons.CreateStandard("Open a bar", size: new Size(110, 32));
+            openBar.Click += (sender, e) => ShowToolBarSample();
+            table.AddRow("DragToMove (no title bar)", openBar);
+
             SyncFormControlsToPreset();
         }
 
         // ---- the controls
+
+        // A small window without a title bar, moved by its content: UIStyles.Forms.DragToMove.
+        private void ShowToolBarSample()
+        {
+            ErikwnkWFUI.Forms.AppForm bar = UIStyles.Forms.CreateStandard("Bar", size: new Size(320, 60));
+            bar.TitleBar.Visible = false;
+            bar.MinimumSize = Size.Empty;
+            bar.TopMost = true;
+
+            Label hint = UIStyles.Labels.CreateStandard("Drag me to move the window");
+            hint.Dock = DockStyle.Fill;
+            hint.TextAlign = ContentAlignment.MiddleCenter;
+            Button close = UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Close, "Close", new Size(32, 32));
+            close.Dock = DockStyle.Right;
+            close.Click += (sender, e) => bar.Close();
+
+            bar.ContentPanel.Controls.Add(hint);
+            bar.ContentPanel.Controls.Add(close);
+            UIStyles.Forms.DragToMove(hint);
+            bar.Show(this);
+        }
 
         private ComboBox CreateFormChoice(params string[] items)
         {

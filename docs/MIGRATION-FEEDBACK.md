@@ -39,9 +39,10 @@ Migrated and finished.
 
 ### LyricsSync
 
-Migrated (2026-11-10): builds with 0 errors and 0 `CS0618` warnings, 283 tests green. Waiting for the user to look at the three windows (main, settings, analysis) and for the commit.
+Migrated, committed and checked by the user on the real windows (2026-12-16, library `e36b7d6`: 0 warnings, no `CS0618`, 391 tests). Nothing open for the library.
 
-- **Second round (2026-11-11), library controls everywhere:** labels, panels, table layouts, buttons, text boxes and list views of all three windows now come from `UIStyles`; `MarqueeLabel` became a `ScrollingLabel` with `LabelScroll.BackAndForth()`, the own progress strip a `SlimProgressBar` (text above the strip, own colors). Checked by rendering the windows off-screen in both languages. Still standard controls, no library counterpart found: `PictureBox` (small warning icon in `DeckLyricsPanel.cs`) and `SplitContainer` (`AnalysisDetailsForm.cs`).
+- **Still standard controls** (no library counterpart found): `PictureBox` (small warning icon in `DeckLyricsPanel.cs`) and `SplitContainer` (`AnalysisDetailsForm.cs`).
+- **May take over** (not required): `Buttons.Presets.Fullscreen` / `ExitFullscreen` instead of the own icons of the deck's full-screen button (`UiIconFactory.CreateFullScreenIcon`).
 
 ### ReleaseUpdaterGui
 
@@ -52,6 +53,13 @@ Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the 
 Migrated, released as v1.2.0 (2026-11-05). Open for the library: the wishes above. To look at by the user: disabled items of a `ListBox` in the light theme (colors follow the theme since 2026-11-05).
 
 Second round of the project: `FormOptions.RememberBoundsKey` for the main window.
+
+Handled 2026-12-16 (library; findings from the mini player, `UI/Forms/ExecutionForm.Compact.cs`):
+
+- **Popup of a small window flickered:** fixed - a popup that does not fit into its window is placed on the screen. `MovePopupOutsidePlayer` can go.
+- **Symbol of a button kept its size:** fixed - the symbol follows a resized button. The own `Font` scaling in `ApplyModeToControls` can go.
+- **Compact tool window:** `UIStyles.Forms.DragToMove(control)` moves the window by a control (call it for each label / panel that should drag); hiding `TitleBar` stays as it is. The own `ReleaseCapture` / `WM_NCLBUTTONDOWN` code can go.
+- **Item texts of a `TitledListBox` smeared in the light theme** (seen in a picture of `UITesting.Render`): open - look at it on the real screen first and report back.
 
 ### ViewerForTelegram
 
@@ -78,3 +86,5 @@ Handled 2026-12-14 (library, not pushed):
 - **`Symbols.ExitFullscreen`**: built 2026-12-15 (`\uE73F`) with `Buttons.Presets.ExitFullscreen`; the project can drop its `BackToWindowSymbol` constant in `CellToolbar.cs` and switch with `Buttons.SetPreset(Presets.Fullscreen / Presets.ExitFullscreen)`.
 - **Pressed standard button with the black/white accent**: fixed 2026-12-14 - with an accent of little saturation (black, white, gray) the pressed fill is a shade of the resting fill, darker on the light theme and lighter on the dark one; a colored accent is unchanged. Nothing to do in the project.
 - **Drag a text out of a text box / swap between two boxes** (wish): not built - a design decision (what is dragged, the caret in `WM_LBUTTONDOWN`); keep `LinkDrag.cs`.
+
+Checked by the project 2026-12-16 (WFUI `e36b7d6`), no new findings: `AppUpdater.BeforeUpdate` played through ("Update now", question, cancel: `UpdateOutcome.Cancelled`, window stays open); `Buttons.Presets.Fullscreen` / `ExitFullscreen` in use; `PlaceholderRefit` removed - text fields that grew show the same pixels with and without it (offscreen renders); `MainForm.TopMost.cs` and `RaiseToasts` already removed.

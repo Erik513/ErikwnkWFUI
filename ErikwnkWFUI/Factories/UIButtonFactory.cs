@@ -135,8 +135,22 @@ namespace ErikwnkWFUI.Factories
             };
 
             ApplySymbolFont(button, state, symbol);
+            button.SizeChanged += delegate { FollowSymbolButtonSize(button, state); };
 
             return button;
+        }
+
+        // The symbol follows a button that is made smaller or bigger later, as far as it is high (or wide, when that is less). The pixels of the
+        // screen are turned back into those of 96 dpi: the font is in points, which the screen scales by itself.
+        private static void FollowSymbolButtonSize(Button button, SymbolState state)
+        {
+            int height = (int)Math.Round(Math.Min(button.Width, button.Height) * 96.0 / button.DeviceDpi);
+
+            if (height <= 0 || height == state.Height)
+                return;
+
+            state.Height = height;
+            ApplySymbolFont(button, state, button.Text);
         }
 
         // What a symbol button needs to change its symbol and colors while it lives.
