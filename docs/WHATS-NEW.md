@@ -75,5 +75,5 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | SmartRoutine | `79696ce` | 2026-12-17 | its own findings came back in `6b8a062` |
 | ReleaseUpdaterGui | `79696ce` | 2026-12-17 | |
 | ViewerForTelegram | `21d086f` | 2026-12-16 | |
-| DealOrNoDeal | - | - | check everything on this page |
+| DealOrNoDeal | `8066c04` | 2026-12-17 | |
 | WViewer | - | - | check everything on this page |
