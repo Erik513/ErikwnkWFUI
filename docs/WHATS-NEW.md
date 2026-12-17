@@ -77,6 +77,6 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | LyricsSync | `47b9a5e` | 2026-12-17 | |
 | SmartRoutine | `7fc9059` | 2026-12-17 | |
 | ReleaseUpdaterGui | `1950599` | 2026-12-17 | |
-| ViewerForTelegram | `ffe8603` | 2026-12-17 | |
+| ViewerForTelegram | `c4c570b` | 2026-12-17 | |
 | DealOrNoDeal | `7fc9059` | 2026-12-17 | |
 | WViewer | `5a66259` | 2026-12-17 | |

@@ -118,11 +118,7 @@ Migrated, released as v1.2.0 (2026-11-05); checked up to `d6d1973` (2026-12-17),
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0; checked up to `ffe8603` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer) and:
-
-- **Answered 2026-12-17:** `Shell.OpenFolder` starts the Explorer with the quoted path (the own `IoUtil` code can go);
-  `LocalizedComboBox.Text` follows the language also without a window.
-
+Migrated, released as 1.3.0; checked up to `c4c570b` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer).
 
 ### WViewer
 
