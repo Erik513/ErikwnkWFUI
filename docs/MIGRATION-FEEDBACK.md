@@ -58,12 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `bb5961b` plus its uncommitted files): the new building blocks are in use, 0 errors, 391 tests green, not committed yet and not yet looked at by the user. Open for the library:
-
-- **Answered 2026-12-17:** the crash of a clicked `ToggleSymbolButton` under the mouse is fixed (also for `SetColors` /
-  `SetPreset` to the neutral look while hovered), so the workaround with two sets can go; the `CS1591` warnings are gone;
-  the method is `Buttons.SetColors` (not `SetSymbolColors`). `AppForm.FullScreenRequested` (cancelable) is what F11 and
-  Escape go through now: cancel it, animate, set `FullScreen` - the own key handling can go.
+State 2026-12-17 (library `f86623a`): the new building blocks are in use, including the toggle button and `FullScreenRequested`; nothing open apart from the block below. Not committed in the project yet.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
