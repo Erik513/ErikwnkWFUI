@@ -10,6 +10,12 @@ tests, comments). Round two (`docs/ANALYSIS.md`) went through the whole project,
 documentation, the Showcase, tests of at least 85 % of the lines per control, and the table
 `docs/CONTROLS.md`.
 
+### Texts that follow the language (2026-12-17)
+
+- Added: `UIStyles.ComboBoxes.CreateLocalizedStandard<T>()` / `CreateLocalizedPrimary<T>()` - a combo box of values
+  with texts given as functions: `Add(value, () => text)`, `Value` (setting it is silent), `ValueChanged` (the user only).
+- Added: `UIStyles.LocalizeTooltip(control, () => text)`, and with two texts for a toggle switch.
+
 ### Buttons (from the findings of LyricsSync, 2026-12-17)
 
 - **Changed look:** the button presets that were blue (`Edit`, `Refresh`, `Login`, `Sync`, `Download`, `Upload`,

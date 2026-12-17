@@ -86,18 +86,34 @@ namespace ErikwnkWFUI.Factories
             return comboBox;
         }
 
+        public static Controls.LocalizedComboBox<T> CreateLocalized<T>(UIColorSet colors, bool primary)
+        {
+            Controls.LocalizedComboBox<T> comboBox = new Controls.LocalizedComboBox<T>();
+            Style(comboBox, ComboBoxStyle.DropDownList);
+
+            if (primary)
+                comboBox.FollowColors(() => UIColors.PrimarySet);
+            else
+                comboBox.Colors = colors;
+
+            return comboBox;
+        }
+
         private static Controls.ComboBox Create(ComboBoxStyle comboBoxStyle)
         {
-            Controls.ComboBox comboBox = new Controls.ComboBox
-            {
-                Font = UIFonts.Normal,
-                DropDownStyle = comboBoxStyle
-            };
+            Controls.ComboBox comboBox = new Controls.ComboBox();
+            Style(comboBox, comboBoxStyle);
+
+            return comboBox;
+        }
+
+        private static void Style(Controls.ComboBox comboBox, ComboBoxStyle comboBoxStyle)
+        {
+            comboBox.Font = UIFonts.Normal;
+            comboBox.DropDownStyle = comboBoxStyle;
 
             Controls.InputField.FollowBackground(comboBox);
             Controls.ThemeWatcher.FollowForeColor(comboBox, () => UIColors.TextPrimary);
-
-            return comboBox;
         }
 
         // See UIStyles.ComboBoxes.ReplaceItems. The selection is kept by POSITION: the case this is for is a language switch,

@@ -143,7 +143,8 @@ Nothing to change in the code, but look at the windows once.
 - A German / English program in five steps (found in SmartRoutine): (1) a table of your texts per language (`AppLocalization`, key to text);
   (2) `Loc.S(key)` for a text made on demand and `Loc.F(key)` (a `Func<string>`) for rows and labels; (3) `UIStyles.Localize(control, () => text)` and
   `PropertyTable.AddRow(() => text, ...)` so that nothing is rebuilt on a switch; (4) `UIStyles.ComboBoxes.CreateLanguagePrimary()` as the choice;
-  (5) `UIStyles.RememberAppearance()` keeps it. Tooltips of the library controls follow a switch through `UIStyles.Localize(button, b => UIStyles.Buttons.UpdateTooltip(b, text))`.
+  (5) `UIStyles.RememberAppearance()` keeps it. Tooltips follow a switch through `UIStyles.LocalizeTooltip(control, () => text)`.
+- A combo box of choices with translated texts (item classes with `ToString()`, refilling on a language change, a flag against the events): `UIStyles.ComboBoxes.CreateLocalizedStandard<T>()` with `Add(value, () => text)`, `Value` and `ValueChanged`.
 - A version strip in the surface of the panels of a page (dark gray, not the darkest background): `UIStyles.VersionPanels.CreateElevated()`.
 - Remember the theme, accent and language: `UIStyles.RememberAppearance()` once at the start - it loads them and saves every later change by itself (`autoSave: false` to switch that off; a program that keeps the language itself should not call it or pass `false`).
 - Windows that remember their place: `FormOptions.RememberBoundsKey`.

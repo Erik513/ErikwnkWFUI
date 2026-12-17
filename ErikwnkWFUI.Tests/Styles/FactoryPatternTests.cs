@@ -82,6 +82,9 @@ public class FactoryPatternTests
         Assert.Empty(broken);
     }
 
+    // A generic factory returns a type of its own type parameter: what counts is the generic type behind it.
+    private static Type Shape(Type type) => type.IsGenericType ? type.GetGenericTypeDefinition() : type;
+
     [Fact]
     public void AStandardAndItsPrimary_ReturnTheSameType()
     {
@@ -95,7 +98,7 @@ public class FactoryPatternTests
             {
                 string primary = Kind(standard, "Standard") + "Primary";
 
-                if (byName.Contains(primary) && byName[standard].First().ReturnType != byName[primary].First().ReturnType)
+                if (byName.Contains(primary) && Shape(byName[standard].First().ReturnType) != Shape(byName[primary].First().ReturnType))
                     different.Add(factory.Name + "." + standard + " returns " + byName[standard].First().ReturnType.Name + ", " + primary + " returns " + byName[primary].First().ReturnType.Name);
             }
         }

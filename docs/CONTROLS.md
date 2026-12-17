@@ -21,6 +21,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [GroupBox](#groupbox) | Controls | `UIStyles.GroupBoxes` |
 | [ListBox](#listbox) | Controls | `UIStyles.ListBoxes` |
 | [ListView](#listview) | Controls | `UIStyles.ListViews` |
+| [LocalizedComboBox](#localizedcombobox) | Controls | `UIStyles.ComboBoxes` |
 | [LockableTextBox](#lockabletextbox) | Controls | `UIStyles.TextBoxes` |
 | [MultiPanel](#multipanel) | Controls | `UIStyles.MultiPanels` |
 | [MultiPanelPage](#multipanelpage) | Controls | - |
@@ -248,6 +249,29 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `SetColumnResizable(int columnIndex, bool resizable)` | Per-column override, independent of `MinimumColumnWidth` - locks a column at its current width (e.g. a narrow status column) while others stay resizable. |
 | `SetColumnSortable(int columnIndex, bool sortable)` | Configurable per column, independent of `SortingEnabled` - a column can be excluded from sorting (e.g. one showing icons or actions rather than comparable data) while the rest stay sortable. |
 | `SetSortComparer(ColumnHeader column, IComparer comparer)` | Registers a custom comparer for a column's header-click sort, replacing the default (the sorted column's own text, compared the same "natural" way Windows Explorer's own file listing does - see CompareItemText/StrCmpLogicalW - so e.g. "Row 2" sorts before "Row 10"). The comparer receives the two `ListViewItem`s being compared, so it can read other SubItems or `Tag` instead of just the sorted column's text. Compare in plain ascending order - this control applies descending itself. Pass `null` to remove a comparer and revert that column to the default. |
+
+
+## LocalizedComboBox
+
+`ErikwnkWFUI.Controls.LocalizedComboBox` - based on `ComboBox`
+
+A themed combo box of values with texts in the language of the program: the choices are given with `Add` as a value and a function for its text, which is asked again when the language changes. `Value` is read and set without caring about positions, and `ValueChanged` is raised only for a choice of the user - setting the value by code, filling the list and a change of the language are silent. Made by `UIStyles.ComboBoxes.CreateLocalizedStandard`.
+
+Made by `UIStyles.ComboBoxes` (see the end of this file).
+
+A combo box of values of a type T, with texts in the language of the program. The defaults are not listed: the type needs a T.
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Value` | `T` | - | get, set | The chosen value (the default of while none is chosen). Setting it chooses the row with that value without raising `ValueChanged`; a value that is not in the list leaves none chosen. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `ValueChanged` | `EventHandler` | The user has chosen another value. Not raised by `Value` set by code. |
+
+| Method | Description |
+|---|---|
+| `Add(T value, Func<string> text)` | Adds a choice: the value and its text. The first choice added is selected. Returns the box, to add the next one in the same line. |
 
 
 ## LockableTextBox
@@ -1037,7 +1061,7 @@ The defaults below are those of `UIStyles.Forms.CreateOptionsStandard()`: the ty
 
 `ErikwnkWFUI.Forms.ProgressForm` - based on `AppForm`
 
-A small dialog that shows how far a task has come: a text (`Status`) and a progress bar with the percentage on it, or a bar that just moves (`IsIndeterminate`) when the end cannot be told. The task reports with `Report` - from any thread - and the window is also an `IProgress`1`, so it can be handed to a task that wants one. The user cannot close it (the close button is greyed out): the program closes it when the task is done, or ends it with `Succeed` or `Fail` (see below). With `Cancelable` there is a Cancel button (Escape does the same) that asks the task to stop through `CancellationToken`; the window stays until the program closes it. `State` says where it is, and once the task has ended nothing changes any more (late reports are ignored). `ShowTime` adds the time that has passed and the time that is left (an estimate). `Succeed` and `Fail` end the task in the window itself: the bar turns green or red, the text says how it ended, and the user closes the window with the button (now "Close") - so a message can still be read. It is for a task that blocks the program for a while; the reports and the end can come from any thread. Make one with `UIStyles.Forms.CreateProgressStandard` / `CreateProgressPrimary`, or let `Run` do it all.
+A small dialog that shows how far a task has come: a text (`Status`) and a progress bar with the percentage on it, or a bar that just moves (`IsIndeterminate`) when the end cannot be told. The task reports with `Report` - from any thread - and the window is also an `IProgress`, so it can be handed to a task that wants one. The user cannot close it (the close button is greyed out): the program closes it when the task is done, or ends it with `Succeed` or `Fail` (see below). With `Cancelable` there is a Cancel button (Escape does the same) that asks the task to stop through `CancellationToken`; the window stays until the program closes it. `State` says where it is, and once the task has ended nothing changes any more (late reports are ignored). `ShowTime` adds the time that has passed and the time that is left (an estimate). `Succeed` and `Fail` end the task in the window itself: the bar turns green or red, the text says how it ended, and the user closes the window with the button (now "Close") - so a message can still be read. It is for a task that blocks the program for a while; the reports and the end can come from any thread. Make one with `UIStyles.Forms.CreateProgressStandard` / `CreateProgressPrimary`, or let `Run` do it all.
 
 Made by `UIStyles.Forms` (see the end of this file).
 
@@ -1067,7 +1091,7 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | Method | Description |
 |---|---|
 | `Fail(string text)` | Ends the task in the window as a failure: the bar stands where it was and is red, the text says what went wrong (so that it can still be read), and the time stops. The button says "Close"; the user can close the window from now on. From any thread. |
-| `Report(int percent)` | Reports how far the task has come (`Percent`). From any thread; also what `IProgress`1` asks for. |
+| `Report(int percent)` | Reports how far the task has come (`Percent`). From any thread; also what `IProgress` asks for. |
 | `Report(int percent, string status)` | Reports how far the task has come and what it is doing now (`Percent` and `Status`). From any thread. |
 | `Succeed(string text)` | Ends the task in the window: the bar is full and green, the text (when there is one) says how it went, and the time stops. The button now says "Close" and closes the window - the user can close it from now on (the close button, Escape). From any thread. |
 
@@ -1264,6 +1288,8 @@ A themed `ComboBox`: the closed box, the rows and the frame of the open list fol
 |---|---|
 | `CreateLanguagePrimary()` | The language choice (see `UIStyles.ComboBoxes.CreateLanguageStandard`) with the selected row in the current accent. |
 | `CreateLanguageStandard(UIColorSet colors = null)` | A choice of the language of the library and of the program's own texts (`UIStyles.Language`): every language with its own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so do the program's own texts that are given as functions or asked for `UIStyles.LanguageChanged` - and a change of the language from elsewhere moves the selection (as the theme button follows the theme). With `UIStyles.RememberAppearance` the choice is kept. |
+| `CreateLocalizedPrimary<T>()` | Like `UIStyles.ComboBoxes.CreateLocalizedStandard` with the selected row in the current accent. |
+| `CreateLocalizedStandard<T>(UIColorSet colors = null)` | A choice among values with texts that follow the language: add them with `Add(value, () => text)`, read and set `Value`, and `ValueChanged` is raised for a choice of the user only. |
 | `CreatePrimary(ComboBoxStyle comboBoxStyle = DropDownList)` | Like `UIStyles.ComboBoxes.CreateStandard` but with the selected row in the current accent instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(ComboBoxStyle comboBoxStyle = DropDownList, UIColorSet colors = null)` | A themed combo box; the selected (or hovered) row of the list is the neutral gray. |
 | `ReplaceItems(ComboBox comboBox, IEnumerable<object> items, bool keepSelection = true)` | Clears the items of `comboBox` and fills it from `items` - for example because a language switch changed the texts - and selects again what was selected before, by its POSITION in the list (so the same choices in the same order are assumed, only relabeled). `SelectedIndexChanged` can be raised once by the clearing and once by the selecting. |

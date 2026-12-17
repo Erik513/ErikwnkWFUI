@@ -493,6 +493,14 @@ AppLocalization.Register(AppLanguage.German, new Dictionary<string, string> { ["
 table.AddRow(() => AppLocalization.Get("deck.mode"), combo);            // a row of a property table (also AddSection(() => ...))
 UIStyles.Localize(label, () => AppLocalization.Get("deck.mode"));       // any control: its Text now and at every change
 UIStyles.Localize(button, b => b.AccessibleName = AppLocalization.Get("deck.tip"));   // anything else it shows
+UIStyles.LocalizeTooltip(button, () => AppLocalization.Get("deck.tip"));              // its tooltip
+UIStyles.LocalizeTooltip(toggle, () => Loc.S("on"), () => Loc.S("off"));              // a switch: a text for each state
+
+var quality = UIStyles.ComboBoxes.CreateLocalizedStandard<Quality>()                  // values, not positions
+    .Add(Quality.Low, () => Loc.S("low"))
+    .Add(Quality.High, () => Loc.S("high"));
+quality.Value = settings.Quality;                                                     // silent
+quality.ValueChanged += (s, e) => settings.Quality = quality.Value;                   // the user only
 ```
 
 The function can ask any source (`AppLocalization.Get`, a class of your own, ...). The table and the control listen themselves and stop when they

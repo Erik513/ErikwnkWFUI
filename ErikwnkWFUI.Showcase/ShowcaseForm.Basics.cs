@@ -557,6 +557,13 @@ namespace ErikwnkWFUI.Showcase
                 UIStyles.ComboBoxes.CreateLanguagePrimary(),
                 UIStyles.ComboBoxes.CreateLanguageStandard(UIStyles.Colors.Sets.Yellow));
 
+            // Values with texts in the language of the program (switch the language above): the value stays, only the texts change. The tooltip
+            // follows the language too.
+            AddComboBoxesInARow(table, "CreateLocalized: Standard, Primary, colors (LocalizeTooltip)",
+                LocalizedSizes(UIStyles.ComboBoxes.CreateLocalizedStandard<int>()),
+                LocalizedSizes(UIStyles.ComboBoxes.CreateLocalizedPrimary<int>()),
+                LocalizedSizes(UIStyles.ComboBoxes.CreateLocalizedStandard<int>(UIStyles.Colors.Sets.Yellow)));
+
             // Where the list opens and whether it slides: Up (above the box), Auto (below, above where it would not fit inside the window - a box at
             // the bottom of a window), and no animation (opens at once).
             AddComboBoxesInARow(table, "DropDownDirection: Up, Auto; DropDownAnimation: false",
@@ -571,6 +578,15 @@ namespace ErikwnkWFUI.Showcase
             float share = 100f / boxes.Length;
 
             table.AddRow(label, boxes.Select(box => PropertyColumn.Percent(box, share)).ToArray());
+        }
+
+        private static System.Windows.Forms.ComboBox LocalizedSizes(ErikwnkWFUI.Controls.LocalizedComboBox<int> box)
+        {
+            box.Add(1, () => UIStyles.Language == UILanguage.German ? "Klein" : "Small")
+                .Add(2, () => UIStyles.Language == UILanguage.German ? "Mittel" : "Medium")
+                .Add(3, () => UIStyles.Language == UILanguage.German ? "Groß" : "Large");
+
+            return UIStyles.LocalizeTooltip(box, () => UIStyles.Language == UILanguage.German ? "Größe" : "Size");
         }
 
         private static System.Windows.Forms.ComboBox WithDrop(System.Windows.Forms.ComboBox box, DropDownDirection direction, bool animation, string text)
