@@ -58,11 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `f86623a`): the new building blocks are in use, including the toggle button and `FullScreenRequested`; nothing open apart from the block below. Not committed in the project yet.
-
-- **Answered 2026-12-17:** `CreateToggleSymbolStandard` shows the state by the symbol alone, as wished. The color is
-  the parameter `colors` (a color set, a plain `Color` converts; accent by default), not `symbolColor`; `Primary` is
-  unchanged. The own `CreateSet` button can go.
+State 2026-12-17 (library `b02a30b`): the new building blocks are in use; nothing open apart from the block below.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
