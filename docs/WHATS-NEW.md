@@ -75,8 +75,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | Project | Library commit | Date | Note |
 |---|---|---|---|
 | LyricsSync | `47b9a5e` | 2026-12-17 | |
-| SmartRoutine | `d6d1973` | 2026-12-17 | |
+| SmartRoutine | `7fc9059` | 2026-12-17 | |
 | ReleaseUpdaterGui | `1950599` | 2026-12-17 | |
 | ViewerForTelegram | `ffe8603` | 2026-12-17 | |
-| DealOrNoDeal | `8066c04` | 2026-12-17 | |
+| DealOrNoDeal | `7fc9059` | 2026-12-17 | |
 | WViewer | `5a66259` | 2026-12-17 | |
