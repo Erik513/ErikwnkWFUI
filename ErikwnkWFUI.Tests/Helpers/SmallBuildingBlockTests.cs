@@ -49,6 +49,22 @@ public class SmallBuildingBlockTests
     }
 
     [Fact]
+    public void AStandardToggle_ShowsItsStateByTheSymbolOnly()
+    {
+        using ToggleSymbolButton button = UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Microphone, isChecked: true);
+        Color fill = button.BackColor;
+        Color pressed = button.FlatAppearance.MouseDownBackColor;
+        Color on = button.ForeColor;
+
+        button.Checked = false;
+
+        Assert.NotEqual(on, button.ForeColor);
+        Assert.Equal(fill, button.BackColor);
+        Assert.Equal(pressed, button.FlatAppearance.MouseDownBackColor);
+        Assert.NotEqual(UIStyles.Colors.Primary, pressed);
+    }
+
+    [Fact]
     public void ASymbolTextButton_KeepsItsCaption_AndDrawsMoreThanTheTextAlone()
     {
         using Button button = UIStyles.Buttons.CreateSymbolTextStandard(UIStyles.Symbols.Logout, "Sign out", "", new Size(140, 30));

@@ -16,7 +16,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `ToggleSwitch.SetCheckedSilently`, `ProgressForm.LocalizeCancelButton`.
 - Added: `Labels.CreateInfoSymbolStandard` / `Primary` - a symbol with a popup on hover (info, warning).
 - Added: `Buttons.CreateToggleSymbolStandard` / `Primary` (`Controls.ToggleSymbolButton`) and `Buttons.CreateSymbolTextStandard` / `Primary`.
-  The symbol button is the public class `Controls.SymbolButton` now.
+  The symbol button is the public class `Controls.SymbolButton` now. A standard toggle shows its state by the symbol alone
+  (in the accent or a given color while on, muted while off); the primary one is filled with the accent while on.
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 

@@ -60,6 +60,10 @@ Migrated and finished.
 
 State 2026-12-17 (library `f86623a`): the new building blocks are in use, including the toggle button and `FullScreenRequested`; nothing open apart from the block below. Not committed in the project yet.
 
+- **Answered 2026-12-17:** `CreateToggleSymbolStandard` shows the state by the symbol alone, as wished. The color is
+  the parameter `colors` (a color set, a plain `Color` converts; accent by default), not `symbolColor`; `Primary` is
+  unchanged. The own `CreateSet` button can go.
+
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
 On the user's todo for the library; LyricsSync is built on it and its code can be the starting point. This also moves the morph and the grid rearrangement, first rated as project-specific, into the proposal. Paths in `src/LyricsSync.WinForms/`.

@@ -269,7 +269,8 @@ namespace ErikwnkWFUI
 
             /// <summary>
             /// A symbol button with two states (show / hide, mute, pin): a click changes <c>Checked</c> and raises <c>CheckedChanged</c>.
-            /// While checked it shows <paramref name="symbolOn"/> in the colors, while not <paramref name="symbolOff"/> in the neutral gray.
+            /// The state is shown by the symbol alone: while checked <paramref name="symbolOn"/> in the color, while not
+            /// <paramref name="symbolOff"/> muted; the button itself looks the same in both.
             /// </summary>
             /// <param name="symbolOn">The symbol while checked, for example <c>UIStyles.Symbols.Microphone</c>.</param>
             /// <param name="symbolOff">The symbol while not checked; the same one when left out.</param>
@@ -277,7 +278,7 @@ namespace ErikwnkWFUI
             /// <param name="tooltipOff">The tooltip while not checked.</param>
             /// <param name="isChecked">The state at the start.</param>
             /// <param name="size">The size of the button; 30 x 30 when left out.</param>
-            /// <param name="colors">The colors while checked; a gray that stands out from the neutral look by default.</param>
+            /// <param name="colors">The color of the symbol while checked (its basic color); the accent by default.</param>
             public static ToggleSymbolButton CreateToggleSymbolStandard(
                 string symbolOn,
                 string symbolOff = null,
@@ -287,12 +288,11 @@ namespace ErikwnkWFUI
                 Size? size = null,
                 UIColorSet colors = null)
             {
-                UIColorSet set = colors ?? Colors.Sets.Gray;
-
-                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => set);
+                return UIButtonFactory.CreateToggleSymbol(
+                    symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => colors ?? UIColors.PrimarySet, true);
             }
 
-            /// <summary>Like <see cref="CreateToggleSymbolStandard"/> with the accent while checked.</summary>
+            /// <summary>Like <see cref="CreateToggleSymbolStandard"/>, but the whole button is in the accent while checked.</summary>
             public static ToggleSymbolButton CreateToggleSymbolPrimary(
                 string symbolOn,
                 string symbolOff = null,
@@ -301,7 +301,7 @@ namespace ErikwnkWFUI
                 bool isChecked = false,
                 Size? size = null)
             {
-                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet);
+                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet, false);
             }
 
             /// <summary>A button with a symbol in front of its text, such as the logout symbol and "Sign out".</summary>

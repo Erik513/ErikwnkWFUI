@@ -83,6 +83,24 @@ namespace ErikwnkWFUI.Factories
                 UIColors.BackgroundLighter, GetStandardPressedFill());
         }
 
+        // How far a symbol that says something by its color has to stand out from the button.
+        private const double ToggleSymbolContrast = 3.0;
+
+        // A toggle button that shows its state by the symbol alone: in the color while on, muted while off (no colors). Fill and outline are
+        // those of the neutral look and the same in both states, and pressing does not fill it with the accent.
+        private static ButtonLook GetQuietToggleLook(Func<UIColorSet> colorsWhileOn)
+        {
+            Color rest = UIColors.BackgroundMedium;
+            Color wanted = colorsWhileOn == null ? UIColors.TextMuted : colorsWhileOn().Basic;
+            Color symbol = UIColors.EnsureContrast(wanted, rest, ToggleSymbolContrast);
+            Color pressed = UIColors.BlendToward(rest, rest.GetBrightness() > 0.5f ? Color.Black : Color.White, NeutralPressedShare);
+
+            return new ButtonLook(
+                rest, symbol, GetStandardBorderColor(), 1,
+                UIColors.BackgroundLighter, pressed,
+                hoverForeColor: symbol, pressedForeColor: symbol);
+        }
+
         // A pressed standard button is filled with the accent. A black, white or gray accent has no color to show: it would turn the button
         // fully black on the light theme (white on the dark one), so there the fill is a little darker (light theme) or lighter (dark theme)
         // than the resting fill. A bright accent is darkened as far as the white text on it needs, or the text all but vanishes while pressed.
@@ -158,14 +176,20 @@ namespace ErikwnkWFUI.Factories
             Func<string> tooltipOff,
             bool isChecked,
             Size? size,
-            Func<UIColorSet> colors)
+            Func<UIColorSet> colors,
+            bool stateOnSymbolOnly)
         {
             string on = symbolOn ?? "";
             string off = string.IsNullOrEmpty(symbolOff) ? on : symbolOff;
 
             SymbolState state = new SymbolState { Colors = isChecked ? colors : null, Height = (size ?? DefaultButtonSize).Height };
             ToggleSymbolButton button = CreateButton<ToggleSymbolButton>(isChecked ? on : off, "", size, true, () =>
-                state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
+            {
+                if (stateOnSymbolOnly)
+                    return GetQuietToggleLook(state.Colors);
+
+                return state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)();
+            });
 
             TrackSymbolState(button, state, isChecked ? on : off);
             button.Setup(on, off, tooltipOn, tooltipOff, colors, isChecked);

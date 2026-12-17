@@ -6,7 +6,8 @@ namespace ErikwnkWFUI.Controls
 {
     /// <summary>
     /// A symbol button with two states - show / hide, mute, pin: a click changes <see cref="Checked"/>, and each state has its symbol, its
-    /// tooltip and its look (the colors while checked, the neutral gray while not). Made by <c>UIStyles.Buttons.CreateToggleSymbolStandard</c>.
+    /// tooltip and its look. Made by <c>UIStyles.Buttons.CreateToggleSymbolStandard</c> (the symbol in color or muted) or
+    /// <c>CreateToggleSymbolPrimary</c> (the whole button in the accent while checked).
     /// </summary>
     public sealed class ToggleSymbolButton : SymbolButton
     {
