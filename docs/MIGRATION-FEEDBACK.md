@@ -58,10 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `b02a30b`): the new building blocks are in use; nothing open apart from the block below.
-
-- **Answered 2026-12-17:** `Symbols.MicrophoneHandheld` / `Buttons.Presets.MicrophoneHandheld`, drawn to the given
-  measures (centered on the tilted shape). Works on symbol, toggle and symbol-and-text buttons, not in labels or menus.
+State 2026-12-17 (library `79696ce`): the handheld microphone is in use; nothing open apart from the block below.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
