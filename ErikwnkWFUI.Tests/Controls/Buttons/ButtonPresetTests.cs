@@ -10,7 +10,7 @@ namespace ErikwnkWFUI.Tests.Controls.Buttons;
 /// Button presets: a symbol in fixed colors, passed to <c>CreateSymbol</c>.
 /// What is checked is the wiring - each ready-made preset carries the symbol
 /// and the color it says, a button made from it looks like the symbol button
-/// made by hand, it is the same in Dark and Light and with any accent - and
+/// made by hand, it is the same in Dark and Light (and with any accent, unless it is one in the accent color) - and
 /// the preset object itself (own presets, the "with" copies).
 /// [Collection]: the colors read the live accent and the tests switch themes.
 /// </summary>
@@ -22,6 +22,10 @@ public class ButtonPresetTests
         .GetProperties(BindingFlags.Public | BindingFlags.Static)
         .Select(property => (property.Name, (UIButtonPreset)property.GetValue(null)!))
         .ToArray();
+
+    // The presets that take the accent color and so change with SetAccent.
+    private static readonly string[] InTheAccent =
+        { "Edit", "Refresh", "Login", "Sync", "Download", "Upload", "Share", "Send", "Info", "Help", "Mail", "Calendar", "Link", "Globe" };
 
     public static IEnumerable<object[]> Names()
     {
@@ -60,10 +64,10 @@ public class ButtonPresetTests
             ("Save", UIStyles.Symbols.Save, UIStyles.Colors.Sets.Green),
             ("Delete", UIStyles.Symbols.Delete, UIStyles.Colors.Sets.Red),
             ("Close", UIStyles.Symbols.Close, UIStyles.Colors.Sets.Red),
-            ("Edit", UIStyles.Symbols.Edit, UIStyles.Colors.Sets.Blue),
-            ("Refresh", UIStyles.Symbols.Refresh, UIStyles.Colors.Sets.Blue),
-            ("Login", UIStyles.Symbols.User, UIStyles.Colors.Sets.Blue),
-            ("Sync", UIStyles.Symbols.Sync, UIStyles.Colors.Sets.Blue),
+            ("Edit", UIStyles.Symbols.Edit, UIColors.PrimarySet),
+            ("Refresh", UIStyles.Symbols.Refresh, UIColors.PrimarySet),
+            ("Login", UIStyles.Symbols.User, UIColors.PrimarySet),
+            ("Sync", UIStyles.Symbols.Sync, UIColors.PrimarySet),
             ("Update", UIStyles.Symbols.Update, UIStyles.Colors.Sets.Green),
             ("Search", UIStyles.Symbols.Search, UIStyles.Colors.Sets.Dark),
             ("Settings", UIStyles.Symbols.Settings, UIStyles.Colors.Sets.Dark),
@@ -83,16 +87,16 @@ public class ButtonPresetTests
             ("Copy", UIStyles.Symbols.Copy, UIStyles.Colors.Sets.Dark),
             ("Paste", UIStyles.Symbols.Paste, UIStyles.Colors.Sets.Dark),
             ("Print", UIStyles.Symbols.Print, UIStyles.Colors.Sets.Dark),
-            ("Download", UIStyles.Symbols.Download, UIStyles.Colors.Sets.Blue),
-            ("Upload", UIStyles.Symbols.Upload, UIStyles.Colors.Sets.Blue),
-            ("Share", UIStyles.Symbols.Share, UIStyles.Colors.Sets.Blue),
+            ("Download", UIStyles.Symbols.Download, UIColors.PrimarySet),
+            ("Upload", UIStyles.Symbols.Upload, UIColors.PrimarySet),
+            ("Share", UIStyles.Symbols.Share, UIColors.PrimarySet),
             ("Filter", UIStyles.Symbols.Filter, UIStyles.Colors.Sets.Dark),
             ("Sort", UIStyles.Symbols.Sort, UIStyles.Colors.Sets.Dark),
             ("ZoomIn", UIStyles.Symbols.ZoomIn, UIStyles.Colors.Sets.Dark),
             ("ZoomOut", UIStyles.Symbols.ZoomOut, UIStyles.Colors.Sets.Dark),
             ("Fullscreen", UIStyles.Symbols.Fullscreen, UIStyles.Colors.Sets.Dark),
             ("ExitFullscreen", UIStyles.Symbols.ExitFullscreen, UIStyles.Colors.Sets.Dark),
-            ("Send", UIStyles.Symbols.Send, UIStyles.Colors.Sets.Blue),
+            ("Send", UIStyles.Symbols.Send, UIColors.PrimarySet),
             ("ChevronUp", UIStyles.Symbols.ChevronUp, UIStyles.Colors.Sets.Dark),
             ("ChevronDown", UIStyles.Symbols.ChevronDown, UIStyles.Colors.Sets.Dark),
             ("Shuffle", UIStyles.Symbols.Shuffle, UIStyles.Colors.Sets.Dark),
@@ -113,23 +117,24 @@ public class ButtonPresetTests
             ("Volume", UIStyles.Symbols.Volume, UIStyles.Colors.Sets.Dark),
             ("Mute", UIStyles.Symbols.Mute, UIStyles.Colors.Sets.Dark),
             ("Music", UIStyles.Symbols.Music, UIStyles.Colors.Sets.Purple),
-            ("Info", UIStyles.Symbols.Info, UIStyles.Colors.Sets.Blue),
+            ("Microphone", UIStyles.Symbols.Microphone, UIStyles.Colors.Sets.Dark),
+            ("Info", UIStyles.Symbols.Info, UIColors.PrimarySet),
             ("Warning", UIStyles.Symbols.Warning, UIStyles.Colors.Sets.Orange),
             ("Error", UIStyles.Symbols.Error, UIStyles.Colors.Sets.Red),
-            ("Help", UIStyles.Symbols.Help, UIStyles.Colors.Sets.Blue),
+            ("Help", UIStyles.Symbols.Help, UIColors.PrimarySet),
             ("Lightning", UIStyles.Symbols.Lightning, UIStyles.Colors.Sets.Dark),
             ("Heart", UIStyles.Symbols.Heart, UIStyles.Colors.Sets.Pink),
             ("Lock", UIStyles.Symbols.Lock, UIStyles.Colors.Sets.Dark),
             ("Unlock", UIStyles.Symbols.Unlock, UIStyles.Colors.Sets.Dark),
             ("Logout", UIStyles.Symbols.Logout, UIStyles.Colors.Sets.Dark),
             ("Power", UIStyles.Symbols.Power, UIStyles.Colors.Sets.Red),
-            ("Mail", UIStyles.Symbols.Mail, UIStyles.Colors.Sets.Blue),
-            ("Calendar", UIStyles.Symbols.Calendar, UIStyles.Colors.Sets.Blue),
+            ("Mail", UIStyles.Symbols.Mail, UIColors.PrimarySet),
+            ("Calendar", UIStyles.Symbols.Calendar, UIColors.PrimarySet),
             ("Clock", UIStyles.Symbols.Clock, UIStyles.Colors.Sets.Dark),
             ("Bell", UIStyles.Symbols.Bell, UIStyles.Colors.Sets.Orange),
-            ("Link", UIStyles.Symbols.Link, UIStyles.Colors.Sets.Blue),
+            ("Link", UIStyles.Symbols.Link, UIColors.PrimarySet),
             ("Pin", UIStyles.Symbols.Pin, UIStyles.Colors.Sets.Dark),
-            ("Globe", UIStyles.Symbols.Globe, UIStyles.Colors.Sets.Blue),
+            ("Globe", UIStyles.Symbols.Globe, UIColors.PrimarySet),
             ("Minimize", UIStyles.Symbols.Minimize, UIStyles.Colors.Sets.Dark),
             ("Maximize", UIStyles.Symbols.Maximize, UIStyles.Colors.Sets.Dark),
             ("Restore", UIStyles.Symbols.Restore, UIStyles.Colors.Sets.Dark),
@@ -148,7 +153,7 @@ public class ButtonPresetTests
             Assert.Equal(symbol, preset.Symbol);
 
             // The symbol is white in every state; the fills are those of the set named
-            // (a fill too bright for white is darkened, see EverySymbol_IsReadable...).
+            // (a fill too bright for white is darkened, see EverySymbol_IsReadable...). Those in the accent color are the primary set.
             Assert.Equal(colors.Disabled, preset.Colors!.Disabled);
             Assert.Equal(
                 (UIColors.White, UIColors.White, UIColors.White),
@@ -254,7 +259,11 @@ public class ButtonPresetTests
             UIColors.SetAccent(UIAccentColors.Purple);
 
             Assert.Equal(dark, light);
-            Assert.Equal(dark, Look());
+
+            if (InTheAccent.Contains(name))
+                Assert.NotEqual(dark, Look());
+            else
+                Assert.Equal(dark, Look());
         }
         finally
         {

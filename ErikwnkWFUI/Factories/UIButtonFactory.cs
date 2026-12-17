@@ -85,7 +85,8 @@ namespace ErikwnkWFUI.Factories
 
         // A pressed standard button is filled with the accent. A black, white or gray accent has no color to show: it would turn the button
         // fully black on the light theme (white on the dark one), so there the fill is a little darker (light theme) or lighter (dark theme)
-        // than the resting fill.
+        // than the resting fill. A bright accent is darkened as far as the white text on it needs, or the text all but vanishes while pressed.
+        private const double PressedFillTextRatio = 2.4;
         private const double NeutralAccentSaturation = 0.12;
         private const double NeutralPressedShare = 0.18;
 
@@ -94,7 +95,12 @@ namespace ErikwnkWFUI.Factories
             Color accent = UIColors.Primary;
 
             if (accent.GetSaturation() >= NeutralAccentSaturation)
-                return accent;
+            {
+                // (Only where the text on it is the light one; a pale accent takes dark text and stays as it is.)
+                return UIColors.GetContrastingForeColor(accent) == UIColors.LightForeColor
+                    ? UIColors.GetReadableFill(accent, UIColors.LightForeColor, PressedFillTextRatio)
+                    : accent;
+            }
 
             Color rest = UIColors.BackgroundMedium;
 
@@ -337,6 +343,9 @@ namespace ErikwnkWFUI.Factories
             if (isIcon && !string.IsNullOrWhiteSpace(tooltip))
                 button.AccessibleName = tooltip;
 
+            if (!(button is SymbolButton))
+                TrackPointer(button);
+
             button.Paint += OnButtonPaint;
 
             return button;
@@ -350,8 +359,14 @@ namespace ErikwnkWFUI.Factories
         {
             Button button = (Button)sender;
 
-            if (button is SymbolButton || button.Enabled || string.IsNullOrEmpty(button.Text))
+            if (button is SymbolButton || string.IsNullOrEmpty(button.Text))
                 return;
+
+            if (button.Enabled)
+            {
+                DrawDescenders(button, e.Graphics);
+                return;
+            }
 
             Rectangle textArea = Rectangle.Inflate(button.ClientRectangle, -2, -2);
 
@@ -371,6 +386,83 @@ namespace ErikwnkWFUI.Factories
                 button.ClientRectangle,
                 button.ForeColor,
                 flags);
+        }
+
+        // The flat button lays its text out in an area some pixels inside the button and cuts what does not fit, so on a low button the letters
+        // with descenders (g, j, y) lose their tails. The same text once more, centered in the whole height, gives them back.
+        private const int LowButtonSpare = 9;
+
+        // What the mouse and the keyboard do with a button, to know which of its fills it shows.
+        private sealed class PointerState
+        {
+            public bool IsOver;
+            public bool IsHeld;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, PointerState> PointerStates =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Button, PointerState>();
+
+        private static void TrackPointer(Button button)
+        {
+            PointerState state = new PointerState();
+            PointerStates.Add(button, state);
+
+            button.MouseEnter += (sender, e) => state.IsOver = true;
+            button.MouseLeave += (sender, e) => state.IsOver = false;
+            button.MouseDown += (sender, e) => state.IsHeld = state.IsHeld || e.Button == MouseButtons.Left;
+            button.MouseUp += (sender, e) => state.IsHeld = false;
+            button.MouseMove += (sender, e) => state.IsOver = button.ClientRectangle.Contains(e.Location);
+            button.KeyDown += (sender, e) => state.IsHeld = state.IsHeld || e.KeyCode == Keys.Space;
+            button.KeyUp += (sender, e) => state.IsHeld = false;
+            button.LostFocus += (sender, e) => state.IsHeld = false;
+        }
+
+        private static Color GetShownFill(Button button)
+        {
+            PointerState state;
+
+            if (!PointerStates.TryGetValue(button, out state))
+                return button.BackColor;
+
+            Color fill = state.IsHeld && state.IsOver ? button.FlatAppearance.MouseDownBackColor
+                : state.IsOver || state.IsHeld ? button.FlatAppearance.MouseOverBackColor
+                : button.BackColor;
+
+            // (A program may have cleared a fill of the button: the framework then shows its own, close to the resting one.)
+            return fill.IsEmpty ? button.BackColor : fill;
+        }
+
+        private static void DrawDescenders(Button button, Graphics graphics)
+        {
+            if (button.Image != null || button.BackgroundImage != null || button.TextAlign != ContentAlignment.MiddleCenter)
+                return;
+
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+
+            if (!button.UseMnemonic)
+                flags |= TextFormatFlags.NoPrefix;
+            else if (!SystemInformation.MenuAccessKeysUnderlined)
+                flags |= TextFormatFlags.HidePrefix;
+
+            // A button that is high enough shows its letters whole.
+            if (button.ClientSize.Height >= button.Font.Height + LowButtonSpare || button.Text.IndexOf('\n') >= 0)
+                return;
+
+            // One too narrow for its text keeps the look of the framework (wrapped or cut).
+            int width = TextRenderer.MeasureText(button.Text, button.Font).Width;
+
+            if (width > button.ClientSize.Width)
+                return;
+
+            // The cut text is covered with the fill of the state the button is in first, or the two texts would lie on each other. A ring of
+            // one pixel inside the border is left alone.
+            int inset = button.FlatAppearance.BorderSize + 1;
+            Rectangle cover = new Rectangle((button.ClientSize.Width - width) / 2, inset, width, button.ClientSize.Height - 2 * inset);
+
+            using (SolidBrush brush = new SolidBrush(GetShownFill(button)))
+                graphics.FillRectangle(brush, cover);
+
+            TextRenderer.DrawText(graphics, button.Text, button.Font, button.ClientRectangle, button.ForeColor, flags);
         }
 
         private static void AddToolTip(Button button, string tooltip)

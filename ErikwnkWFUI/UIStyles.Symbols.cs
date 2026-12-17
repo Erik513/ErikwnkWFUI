@@ -236,6 +236,8 @@ namespace ErikwnkWFUI
             public const string Volume = "\U0001F50A";
             /// <summary>A crossed-out loudspeaker.</summary>
             public const string Mute = "\U0001F507";
+            /// <summary>A microphone, the usual sign for singing along and lyrics.</summary>
+            public const string Microphone = "\uE720";
             /// <summary>A musical note.</summary>
             public const string Music = "\u266B";
             /// <summary>Two crossing arrows.</summary>

@@ -43,12 +43,14 @@ Migrated, committed and checked by the user on the real windows (2026-12-16, lib
 
 - **Still standard controls** (no library counterpart found): `PictureBox` (small warning icon in `DeckLyricsPanel.cs`) and `SplitContainer` (`AnalysisDetailsForm.cs`).
 
-- **Pressed neutral button with a bright accent** (2026-12-16): the pressed fill of standard and symbol buttons is the accent itself; with a light accent such as (55, 224, 139) the white symbol is hardly visible while pressed. The project uses a darker green. Idea: derive the pressed fill so that the text keeps its contrast.
-- **`Presets.Help` / `Info` / `Refresh` are always blue** (2026-12-16): they do not follow `SetAccent`; the project uses `CreateSymbol(Symbols.Help, .., UIStyles.Colors.Sets.Primary)`. Idea: these presets take the primary set, or the doc says they are fixed.
-- **Text buttons lower than 26 px cut the letters with descenders** (2026-12-16, `SettingsForm.cs`, sign-in button 110 x 24 in a table row): at 96 dpi with `UIFonts.Normal` the "g" of "Sign out" loses its tail at 22 and 24 px; whole from 26 px (rendered with GDI text, as the program draws). It is the text layout of the flat WinForms button. Idea: the factory keeps a least height for buttons with text, or the button draws its text itself (vertically centered in the whole client area). The project uses 28 px now.
 - **Switches of `CreateStandard` are hard to read** (2026-12-16, `SettingsForm.cs`): gray while on, so on and off differ only by the position of the knob; the user took the accented ones. Idea: a clearer (lighter) "on" state in the neutral set. A matter of taste.
-- **Order of use, as seen by the project and passed on by the user** (2026-12-16): first what disturbs while using - (1) pressed button with a bright accent, (2) Help / Info / Refresh always blue, (3) cut descenders, (4) gray switches (the four bullets here); then what saves code in every program - (5) combo box with localized values, (6) tooltips that follow the language (wish above under "Todo in the library"), (7) symbol button with text, (8) toggle symbol button, (9) settings file, (10) open a folder or a link, (11) change a view without flashes (5 and 7 to 11 below). Recommended first: 1-3, then 5 and 6.
-- **`Symbols.Microphone`** (2026-12-16, wanted by the user, **LyricsSync waits for it**): the microphone of the Windows icon font (`\uE720`), the common sign for lyrics. The deck's "show lyrics" button shall use it: accent while the lyrics are shown, neutral while hidden. Perhaps a preset `Buttons.Presets.Microphone` with it. S.
+- **Answered by the library 2026-12-17** (not pushed yet): pressed buttons keep a visible symbol with a bright accent
+  (the darker green of the project can go); **all** blue presets (not only Help / Info / Refresh) follow the accent, so
+  `Presets.Help` can be used as it is; text buttons of 20-25 px show their descenders (28 px is no longer needed);
+  `Symbols.Microphone` / `Presets.Microphone` are there (for accent while shown, neutral while hidden:
+  `Buttons.SetSymbolColors`). Still open: the switches of `CreateStandard`, and everything below. `Sets.Primary`
+  itself (primary buttons) is unchanged.
+- **Order of use, as seen by the project and passed on by the user** (2026-12-16): first what disturbs while using - (1)-(3) answered above, (4) gray switches; then what saves code in every program - (5) combo box with localized values, (6) tooltips that follow the language (wish above under "Todo in the library"), (7) symbol button with text, (8) toggle symbol button, (9) settings file, (10) open a folder or a link, (11) change a view without flashes (5 and 7 to 11 below). Recommended first: 1-3, then 5 and 6.
 
 #### Vorschläge zur Erweiterung (2026-12-16)
 

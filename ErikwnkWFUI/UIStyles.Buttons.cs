@@ -141,12 +141,12 @@ namespace ErikwnkWFUI
                 if (preset == null)
                     throw new ArgumentNullException(nameof(preset));
 
-                // A preset is only a symbol plus colors - the work is the same as below.
-                return CreateSymbol(
+                // A preset is only a symbol plus colors. The colors are handed over to be asked again, for those in the accent color.
+                return UIButtonFactory.CreateSymbol(
                     preset.Symbol,
                     tooltip,
                     size,
-                    preset.Colors);
+                    preset.ColorSource);
             }
 
             /// <summary>
@@ -210,8 +210,7 @@ namespace ErikwnkWFUI
                 if (preset == null)
                     throw new ArgumentNullException(nameof(preset));
 
-                UIColorSet colors = preset.Colors;
-                UIButtonFactory.SetSymbol(button, preset.Symbol, true, colors == null ? (Func<UIColorSet>)null : () => colors);
+                UIButtonFactory.SetSymbol(button, preset.Symbol, true, preset.ColorSource);
 
                 if (tooltip != null)
                     UpdateTooltip(button, tooltip);

@@ -10,6 +10,16 @@ tests, comments). Round two (`docs/ANALYSIS.md`) went through the whole project,
 documentation, the Showcase, tests of at least 85 % of the lines per control, and the table
 `docs/CONTROLS.md`.
 
+### Buttons (from the findings of LyricsSync, 2026-12-17)
+
+- **Changed look:** the button presets that were blue (`Edit`, `Refresh`, `Login`, `Sync`, `Download`, `Upload`,
+  `Share`, `Send`, `Info`, `Help`, `Mail`, `Calendar`, `Link`, `Globe`) are in the accent color now and follow
+  `SetAccent`. For the old blue: `Presets.Info.WithColors(UIStyles.Colors.Sets.Blue)`.
+- Fixed: with a bright accent the white symbol or text of a pressed button was hardly visible; the pressed fill
+  of the neutral buttons is darkened as far as the text needs.
+- Fixed: a button with text lower than about 26 px cut the letters with descenders (g, j, y).
+- Added: `Symbols.Microphone` and `Buttons.Presets.Microphone`.
+
 ### Changed - names
 
 - `StyledForm` -> `AppForm`, `StyledFormOptions` -> `FormOptions` (no `Type`; `CreateSettings` sets the
