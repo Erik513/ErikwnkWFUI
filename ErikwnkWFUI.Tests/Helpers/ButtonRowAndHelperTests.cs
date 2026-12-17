@@ -5,8 +5,8 @@ using ErikwnkWFUI.Tests.Infrastructure;
 
 namespace ErikwnkWFUI.Tests.Helpers;
 
-/// <summary>The small building blocks from the proposals of ReleaseUpdaterGui.</summary>
-public class ReleaseUpdaterBuildingBlockTests
+/// <summary>Tests of the library: text button width, button row, debounce, clipboard, opening a file, embedded icon, label in a property row.</summary>
+public class ButtonRowAndHelperTests
 {
     private const string LongText = "Copy the address and open the dashboard of the account";
 
