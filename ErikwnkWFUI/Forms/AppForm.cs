@@ -344,13 +344,29 @@ namespace ErikwnkWFUI.Forms
 
         private readonly bool _fullScreenKeys;
 
+        /// <summary>
+        /// Raised when F11 or Escape (<see cref="Forms.FormOptions.FullScreenKeys"/>) ask to switch the full screen, to what
+        /// <see cref="FullScreen"/> is not yet. Cancel it to switch yourself, after an animation for example. Setting
+        /// <see cref="FullScreen"/> in code raises nothing.
+        /// </summary>
+        public event System.ComponentModel.CancelEventHandler FullScreenRequested;
+
+        private void RequestFullScreen(bool fullScreen)
+        {
+            var request = new System.ComponentModel.CancelEventArgs();
+            FullScreenRequested?.Invoke(this, request);
+
+            if (!request.Cancel)
+                FullScreen = fullScreen;
+        }
+
         // Escape closes a dialog that has no cancel button of its own (a text box that is being edited, or a list that is open, takes the key first).
         /// <inheritdoc/>
         protected override bool ProcessDialogKey(Keys keyData)
         {
             if (keyData == Keys.Escape && _fullScreenKeys && FullScreen)
             {
-                FullScreen = false;
+                RequestFullScreen(false);
 
                 return true;
             }

@@ -960,6 +960,7 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 | Event | Handler | Description |
 |---|---|---|
 | `FullScreenChanged` | `EventHandler` | Raised after the window went into full screen or back. |
+| `FullScreenRequested` | `CancelEventHandler` | Raised when F11 or Escape (`FullScreenKeys`) ask to switch the full screen, to what `FullScreen` is not yet. Cancel it to switch yourself, after an animation for example. Setting `FullScreen` in code raises nothing. |
 
 | Method | Description |
 |---|---|

@@ -22,7 +22,7 @@ namespace ErikwnkWFUI.Forms
         {
             if (keyData == Keys.F11 && _fullScreenKeys)
             {
-                ToggleFullScreen();
+                RequestFullScreen(!FullScreen);
 
                 return true;
             }

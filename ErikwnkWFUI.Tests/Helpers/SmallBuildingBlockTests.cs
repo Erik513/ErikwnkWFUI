@@ -180,5 +180,13 @@ public class SmallBuildingBlockTests
 
         form.InvokePrivate("ProcessDialogKey", Keys.Escape);
         Assert.False(form.FullScreen);
+
+        // A program that switches itself (after an animation) cancels the request.
+        int requests = 0;
+        form.FullScreenRequested += (s, e) => { requests++; e.Cancel = true; };
+        form.InvokePrivate("ProcessCmdKey", f11);
+
+        Assert.False(form.FullScreen);
+        Assert.Equal(1, requests);
     }
 }

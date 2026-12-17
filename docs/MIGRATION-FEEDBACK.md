@@ -62,8 +62,8 @@ State 2026-12-17 (library `bb5961b` plus its uncommitted files): the new buildin
 
 - **Answered 2026-12-17:** the crash of a clicked `ToggleSymbolButton` under the mouse is fixed (also for `SetColors` /
   `SetPreset` to the neutral look while hovered), so the workaround with two sets can go; the `CS1591` warnings are gone;
-  the method is `Buttons.SetColors` (not `SetSymbolColors`).
-- **`FormOptions.FullScreenKeys` switches at once** (`MainForm.cs`, `ProcessCmdKey`): the project animates the change, so it keeps its own F11 / Escape handling. Wish: a cancelable `FullScreenRequested` event (or a virtual method) that the keys go through.
+  the method is `Buttons.SetColors` (not `SetSymbolColors`). `AppForm.FullScreenRequested` (cancelable) is what F11 and
+  Escape go through now: cancel it, animate, set `FullScreen` - the own key handling can go.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 

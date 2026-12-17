@@ -18,7 +18,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `Buttons.CreateToggleSymbolStandard` / `Primary` (`Controls.ToggleSymbolButton`) and `Buttons.CreateSymbolTextStandard` / `Primary`.
   The symbol button is the public class `Controls.SymbolButton` now.
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
-- Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape).
+- Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
 ### Texts that follow the language (2026-12-17)
 
