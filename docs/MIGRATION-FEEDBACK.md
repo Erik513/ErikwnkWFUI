@@ -138,7 +138,8 @@ Deliberately kept as own code (nothing to do in the library, so that a later che
 
 Migrated, released as 1.3.0; checked up to `7e5345e` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer) and:
 
-- **A label anchored left in a `PropertyTable` cell is not filled any more** (`UI/Forms/SettingsForm.cs`, `Desc`): since `7e66444` `Anchor = Left` keeps the label at its own size. Before, the cell docked it, so the anchor did not matter; now a longer text is cut ("Daten löschen ..." instead of "Daten löschen und abmelden") and sits at the top. The project dropped the anchor. Worth a line in the CHANGELOG, or keep the size only for a label that sizes itself (`AutoSize`).
+- **Fixed 2026-12-17:** a text label anchored left in a `PropertyTable` cell is filled again; only one that sizes itself
+  (`AutoSize`) or a sign no wider than high (info symbol) keeps its size. The anchor may come back or stay away.
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
 
 ### WViewer

@@ -785,8 +785,9 @@ namespace ErikwnkWFUI.Controls
             {
                 label.Margin = new Padding(0);
 
-                // (One that is anchored at the left keeps its own size - an info symbol, say.)
-                if (label.Anchor == AnchorStyles.Left)
+                // (One anchored at the left keeps its own size only where that cuts nothing: it sizes itself, or it is a sign no wider than high -
+                // an info symbol, say. A text would be cut at the width it happens to have.)
+                if (label.Anchor == AnchorStyles.Left && (label.AutoSize || label.Width <= label.Height))
                     return;
 
                 // A text of the row stands in the middle of its height, as the row's label does; left, centered or right as it was.

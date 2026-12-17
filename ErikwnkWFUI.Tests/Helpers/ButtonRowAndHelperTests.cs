@@ -96,6 +96,19 @@ public class ButtonRowAndHelperTests
     }
 
     [Fact]
+    public void ATextLabelAnchoredAtTheLeft_IsFilled_UnlessItSizesItself()
+    {
+        using var table = UIStyles.PropertyTables.CreateStandard();
+        using Label text = new Label { Text = "Delete the data and sign out", Anchor = AnchorStyles.Left };
+        using Label sizing = new Label { Text = "Ready", Anchor = AnchorStyles.Left, AutoSize = true };
+        table.InvokePrivate("ConfigureEditorControl", text);
+        table.InvokePrivate("ConfigureEditorControl", sizing);
+
+        Assert.Equal(DockStyle.Fill, text.Dock);
+        Assert.Equal(DockStyle.None, sizing.Dock);
+    }
+
+    [Fact]
     public void ADebouncedAction_RunsOnce_OnFlush_AndNotAfterCancel()
     {
         int runs = 0;

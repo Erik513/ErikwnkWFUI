@@ -30,6 +30,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - **Fixed:** a text button without a size grows also with `isIcon: true`; a short text is no longer cut.
 - `CreateButtonRow`: a left control docked to fill takes all the room left of the buttons.
 - A label given to a `PropertyTable` row as its editor stands in the middle of the row's height.
+- **Fixed:** such a label anchored at the left is filled again, so its text is not cut (from ViewerForTelegram).
 
 ### From WViewer (2026-12-17)
 
