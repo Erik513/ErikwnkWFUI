@@ -22,6 +22,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Flicker check, second round (2026-12-18)
+
+- **Fixed:** the frame of a `ListBox` was painted in its old size while the list was resized (a piece in the wrong color
+  after it grew, the right line missing after it shrank).
+
 ### From ReleaseUpdaterGui (2026-12-17)
 
 - **Changed:** a text button made without a size is as wide as its text needs and grows with a longer one.

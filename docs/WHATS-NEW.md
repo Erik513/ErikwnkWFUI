@@ -20,7 +20,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
-Nothing yet.
+### 2026-12-18 (Friday)
+
+- [ ] **Changes by itself:** the frame of a `ListBox` stays right while the list is resized.
 
 ## Checked up to
 

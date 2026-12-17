@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ErikwnkWFUI.Native;
 using ErikwnkWFUI.Styles;
 using static ErikwnkWFUI.Native.NativeMethods;
 
@@ -82,7 +83,11 @@ namespace ErikwnkWFUI.Controls
             using (Graphics graphics = Graphics.FromHdc(hdc))
             using (Pen pen = new Pen(BorderColor))
             {
-                graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                // (The size of the window, not Width / Height: while it is resized the frame is asked for before those have the new size.)
+                NativeRect window;
+
+                if (GetWindowRect(Handle, out window))
+                    graphics.DrawRectangle(pen, 0, 0, window.Right - window.Left - 1, window.Bottom - window.Top - 1);
             }
         }
 
