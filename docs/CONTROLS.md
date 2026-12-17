@@ -267,6 +267,7 @@ A combo box of values of a type T, with texts in the language of the program. Th
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Text` | `string` | - | get, set |  |
 | `Value` | `T` | - | get, set | The chosen value (the default of while none is chosen). Setting it chooses the row with that value without raising `ValueChanged`; a value that is not in the list leaves none chosen. |
 
 | Event | Handler | Description |

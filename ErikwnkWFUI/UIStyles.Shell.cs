@@ -21,7 +21,9 @@ namespace ErikwnkWFUI
                 {
                     Directory.CreateDirectory(path);
 
-                    return Path.GetFullPath(path);
+                    // The Explorer with the path, not the folder itself: Windows resolves a folder under a redirected known folder (the music
+                    // library moved into OneDrive) to the library's own entry and opens its root instead.
+                    Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Path.GetFullPath(path) + "\"");
                 });
             }
 
@@ -38,21 +40,22 @@ namespace ErikwnkWFUI
                     if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeMailto))
                         throw new ArgumentException("Not a web or mail address.");
 
-                    return uri.AbsoluteUri;
+                    Start(uri.AbsoluteUri, "");
                 });
             }
 
             // The start itself; a test puts its own in place.
-            internal static Action<string> Start = target => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            internal static Action<string, string> Start = (target, arguments) =>
+                Process.Start(new ProcessStartInfo(target, arguments) { UseShellExecute = true })?.Dispose();
 
             internal static Action<string, Form> Report = (message, owner) =>
                 ErikwnkWFUI.Forms.MessageBox.Show(message, null, ErikwnkWFUI.Forms.MessageBoxButtons.OK, ErikwnkWFUI.Forms.MessageBoxIcon.Error, owner);
 
-            private static bool Open(string what, Form owner, Func<string> target)
+            private static bool Open(string what, Form owner, Action start)
             {
                 try
                 {
-                    Start(target());
+                    start();
 
                     return true;
                 }

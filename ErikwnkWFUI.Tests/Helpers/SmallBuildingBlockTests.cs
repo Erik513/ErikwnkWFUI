@@ -179,13 +179,13 @@ public class SmallBuildingBlockTests
     {
         List<string> started = new List<string>();
         List<string> reported = new List<string>();
-        Action<string> start = UIStyles.Shell.Start;
+        Action<string, string> start = UIStyles.Shell.Start;
         Action<string, Form> report = UIStyles.Shell.Report;
         string folder = Path.Combine(Path.GetTempPath(), "ErikwnkWFUI-shell-" + Guid.NewGuid().ToString("N"));
 
         try
         {
-            UIStyles.Shell.Start = started.Add;
+            UIStyles.Shell.Start = (target, arguments) => started.Add((target + " " + arguments).TrimEnd());
             UIStyles.Shell.Report = (message, owner) => reported.Add(message);
 
             Assert.True(UIStyles.Shell.OpenFolder(folder));
@@ -195,6 +195,7 @@ public class SmallBuildingBlockTests
             Assert.False(UIStyles.Shell.OpenUrl("file:///C:/x.bat"));
 
             Assert.Equal(2, started.Count);
+            Assert.EndsWith("explorer.exe \"" + folder + "\"", started[0]);
             Assert.Equal("https://example.org/a%20b", started[1]);
             Assert.Equal(2, reported.Count);
         }

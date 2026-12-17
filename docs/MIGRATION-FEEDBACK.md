@@ -119,8 +119,9 @@ Migrated, released as v1.2.0 (2026-11-05); library state `79696ce` taken over on
 
 Migrated, released as 1.3.0; checked up to `ffe8603` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer) and:
 
-- **`UIStyles.Shell.OpenFolder` shell-executes the folder** (`Data/IoUtil.cs` keeps its own): for a folder under a redirected known folder (the Music library moved into OneDrive) Windows resolves it to the library's virtual node and opens its root, not the sub-folder. Help: start `explorer.exe` with the quoted path.
-- **`LocalizedComboBox.Text` keeps the old language** (`UI/Forms/MainForm.cs`, range and format choices, window never shown): after a change of the language the box paints the new text, `Text` still returns the old one ("Newest 100 files" while German). A screen reader or a test reads that (not tried on screen).
+- **Answered 2026-12-17:** `Shell.OpenFolder` starts the Explorer with the quoted path (the own `IoUtil` code can go);
+  `LocalizedComboBox.Text` follows the language also without a window.
+
 
 ### WViewer
 

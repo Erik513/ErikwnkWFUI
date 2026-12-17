@@ -22,6 +22,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### From ViewerForTelegram (2026-12-17)
+
+- Fixed: `Shell.OpenFolder` opened the root of a library for a folder under a redirected known folder; it starts the Explorer with the path now.
+- Fixed: `LocalizedComboBox.Text` kept the old language after a change of the language.
+
 ### Errors, paths, system language (from SmartRoutine, 2026-12-17)
 
 - Added: `ErikwnkCore.ErrorLog.Write(context, exception)` - `%AppData%\<program>\errors.log`, one old file above 512 KB, never throws.

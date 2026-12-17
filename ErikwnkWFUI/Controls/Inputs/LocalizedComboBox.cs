@@ -53,6 +53,14 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <inheritdoc />
+        // (The standard one keeps the string it was told last, where the box has no window yet: a change of the language did not reach it.)
+        public override string Text
+        {
+            get { return SelectedIndex >= 0 && Items[SelectedIndex] is Entry entry ? entry.ToString() : base.Text; }
+            set { base.Text = value; }
+        }
+
         /// <summary>Adds a choice: the value and its text. The first choice added is selected. Returns the box, to add the next one in the same line.</summary>
         public LocalizedComboBox<T> Add(T value, Func<string> text)
         {

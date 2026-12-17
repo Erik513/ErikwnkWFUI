@@ -19,6 +19,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### Looks or behaves differently without a code change
 
+- [ ] `UIStyles.Shell.OpenFolder` opens the right folder also under a moved library (OneDrive): own code for that can go.
+- [ ] `LocalizedComboBox.Text` follows the language.
 - [ ] `ListBox` / `TitledListBox`: clean item texts, above all on the light theme (`6b8a062`).
 - [ ] The formerly blue button presets (`Edit`, `Refresh`, `Login`, `Sync`, `Download`, `Upload`, `Share`, `Send`,
       `Info`, `Help`, `Mail`, `Calendar`, `Link`, `Globe`) are in the accent color (`d93be0a`).

@@ -37,6 +37,21 @@ public class LocalizedComboBoxTests
     }
 
     [Fact]
+    public void TheText_FollowsTheLanguage_AlsoWithoutAWindow()
+    {
+        WithLanguages(() =>
+        {
+            using var box = Box();
+            box.Value = Size3.Large;
+            Assert.Equal("Large", box.Text);
+
+            UIStyles.Language = UILanguage.German;
+
+            Assert.Equal("Groß", box.Text);
+        });
+    }
+
+    [Fact]
     public void TheFirstChoiceIsSelected_AndSettingTheValueIsSilent()
     {
         WithLanguages(() =>
