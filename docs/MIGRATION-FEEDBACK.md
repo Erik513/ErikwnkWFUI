@@ -117,17 +117,10 @@ Migrated, released as v1.2.0 (2026-11-05); library state `79696ce` taken over on
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0. Second round done on 2026-12-16 (library `21d086f`; `SeekBar`, `InputBoxForm`, `CreatePassword`, `RememberBoundsKey`), not committed yet. `SettingsForm` was on `OptionsForm` already. Open for the library: the audio session identity above (also WViewer) and:
+Migrated, released as 1.3.0; checked up to `ffe8603` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer) and:
 
-- **`SeekBar` cuts its own time** (`UI/Controls/PlayerPanel.cs`, `FitTimeLabel`): at 96 dpi the time label gets 59 px and needs 60 (`PreferredWidth`), so "1:40 / 3:20" ends in "...". The same with a `SeekBar` alone, 600 px wide, `Duration` 200 s. `OnLayout` measures with `TextFormatFlags.NoPadding` plus the gap, the `ScrollingLabel` needs more. Help: take the label's `PreferredWidth` for the widest text. The project widens the label until then.
-- **No locked password box** (`UI/Forms/SettingsForm.cs`, `api_hash`): `CreatePassword` has no pencil, so the field lost the protection against an accidental change that `api_id` and the phone number next to it still have; a disabled one cannot be revealed. Wish: `CreateLockable(..., password: true)` or `LockableTextBox.HidesText` with the eye beside the pencil.
-- **`UITesting.Render` draws a placeholder twice**, a few pixels apart (the input box for the login code, `UI/Forms/LoginDialogs.cs`, empty `TextField` without focus): the box paints it because it is printing, and the window above the box is printed too. On the screen only one of them paints (by the code; not looked at).
-
-Handled 2026-12-16 (library):
-
-- **`SeekBar` cuts its own time:** fixed; the workaround (wider label) can go.
-- **No locked password box:** `UIStyles.TextBoxes.CreateLockable(..., password: true)` (`LockableTextBox.IsPassword`): pencil and eye, hidden again when locked.
-- **Placeholder drawn twice by `UITesting.Render`:** fixed.
+- **`UIStyles.Shell.OpenFolder` shell-executes the folder** (`Data/IoUtil.cs` keeps its own): for a folder under a redirected known folder (the Music library moved into OneDrive) Windows resolves it to the library's virtual node and opens its root, not the sub-folder. Help: start `explorer.exe` with the quoted path.
+- **`LocalizedComboBox.Text` keeps the old language** (`UI/Forms/MainForm.cs`, range and format choices, window never shown): after a change of the language the box paints the new text, `Text` still returns the old one ("Newest 100 files" while German). A screen reader or a test reads that (not tried on screen).
 
 ### WViewer
 

@@ -74,6 +74,6 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | LyricsSync | `a5e839b` | 2026-12-17 | |
 | SmartRoutine | `79696ce` | 2026-12-17 | its own findings came back in `6b8a062` |
 | ReleaseUpdaterGui | `79696ce` | 2026-12-17 | |
-| ViewerForTelegram | `21d086f` | 2026-12-16 | |
+| ViewerForTelegram | `ffe8603` | 2026-12-17 | |
 | DealOrNoDeal | `8066c04` | 2026-12-17 | |
 | WViewer | - | - | check everything on this page |
