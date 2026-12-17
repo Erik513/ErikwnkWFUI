@@ -87,7 +87,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 |---|---|---|---|
 | LyricsSync | `1c1324a` | 2026-12-17 | |
 | SmartRoutine | `7fc9059` | 2026-12-17 | |
-| ReleaseUpdaterGui | `1c1324a` | 2026-12-17 | |
+| ReleaseUpdaterGui | `ebe79f8` | 2026-12-17 | |
 | ViewerForTelegram | `c4c570b` | 2026-12-17 | |
 | DealOrNoDeal | `7fc9059` | 2026-12-17 | |
 | WViewer | `74b6ed8` | 2026-12-17 | |
