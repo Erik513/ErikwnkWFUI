@@ -21,7 +21,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 - [ ] **Changes by itself:** a text button made without a size is as wide as its text; a label as editor of a
       `PropertyTable` row is in the middle of the row.
-- [ ] Own row of buttons at the foot of a window: `UIStyles.FlowLayoutPanels.CreateButtonRow(right, left)`.
+- [ ] Own row of buttons at the foot of a window: `UIStyles.FlowLayoutPanels.CreateButtonRow(right, left)` (a left control
+      docked to fill takes the free room).
 - [ ] Own timer that saves or searches after a pause: `UIStyles.Debounce(action, ms)`.
 - [ ] Own try / catch around the clipboard: `UIStyles.Clipboard.TryGetText` / `TrySetText`.
 - [ ] `Process.Start` for a report or a document: `UIStyles.Shell.OpenFile`.

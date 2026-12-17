@@ -113,6 +113,10 @@ Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
 
 #### Taken over on 2026-12-17 (library `1c1324a`): what did not fit
 
+**Answered 2026-12-17:** built: a button with `isIcon: true` and no size is measured too (more than one character), and a
+left control of `CreateButtonRow` that is docked to fill takes the free room (`ImportColumnsForm.cs` can use it). Not
+built: a quiet `Shell.OpenFile` and telling an empty clipboard from a held one.
+
 - **A text button with `isIcon: true` and no size** comes out as a square that shows one letter ("U" of "URI kopieren ..."): only `!isIcon` buttons are measured. The program had used `isIcon` for a larger text and dropped it in that dialog. Idea: measure every button whose text is longer than one text element.
 - **`Shell.OpenFile`** not used for the HTML report: it always tells in its own box; the program says "no report yet" quietly in its status line. Idea: an overload that only returns the reason.
 - **`Clipboard.TryGetText`** not used for pasting: false means empty as well as held by another program; the program tells the user to try again in the second case.

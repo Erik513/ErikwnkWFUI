@@ -27,6 +27,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - **Changed:** a text button made without a size is as wide as its text needs and grows with a longer one.
 - Added: `FlowLayoutPanels.CreateButtonRow(right, left)`, `UIStyles.Debounce`, `UIStyles.Clipboard.TryGetText` / `TrySetText`,
   `UIStyles.Shell.OpenFile`, `UIStyles.Icons.LoadEmbeddedIcon`.
+- **Fixed:** a text button without a size grows also with `isIcon: true`; a short text is no longer cut.
+- `CreateButtonRow`: a left control docked to fill takes all the room left of the buttons.
 - A label given to a `PropertyTable` row as its editor stands in the middle of the row's height.
 
 ### From WViewer (2026-12-17)

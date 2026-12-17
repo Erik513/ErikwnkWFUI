@@ -56,6 +56,30 @@ public class ButtonRowAndHelperTests
     }
 
     [Fact]
+    public void AButtonRow_GivesAFillingLeftControl_AllTheRoomLeftOfTheButtons()
+    {
+        Label hint = new Label { Text = "Choose a column above", Dock = DockStyle.Fill };
+        Button ok = UIStyles.Buttons.CreatePrimary("OK", size: new Size(80, 30));
+        using TableLayoutPanel row = UIStyles.FlowLayoutPanels.CreateButtonRow(new Control[] { ok }, hint);
+        row.Width = 500;
+        row.CreateControl();
+        row.PerformLayout();
+
+        Assert.Equal(row.Padding.Left, hint.Left);
+        Assert.InRange(ok.Left - hint.Right, 0, ok.Margin.Left + 1);
+    }
+
+    [Fact]
+    public void ATextButtonWithTheIconFont_AndNoSize_GrowsWithItsText_ASingleSignDoesNot()
+    {
+        using Button text = UIStyles.Buttons.CreateStandard(LongText, isIcon: true);
+        using Button sign = UIStyles.Buttons.CreateStandard("⌂", isIcon: true);
+
+        Assert.True(text.Width >= text.GetPreferredSize(Size.Empty).Width, text.Width + " px");
+        Assert.Equal(sign.Height, sign.Width);
+    }
+
+    [Fact]
     public void ALabelAsEditorOfAPropertyRow_StandsInTheMiddle_AnInfoSymbolKeepsItsSize()
     {
         using var table = UIStyles.PropertyTables.CreateStandard();

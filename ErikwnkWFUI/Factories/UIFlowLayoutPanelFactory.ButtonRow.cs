@@ -29,8 +29,19 @@ namespace ErikwnkWFUI.Factories
 
             if (left != null)
             {
-                left.Anchor = AnchorStyles.Left;
                 left.Margin = new Padding(0);
+
+                // (Docked to fill: a hint, say, that takes all the room left of the buttons.)
+                if (left.Dock == DockStyle.Fill)
+                {
+                    row.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 100);
+                    row.ColumnStyles[1] = new ColumnStyle(SizeType.Absolute, 0);
+                }
+                else
+                {
+                    left.Anchor = AnchorStyles.Left;
+                }
+
                 row.Controls.Add(left, 0, 0);
             }
 

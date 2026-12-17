@@ -433,8 +433,8 @@ namespace ErikwnkWFUI.Factories
             button.Padding = isIcon ? new Padding(0) : new Padding(6, 0, 6, 0);
             button.TextAlign = ContentAlignment.MiddleCenter;
 
-            // A text button that was given no size is as wide as its text needs, and grows with a longer one (a translation).
-            if (size == null && !isIcon && typeof(TButton) == typeof(Button))
+            // A button with a text that was given no size (with the icon font too; symbol and caption buttons are of their own types) is as wide as its text needs, and grows with a longer one (a translation).
+            if (size == null && typeof(TButton) == typeof(Button))
             {
                 GrowToText(button);
                 button.TextChanged += (sender, e) => GrowToText((Button)sender);

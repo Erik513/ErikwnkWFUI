@@ -21,7 +21,7 @@ namespace ErikwnkWFUI
             /// whole. Add it to the window after the content that fills it.
             /// </summary>
             /// <param name="right">The buttons at the right end.</param>
-            /// <param name="left">A button at the left end; none by default.</param>
+            /// <param name="left">A control at the left end (a button); docked to fill it takes all the room left of the buttons (a hint). None by default.</param>
             public static TableLayoutPanel CreateButtonRow(Control[] right, Control left = null)
             {
                 return UIFlowLayoutPanelFactory.CreateButtonRow(right, left);
