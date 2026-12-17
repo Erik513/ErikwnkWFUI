@@ -81,6 +81,22 @@ namespace ErikwnkWFUI.Factories
             return textBox;
         }
 
+        // A path with a folder symbol in the box that opens the dialog.
+        public static PathTextBox CreatePath(
+            string path = "",
+            string placeholder = "",
+            bool folder = false,
+            string filter = "",
+            UIColorSet colors = null)
+        {
+            PathTextBox textBox = Create<PathTextBox>(path, placeholder, BorderStyle.FixedSingle);
+            textBox.SelectsFolder = folder;
+            textBox.Filter = filter;
+            textBox.Colors = colors;
+
+            return textBox;
+        }
+
         // What is typed is hidden; the eye in the box shows it.
         public static TextBox CreatePassword(
             string text = "",

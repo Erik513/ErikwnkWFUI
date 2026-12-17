@@ -465,6 +465,10 @@ namespace ErikwnkWFUI.Showcase
 
         private void AddTextBoxesSection(PropertyTable table)
         {
+            AddTwoColumnRow(table, "CreatePath: file, folder (F4)",
+                Framed(UIStyles.TextBoxes.CreatePath(placeholder: "A file", filter: "Text files|*.txt|All files|*.*")),
+                Framed(UIStyles.TextBoxes.CreatePath(placeholder: "A folder", folder: true)));
+
             // Click into a box to see the frame while it has the focus; a click anywhere else takes the focus out of it again.
             AddTwoColumnRow(table, "CreateStandard",
                 Framed(UIStyles.TextBoxes.CreateStandard("", "Standard")),

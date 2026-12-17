@@ -64,6 +64,8 @@ namespace ErikwnkWFUI.Localization
 
         private static readonly Dictionary<string, string> English = new Dictionary<string, string>
         {
+            ["Errors.Unexpected"] = "An unexpected error occurred.\n\n{0}\n\nDetails: {1}",
+            ["TextBox.Browse"] = "Browse (F4)",
             ["TitleBar.Minimize"] = "Minimize",
             ["TitleBar.Maximize"] = "Maximize",
             ["TitleBar.Restore"] = "Restore",
@@ -205,6 +207,8 @@ namespace ErikwnkWFUI.Localization
 
         private static readonly Dictionary<string, string> German = new Dictionary<string, string>
         {
+            ["Errors.Unexpected"] = "Ein unerwarteter Fehler ist aufgetreten.\n\n{0}\n\nEinzelheiten: {1}",
+            ["TextBox.Browse"] = "Durchsuchen (F4)",
             ["TitleBar.Minimize"] = "Minimieren",
             ["TitleBar.Maximize"] = "Maximieren",
             ["TitleBar.Restore"] = "Wiederherstellen",

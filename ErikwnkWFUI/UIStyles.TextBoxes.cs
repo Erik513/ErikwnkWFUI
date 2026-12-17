@@ -25,6 +25,24 @@ namespace ErikwnkWFUI
                     colors);
             }
 
+            /// <summary>
+            /// A text box for the path of a file or a folder: the folder symbol in it (or F4) opens the dialog of Windows, which starts where the path points to.
+            /// </summary>
+            /// <param name="path">The path it starts with.</param>
+            /// <param name="placeholder">A hint that is shown while the box is empty and has not the focus.</param>
+            /// <param name="folder">True: a folder is chosen instead of a file.</param>
+            /// <param name="filter">The kinds of files, as in <see cref="System.Windows.Forms.FileDialog.Filter"/>; all files when empty.</param>
+            /// <param name="colors">The color of the frame while the box has the focus, as on <see cref="CreateStandard"/>.</param>
+            public static PathTextBox CreatePath(
+                string path = "",
+                string placeholder = "",
+                bool folder = false,
+                string filter = "",
+                UIColorSet colors = null)
+            {
+                return UITextBoxFactory.CreatePath(path, placeholder, folder, filter, colors);
+            }
+
             /// <summary>Same, but the frame has the theme accent while the box has the focus (the other parameters as there).</summary>
             public static TextBox CreatePrimary(
                 string text = "",

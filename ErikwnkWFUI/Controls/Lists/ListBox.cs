@@ -65,7 +65,9 @@ namespace ErikwnkWFUI.Controls
         // (TextRenderer) like the text of every other control of the library; an ampersand is a sign of the text.
         private const TextFormatFlags ItemTextFlags =
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
-            TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+            TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding |
+            // (The items are painted through a buffer that is moved to their place; TextRenderer only follows that when told to.)
+            TextFormatFlags.PreserveGraphicsTranslateTransform;
 
         // The colors that follow the theme until they are set (see ThemeWatcher).
         private readonly ThemeColor _itemBackColor = new ThemeColor(() => UIColors.BackgroundMedium);

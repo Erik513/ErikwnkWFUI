@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using ErikwnkWFUI.Styles;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Forms;
@@ -106,6 +107,71 @@ public class SmallBuildingBlockTests
         Assert.Equal(UIStyles.Symbols.Info, info.Text);
         Assert.Equal("Title", info.AccessibleName);
         Assert.Equal(UIStyles.Symbols.Warning, warning.Text);
+    }
+
+    [Fact]
+    public void APathBox_OpensTheDialogWhereThePathPointsTo_AndTakesTheChoice()
+    {
+        using PathTextBox box = UIStyles.TextBoxes.CreatePath(Path.Combine(Path.GetTempPath(), "no-such-folder", "file.txt"));
+        string? startedIn = null;
+        int picked = 0;
+        box.ShowDialog = (folder, file) =>
+        {
+            startedIn = folder;
+            return "C:\\chosen.txt";
+        };
+        box.PathPicked += (s, e) => picked++;
+
+        Assert.True(box.Browse());
+        Assert.Equal(Path.GetTempPath().TrimEnd('\\'), startedIn!.TrimEnd('\\'));
+        Assert.Equal("C:\\chosen.txt", box.Text);
+        Assert.Equal(1, picked);
+
+        box.ShowDialog = (folder, file) => null;
+        Assert.False(box.Browse());
+        Assert.Equal("C:\\chosen.txt", box.Text);
+    }
+
+    [Fact]
+    public void TheSystemLanguage_IsGermanForAGermanWindows_AndEnglishOtherwise()
+    {
+        Assert.Equal(UILanguage.German, UIStyles.LanguageOf(new System.Globalization.CultureInfo("de-AT")));
+        Assert.Equal(UILanguage.English, UIStyles.LanguageOf(new System.Globalization.CultureInfo("fr-FR")));
+    }
+
+    [Fact]
+    public void AnUnhandledError_IsLogged_AndShownOnce_NotOnTopOfItself()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "ErikwnkWFUI-log-" + Guid.NewGuid().ToString("N"));
+        string? before = ErikwnkCore.ErrorLog.Folder;
+        Action<string> show = UIStyles.Errors.Show;
+        List<string> shown = new List<string>();
+
+        try
+        {
+            ErikwnkCore.ErrorLog.Folder = folder;
+            UIStyles.Errors.Show = message =>
+            {
+                shown.Add(message);
+
+                if (shown.Count == 1)
+                    UIStyles.Errors.Handle("again", new InvalidOperationException("second"));
+            };
+
+            UIStyles.Errors.Handle("test", new InvalidOperationException("first"));
+
+            Assert.Single(shown);
+            Assert.Contains("first", shown[0]);
+            Assert.Contains("second", File.ReadAllText(ErikwnkCore.ErrorLog.FilePath));
+        }
+        finally
+        {
+            UIStyles.Errors.Show = show;
+            ErikwnkCore.ErrorLog.Folder = before;
+
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
+        }
     }
 
     [Fact]

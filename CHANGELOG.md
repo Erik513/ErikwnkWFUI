@@ -22,6 +22,17 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Errors, paths, system language (from SmartRoutine, 2026-12-17)
+
+- Added: `ErikwnkCore.ErrorLog.Write(context, exception)` - `%AppData%\<program>\errors.log`, one old file above 512 KB, never throws.
+- Added: `UIStyles.Errors.HandleUnhandled(beforeShow)` - unhandled exceptions are logged and told in a themed box, one at a time.
+- Added: `UIStyles.TextBoxes.CreatePath` (`Controls.PathTextBox`) - a path field with a folder symbol that opens the file or folder dialog.
+- Added: `UIStyles.SystemLanguage` - German where Windows is German, else English.
+
+### List items readable on the light theme (from SmartRoutine, 2026-12-17)
+
+- Fixed: the item texts of `ListBox` / `TitledListBox` came out heavy and smeared, above all on the light theme.
+
 ### Texts that follow the language (2026-12-17)
 
 - Added: `UIStyles.ComboBoxes.CreateLocalizedStandard<T>()` / `CreateLocalizedPrimary<T>()` - a combo box of values

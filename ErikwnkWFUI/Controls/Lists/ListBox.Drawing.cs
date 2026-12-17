@@ -9,6 +9,9 @@ namespace ErikwnkWFUI.Controls
     // an item has in which state. The settings, the mouse and the colors' properties are in ListBox.cs.
     public partial class ListBox
     {
+        // The list's own: the shared one is a single picture for every control of the thread (see ComboBox).
+        private readonly BufferedGraphicsContext _bufferContext = new BufferedGraphicsContext();
+
         /// <inheritdoc/>
         protected override void OnDrawItem(DrawItemEventArgs e)
         {
@@ -17,19 +20,18 @@ namespace ErikwnkWFUI.Controls
 
             // The item is drawn in two steps (the background, then the text), and the system draws the item that has the focus more than once
             // with every paint of the list - straight onto the screen the text was gone for a moment each time (the selected item flickered
-            // while the mouse moved over the list). So it is drawn into a picture of its own and put on the screen in one step. (In the
-            // coordinates of the picture: the text is drawn with TextRenderer, which does not follow a moved origin.)
+            // while the mouse moved over the list). So it is drawn into a picture of its own and put on the screen in one step. 
             Rectangle bounds = e.Bounds;
 
             if (bounds.Width <= 0 || bounds.Height <= 0)
                 return;
 
-            using (Bitmap picture = new Bitmap(bounds.Width, bounds.Height))
+            // (A buffer of the screen's kind, not a Bitmap: on one of those the system's text smoothing does not see what is behind the text,
+            // which came out heavy and ran into each other, above all on the light theme.)
+            using (BufferedGraphics buffer = _bufferContext.Allocate(e.Graphics, bounds))
             {
-                using (Graphics buffer = Graphics.FromImage(picture))
-                    DrawItemTo(buffer, e, new Rectangle(Point.Empty, bounds.Size));
-
-                e.Graphics.DrawImageUnscaled(picture, bounds.Location);
+                DrawItemTo(buffer.Graphics, e, bounds);
+                buffer.Render(e.Graphics);
             }
 
             base.OnDrawItem(e);

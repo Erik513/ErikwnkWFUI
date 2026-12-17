@@ -22,6 +22,7 @@
   "ToastForm": { "factory": "Toasts" },
   "LockableTextBox": { "factory": "TextBoxes" },
   "PasswordTextBox": { "factory": "TextBoxes" },
+  "PathTextBox": { "factory": "TextBoxes" },
   "ReadOnlyDataGridView": { "factory": "DataGridViews" },
   "ReadOnlyTabControl": { "factory": "TabControls" },
   "UpdateAvailableForm": { "factory": "Forms" },

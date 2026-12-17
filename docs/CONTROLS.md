@@ -27,6 +27,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [MultiPanelPage](#multipanelpage) | Controls | - |
 | [NumericUpDown](#numericupdown) | Controls | `UIStyles.NumericUpDowns` |
 | [Panel](#panel) | Controls | `UIStyles.Panels` |
+| [PathTextBox](#pathtextbox) | Controls | `UIStyles.TextBoxes` |
 | [ProgressBar](#progressbar) | Controls | `UIStyles.ProgressBars` |
 | [PropertyTable](#propertytable) | Controls | `UIStyles.PropertyTables` |
 | [RadioButton](#radiobutton) | Controls | `UIStyles.RadioButtons` |
@@ -377,6 +378,28 @@ Made by `UIStyles.Panels` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the frame when `BorderStyle` is `FixedSingle` (the system draws it in its own color, which is painted over; of `Fixed3D` only the outer line). Follows the theme (and, on a color, is moved until it is seen against it) until it is set; `Empty` gives that back. There is no frame by default. |
+
+
+## PathTextBox
+
+`ErikwnkWFUI.Controls.PathTextBox` - based on `TextField`
+
+A text box for the path of a file or a folder, with a folder symbol in it that opens the dialog of Windows (also F4). The dialog starts where the path in the box points to, the file in it preselected. Made by `UIStyles.TextBoxes.CreatePath`.
+
+Made by `UIStyles.TextBoxes` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Filter` | `string` | `""` | get, set | The kinds of files the dialog offers, as in `Filter` ("Text files\|*.txt"); all files when empty. |
+| `SelectsFolder` | `bool` | `false` | get, set | Whether a folder is chosen instead of a file (false by default). |
+
+| Event | Handler | Description |
+|---|---|---|
+| `PathPicked` | `EventHandler` | Raised when a path has been chosen in the dialog (typing raises `TextChanged` as usual). |
+
+| Method | Description |
+|---|---|
+| `Browse()` | Opens the dialog and puts the choice into the box. False where the user cancelled. |
 
 
 ## ProgressBar
@@ -1354,6 +1377,14 @@ A themed `DataGridView` for data bound via `DataSource` - the control to reach f
 | `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
 | `CreateStandard(object dataSource = null, UIColorSet colors = null)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
 
+### UIStyles.Errors
+
+What happens to an exception nobody has caught.
+
+| Method | Description |
+|---|---|
+| `HandleUnhandled(Action beforeShow = null)` | Writes every unhandled exception - of the windows' thread and of others - to the `ErrorLog` and tells the user in a themed box, never a box on top of another one. Call it at the start of `Main`, before the first window: after an error on the windows' thread the program then goes on. |
+
 ### UIStyles.FlowLayoutPanels
 
 A `FlowLayoutPanel` with no padding/margin, in the elevated background of the theme or transparent. It differs from the standard one in two settings: it is as big as its content (`AutoSize`; the transparent one is never smaller than a standard panel, 200 x 100, as it has always been) and does not wrap (`WrapContents` is off); both can be set again. `FlowDirection` and `AutoScroll` (scroll bars in the style of the theme) work as in the standard control. There is no frame; set `BorderStyle = FixedSingle` (a thin frame in the color of the theme) and cast the result to `ErikwnkWFUI.Controls.FlowLayoutPanel` for `BorderColor` (another color). Right-to-left layouts are not supported.
@@ -1604,6 +1635,7 @@ Themed `TextBox`es.
 | `CreateLockable(string text = "", string placeholder = "", bool locked = true, UIColorSet colors = null, bool password = false)` | A text box that is locked (read-only) until the user unlocks it with the pencil in the box: the pencil starts the editing (the box is unlocked, has the focus and has its text selected), the check mark or the Enter key accepts the text and locks it again, the Escape key gives the old text back; F2 or Enter on the locked box start the editing too. `IsLocked`, `LockedChanged`, `EditAccepted` and `EditCancelled` tell the application what happens. |
 | `CreateLockableMultiline(string text = "", string placeholder = "", int lines = 3, bool locked = true, UIColorSet colors = null)` | A `UIStyles.TextBoxes.CreateLockable` of several lines, for a description or a note: a vertical scroll bar, lines that wrap, Enter for a new line, Ctrl+Enter for the check mark. The pencil and the check mark stay at the top right corner, however high the box is. In a `PropertyTable` row it keeps its lines (a box that is multi-line is left as it is there). |
 | `CreatePassword(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box for a password: what is typed is hidden, and an eye in the box (or the keys Alt+F8) shows it with a click and hides it again with the next one (the tooltip with the whole text of a box that is too narrow only appears while the password is shown). |
+| `CreatePath(string path = "", string placeholder = "", bool folder = false, string filter = "", UIColorSet colors = null)` | A text box for the path of a file or a folder: the folder symbol in it (or F4) opens the dialog of Windows, which starts where the path points to. |
 | `CreatePrimary(string text = "", string placeholder = "")` | Same, but the frame has the theme accent while the box has the focus (the other parameters as there). |
 | `CreateStandard(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box with a quiet frame that has the text color while the box has the focus, or the color of a color set. |
 | `CreateTransparent(string text = "", string placeholder = "")` | A text box without a frame and without a fill of its own: it has the color of the surface it stands on (a cell of a `PropertyTable`, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there. |

@@ -108,16 +108,12 @@ Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05). Open for the library: the wishes above. To look at by the user: disabled items of a `ListBox` in the light theme (colors follow the theme since 2026-11-05).
+Migrated, released as v1.2.0 (2026-11-05); library state `79696ce` taken over on 2026-12-17. Open for the library: the wishes above and:
 
-Second round of the project: `FormOptions.RememberBoundsKey` for the main window.
-
-Handled 2026-12-16 (library; findings from the mini player, `UI/Forms/ExecutionForm.Compact.cs`):
-
-- **Popup of a small window flickered:** fixed - a popup that does not fit into its window is placed on the screen. `MovePopupOutsidePlayer` can go.
-- **Symbol of a button kept its size:** fixed - the symbol follows a resized button. The own `Font` scaling in `ApplyModeToControls` can go.
-- **Compact tool window:** `UIStyles.Forms.DragToMove(control)` moves the window by a control (call it for each label / panel that should drag); hiding `TitleBar` stays as it is. The own `ReleaseCapture` / `WM_NCLBUTTONDOWN` code can go.
-- **Item texts of a `TitledListBox` smeared in the light theme** (seen in a picture of `UITesting.Render`): open - look at it on the real screen first and report back.
+- **Answered 2026-12-17:** the smeared item texts of `ListBox` / `TitledListBox` are fixed (the buffer was a `Bitmap`,
+  now one of the screen's kind). Built: `ErikwnkCore.ErrorLog`, `UIStyles.Errors.HandleUnhandled`,
+  `UIStyles.TextBoxes.CreatePath`, `UIStyles.SystemLanguage` (set it before `RememberAppearance`). Not built:
+  `Shell.IsAllowedUrl` (three lines in the program), relative time (only one program shows any).
 
 ### ViewerForTelegram
 
