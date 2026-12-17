@@ -84,7 +84,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `47b9a5e` | 2026-12-17 | |
+| LyricsSync | `7e66444` | 2026-12-17 | |
 | SmartRoutine | `7fc9059` | 2026-12-17 | |
 | ReleaseUpdaterGui | `1950599` | 2026-12-17 | |
 | ViewerForTelegram | `c4c570b` | 2026-12-17 | |

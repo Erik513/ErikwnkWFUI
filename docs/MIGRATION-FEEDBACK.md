@@ -58,7 +58,9 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `79696ce`): the handheld microphone is in use; nothing open apart from the block below.
+State 2026-12-17 (library `7e66444`). Open: the bug and the block below.
+
+- **Bug: a text button without a size cuts a short text** - `UIButtonFactory.GrowToText`: it grows only when text + padding is wider than the button, but a flat button needs about 12 px more. "Schließen" (58 px, padding 12) in the default 78 px wraps and shows "Schließe"; whole from 82 px, which is `PreferredSize.Width`. Would help: grow by `PreferredSize`, or count that room in the comparison. Until then `SpotifyClientIdHelpForm.cs` gives this button a fixed size, which can go.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
