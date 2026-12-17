@@ -111,6 +111,13 @@ Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
 - **Dialog "which column is what"** - `ImportColumnsForm.cs`: a choice above each column over sample rows, each role once, header row dimmed. Idea: `UIStyles.Forms.CreateColumnMappingStandard(rows, roles)`. M. Worth it once a second program imports tables.
 - **Read and write `.xlsx` / `.docx` tables without packages** - `TrackedSongsXlsx.cs`, `TrackedSongsDocx.cs`, `OfficeXml.cs` (no DTD, size limit, merged cells, hyperlinks). Idea: an own part of `ErikwnkCore` on the `TextTable` above. L. Not recommended until a second program needs it.
 
+#### Taken over on 2026-12-17 (library `1c1324a`): what did not fit
+
+- **A text button with `isIcon: true` and no size** comes out as a square that shows one letter ("U" of "URI kopieren ..."): only `!isIcon` buttons are measured. The program had used `isIcon` for a larger text and dropped it in that dialog. Idea: measure every button whose text is longer than one text element.
+- **`Shell.OpenFile`** not used for the HTML report: it always tells in its own box; the program says "no report yet" quietly in its status line. Idea: an overload that only returns the reason.
+- **`Clipboard.TryGetText`** not used for pasting: false means empty as well as held by another program; the program tells the user to try again in the second case.
+- **`FlowLayoutPanels.CreateButtonRow`** not used in `ImportColumnsForm.cs`: at its left stands a hint that must fill the free width; the left control only gets its own size.
+
 ### SmartRoutine
 
 Migrated, released as v1.2.0 (2026-11-05); checked up to `7fc9059` (2026-12-17), not released since. Open for the library: the wishes above.
