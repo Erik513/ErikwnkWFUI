@@ -27,6 +27,18 @@ public class ReleaseUpdaterBuildingBlockTests
         Assert.Equal(60, sized.Width);
     }
 
+    [Theory]
+    [InlineData("Schließen")]
+    [InlineData("Save")]
+    [InlineData("Abbrechen")]
+    [InlineData(LongText)]
+    public void ATextButtonWithoutASize_HasRoomForItsTextInOneLine(string text)
+    {
+        using Button button = UIStyles.Buttons.CreateStandard(text);
+
+        Assert.True(button.Width >= button.GetPreferredSize(Size.Empty).Width, button.Width + " px");
+    }
+
     [Fact]
     public void AButtonRow_PutsTheButtonsAtTheRightInOrder_AndOneAtTheLeft()
     {

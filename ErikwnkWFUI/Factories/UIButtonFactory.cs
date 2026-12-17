@@ -402,19 +402,17 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The one place a button is put together; the type says what kind (a plain button, or the SymbolButton).
-        // The outline and a little air, beside the padding of the button.
-        private const int TextButtonSideRoom = 8;
-
-        // Never narrower than it is, and as it is while the text fits (a button with one character stays square).
+        // Never narrower than it is. What is needed is the button's own preferred width: a flat button takes more room beside its text than the text
+        // and the padding, and wraps the text without it. A button with one character (a sign such as "⌂") stays square.
         private static void GrowToText(Button button)
         {
-            if (button.AutoSize || string.IsNullOrEmpty(button.Text))
+            if (button.AutoSize || new System.Globalization.StringInfo(button.Text ?? "").LengthInTextElements <= 1)
                 return;
 
-            int needed = TextRenderer.MeasureText(button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width + button.Padding.Horizontal;
+            int needed = button.GetPreferredSize(Size.Empty).Width;
 
             if (needed > button.Width)
-                button.Width = needed + Dpi.Scale(button, TextButtonSideRoom);
+                button.Width = needed;
         }
 
         private static TButton CreateButton<TButton>(string text, string tooltip, Size? size, bool isIcon, Func<ButtonLook> getLook)
