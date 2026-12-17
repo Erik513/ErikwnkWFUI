@@ -17,6 +17,16 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## 2026-12-17 (Thursday)
 
+### Added in the evening (from the proposals of ReleaseUpdaterGui)
+
+- [ ] **Changes by itself:** a text button made without a size is as wide as its text; a label as editor of a
+      `PropertyTable` row is in the middle of the row.
+- [ ] Own row of buttons at the foot of a window: `UIStyles.FlowLayoutPanels.CreateButtonRow(right, left)`.
+- [ ] Own timer that saves or searches after a pause: `UIStyles.Debounce(action, ms)`.
+- [ ] Own try / catch around the clipboard: `UIStyles.Clipboard.TryGetText` / `TrySetText`.
+- [ ] `Process.Start` for a report or a document: `UIStyles.Shell.OpenFile`.
+- [ ] Own loading of the window icon from a resource: `UIStyles.Icons.LoadEmbeddedIcon`.
+
 ### Looks or behaves differently without a code change
 
 - [ ] `UIStyles.Shell.OpenFolder` opens the right folder also under a moved library (OneDrive): own code for that can go.

@@ -15,6 +15,18 @@ namespace ErikwnkWFUI
         /// </summary>
         public static class FlowLayoutPanels
         {
+            /// <summary>
+            /// The row of buttons at the foot of a window, docked at the bottom: <paramref name="right"/> at the right end in the order given (the last one
+            /// outermost), <paramref name="left"/> alone at the left. Height, spacing and screen scaling are done; a button that grows with its text stays
+            /// whole. Add it to the window after the content that fills it.
+            /// </summary>
+            /// <param name="right">The buttons at the right end.</param>
+            /// <param name="left">A button at the left end; none by default.</param>
+            public static TableLayoutPanel CreateButtonRow(Control[] right, Control left = null)
+            {
+                return UIFlowLayoutPanelFactory.CreateButtonRow(right, left);
+            }
+
             /// <summary>A flow layout panel in the elevated background of the theme (<c>UIColors.BackgroundMediumElevated</c>, the same as <see cref="Panels.CreateElevated"/>) that is as big as its content and does not wrap, without margin and padding. Follows a change of the theme. For a row of controls on a surface, use <see cref="CreateTransparent"/>.</summary>
             /// <param name="colors">A color set for the background (its basic color) instead of the elevated one: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="System.Drawing.Color"/>.</param>
             public static FlowLayoutPanel CreateStandard(UIColorSet colors = null)

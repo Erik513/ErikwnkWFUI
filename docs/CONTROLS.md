@@ -1222,6 +1222,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | Type | Kind | Namespace | Description |
 |---|---|---|---|
 | `AppCurrencyFormatter` | static class | ErikwnkWFUI | Formats amounts for a chosen currency - deliberately independent of AppLanguage/AppLocalization. Someone reading German text doesn't necessarily want US number formatting just because they picked Dollar, and vice versa, so this only controls the currency symbol and its own number format, not the rest of the UI. |
+| `Debouncer` | class | ErikwnkWFUI | Runs an action once, a while after the last call of `Schedule`: saving after a number box has settled, searching after the typing has stopped. On the windows' thread. Made by `UIStyles.Debounce`; dispose it with the window that uses it. |
 | `UIStyles` | static class | ErikwnkWFUI | The single entry point for ErikwnkWFUI's control factories and styling - start here rather than the individual classes under `Factories`/`Styles` (most of which are internal). Each nested class below (`UIStyles.Buttons`, `UIStyles.Labels`, ...) mirrors one control type with a set of `Create*` factory methods that return a pre-themed, ready-to-add WinForms control. See `UIStyles.Colors` for how to customize the color scheme (accent color and/or full light/dark theme) and `UIStyles.Language`/`UIStyles.SetLanguage` for switching the language of built-in dialog text. |
 | `UITesting` | static class | ErikwnkWFUI | Helpers for looking at windows and controls without showing them: for a test that wants a picture, a check by an assistant, a screenshot for a document. Nothing is shown on the screen, nothing takes the focus and no message loop runs (so the `Shown` event of a window, which is posted, and what it starts do not run). |
 | `LabelScroll` | class | Controls | How the text of a `ScrollingLabel` moves when it is too long for the label, all in one value to hand to `UIStyles.Labels` (or to `Scroll`): `LabelScroll.Endless()`, `LabelScroll.BackAndForth(LabelScrollSpeed.Fast)`. It cannot be changed; one value can serve any number of labels. |
@@ -1329,6 +1330,15 @@ Themed `CheckBox`es, drawn by the library: `UIStyles.CheckBoxes.CreateStandard` 
 | `CreateStandard(string text = "", bool isChecked = true, UIColorSet colors = null)` |  |
 | `CreateStandardCompact(bool isChecked = true, UIColorSet colors = null)` | A box without a label, 25 x 25 (for table cells and the like). |
 
+### UIStyles.Clipboard
+
+The clipboard without exceptions: another program (a spreadsheet, a clipboard manager) may hold it for a moment.
+
+| Method | Description |
+|---|---|
+| `TryGetText(String& text, TextDataFormat format = UnicodeText)` | The text on the clipboard. False where there is none, or the clipboard is held by another program. |
+| `TrySetText(string text)` | Puts text on the clipboard, to stay there after the program ends. False where it did not work. |
+
 ### UIStyles.Colors
 
 Read-only access to every color used across ErikwnkWFUI's controls, plus `UIStyles.Colors.SetAccent`/`UIStyles.Colors.ApplyTheme` to customize them. Defaults to a dark gray theme with a blue accent; nothing here needs to be set unless you want to change that.
@@ -1392,6 +1402,7 @@ A `FlowLayoutPanel` with no padding/margin, in the elevated background of the th
 
 | Method | Description |
 |---|---|
+| `CreateButtonRow(Control[] right, Control left = null)` | The row of buttons at the foot of a window, docked at the bottom: `right` at the right end in the order given (the last one outermost), `left` alone at the left. Height, spacing and screen scaling are done; a button that grows with its text stays whole. Add it to the window after the content that fills it. |
 | `CreatePrimary()` | A flow layout panel in a very dark shade of the accent (`UIColors.PrimaryDarkDark`, the same as `UIStyles.Panels.CreatePrimary`), otherwise like `UIStyles.FlowLayoutPanels.CreateStandard`. Follows a change of the theme and of the accent. |
 | `CreateStandard(UIColorSet colors = null)` | A flow layout panel in the elevated background of the theme (`UIColors.BackgroundMediumElevated`, the same as `UIStyles.Panels.CreateElevated`) that is as big as its content and does not wrap, without margin and padding. Follows a change of the theme. For a row of controls on a surface, use `UIStyles.FlowLayoutPanels.CreateTransparent`. |
 | `CreateTransparent()` | A flow layout panel without a background of its own (what lies behind it shows through), otherwise like `UIStyles.FlowLayoutPanels.CreateStandard`. |
@@ -1444,6 +1455,7 @@ ErikwnkWFUI's own bundled icons (Web/Folder/Document/Application), plus `UIStyle
 | Method | Description |
 |---|---|
 | `LoadEmbedded(Assembly assembly, string resourceName)` | An image from an embedded resource of an assembly, a copy that belongs to the caller. See `LoadEmbedded` for the exceptions. |
+| `LoadEmbeddedIcon(Assembly assembly, string resourceName)` | The icon of an embedded `.ico` resource, with all its sizes - for `Form.Icon` and the taskbar. It belongs to the caller. |
 
 ### UIStyles.InfoPopups
 
@@ -1566,6 +1578,7 @@ Hands a folder or a link to Windows, with a themed error box where that fails.
 
 | Method | Description |
 |---|---|
+| `OpenFile(string path, Form owner = null)` | Opens a file with the program that belongs to its kind (a report, a picture, a table). False where it is missing, is something Windows would run (a program, a script, a shortcut) or cannot be opened; the user has been told. |
 | `OpenFolder(string path, Form owner = null)` | Opens a folder in the Explorer, creating it first where it is missing. False where it could not be opened (the user has been told). |
 | `OpenUrl(string url, Form owner = null)` | Opens a web address (http, https) or a mail address (mailto) with the program of the user. False for anything else or where it fails. |
 

@@ -781,8 +781,40 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
+            if (control is Label label)
+            {
+                label.Margin = new Padding(0);
+
+                // (One that is anchored at the left keeps its own size - an info symbol, say.)
+                if (label.Anchor == AnchorStyles.Left)
+                    return;
+
+                // A text of the row stands in the middle of its height, as the row's label does; left, centered or right as it was.
+                label.Dock = DockStyle.Fill;
+                label.TextAlign = AtMiddleHeight(label.TextAlign);
+
+                return;
+            }
+
             control.Dock = DockStyle.Fill;
             control.Margin = new Padding(0);
+        }
+
+        private static System.Drawing.ContentAlignment AtMiddleHeight(System.Drawing.ContentAlignment alignment)
+        {
+            switch (alignment)
+            {
+                case System.Drawing.ContentAlignment.TopCenter:
+                case System.Drawing.ContentAlignment.MiddleCenter:
+                case System.Drawing.ContentAlignment.BottomCenter:
+                    return System.Drawing.ContentAlignment.MiddleCenter;
+                case System.Drawing.ContentAlignment.TopRight:
+                case System.Drawing.ContentAlignment.MiddleRight:
+                case System.Drawing.ContentAlignment.BottomRight:
+                    return System.Drawing.ContentAlignment.MiddleRight;
+                default:
+                    return System.Drawing.ContentAlignment.MiddleLeft;
+            }
         }
     }
 }

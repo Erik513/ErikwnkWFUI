@@ -7,7 +7,7 @@ using FlowLayoutPanel = System.Windows.Forms.FlowLayoutPanel;
 
 namespace ErikwnkWFUI.Factories
 {
-    internal static class UIFlowLayoutPanelFactory
+    internal static partial class UIFlowLayoutPanelFactory
     {
         // The elevated surface - or, with a color set, the basic color of the set.
         public static FlowLayoutPanel CreateStandard(UIColorSet colors = null)

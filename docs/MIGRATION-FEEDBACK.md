@@ -91,6 +91,11 @@ Handled 2026-12-16 (library):
 
 Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
 
+**Answered 2026-12-17:** built are the first-fitting seven: text buttons as wide as their text, `CreateButtonRow`,
+`UIStyles.Debounce`, `UIStyles.Clipboard`, `Shell.OpenFile`, `Icons.LoadEmbeddedIcon`, labels in the middle of a
+`PropertyTable` row. Later: a symbol button per grid row, a table from the clipboard or CSV. Not built: the rest
+(too special, or a few lines in the program).
+
 - **A text button as wide as its text** - `SpotifyClientIdHelpForm.cs` (`CreateButtonRow`): fixed sizes, "Copy URI and open dashboard" and its German text were cut off and the width was raised by hand twice. Idea: `UIStyles.Buttons.CreateStandard(text, tooltip, size: null)` measures the text (plus padding, scaled), and follows a change of `Text`. S. Recommended.
 - **Row of buttons at the foot of a window** - built five times with fixed column widths (`MainForm.Layout.cs`, `UnreleasedSongsForm.cs` `BuildUi` "count x width + 16", `LinkForm.cs`, `ImportColumnsForm.cs`, `SpotifyClientIdHelpForm.cs`). Idea: `UIStyles.FlowLayoutPanels.CreateButtonRow(right: ..., left: ...)` - height, spacing and scaling done, one button may stand at the left. S-M. Recommended.
 - **One symbol button with two different actions** - `SymbolToggle.cs` (sign in / out, start / stop): two presets, two tooltips, two accessible names, on top of `SetPreset`. `ToggleSymbolButton` is one symbol on / off and does not fit. Idea: `UIStyles.Buttons.CreateSwitchSymbolStandard(first, second, Func<string> firstText, Func<string> secondText, size)` with `ShowSecond`; texts follow the language. S. Recommended.

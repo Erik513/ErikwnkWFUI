@@ -22,6 +22,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### From ReleaseUpdaterGui (2026-12-17)
+
+- **Changed:** a text button made without a size is as wide as its text needs and grows with a longer one.
+- Added: `FlowLayoutPanels.CreateButtonRow(right, left)`, `UIStyles.Debounce`, `UIStyles.Clipboard.TryGetText` / `TrySetText`,
+  `UIStyles.Shell.OpenFile`, `UIStyles.Icons.LoadEmbeddedIcon`.
+- A label given to a `PropertyTable` row as its editor stands in the middle of the row's height.
+
 ### From WViewer (2026-12-17)
 
 - The info symbol (`Labels.CreateInfoSymbolStandard` / `Primary`) is brighter under the mouse.

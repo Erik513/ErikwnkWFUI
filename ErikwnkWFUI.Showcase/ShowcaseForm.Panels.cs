@@ -173,6 +173,14 @@ namespace ErikwnkWFUI.Showcase
             framedFlow.BorderColor = UIColors.Primary;
             table.AddRow("CreateStandard (BorderStyle, BorderColor)", CreateFlowDemo(framedFlow));
 
+            // The foot of a window: one button at the left, the others at the right, as wide as their texts need.
+            TableLayoutPanel buttonRow = UIStyles.FlowLayoutPanels.CreateButtonRow(
+                new Control[] { UIStyles.Buttons.CreateStandard("Cancel"), UIStyles.Buttons.CreatePrimary("Copy address and open the dashboard") },
+                UIStyles.Buttons.CreateStandard("Remove"));
+            buttonRow.Dock = DockStyle.None;
+            buttonRow.Width = 460;
+            table.AddRow("CreateButtonRow", buttonRow.Height, buttonRow);
+
             table.AddSection("Version panels");
 
             table.AddRow("CreateStandard", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard()));

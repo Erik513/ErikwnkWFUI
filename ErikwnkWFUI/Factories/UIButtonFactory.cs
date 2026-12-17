@@ -402,6 +402,21 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The one place a button is put together; the type says what kind (a plain button, or the SymbolButton).
+        // The outline and a little air, beside the padding of the button.
+        private const int TextButtonSideRoom = 8;
+
+        // Never narrower than it is, and as it is while the text fits (a button with one character stays square).
+        private static void GrowToText(Button button)
+        {
+            if (button.AutoSize || string.IsNullOrEmpty(button.Text))
+                return;
+
+            int needed = TextRenderer.MeasureText(button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width + button.Padding.Horizontal;
+
+            if (needed > button.Width)
+                button.Width = needed + Dpi.Scale(button, TextButtonSideRoom);
+        }
+
         private static TButton CreateButton<TButton>(string text, string tooltip, Size? size, bool isIcon, Func<ButtonLook> getLook)
             where TButton : Button, new()
         {
@@ -419,6 +434,14 @@ namespace ErikwnkWFUI.Factories
             button.Margin = new Padding(0);
             button.Padding = isIcon ? new Padding(0) : new Padding(6, 0, 6, 0);
             button.TextAlign = ContentAlignment.MiddleCenter;
+
+            // A text button that was given no size is as wide as its text needs, and grows with a longer one (a translation).
+            if (size == null && !isIcon && typeof(TButton) == typeof(Button))
+            {
+                GrowToText(button);
+                button.TextChanged += (sender, e) => GrowToText((Button)sender);
+                button.FontChanged += (sender, e) => GrowToText((Button)sender);
+            }
 
             button.FlatAppearance.BorderSize = look.BorderSize;
             button.FlatAppearance.BorderColor = look.BorderColor;

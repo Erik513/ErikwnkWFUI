@@ -44,6 +44,36 @@ namespace ErikwnkWFUI
                 });
             }
 
+            // What Windows runs when it is opened: never started for a file name that came from somewhere.
+            private static readonly string[] RunnableExtensions =
+            {
+                ".exe", ".com", ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".msi", ".msp", ".scr", ".pif",
+                ".hta", ".cpl", ".jar", ".lnk", ".reg", ".url", ".appref-ms", ".application", ".msc", ".scf", ".inf"
+            };
+
+            /// <summary>
+            /// Opens a file with the program that belongs to its kind (a report, a picture, a table). False where it is missing, is something Windows
+            /// would run (a program, a script, a shortcut) or cannot be opened; the user has been told.
+            /// </summary>
+            /// <param name="path">The file.</param>
+            /// <param name="owner">The window the error box belongs to; none by default.</param>
+            public static bool OpenFile(string path, Form owner = null)
+            {
+                return Open(path, owner, () =>
+                {
+                    // (Windows drops dots and blanks at the end of a name: "tool.exe." runs like "tool.exe".)
+                    string full = Path.GetFullPath(path).TrimEnd('.', ' ');
+
+                    if (Array.IndexOf(RunnableExtensions, Path.GetExtension(full).ToLowerInvariant()) >= 0)
+                        throw new ArgumentException("Programs and scripts are not opened.");
+
+                    if (!File.Exists(full))
+                        throw new FileNotFoundException("The file does not exist.", full);
+
+                    Start(full, "");
+                });
+            }
+
             // The start itself; a test puts its own in place.
             internal static Action<string, string> Start = (target, arguments) =>
                 Process.Start(new ProcessStartInfo(target, arguments) { UseShellExecute = true })?.Dispose();
