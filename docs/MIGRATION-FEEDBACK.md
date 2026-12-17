@@ -58,10 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `7e66444`). Open: the block below.
-
-- **Fixed 2026-12-17:** a text button grows to its own preferred width, so a short text is no longer cut; the fixed size in
-  `SpotifyClientIdHelpForm.cs` can go.
+State 2026-12-17 (library `1c1324a`). Open: the block below.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
