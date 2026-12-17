@@ -164,3 +164,12 @@ Checked by the project 2026-12-16 (WFUI `e36b7d6`), no new findings: `AppUpdater
 
 - **Answered 2026-12-17:** the info symbol is brighter under the mouse. Popup transparency and delay stay fixed (nobody
   needs to choose them yet).
+
+Checked by the project 2026-12-18 (WFUI `7ebc5f5`): tooltip of the swap symbol with `LocalizeTooltip`, the "add" buttons of the library pages with
+`CreateSymbolTextStandard`. Nothing missing. Deliberately not taken over:
+
+- `FlowLayoutPanels.CreateButtonRow`: puts Save / Cancel at the right; the editors keep them at the left, under the fields.
+- Text buttons as wide as their text: the project keeps its own width (at least 100 px, more room beside the text).
+- `UIStyles.SystemLanguage` (English stays the default), `FullScreenKeys` (F11 enlarges a single view), `DragToMove` (the title bar comes back at the top edge),
+  `LoadEmbeddedIcon` / `UIStyles.Scale` (the existing code is enough).
+- No use for now: `Debounce`, `Clipboard`, `Shell.Open...`, `CreatePath`, tab / list / progress additions, lockable password, `SeekBar`, microphone.
