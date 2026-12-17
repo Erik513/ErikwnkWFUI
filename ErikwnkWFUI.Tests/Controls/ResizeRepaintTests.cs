@@ -5,22 +5,29 @@ using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 namespace ErikwnkWFUI.Tests.Controls;
 
 /// <summary>
-/// Nothing stays stale when a control is resized: what its windows show right after a resize is what a full repaint shows. (Read from the
+/// Nothing stays stale: what the windows of a control show right after a resize, the mouse, a scroll or disabling is what a full repaint shows. (Read from the
 /// windows themselves - a print with DrawToBitmap paints everything once and sees none of it.)
 /// </summary>
 public class ResizeRepaintTests
 {
+    private sealed class StaleUnderTheMouse : Control
+    {
+        private bool _hot;
+
+        protected override void OnMouseEnter(EventArgs e) => _hot = true;
+
+        protected override void OnPaint(PaintEventArgs e) => e.Graphics.Clear(_hot ? Color.Red : Color.Blue);
+    }
+
     private sealed class Stale : Control
     {
         protected override void OnPaint(PaintEventArgs e) => TextRenderer.DrawText(e.Graphics, "centered", Font, ClientRectangle, Color.Red);
     }
 
-    [Fact]
-    public void AfterAResize_EveryControlShows_WhatAFullRepaintShows()
+    private static List<(string Name, Func<Control> Make)> Controls()
     {
-        var cases = new List<(string Name, Func<Control> Make)>
+        return new List<(string Name, Func<Control> Make)>
         {
-            ("POSITIVE CONTROL", () => new Stale()),
             ("Button", () => UIStyles.Buttons.CreateStandard("Save the file")),
             ("SymbolButton", () => UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Copy)),
             ("SymbolTextButton", () => UIStyles.Buttons.CreateSymbolTextStandard(UIStyles.Symbols.Copy, "Copy it")),
@@ -39,26 +46,44 @@ public class ResizeRepaintTests
             ("VolumeControl", () => UIStyles.VolumeControls.CreateStandard()),
             ("ProgressBar", () => { var c = UIStyles.ProgressBars.CreateStandard(); c.Value = 40; return c; }),
             ("SlimProgressBar", () => { var c = UIStyles.SlimProgressBars.CreateStandard(); c.Value = 40; return c; }),
-            ("ListBox", () => { var c = UIStyles.ListBoxes.CreateStandard(); c.Items.Add("Alpha"); c.Items.Add("Beta"); return c; }),
+            ("ListBox", () => { var c = UIStyles.ListBoxes.CreateStandard(); for (int i = 0; i < 30; i++) c.Items.Add("Entry " + i); return c; }),
             ("TitledListBox", () => UIStyles.TitledListBoxes.CreateStandard("Title")),
-            ("ListView", () => { var c = UIStyles.ListViews.CreateStandard(); c.Columns.Add("Name", 80); c.Items.Add("Alpha"); return c; }),
-            ("DataGridView", () => { var c = UIStyles.DataGridViews.CreateStandard(); c.Columns.Add("a", "Name"); c.Rows.Add("Alpha"); return c; }),
+            ("ListView", () => { var c = UIStyles.ListViews.CreateStandard(); c.Columns.Add("Name", 80); for (int i = 0; i < 30; i++) c.Items.Add("Entry " + i); return c; }),
+            ("DataGridView", () => { var c = UIStyles.DataGridViews.CreateStandard(); c.Columns.Add("a", "Name"); for (int i = 0; i < 30; i++) c.Rows.Add("Entry " + i); return c; }),
             ("TabControl", () => { var c = UIStyles.TabControls.CreateStandard(); c.TabPages.Add("One"); c.TabPages.Add("Two"); return c; }),
-            ("PropertyTable", () => { var c = UIStyles.PropertyTables.CreateStandard(); c.AddSection("Section"); c.AddRow("Name", new TextBox()); return c; }),
+            ("PropertyTable", () => { var c = UIStyles.PropertyTables.CreateStandard(); c.AddSection("Section"); c.AddRow("Name", new TextBox()); c.Dock = DockStyle.None; return c; }),
             ("Panel", () => UIStyles.Panels.CreateStandard()),
             ("CardPanel", () => UIStyles.Panels.CreateCardStandard()),
             ("GroupBox", () => UIStyles.GroupBoxes.CreateStandard("Group")),
             ("MultiPanel", () => UIStyles.MultiPanels.CreateStandard()),
             ("VersionPanel", () => UIStyles.VersionPanels.CreateStandard()),
         };
+    }
 
+    [Fact]
+    public void AfterAResize_EveryControlShows_WhatAFullRepaintShows()
+    {
+        // (The first one does not redraw on a resize, on purpose: it shows that this way of looking finds it.)
+        Run(new Stale(), Check);
+    }
+
+    [Fact]
+    public void AfterTheMouse_AScroll_AndDisabling_EveryControlShows_WhatAFullRepaintShows()
+    {
+        Run(new StaleUnderTheMouse(), CheckStates);
+    }
+
+    private static void Run(Control positive, Func<Control, string> check)
+    {
+        var cases = Controls();
+        cases.Insert(0, ("POSITIVE CONTROL", () => positive));
         var report = new List<string>();
 
         foreach (var (name, make) in cases)
         {
             try
             {
-                report.Add(name + ": " + Check(make()));
+                report.Add(name + ": " + check(make()));
             }
             catch (Exception exception)
             {
@@ -66,10 +91,70 @@ public class ResizeRepaintTests
             }
         }
 
-        // (The first one does not redraw on a resize, on purpose: it shows that this way of looking finds it.)
         Assert.False(report[0].Contains(": ok"), "The check sees nothing: " + report[0]);
         List<string> wrong = report.Skip(1).Where(line => !line.Contains(": ok")).ToList();
         Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+    }
+
+    private const int WmMouseMove = 0x0200, WmMouseLeave = 0x02A3, WmVScroll = 0x0115, WmMouseWheel = 0x020A;
+
+    // The mouse over every window of the control (several places), away again, a scroll, disabled and enabled.
+    private static string CheckStates(Control control)
+    {
+        using Form form = OffscreenForm.Create(new Size(600, 400), UIColors.BackgroundMedium);
+        control.Location = new Point(10, 10);
+        control.Size = new Size(220, Math.Max(control.Height, 24));
+        form.Location = new Point(20, 20);
+        form.Controls.Add(control);
+        form.Show();
+        Pump();
+
+        var findings = new List<string>();
+
+        void Look(string step)
+        {
+            Pump();
+            Pump();
+            var after = Snapshot(control);
+            control.Invalidate(true);
+            form.Refresh();
+            Pump();
+            var diff = Compare(after, Snapshot(control));
+
+            if (diff.Count > 0)
+                findings.Add(step + " " + string.Join(", ", diff));
+        }
+
+        List<Control> windows = new List<Control> { control };
+
+        for (int i = 0; i < windows.Count; i++)
+            windows.AddRange(windows[i].Controls.Cast<Control>().Where(c => c.Visible && c.IsHandleCreated));
+
+        foreach (Control window in windows)
+        {
+            foreach (var (x, y) in new[] { (window.Width / 2, window.Height / 2), (8, 8), (window.Width - 8, window.Height / 2), (40, 30) })
+            {
+                SendMessage(window.Handle, WmMouseMove, IntPtr.Zero, (IntPtr)((y << 16) | (x & 0xFFFF)));
+                Look("hover");
+            }
+
+            SendMessage(window.Handle, WmMouseLeave, IntPtr.Zero, IntPtr.Zero);
+            Look("leave");
+            // (Only what scrolls: sent to a plain panel in between, the messages move nothing the user could move there.)
+            if (window != control && !(window is System.Windows.Forms.ListBox || window is System.Windows.Forms.ListView || window is System.Windows.Forms.DataGridView))
+                continue;
+
+            SendMessage(window.Handle, WmVScroll, (IntPtr)1, IntPtr.Zero);
+            SendMessage(window.Handle, WmMouseWheel, (IntPtr)(-120 << 16), IntPtr.Zero);
+            Look("scroll");
+        }
+
+        control.Enabled = false;
+        Look("disabled");
+        control.Enabled = true;
+        Look("enabled");
+
+        return findings.Count == 0 ? "ok" : string.Join(" | ", findings.Distinct().Take(6));
     }
 
     private static string Check(Control control)
