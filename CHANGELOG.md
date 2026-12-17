@@ -22,6 +22,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### From WViewer (2026-12-17)
+
+- The info symbol (`Labels.CreateInfoSymbolStandard` / `Primary`) is brighter under the mouse.
+
 ### From ViewerForTelegram (2026-12-17)
 
 - Fixed: `Shell.OpenFolder` opened the root of a library for a folder under a redirected known folder; it starts the Explorer with the path now.

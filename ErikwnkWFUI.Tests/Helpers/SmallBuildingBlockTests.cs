@@ -175,6 +175,20 @@ public class SmallBuildingBlockTests
     }
 
     [Fact]
+    public void AnInfoSymbol_IsBrighterUnderTheMouse()
+    {
+        using ScrollingLabel info = UIStyles.Labels.CreateInfoSymbolStandard(() => "Title", () => "Text");
+        Color rest = info.ForeColor;
+
+        info.InvokePrivate("OnMouseEnter", EventArgs.Empty);
+        Color hovered = info.ForeColor;
+        info.InvokePrivate("OnMouseLeave", EventArgs.Empty);
+
+        Assert.NotEqual(rest, hovered);
+        Assert.Equal(rest, info.ForeColor);
+    }
+
+    [Fact]
     public void Shell_OpensFoldersAndWebAddresses_AndNothingElse()
     {
         List<string> started = new List<string>();

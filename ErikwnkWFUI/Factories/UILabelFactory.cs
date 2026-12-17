@@ -56,6 +56,9 @@ namespace ErikwnkWFUI.Factories
 
             UIStyles.Localize(label, c => c.AccessibleName = title() ?? "");
 
+            label.MouseEnter += (sender, e) => label.IsHighlighted = true;
+            label.MouseLeave += (sender, e) => label.IsHighlighted = false;
+
             label.Disposed += (sender, e) =>
             {
                 popup.Dispose();

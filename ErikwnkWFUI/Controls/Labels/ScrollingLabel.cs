@@ -88,7 +88,30 @@ namespace ErikwnkWFUI.Controls
         // main color of the set, the one its controls show hovered), lightened or darkened where the page
         // behind it needs that to read; the page is looked at when the label is painted, so a theme
         // change, or a label on a surface of another shade, is followed. A color that reads already stays.
+        // Brighter (more contrast) while the mouse is over it: a label that shows something then, such as an info symbol.
+        internal bool IsHighlighted
+        {
+            get { return _isHighlighted; }
+            set
+            {
+                _isHighlighted = value;
+                Invalidate();
+            }
+        }
+
+        private bool _isHighlighted;
+
+        // The share by which a colored label goes toward the text color of the theme while highlighted (a neutral one goes all the way).
+        private const double ColoredHighlightShare = 0.4;
+
         private Color GetEnabledTextColor()
+        {
+            Color rest = GetRestingTextColor();
+
+            return _isHighlighted ? UIColors.BlendToward(rest, UIColors.TextPrimary, _colors?.Invoke() == null ? 1.0 : ColoredHighlightShare) : rest;
+        }
+
+        private Color GetRestingTextColor()
         {
             // (Before the constructor has run, the base class may already ask.)
             if (_hasOwnForeColor || _enabledForeColor == null)

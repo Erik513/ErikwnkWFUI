@@ -142,3 +142,6 @@ Handled 2026-12-14 (library, not pushed):
 - **Drag a text out of a text box / swap between two boxes** (wish): not built - a design decision (what is dragged, the caret in `WM_LBUTTONDOWN`); keep `LinkDrag.cs`.
 
 Checked by the project 2026-12-16 (WFUI `e36b7d6`), no new findings: `AppUpdater.BeforeUpdate` played through ("Update now", question, cancel: `UpdateOutcome.Cancelled`, window stays open); `Buttons.Presets.Fullscreen` / `ExitFullscreen` in use; `PlaceholderRefit` removed - text fields that grew show the same pixels with and without it (offscreen renders); `MainForm.TopMost.cs` and `RaiseToasts` already removed.
+
+- **Answered 2026-12-17:** the info symbol is brighter under the mouse. Popup transparency and delay stay fixed (nobody
+  needs to choose them yet).

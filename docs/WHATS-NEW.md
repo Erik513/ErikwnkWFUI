@@ -21,6 +21,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 - [ ] `UIStyles.Shell.OpenFolder` opens the right folder also under a moved library (OneDrive): own code for that can go.
 - [ ] `LocalizedComboBox.Text` follows the language.
+- [ ] The info symbol is brighter under the mouse.
 - [ ] `ListBox` / `TitledListBox`: clean item texts, above all on the light theme (`6b8a062`).
 - [ ] The formerly blue button presets (`Edit`, `Refresh`, `Login`, `Sync`, `Download`, `Upload`, `Share`, `Send`,
       `Info`, `Help`, `Mail`, `Calendar`, `Link`, `Globe`) are in the accent color (`d93be0a`).
@@ -78,4 +79,4 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | ReleaseUpdaterGui | `79696ce` | 2026-12-17 | |
 | ViewerForTelegram | `ffe8603` | 2026-12-17 | |
 | DealOrNoDeal | `8066c04` | 2026-12-17 | |
-| WViewer | - | - | check everything on this page |
+| WViewer | `5a66259` | 2026-12-17 | |
