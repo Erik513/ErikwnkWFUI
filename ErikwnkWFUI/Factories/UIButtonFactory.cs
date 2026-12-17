@@ -224,7 +224,12 @@ namespace ErikwnkWFUI.Factories
                 int gap = Dpi.Scale(button, 6);
                 int left = inner.Left + Math.Max(0, (inner.Width - symbolWidth - gap - textWidth) / 2);
 
-                TextRenderer.DrawText(graphics, symbol, font, new Rectangle(left, 0, symbolWidth, button.ClientSize.Height), button.ForeColor, flags);
+                Rectangle symbolArea = new Rectangle(left, 0, symbolWidth, button.ClientSize.Height);
+
+                if (DrawnSymbols.IsDrawn(symbol))
+                    DrawnSymbols.Draw(graphics, symbolArea, button.ForeColor, font.SizeInPoints / DrawnSymbols.DesignPoints * button.DeviceDpi / 96f);
+                else
+                    TextRenderer.DrawText(graphics, symbol, font, symbolArea, button.ForeColor, flags);
 
                 int textLeft = left + symbolWidth + gap;
                 TextRenderer.DrawText(graphics, button.Text, button.Font, new Rectangle(textLeft, 0, Math.Max(0, inner.Right - textLeft), button.ClientSize.Height), button.ForeColor, flags);

@@ -237,6 +237,8 @@ namespace ErikwnkWFUI
 
                 /// <summary>Lyrics or a voice: a microphone, on dark gray.</summary>
                 public static UIButtonPreset Microphone { get; } = new UIButtonPreset(Symbols.Microphone, WhiteOn(Colors.Sets.Dark));
+                /// <summary>Microphone, held in the hand (drawn by the button).</summary>
+                public static UIButtonPreset MicrophoneHandheld { get; } = new UIButtonPreset(Symbols.MicrophoneHandheld, WhiteOn(Colors.Sets.Dark));
 
                 /// <summary>Random order: crossing arrows, on dark gray.</summary>
                 public static UIButtonPreset Shuffle { get; } = new UIButtonPreset(Symbols.Shuffle, WhiteOn(Colors.Sets.Dark));

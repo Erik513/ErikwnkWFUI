@@ -238,6 +238,11 @@ namespace ErikwnkWFUI
             public const string Mute = "\U0001F507";
             /// <summary>A microphone, the usual sign for singing along and lyrics.</summary>
             public const string Microphone = "\uE720";
+            /// <summary>
+            /// A handheld microphone, tilted: a round head and a handle. No font has it - symbol buttons draw it (also toggle and
+            /// symbol-and-text buttons); in a plain text, a label or a menu it shows as nothing useful.
+            /// </summary>
+            public const string MicrophoneHandheld = "\uF8FE";
             /// <summary>A musical note.</summary>
             public const string Music = "\u266B";
             /// <summary>Two crossing arrows.</summary>

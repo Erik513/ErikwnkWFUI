@@ -118,6 +118,7 @@ public class ButtonPresetTests
             ("Mute", UIStyles.Symbols.Mute, UIStyles.Colors.Sets.Dark),
             ("Music", UIStyles.Symbols.Music, UIStyles.Colors.Sets.Purple),
             ("Microphone", UIStyles.Symbols.Microphone, UIStyles.Colors.Sets.Dark),
+            ("MicrophoneHandheld", UIStyles.Symbols.MicrophoneHandheld, UIStyles.Colors.Sets.Dark),
             ("Info", UIStyles.Symbols.Info, UIColors.PrimarySet),
             ("Warning", UIStyles.Symbols.Warning, UIStyles.Colors.Sets.Orange),
             ("Error", UIStyles.Symbols.Error, UIStyles.Colors.Sets.Red),

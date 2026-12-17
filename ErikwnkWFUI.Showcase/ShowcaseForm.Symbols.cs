@@ -18,7 +18,7 @@ namespace ErikwnkWFUI.Showcase
             ("Actions", new[] { "Add", "Remove", "Delete", "Edit", "Save", "Refresh", "Sync", "Update", "Search", "Settings", "Cancel", "Check", "Undo", "Redo", "Cut", "Copy", "Paste", "Print", "Download", "Upload", "Share", "Send", "Filter", "Sort", "ZoomIn", "ZoomOut", "Fullscreen", "ExitFullscreen" }),
             ("Files", new[] { "File", "Document", "Folder", "FolderOpen" }),
             ("Navigation", new[] { "Back", "Forward", "Up", "Down", "Home", "Menu", "ChevronLeft", "ChevronRight", "ChevronUp", "ChevronDown", "TriangleUp", "TriangleDown" }),
-            ("Media", new[] { "Play", "Pause", "Stop", "Record", "SkipBack", "SkipForward", "Volume", "Mute", "Microphone", "Music", "Shuffle", "Repeat" }),
+            ("Media", new[] { "Play", "Pause", "Stop", "Record", "SkipBack", "SkipForward", "Volume", "Mute", "Microphone", "MicrophoneHandheld", "Music", "Shuffle", "Repeat" }),
             ("Status", new[] { "Info", "Warning", "Error", "Help" }),
             ("Window", new[] { "Minimize", "Maximize", "Restore", "Close" }),
             ("People, security", new[] { "User", "Logout", "Lock", "Unlock", "Power" }),
@@ -86,7 +86,17 @@ namespace ErikwnkWFUI.Showcase
                 caption.TextAlign = ContentAlignment.MiddleCenter;
                 caption.SetBounds(0, 44, SymbolCellWidth, 18);
 
-                cell.Controls.Add(glyph);
+                // (A symbol that no font has is drawn by the button itself.)
+                Control shown = glyph;
+
+                if (all[name] == UIStyles.Symbols.MicrophoneHandheld)
+                {
+                    shown = UIStyles.Buttons.CreateSymbol(all[name], name, new Size(36, 36));
+                    shown.Location = new Point((SymbolCellWidth - 36) / 2, 5);
+                    glyph.Dispose();
+                }
+
+                cell.Controls.Add(shown);
                 cell.Controls.Add(caption);
                 flow.Controls.Add(cell);
             }

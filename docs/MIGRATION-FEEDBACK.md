@@ -60,6 +60,9 @@ Migrated and finished.
 
 State 2026-12-17 (library `b02a30b`): the new building blocks are in use; nothing open apart from the block below.
 
+- **Answered 2026-12-17:** `Symbols.MicrophoneHandheld` / `Buttons.Presets.MicrophoneHandheld`, drawn to the given
+  measures (centered on the tilted shape). Works on symbol, toggle and symbol-and-text buttons, not in labels or menus.
+
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
 On the user's todo for the library; LyricsSync is built on it and its code can be the starting point. This also moves the morph and the grid rearrangement, first rated as project-specific, into the proposal. Paths in `src/LyricsSync.WinForms/`.

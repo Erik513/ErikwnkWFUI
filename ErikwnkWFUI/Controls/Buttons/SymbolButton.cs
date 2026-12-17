@@ -208,7 +208,11 @@ namespace ErikwnkWFUI.Controls
                 }
             }
 
-            if (!string.IsNullOrEmpty(Text))
+            if (DrawnSymbols.IsDrawn(Text))
+            {
+                DrawnSymbols.Draw(g, ClientRectangle, ForeColor, Font.SizeInPoints / DrawnSymbols.DesignPoints * DeviceDpi / 96f);
+            }
+            else if (!string.IsNullOrEmpty(Text))
             {
                 Rectangle area = ClientRectangle;
                 Point shift = GetInkShift();

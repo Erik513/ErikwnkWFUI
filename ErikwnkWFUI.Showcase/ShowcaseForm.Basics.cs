@@ -100,7 +100,7 @@ namespace ErikwnkWFUI.Showcase
 
             AddTwoColumnRow(table, "CreateToggleSymbol: Standard, Primary (click)",
                 UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true),
-                UIStyles.Buttons.CreateToggleSymbolPrimary(UIStyles.Symbols.Microphone, tooltipOn: () => "Hide the lyrics", tooltipOff: () => "Show the lyrics", isChecked: true));
+                UIStyles.Buttons.CreateToggleSymbolPrimary(UIStyles.Symbols.MicrophoneHandheld, tooltipOn: () => "Hide the lyrics", tooltipOff: () => "Show the lyrics", isChecked: true));
 
             // Any color, ready-made or your own: fill, hover, pressed, disabled
             // and the text on each come from the color set.
