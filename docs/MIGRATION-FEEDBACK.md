@@ -24,7 +24,7 @@ Wishes, design first (second round):
 
 Later (the user, 2026-12-17: "we do that some other time"), from LyricsSync - details in git (`bb5961b`):
 
-- Settings file (ErikwnkCore): `SettingsFile.InAppData("name")` with `Get` / `Set` / `Save`, atomic, unknown keys kept. M.
+- Settings file (ErikwnkCore): `SettingsFile.InAppData("name")` with `Get` / `Set` / `Save`, atomic, unknown keys kept. M. (ReleaseUpdaterGui needs it too, 2026-12-17: `ReleaseUpdater.Data/Storage/AtomicFile.cs`, `JsonFile.cs`, `JsonSettingsStore.cs` - typed load of a whole object, damaged file gives the defaults, snake_case names of existing files must stay possible.)
 - Change a view without flashes: `UIStyles.Transitions.CrossFade(host, change)` and `UIStyles.Forms.UpdateWithoutDrawing`. M.
 - Image view: fitted without distortion, the old picture fades into the new one. S-M.
 - Animations and transitions as a whole (section under LyricsSync): morph, rearranging boxes, full-screen zoom, slide / ease helper.
@@ -86,6 +86,25 @@ Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the 
 Handled 2026-12-16 (library):
 
 - **`UITesting.Render` left the title bar incomplete:** fixed - logo and caption buttons are in the picture of a window that was never shown.
+
+#### Vorschläge zur Erweiterung (proposals, 2026-12-17)
+
+Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
+
+- **A text button as wide as its text** - `SpotifyClientIdHelpForm.cs` (`CreateButtonRow`): fixed sizes, "Copy URI and open dashboard" and its German text were cut off and the width was raised by hand twice. Idea: `UIStyles.Buttons.CreateStandard(text, tooltip, size: null)` measures the text (plus padding, scaled), and follows a change of `Text`. S. Recommended.
+- **Row of buttons at the foot of a window** - built five times with fixed column widths (`MainForm.Layout.cs`, `UnreleasedSongsForm.cs` `BuildUi` "count x width + 16", `LinkForm.cs`, `ImportColumnsForm.cs`, `SpotifyClientIdHelpForm.cs`). Idea: `UIStyles.FlowLayoutPanels.CreateButtonRow(right: ..., left: ...)` - height, spacing and scaling done, one button may stand at the left. S-M. Recommended.
+- **One symbol button with two different actions** - `SymbolToggle.cs` (sign in / out, start / stop): two presets, two tooltips, two accessible names, on top of `SetPreset`. `ToggleSymbolButton` is one symbol on / off and does not fit. Idea: `UIStyles.Buttons.CreateSwitchSymbolStandard(first, second, Func<string> firstText, Func<string> secondText, size)` with `ShowSecond`; texts follow the language. S. Recommended.
+- **Run an action once after the last call (debounce)** - `DelayedAction.cs` (settings written when a number box has settled; `Flush` on closing). Idea: `ErikwnkCore` or `UIStyles.Debounce(action, ms)` returning `Schedule` / `Flush` / `Cancel`. S. Recommended.
+- **Web address from typed text** - `ReleaseUpdater.Core/Services/TrackedSongLinks.cs` (`Normalize`: adds `https://`, only http / https, rejects paths, spaces, no host). `Shell.OpenUrl` takes only a complete address. Idea: `ErikwnkCore` `WebAddress.TryNormalize(text, out address)`. S. Recommended.
+- **Clipboard that does not throw** - `UnreleasedSongsForm.cs` (`PasteFromClipboard`: `ExternalException` while Excel holds it, plain text and HTML), `SpotifyClientIdHelpForm.cs` (`CopyText` with a toast). The library has this inside (grids, list view). Idea: public `UIStyles.Clipboard.TryGetText(out text, TextDataFormat)` / `TrySetText(text, owner, toast: true)`. S. Recommended.
+- **Open a file with its program** - `ReportLauncher.cs` (HTML report: missing / failed). `Shell` has `OpenFolder` and `OpenUrl` only. Idea: `UIStyles.Shell.OpenFile(path, owner)`. S. Recommended.
+- **Embedded window icon** - `MainForm.cs` (`LoadWindowIcon`): `Icons.LoadEmbedded` gives an `Image` only. Idea: `UIStyles.Icons.LoadEmbeddedIcon(assembly, name)`. S. Recommended.
+- **Editor labels of a `PropertyTable` row centered** - `MainForm.Layout.cs` (`CenterPropertyTableText`): a `Label` given as an editor (a status text) keeps its own alignment and margin, the row label is centered. Idea: `ConfigureEditorControl` treats a `Label` like the other editors (fill, `MiddleLeft`, no margin). S. Recommended.
+- **A symbol button per grid row** - `UnreleasedLinkColumn.cs` (link column: painted symbol, dim without a value, cell value stays the link for copying, tooltip per row, click / Ctrl+click, not in the new row). Idea: `DataGridView.AddSymbolColumn(symbol, property, isDimmed, tooltip, activated)` in the look of the delete column. M. Recommended.
+- **`InputBoxForm` with a further button** - `LinkForm.cs` is an input box with validation plus "remove" (red trash) at the left and symbol buttons. `Validator`, `Hint` and `ErrorText` are there already. Idea: `AddButton(preset, tooltip, result)` and symbol OK / Cancel. S. Recommended.
+- **Table from the clipboard or a CSV file** - `ReleaseUpdater.Core/Services/TrackedSongsTransfer.cs` (`ParseClipboardText`, `ParseClipboardHtml` with the address behind a hyperlink, CSV with quotes and delimiter detection), `ImportTable.cs`. Idea: `ErikwnkCore` `TextTable.FromClipboard(text, html)` / `FromCsv` / `ToCsv`. M. Recommended for text and CSV.
+- **Dialog "which column is what"** - `ImportColumnsForm.cs`: a choice above each column over sample rows, each role once, header row dimmed. Idea: `UIStyles.Forms.CreateColumnMappingStandard(rows, roles)`. M. Worth it once a second program imports tables.
+- **Read and write `.xlsx` / `.docx` tables without packages** - `TrackedSongsXlsx.cs`, `TrackedSongsDocx.cs`, `OfficeXml.cs` (no DTD, size limit, merged cells, hyperlinks). Idea: an own part of `ErikwnkCore` on the `TextTable` above. L. Not recommended until a second program needs it.
 
 ### SmartRoutine
 
