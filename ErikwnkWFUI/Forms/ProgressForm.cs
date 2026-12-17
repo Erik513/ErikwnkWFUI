@@ -351,12 +351,25 @@ namespace ErikwnkWFUI.Forms
         /// </summary>
         public string CancelButtonText
         {
-            get { return _cancelText ?? UIStrings.Get("ProgressForm.Cancel"); }
+            get { return _cancelTextSource?.Invoke() ?? _cancelText ?? UIStrings.Get("ProgressForm.Cancel"); }
             set
             {
                 _cancelText = value;
+                _cancelTextSource = null;
                 UpdateButton();
             }
+        }
+
+        private Func<string> _cancelTextSource;
+
+        /// <summary>
+        /// Gives the Cancel button a text that follows the language: <paramref name="text"/> is asked now and again when the language changes.
+        /// A later <see cref="CancelButtonText"/> replaces it.
+        /// </summary>
+        public void LocalizeCancelButton(Func<string> text)
+        {
+            _cancelTextSource = text ?? throw new ArgumentNullException(nameof(text));
+            UpdateButton();
         }
 
         /// <summary>Whether the user has asked to stop.</summary>

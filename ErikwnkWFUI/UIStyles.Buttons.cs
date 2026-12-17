@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ErikwnkWFUI.Controls;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
@@ -264,6 +265,66 @@ namespace ErikwnkWFUI
             public static void UpdateTooltip(Button button, string tooltip)
             {
                 UIButtonFactory.UpdateTooltip(button, tooltip);
+            }
+
+            /// <summary>
+            /// A symbol button with two states (show / hide, mute, pin): a click changes <c>Checked</c> and raises <c>CheckedChanged</c>.
+            /// While checked it shows <paramref name="symbolOn"/> in the colors, while not <paramref name="symbolOff"/> in the neutral gray.
+            /// </summary>
+            /// <param name="symbolOn">The symbol while checked, for example <c>UIStyles.Symbols.Microphone</c>.</param>
+            /// <param name="symbolOff">The symbol while not checked; the same one when left out.</param>
+            /// <param name="tooltipOn">The tooltip while checked (say "Hide the lyrics"); asked again when the language changes.</param>
+            /// <param name="tooltipOff">The tooltip while not checked.</param>
+            /// <param name="isChecked">The state at the start.</param>
+            /// <param name="size">The size of the button; 30 x 30 when left out.</param>
+            /// <param name="colors">The colors while checked; a gray that stands out from the neutral look by default.</param>
+            public static ToggleSymbolButton CreateToggleSymbolStandard(
+                string symbolOn,
+                string symbolOff = null,
+                Func<string> tooltipOn = null,
+                Func<string> tooltipOff = null,
+                bool isChecked = false,
+                Size? size = null,
+                UIColorSet colors = null)
+            {
+                UIColorSet set = colors ?? Colors.Sets.Gray;
+
+                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => set);
+            }
+
+            /// <summary>Like <see cref="CreateToggleSymbolStandard"/> with the accent while checked.</summary>
+            public static ToggleSymbolButton CreateToggleSymbolPrimary(
+                string symbolOn,
+                string symbolOff = null,
+                Func<string> tooltipOn = null,
+                Func<string> tooltipOff = null,
+                bool isChecked = false,
+                Size? size = null)
+            {
+                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet);
+            }
+
+            /// <summary>A button with a symbol in front of its text, such as the logout symbol and "Sign out".</summary>
+            /// <param name="symbol">The symbol, for example <c>UIStyles.Symbols.Logout</c>.</param>
+            /// <param name="text">The caption; for one that follows the language use <see cref="Localize{T}(T, Func{string})"/> on the button.</param>
+            /// <param name="tooltip">The tooltip; empty for none.</param>
+            /// <param name="size">The size of the button; that of a text button when left out.</param>
+            /// <param name="colors">A color set instead of the neutral look.</param>
+            public static Button CreateSymbolTextStandard(string symbol, string text, string tooltip = "", Size? size = null, UIColorSet colors = null)
+            {
+                Button button = CreateStandard(text, tooltip, size, false, colors);
+                UIButtonFactory.ShowSymbolBeforeText(button, symbol);
+
+                return button;
+            }
+
+            /// <summary>Like <see cref="CreateSymbolTextStandard"/> in the accent color.</summary>
+            public static Button CreateSymbolTextPrimary(string symbol, string text, string tooltip = "", Size? size = null)
+            {
+                Button button = CreatePrimary(text, tooltip, size);
+                UIButtonFactory.ShowSymbolBeforeText(button, symbol);
+
+                return button;
             }
         }
     }

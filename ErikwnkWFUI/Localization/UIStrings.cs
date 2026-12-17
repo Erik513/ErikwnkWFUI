@@ -71,6 +71,7 @@ namespace ErikwnkWFUI.Localization
 
             ["ProgressForm.Title"] = "Please wait",
             ["ProgressForm.Cancel"] = "Cancel",
+            ["Shell.OpenFailed"] = "Could not open {0}",
             ["ProgressForm.Close"] = "Close",
             ["ProgressForm.Elapsed"] = "{0} elapsed",
             ["ProgressForm.ElapsedLeft"] = "{0} elapsed \u00B7 about {1} left",
@@ -211,6 +212,7 @@ namespace ErikwnkWFUI.Localization
 
             ["ProgressForm.Title"] = "Bitte warten",
             ["ProgressForm.Cancel"] = "Abbrechen",
+            ["Shell.OpenFailed"] = "{0} konnte nicht ge\u00F6ffnet werden",
             ["ProgressForm.Close"] = "Schlie\u00DFen",
             ["ProgressForm.Elapsed"] = "{0} vergangen",
             ["ProgressForm.ElapsedLeft"] = "{0} vergangen \u00B7 noch ca. {1}",

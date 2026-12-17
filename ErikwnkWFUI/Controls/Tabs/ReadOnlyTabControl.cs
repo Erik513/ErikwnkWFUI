@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Linq;
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -470,6 +471,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            FitTabWidths();
 
             // Not before there is a window - reading Handle would create it.
             if (IsHandleCreated)
@@ -509,6 +511,65 @@ namespace ErikwnkWFUI.Controls
             if (e.Control is TabPage page)
             {
                 ApplyPageBackColor(page);
+                FitTabWidths();
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void OnControlRemoved(ControlEventArgs e)
+        {
+            base.OnControlRemoved(e);
+
+            if (e.Control is TabPage)
+                FitTabWidths();
+        }
+
+        private bool _equalTabWidths;
+        private bool _isFittingTabs;
+
+        /// <summary>Whether the tabs share the width of the control in equal parts instead of being as wide as their texts.</summary>
+        [DefaultValue(false)]
+        public bool EqualTabWidths
+        {
+            get { return _equalTabWidths; }
+            set
+            {
+                _equalTabWidths = value;
+                SizeMode = value ? TabSizeMode.Fixed : TabSizeMode.Normal;
+                FitTabWidths();
+            }
+        }
+
+        // (The native control keeps a small margin beside the tabs; without it the last one goes into a second row.)
+        private const int TabStripMargin = 6;
+
+        private void FitTabWidths()
+        {
+            if (!_equalTabWidths || Width <= TabStripMargin)
+                return;
+
+            // (Not TabCount: it lags behind while a page is being removed, and the native control resizes itself in between.)
+            int count = Controls.OfType<TabPage>().Count();
+
+            if (count < 1)
+                return;
+
+            int width = Math.Max(1, (Width - TabStripMargin) / count);
+
+            // (Setting ItemSize makes the native control resize itself, which comes back here; and it may round the width it was given, so
+            // reading it back is no way to tell whether there is something left to do.)
+            if (_isFittingTabs || ItemSize.Width == width)
+                return;
+
+            _isFittingTabs = true;
+
+            try
+            {
+                ItemSize = new Size(width, ItemSize.Height);
+            }
+            finally
+            {
+                _isFittingTabs = false;
             }
         }
 

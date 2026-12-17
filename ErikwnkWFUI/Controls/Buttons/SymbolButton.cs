@@ -4,8 +4,11 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 using ErikwnkWFUI.Helpers;
 
-namespace ErikwnkWFUI.Factories
+namespace ErikwnkWFUI.Controls
 {
+    /// <summary>
+    /// A button that shows a symbol, exactly in the middle of what is seen of it. Made by <c>UIStyles.Buttons.CreateSymbol</c>.
+    /// </summary>
     // A button for symbols. The native button centers the text by its
     // advance width and line height, which for symbol glyphs is not where
     // the glyph actually sits - they come out a pixel or several off, and
@@ -14,7 +17,7 @@ namespace ErikwnkWFUI.Factories
     // is centered. Colors come from the same places as on any button
     // (BackColor, ForeColor, FlatAppearance), so the state handling of the
     // factory works unchanged.
-    internal sealed class SymbolButton : Button
+    public class SymbolButton : Button
     {
         private bool _isHot;
         private bool _isPressed;
@@ -36,6 +39,7 @@ namespace ErikwnkWFUI.Factories
         private Point _inkShift;
         private bool _isInkShiftKnown;
 
+        /// <summary>A button without colors or a symbol of its own; the factories give it both.</summary>
         public SymbolButton()
         {
             // Every paint covers the whole button with an opaque fill, so
@@ -52,6 +56,7 @@ namespace ErikwnkWFUI.Factories
             TabStop = false;
         }
 
+        /// <inheritdoc/>
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
@@ -59,6 +64,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
@@ -67,6 +73,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnMouseDown(MouseEventArgs mevent)
         {
             base.OnMouseDown(mevent);
@@ -79,6 +86,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnMouseUp(MouseEventArgs mevent)
         {
             base.OnMouseUp(mevent);
@@ -86,6 +94,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnKeyDown(KeyEventArgs kevent)
         {
             base.OnKeyDown(kevent);
@@ -98,6 +107,7 @@ namespace ErikwnkWFUI.Factories
             }
         }
 
+        /// <inheritdoc/>
         protected override void OnKeyUp(KeyEventArgs kevent)
         {
             base.OnKeyUp(kevent);
@@ -109,6 +119,7 @@ namespace ErikwnkWFUI.Factories
             }
         }
 
+        /// <inheritdoc/>
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
@@ -122,12 +133,14 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnGotFocus(EventArgs e)
         {
             base.OnGotFocus(e);
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
@@ -143,6 +156,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
@@ -150,6 +164,7 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
@@ -157,12 +172,14 @@ namespace ErikwnkWFUI.Factories
             Invalidate();
         }
 
+        /// <inheritdoc/>
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
             _isInkShiftKnown = false;
         }
 
+        /// <inheritdoc/>
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;

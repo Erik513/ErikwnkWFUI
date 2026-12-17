@@ -10,6 +10,16 @@ tests, comments). Round two (`docs/ANALYSIS.md`) went through the whole project,
 documentation, the Showcase, tests of at least 85 % of the lines per control, and the table
 `docs/CONTROLS.md`.
 
+### Small building blocks (from the findings of LyricsSync, 2026-12-17)
+
+- **Changed look:** the switches of `ToggleSwitches.CreateStandard` are light while on (dark theme), so on and off differ by more than the knob.
+- Added: `ToggleSwitch.SetCheckedSilently`, `ProgressForm.LocalizeCancelButton`.
+- Added: `Labels.CreateInfoSymbolStandard` / `Primary` - a symbol with a popup on hover (info, warning).
+- Added: `Buttons.CreateToggleSymbolStandard` / `Primary` (`Controls.ToggleSymbolButton`) and `Buttons.CreateSymbolTextStandard` / `Primary`.
+  The symbol button is the public class `Controls.SymbolButton` now.
+- Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
+- Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape).
+
 ### Texts that follow the language (2026-12-17)
 
 - Added: `UIStyles.ComboBoxes.CreateLocalizedStandard<T>()` / `CreateLocalizedPrimary<T>()` - a combo box of values

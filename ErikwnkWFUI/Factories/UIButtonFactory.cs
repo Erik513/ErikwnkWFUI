@@ -133,6 +133,13 @@ namespace ErikwnkWFUI.Factories
             Button button = CreateButton<SymbolButton>(symbol, tooltip, size, true, () =>
                 state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
 
+            TrackSymbolState(button, state, symbol);
+
+            return button;
+        }
+
+        private static void TrackSymbolState(Button button, SymbolState state, string symbol)
+        {
             SymbolStates.Add(button, state);
             button.Disposed += delegate
             {
@@ -142,8 +149,62 @@ namespace ErikwnkWFUI.Factories
 
             ApplySymbolFont(button, state, symbol);
             button.SizeChanged += delegate { FollowSymbolButtonSize(button, state); };
+        }
+
+        public static ToggleSymbolButton CreateToggleSymbol(
+            string symbolOn,
+            string symbolOff,
+            Func<string> tooltipOn,
+            Func<string> tooltipOff,
+            bool isChecked,
+            Size? size,
+            Func<UIColorSet> colors)
+        {
+            string on = symbolOn ?? "";
+            string off = string.IsNullOrEmpty(symbolOff) ? on : symbolOff;
+
+            SymbolState state = new SymbolState { Colors = isChecked ? colors : null, Height = (size ?? DefaultButtonSize).Height };
+            ToggleSymbolButton button = CreateButton<ToggleSymbolButton>(isChecked ? on : off, "", size, true, () =>
+                state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
+
+            TrackSymbolState(button, state, isChecked ? on : off);
+            button.Setup(on, off, tooltipOn, tooltipOff, colors, isChecked);
 
             return button;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, string> SymbolsBeforeText =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Button, string>();
+
+        // The button keeps its caption as its Text (for the screen reader and the program); the paint handler draws the symbol and the text.
+        public static void ShowSymbolBeforeText(Button button, string symbol)
+        {
+            SymbolsBeforeText.Add(button, symbol ?? "");
+            button.Invalidate();
+        }
+
+        private static void DrawSymbolAndText(Button button, Graphics graphics, string symbol)
+        {
+            int inset = button.FlatAppearance.BorderSize + 1;
+            Rectangle inner = Rectangle.Inflate(button.ClientRectangle, -inset, -inset);
+
+            using (SolidBrush brush = new SolidBrush(button.Enabled ? GetShownFill(button) : button.BackColor))
+                graphics.FillRectangle(brush, inner);
+
+            const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+
+            using (Font font = new Font(UIStyles.Symbols.GetFontName(symbol), button.Font.SizeInPoints + 1f))
+            {
+                int symbolWidth = TextRenderer.MeasureText(graphics, symbol, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                int textWidth = TextRenderer.MeasureText(graphics, button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                int gap = Dpi.Scale(button, 6);
+                int left = inner.Left + Math.Max(0, (inner.Width - symbolWidth - gap - textWidth) / 2);
+
+                TextRenderer.DrawText(graphics, symbol, font, new Rectangle(left, 0, symbolWidth, button.ClientSize.Height), button.ForeColor, flags);
+
+                int textLeft = left + symbolWidth + gap;
+                TextRenderer.DrawText(graphics, button.Text, button.Font, new Rectangle(textLeft, 0, Math.Max(0, inner.Right - textLeft), button.ClientSize.Height), button.ForeColor, flags);
+            }
         }
 
         // The symbol follows a button that is made smaller or bigger later, as far as it is high (or wide, when that is less). The pixels of the
@@ -361,6 +422,14 @@ namespace ErikwnkWFUI.Factories
 
             if (button is SymbolButton || string.IsNullOrEmpty(button.Text))
                 return;
+
+            string symbol;
+
+            if (SymbolsBeforeText.TryGetValue(button, out symbol))
+            {
+                DrawSymbolAndText(button, e.Graphics, symbol);
+                return;
+            }
 
             if (button.Enabled)
             {

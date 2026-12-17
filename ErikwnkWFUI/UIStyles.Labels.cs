@@ -1,4 +1,5 @@
-﻿using System.Windows.Forms;
+﻿using System;
+using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
@@ -15,6 +16,26 @@ namespace ErikwnkWFUI
         /// </summary>
         public static class Labels
         {
+            /// <summary>
+            /// A small symbol that explains something: hovering shows a popup with <paramref name="title"/> and <paramref name="text"/>, which hides
+            /// when the mouse leaves. Both are asked each time the popup is shown, so they follow the language. With
+            /// <c>symbol: UIStyles.Symbols.Warning</c> and <c>colors: UIStyles.Colors.Sets.Orange</c> it is a warning.
+            /// </summary>
+            /// <param name="title">The header of the popup.</param>
+            /// <param name="text">The text of the popup.</param>
+            /// <param name="symbol">The symbol shown; <see cref="Symbols.Info"/> by default.</param>
+            /// <param name="colors">A color set for the symbol; the gray of the text by default.</param>
+            public static ScrollingLabel CreateInfoSymbolStandard(Func<string> title, Func<string> text, string symbol = null, UIColorSet colors = null)
+            {
+                return UILabelFactory.CreateInfoSymbol(title, text, symbol, colors, false);
+            }
+
+            /// <summary>Like <see cref="CreateInfoSymbolStandard"/> with the symbol in the current accent.</summary>
+            public static ScrollingLabel CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)
+            {
+                return UILabelFactory.CreateInfoSymbol(title, text, symbol, null, true);
+            }
+
             /// <summary>Body text in the neutral gray.</summary>
             /// <param name="text">The text of the label.</param>
             /// <param name="colors">

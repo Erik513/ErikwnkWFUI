@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ErikwnkWFUI.Helpers;
+using ErikwnkWFUI.Forms;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
@@ -29,6 +31,38 @@ namespace ErikwnkWFUI.Factories
         public static ScrollingLabel CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)
         {
             return Create(text, () => UIColors.TextMuted, ColorSetSource.Of(colors), UIFonts.Small, ContentAlignment.MiddleLeft, true, scroll);
+        }
+
+        public static ScrollingLabel CreateInfoSymbol(Func<string> title, Func<string> text, string symbol, UIColorSet colors, bool primary)
+        {
+            if (title == null)
+                throw new ArgumentNullException(nameof(title));
+
+            if (text == null)
+                throw new ArgumentNullException(nameof(text));
+
+            symbol = string.IsNullOrEmpty(symbol) ? UIStyles.Symbols.Info : symbol;
+
+            ScrollingLabel label = primary ? CreatePrimary(symbol) : CreateStandard(symbol, colors);
+            Font font = new Font(UIStyles.Symbols.GetFontName(symbol), 11f);
+            label.Font = font;
+            label.TextAlign = ContentAlignment.MiddleCenter;
+            label.AutoEllipsis = false;
+            label.Anchor = AnchorStyles.Left;
+            label.Size = new Size(Dpi.Scale(label, 24), Dpi.Scale(label, 24));
+
+            InfoPopupForm popup = UIInfoPopupFactory.CreateStandard(stayWhileHovered: true);
+            popup.AttachTo(label, () => new[] { new InfoPopupSection(title() ?? "", text() ?? "") });
+
+            UIStyles.Localize(label, c => c.AccessibleName = title() ?? "");
+
+            label.Disposed += (sender, e) =>
+            {
+                popup.Dispose();
+                font.Dispose();
+            };
+
+            return label;
         }
 
         private static ScrollingLabel Standard(string text, Func<UIColorSet> colors, LabelScroll scroll)

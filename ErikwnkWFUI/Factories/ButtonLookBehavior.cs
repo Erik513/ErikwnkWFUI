@@ -95,7 +95,9 @@ namespace ErikwnkWFUI.Factories
                 }
                 else if (isHovered)
                 {
-                    button.ForeColor = look.HoverForeColor.Value;
+                    // (The look may have changed under the mouse to one without a text color of its own for this state: a toggle button that
+                    // is clicked, colors taken away.)
+                    button.ForeColor = look.HoverForeColor ?? atRest;
                 }
                 else
                 {

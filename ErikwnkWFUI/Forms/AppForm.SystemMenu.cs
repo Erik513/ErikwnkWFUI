@@ -16,10 +16,17 @@ namespace ErikwnkWFUI.Forms
         private Func<UIColorSet> _menuColors;
         private LibraryMenu _openMenu;
 
-        // Right-click on the title bar, or Alt+Space (the keys of the native one).
+        // Right-click on the title bar, or Alt+Space (the keys of the native one). F11 where the window has the full screen keys.
         /// <inheritdoc/>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData == Keys.F11 && _fullScreenKeys)
+            {
+                ToggleFullScreen();
+
+                return true;
+            }
+
             if (keyData == (Keys.Alt | Keys.Space) && TitleBar != null && TitleBar.Parent == this)
             {
                 ShowSystemMenu(PointToScreen(new Point(0, TitleBar.Height)));

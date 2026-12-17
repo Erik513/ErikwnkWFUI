@@ -24,6 +24,11 @@ namespace ErikwnkWFUI.Showcase
                 140,
                 CreateTabControlDemo(UIStyles.TabControls.CreateStandard(), 3, "Right-click a tab to add, rename or close tabs (double-click renames)"));
 
+            var equal = UIStyles.TabControls.CreateStandard();
+            CreateTabControlDemo(equal, 3, "The tabs share the width");
+            equal.EqualTabWidths = true;
+            table.AddRow("EqualTabWidths = true", 140, equal);
+
             // The first tab is locked: it can be neither renamed nor closed.
             Controls.TabControl lockedFirst = UIStyles.TabControls.CreatePrimary();
             CreateTabControlDemo(lockedFirst, 3, "First tab is locked: no rename, no close");

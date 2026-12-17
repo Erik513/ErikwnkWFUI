@@ -83,6 +83,9 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Whether the Escape key closes the window when it has no <c>CancelButton</c> (as a click on the close button): true for the dialog presets, false for a standard window.</summary>
         public bool CloseOnEscape { get; set; }
 
+        /// <summary>F11 switches the window between normal and full screen, and Escape leaves the full screen. Off by default.</summary>
+        public bool FullScreenKeys { get; set; }
+
         /// <summary>
         /// A name under which the window remembers its position and size (and whether it was maximized) between runs: it is saved when the
         /// window is closed and restored when it opens, if it is still on a screen that is there. Null (the default) remembers nothing.

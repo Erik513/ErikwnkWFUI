@@ -61,17 +61,32 @@ namespace ErikwnkWFUI.Controls
             }
             set
             {
-                if (_checked == value)
-                    return;
-
-                _checked = value;
-
-                OnCheckedChangedAnimation();
-                UpdateToolTip();
-                Invalidate();
-
-                CheckedChanged?.Invoke(this, EventArgs.Empty);
+                if (SetState(value))
+                    CheckedChanged?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        /// <summary>
+        /// Sets the state without raising <see cref="CheckedChanged"/> - for showing what a setting is, where the event is meant for a
+        /// change the user makes.
+        /// </summary>
+        public void SetCheckedSilently(bool isChecked)
+        {
+            SetState(isChecked);
+        }
+
+        private bool SetState(bool value)
+        {
+            if (_checked == value)
+                return false;
+
+            _checked = value;
+
+            OnCheckedChangedAnimation();
+            UpdateToolTip();
+            Invalidate();
+
+            return true;
         }
 
         /// <summary>Tooltip text shown while <see cref="Checked"/> is true.</summary>

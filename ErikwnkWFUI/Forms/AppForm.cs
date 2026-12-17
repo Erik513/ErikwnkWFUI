@@ -156,6 +156,7 @@ namespace ErikwnkWFUI.Forms
             _allowMinimizeFromTaskbar = options.Borderless && options.ShowMinimizeButton;
             _shadow = options.Borderless && options.Shadow;
             _closeOnEscape = options.CloseOnEscape;
+            _fullScreenKeys = options.FullScreenKeys;
             _closeEnabled = options.CloseEnabled;
             _canMinimize = options.ShowMinimizeButton;
             _canMaximize = options.ShowMaximizeButton;
@@ -341,10 +342,19 @@ namespace ErikwnkWFUI.Forms
             }
         }
 
+        private readonly bool _fullScreenKeys;
+
         // Escape closes a dialog that has no cancel button of its own (a text box that is being edited, or a list that is open, takes the key first).
         /// <inheritdoc/>
         protected override bool ProcessDialogKey(Keys keyData)
         {
+            if (keyData == Keys.Escape && _fullScreenKeys && FullScreen)
+            {
+                FullScreen = false;
+
+                return true;
+            }
+
             if (keyData == Keys.Escape && _closeOnEscape && _closeEnabled && CancelButton == null)
             {
                 Close();

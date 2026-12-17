@@ -86,7 +86,11 @@ foreach ($name in $blocks.Keys) {
         $failures += [pscustomobject]@{ Block = $name; Test = $row.testName; Message = ($message -split "`r?`n" | Select-Object -First 1) }
     }
 
-    $summary += [pscustomobject]@{ Block = $name; Tests = $rows.Count; Passed = $passed.Count; Failed = $failed.Count; Seconds = $seconds; State = $(if ($failed.Count -eq 0) { 'ok' } else { 'FAILED' }) }
+    # A test host that dies (a stack overflow, say) leaves a result with the tests that had finished, all of them green: the outcome of the
+    # run is what says it.
+    $state = $(if ($failed.Count -gt 0) { 'FAILED' } elseif ($xml.TestRun.ResultSummary.outcome -ne 'Completed') { 'CRASHED (not all tests ran)' } else { 'ok' })
+
+    $summary += [pscustomobject]@{ Block = $name; Tests = $rows.Count; Passed = $passed.Count; Failed = $failed.Count; Seconds = $seconds; State = $state }
 }
 
 Write-Host ''

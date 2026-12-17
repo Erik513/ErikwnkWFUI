@@ -36,12 +36,14 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
+| [SymbolButton](#symbolbutton) | Controls | - |
 | [TabControl](#tabcontrol) | Controls | `UIStyles.TabControls` |
 | [TableLayoutPanel](#tablelayoutpanel) | Controls | `UIStyles.TableLayoutPanels` |
 | [TextField](#textfield) | Controls | `UIStyles.TextBoxes` |
 | [TitleBarControl](#titlebarcontrol) | Controls | - |
 | [TitledListBox](#titledlistbox) | Controls | `UIStyles.TitledListBoxes` |
 | [ToggleSwitch](#toggleswitch) | Controls | `UIStyles.ToggleSwitches` |
+| [ToggleSymbolButton](#togglesymbolbutton) | Controls | - |
 | [TrackBar](#trackbar) | Controls | `UIStyles.TrackBars` |
 | [VersionPanel](#versionpanel) | Controls | `UIStyles.VersionPanels` |
 | [VolumeControl](#volumecontrol) | Controls | `UIStyles.VolumeControls` |
@@ -237,6 +239,7 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `RowHeight` | `int` | `0` | get, set | Forces every row to this exact height in pixels. Unset (0) lets rows size themselves from `Font` as usual. Implemented via the classic Win32 trick of assigning a 1px-wide, N-tall `SmallImageList` - the native ListView derives its row height from the small image list's height when one is set, since there's no direct row-height API either. Don't also assign a real `SmallImageList` for per-item icons while this is set; the two would fight over the same slot. |
 | `SelectionOverlayColor` | `Color` | `#5A5A5A` | get, set | Painted on top of a selected cell instead of replacing its background, so a row's own color (e.g. severity) still shows through. Defaults to translucent gray; `CreatePrimary` sets it to `Selection` for an accent-colored look. |
 | `SortingEnabled` | `bool` | `true` | get, set | Whether clicking a column header cycles it through ascending, descending, and original item order - mirrors `SortingEnabled`. Defaults to true. Turn a single column off instead via `SetColumnSortable` if only that one shouldn't sort. |
+| `StretchLastColumn` | `bool` | `false` | get, set | Whether the last column (as the columns are shown) takes what the others leave of the width, so that no empty strip stays at the right. It never gets narrower than 30 pixels of a 96 dpi screen. Not together with `AutoSizeToContent`. |
 | `ToastColors` | `UIColorSet` | - | get, set | The colors of the toast that confirms a copy (`Toast`): a color set (one of `UIStyles.Colors.Sets`, `UIStyles.Colors.CreateSet(color)` or a `Color`), null for the neutral gray. Until it is set it follows the look of the list: gray for the standard one, the color of the set of `CreateStandard(colors)`, the accent for `CreatePrimary`. |
 
 | Method | Description |
@@ -497,6 +500,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `Appearance` | `TabAppearance` | `Normal` | get, set | Always `Normal` - this control only draws tabs, never button-style tabs. Setting anything else throws. |
 | `BorderColor` | `Color` | `#464646` | get, set | Color of the tab outlines and the border around the page area. |
 | `DisabledTabForeColor` | `Color` | `#6E6E6E` | get, set | Text color of a tab whose page is disabled. |
+| `EqualTabWidths` | `bool` | `false` | get, set | Whether the tabs share the width of the control in equal parts instead of being as wide as their texts. |
 | `HeaderBackColor` | `Color` | `Transparent` | get, set | Background behind the tabs, where no tab is drawn. Transparent by default, so the parent shows through and only the tabs and the page box are visible. |
 | `HoverTabBackColor` | `Color` | `#323232` | get, set | Background of the tab under the mouse. Only used while `HotTrack` is on - which it is by default here, unlike the standard control. By default a dark theme lightens a hovered tab (`BackgroundLight`) and a light theme steps it toward the selected tab from the dark side (`BackgroundDarkElevated`), so a hovered tab never looks more selected than the selected one. |
 | `PageBackColor` | `Color` | `#232323` | get, set | Background color of the pages, applied to pages that don't have a color of their own - existing ones and ones added later. A page whose `BackColor` was set individually keeps it, as with the standard control. |
@@ -616,6 +620,13 @@ Made by `UIStyles.Spinners` (see the end of this file).
 | `Thickness` | `int` | `0` | get, set | Stroke width in pixels. 0 (the default) scales it to the size of the control (an eighth, at least 2 px). |
 | `UseStatusGradient` | `bool` | `false` | get, set | True = the arc color tells the state of the load: a solid color blended red (0) over yellow to green (100) by `Value`. Ignored when `ArcColor` is set. As `UseStatusGradient`. |
 | `Value` | `int` | `0` | get, set | The load, as a percentage from 0 to 100 (a value outside is limited to it; 0 by default). It colors the arc with `UseStatusGradient`, is written in the centre with `ShowPercentage`, is the length of the arc with `IsIndeterminate` off and then also the value for a screen reader. |
+
+
+## SymbolButton
+
+`ErikwnkWFUI.Controls.SymbolButton` - based on `Button`
+
+A button that shows a symbol, exactly in the middle of what is seen of it. Made by `UIStyles.Buttons.CreateSymbol`.
 
 
 ## TabControl
@@ -821,6 +832,29 @@ Made by `UIStyles.ToggleSwitches` (see the end of this file).
 | Event | Handler | Description |
 |---|---|---|
 | `CheckedChanged` | `EventHandler` | Raised when `Checked` changes, whether from user interaction or setting the property directly. |
+
+| Method | Description |
+|---|---|
+| `SetCheckedSilently(bool isChecked)` | Sets the state without raising `CheckedChanged` - for showing what a setting is, where the event is meant for a change the user makes. |
+
+
+## ToggleSymbolButton
+
+`ErikwnkWFUI.Controls.ToggleSymbolButton` - based on `SymbolButton`
+
+A symbol button with two states - show / hide, mute, pin: a click changes `Checked`, and each state has its symbol, its tooltip and its look (the colors while checked, the neutral gray while not). Made by `UIStyles.Buttons.CreateToggleSymbolStandard`.
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Checked` | `bool` | `false` | get, set | Whether the button is on. Setting it raises `CheckedChanged`; `SetCheckedSilently` does not. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `CheckedChanged` | `EventHandler` | The state changed, by a click or by `Checked`. |
+
+| Method | Description |
+|---|---|
+| `SetCheckedSilently(bool isChecked)` | Sets the state without raising `CheckedChanged`. |
 
 
 ## TrackBar
@@ -1091,6 +1125,7 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | Method | Description |
 |---|---|
 | `Fail(string text)` | Ends the task in the window as a failure: the bar stands where it was and is red, the text says what went wrong (so that it can still be read), and the time stops. The button says "Close"; the user can close the window from now on. From any thread. |
+| `LocalizeCancelButton(Func<string> text)` | Gives the Cancel button a text that follows the language: `text` is asked now and again when the language changes. A later `CancelButtonText` replaces it. |
 | `Report(int percent)` | Reports how far the task has come (`Percent`). From any thread; also what `IProgress` asks for. |
 | `Report(int percent, string status)` | Reports how far the task has come and what it is doing now (`Percent` and `Status`). From any thread. |
 | `Succeed(string text)` | Ends the task in the window: the bar is full and green, the text (when there is one) says how it went, and the time stops. The button now says "Close" and closes the window - the user can close it from now on (the close button, Escape). From any thread. |
@@ -1247,9 +1282,13 @@ Flat, themed `Button`s with a caption: `UIStyles.Buttons.CreateStandard` (neutra
 | `CreateStandard(string text = "", string tooltip = "", Size? size = null, bool isIcon = false, UIColorSet colors = null)` | The neutral button. |
 | `CreateSymbol(UIButtonPreset preset, string tooltip = "", Size? size = null)` | Makes a symbol button from a ready-made design - the simplest way. The `preset` already says which symbol the button carries and in which colors; you only add what the button is for (the tooltip) and, if the standard 30 x 30 is not what you want, its size. |
 | `CreateSymbol(string symbol, string tooltip = "", Size? size = null, UIColorSet colors = null)` | Makes a symbol button when you want to choose the symbol and the colors yourself: any symbol from `UIStyles.Symbols` (or a symbol of your own), in the neutral look or in the colors of a color set. |
+| `CreateSymbolTextPrimary(string symbol, string text, string tooltip = "", Size? size = null)` | Like `UIStyles.Buttons.CreateSymbolTextStandard` in the accent color. |
+| `CreateSymbolTextStandard(string symbol, string text, string tooltip = "", Size? size = null, UIColorSet colors = null)` | A button with a symbol in front of its text, such as the logout symbol and "Sign out". |
 | `CreateThemeToggle(Size? size = null, UIColorSet colors = null)` | The old name of `UIStyles.Buttons.CreateThemeToggleStandard`; it is removed once the projects that use it have been changed. |
 | `CreateThemeTogglePrimary(Size? size = null)` | The button that switches the theme (see `UIStyles.Buttons.CreateThemeToggleStandard`) in the accent color (it follows a change of the accent). |
 | `CreateThemeToggleStandard(Size? size = null, UIColorSet colors = null)` | A button that switches the theme, and does all of it by itself: it shows the symbol of the theme a click leads to (the sun for the light one, the moon for the dark one), switches the theme with `UIColors.ApplyTheme` when it is clicked, and shows the new state - also when the theme is changed by anything else (the options window, your own code). Its tooltip and its name for the screen reader say what a click does, in the language of the library, and follow a change of it. It takes no focus, like a button of a tool bar. Add a handler to `Click` (it runs after the theme has been switched) to keep the choice, say `UIAppearance.Capture().Save(path)`. |
+| `CreateToggleSymbolPrimary(string symbolOn, string symbolOff = null, Func<string> tooltipOn = null, Func<string> tooltipOff = null, bool isChecked = false, Size? size = null)` | Like `UIStyles.Buttons.CreateToggleSymbolStandard` with the accent while checked. |
+| `CreateToggleSymbolStandard(string symbolOn, string symbolOff = null, Func<string> tooltipOn = null, Func<string> tooltipOff = null, bool isChecked = false, Size? size = null, UIColorSet colors = null)` | A symbol button with two states (show / hide, mute, pin): a click changes `Checked` and raises `CheckedChanged`. While checked it shows `symbolOn` in the colors, while not `symbolOff` in the neutral gray. |
 | `SetColors(Button button, UIColorSet colors)` | Gives an existing symbol button other colors - a state color: green for "ok", orange for a warning, red for an error - and keeps its symbol. The hover, pressed and disabled looks come from the new set, as they do for a button made with it. Null is the neutral look. |
 | `SetPreset(Button button, UIButtonPreset preset, string tooltip = null)` | Gives an existing symbol button (made by `CreateSymbol`) the symbol and the colors of another preset, and a new tooltip: a button that switches between two looks (sign in / sign out, edit / save) needs no second button. |
 | `UpdateTooltip(Button button, string tooltip)` | Changes the tooltip text of a button made by this class, for example after a language switch. A button created without a tooltip gets one with the first text that is not empty. |
@@ -1336,6 +1375,8 @@ Windows with the title bar of the library, ready to use: `UIStyles.Forms.CreateS
 
 | Method | Description |
 |---|---|
+| `BringForward(Form form)` | Shows a window to the user: restores it where it is minimized and activates it. |
+| `BringRunningInstanceForward()` | For the second start of a program that runs once (see `SingleInstanceGuard` of ErikwnkCore): brings the window of the running one forward. False where none was found. |
 | `CreateDialogPrimary(string title = "", ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A fixed-size dialog with the title bar in a very dark shade of the accent. |
 | `CreateDialogStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A fixed-size dialog: only the close button, and it cannot be maximized by dragging. |
 | `CreateInputPrimary(string prompt, string title = null, string text = "", bool password = false, string placeholder = "", FormSizeOption? size = null)` | An input box with the title bar in a very dark shade of the accent. |
@@ -1386,6 +1427,8 @@ Themed `Label`s: `UIStyles.Labels.CreateStandard` (body text, gray) and `UIStyle
 
 | Method | Description |
 |---|---|
+| `CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)` | Like `UIStyles.Labels.CreateInfoSymbolStandard` with the symbol in the current accent. |
+| `CreateInfoSymbolStandard(Func<string> title, Func<string> text, string symbol = null, UIColorSet colors = null)` | A small symbol that explains something: hovering shows a popup with `title` and `text`, which hides when the mouse leaves. Both are asked each time the popup is shown, so they follow the language. With `symbol: UIStyles.Symbols.Warning` and `colors: UIStyles.Colors.Sets.Orange` it is a warning. |
 | `CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | De-emphasized text: smaller and dimmer than the standard one. With a color set the text takes its main color, dimmed toward the page behind it, so it stays quiet. |
 | `CreatePrimary(string text = "", LabelScroll scroll = null)` | Like `UIStyles.Labels.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | Body text in the neutral gray. |
@@ -1483,6 +1526,15 @@ A `SeekBar` for audio: the position in a track as a slider with the time beside 
 |---|---|
 | `CreatePrimary(Size? size = null, bool showTime = true, IAudioPosition target = null)` | Same, but the slider and its popup follow the theme accent (`size`, `showTime` and `target` as there). |
 | `CreateStandard(UIColorSet colors = null, Size? size = null, bool showTime = true, IAudioPosition target = null)` | A seek bar with a gray slider, or one in the color of a color set. |
+
+### UIStyles.Shell
+
+Hands a folder or a link to Windows, with a themed error box where that fails.
+
+| Method | Description |
+|---|---|
+| `OpenFolder(string path, Form owner = null)` | Opens a folder in the Explorer, creating it first where it is missing. False where it could not be opened (the user has been told). |
+| `OpenUrl(string url, Form owner = null)` | Opens a web address (http, https) or a mail address (mailto) with the program of the user. False for anything else or where it fails. |
 
 ### UIStyles.SlimProgressBars
 

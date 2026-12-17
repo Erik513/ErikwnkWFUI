@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ErikwnkWFUI.Helpers;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
@@ -20,6 +21,24 @@ namespace ErikwnkWFUI
         /// </summary>
         public static class Forms
         {
+            /// <summary>Shows a window to the user: restores it where it is minimized and activates it.</summary>
+            public static void BringForward(Form form)
+            {
+                if (form == null)
+                    throw new ArgumentNullException(nameof(form));
+
+                RunningInstance.BringForward(form);
+            }
+
+            /// <summary>
+            /// For the second start of a program that runs once (see <c>SingleInstanceGuard</c> of ErikwnkCore): brings the window of the
+            /// running one forward. False where none was found.
+            /// </summary>
+            public static bool BringRunningInstanceForward()
+            {
+                return RunningInstance.BringOtherForward();
+            }
+
             /// <summary>
             /// Lets the user move a window by pressing <paramref name="control"/> and dragging, the way a title bar does: for a window whose title
             /// bar is hidden or has none (a small tool window, a mini player). Controls on top of <paramref name="control"/> take their own clicks,

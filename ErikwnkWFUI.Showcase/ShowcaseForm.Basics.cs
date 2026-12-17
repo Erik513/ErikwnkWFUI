@@ -94,6 +94,14 @@ namespace ErikwnkWFUI.Showcase
             primaryDisabled.Enabled = false;
             AddTwoColumnRow(table, "CreatePrimary", primary, primaryDisabled);
 
+            AddTwoColumnRow(table, "CreateSymbolText: Standard, Primary",
+                UIStyles.Buttons.CreateSymbolTextStandard(UIStyles.Symbols.Logout, "Sign out", size: textButtonSize),
+                UIStyles.Buttons.CreateSymbolTextPrimary(UIStyles.Symbols.Save, "Save", size: textButtonSize));
+
+            AddTwoColumnRow(table, "CreateToggleSymbol: Standard, Primary (click)",
+                UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true),
+                UIStyles.Buttons.CreateToggleSymbolPrimary(UIStyles.Symbols.Microphone, tooltipOn: () => "Hide the lyrics", tooltipOff: () => "Show the lyrics", isChecked: true));
+
             // Any color, ready-made or your own: fill, hover, pressed, disabled
             // and the text on each come from the color set.
             (string Name, UIColorSet Set)[] sets =
@@ -689,6 +697,10 @@ namespace ErikwnkWFUI.Showcase
 
         private void AddLabelsSection(PropertyTable table)
         {
+            AddTwoColumnRow(table, "CreateInfoSymbol: info, warning (hover)",
+                UIStyles.Labels.CreateInfoSymbolStandard(() => "What is this?", () => "A small symbol that explains something."),
+                UIStyles.Labels.CreateInfoSymbolStandard(() => "Careful", () => "Something does not work as expected.", UIStyles.Symbols.Warning, UIStyles.Colors.Sets.Orange));
+
             table.AddSection("Normal");
 
             AddLabelRow(table, "CreateStandard", "Standard body text", text => UIStyles.Labels.CreateStandard(text));

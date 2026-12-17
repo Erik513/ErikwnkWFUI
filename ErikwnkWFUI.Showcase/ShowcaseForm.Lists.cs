@@ -66,6 +66,12 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("CreateStandard", 260, PropertyColumn.Absolute(standardListView, demoWidth));
             PinToDemoWidth(standardListView, demoWidth);
 
+            var stretched = (ErikwnkWFUI.Controls.ListView)UIStyles.ListViews.CreateStandard();
+            PopulateListViewDemo(stretched);
+            stretched.StretchLastColumn = true;
+            table.AddRow("StretchLastColumn = true", 260, PropertyColumn.Absolute(stretched, demoWidth + 120));
+            PinToDemoWidth(stretched, demoWidth + 120);
+
             var primaryListView = UIStyles.ListViews.CreatePrimary();
             PopulateListViewDemo(primaryListView);
             table.AddRow("CreatePrimary", 260, PropertyColumn.Absolute(primaryListView, demoWidth));
