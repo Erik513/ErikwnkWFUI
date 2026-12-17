@@ -124,7 +124,15 @@ built: a quiet `Shell.OpenFile` and telling an empty clipboard from a held one.
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); checked up to `7fc9059` (2026-12-17), not released since. Open for the library: the wishes above.
+Migrated, released as v1.2.0 (2026-11-05); checked up to `cc51519` (2026-12-17), not released since. Open for the library: the wishes above.
+
+Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
+
+- Starting folders, documents and web pages (`Logic/Services/RoutineService.cs`): errors belong into the execution window, not into a box of the library.
+- `Shell.OpenFile` for the document step: it refuses scripts and shortcuts, which a routine may open on purpose.
+- `ExternalLinkPolicy`: the check has to be silent.
+- `_isLoadingStep` in the editor: it guards more than the switches, so `SetCheckedSilently` does not replace it.
+- The relative time (`DateTimeHelper`).
 
 ### ViewerForTelegram
 
