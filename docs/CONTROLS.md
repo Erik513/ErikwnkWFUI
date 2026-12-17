@@ -1460,7 +1460,7 @@ Themed `Label`s: `UIStyles.Labels.CreateStandard` (body text, gray) and `UIStyle
 
 | Method | Description |
 |---|---|
-| `CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)` | Like `UIStyles.Labels.CreateInfoSymbolStandard` with the symbol in the current accent. |
+| `CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)` | Like `UIStyles.Labels.CreateInfoSymbolStandard` with the symbol in the current accent. Both show their popup also while the window is not in front. |
 | `CreateInfoSymbolStandard(Func<string> title, Func<string> text, string symbol = null, UIColorSet colors = null)` | A small symbol that explains something: hovering shows a popup with `title` and `text`, which hides when the mouse leaves. Both are asked each time the popup is shown, so they follow the language. With `symbol: UIStyles.Symbols.Warning` and `colors: UIStyles.Colors.Sets.Orange` it is a warning. |
 | `CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | De-emphasized text: smaller and dimmer than the standard one. With a color set the text takes its main color, dimmed toward the page behind it, so it stays quiet. |
 | `CreatePrimary(string text = "", LabelScroll scroll = null)` | Like `UIStyles.Labels.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |

@@ -25,6 +25,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 ### From WViewer (2026-12-17)
 
 - The info symbol (`Labels.CreateInfoSymbolStandard` / `Primary`) is brighter under the mouse.
+- Its popup is shown also while the window is not in front (from SmartRoutine).
 
 ### From ViewerForTelegram (2026-12-17)
 

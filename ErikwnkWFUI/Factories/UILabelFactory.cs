@@ -52,6 +52,8 @@ namespace ErikwnkWFUI.Factories
             label.Size = new Size(Dpi.Scale(label, 24), Dpi.Scale(label, 24));
 
             InfoPopupForm popup = UIInfoPopupFactory.CreateStandard(stayWhileHovered: true);
+            // (Also while the window is not in front: a small window that stays on top is read while another program has the focus.)
+            popup.ShowAlways = true;
             popup.AttachTo(label, () => new[] { new InfoPopupSection(title() ?? "", text() ?? "") });
 
             UIStyles.Localize(label, c => c.AccessibleName = title() ?? "");

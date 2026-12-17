@@ -108,12 +108,13 @@ Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); library state `79696ce` taken over on 2026-12-17. Open for the library: the wishes above and:
+Migrated, released as v1.2.0 (2026-11-05); checked up to `d6d1973` (2026-12-17), not released since. Open for the library: the wishes above and:
 
-- **Answered 2026-12-17:** the smeared item texts of `ListBox` / `TitledListBox` are fixed (the buffer was a `Bitmap`,
-  now one of the screen's kind). Built: `ErikwnkCore.ErrorLog`, `UIStyles.Errors.HandleUnhandled`,
-  `UIStyles.TextBoxes.CreatePath`, `UIStyles.SystemLanguage` (set it before `RememberAppearance`). Not built:
-  `Shell.IsAllowedUrl` (three lines in the program), relative time (only one program shows any).
+- **Answered 2026-12-17:** the popup of the info symbol is shown also while the window is not in front (`ShowAlways`);
+  the own `CreateInfoLabel` can go.
+  popup of `Labels.CreateInfoSymbolStandard` / `Primary` cannot get `ShowAlways`, so it does not show while another
+  program has the focus - the normal case for a small always-on-top window. The own label stays until then. Idea:
+  `ShowAlways` on by default for this symbol, or a parameter.
 
 ### ViewerForTelegram
 

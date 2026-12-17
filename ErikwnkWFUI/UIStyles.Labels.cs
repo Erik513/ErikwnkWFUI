@@ -30,7 +30,7 @@ namespace ErikwnkWFUI
                 return UILabelFactory.CreateInfoSymbol(title, text, symbol, colors, false);
             }
 
-            /// <summary>Like <see cref="CreateInfoSymbolStandard"/> with the symbol in the current accent.</summary>
+            /// <summary>Like <see cref="CreateInfoSymbolStandard"/> with the symbol in the current accent. Both show their popup also while the window is not in front.</summary>
             public static ScrollingLabel CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)
             {
                 return UILabelFactory.CreateInfoSymbol(title, text, symbol, null, true);
