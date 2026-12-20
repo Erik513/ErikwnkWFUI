@@ -22,6 +22,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### From LyricsSync (2026-12-20)
+
+- Added: `flat: true` on `Buttons.CreateSymbol` (both overloads), `CreateToggleSymbolStandard` and `CreateToggleSymbolPrimary`: a symbol
+  button without outline and fill of its own, as in a player or a tool bar. It has the color of its parent (also when that changes or
+  the button is moved), a muted symbol (or the color of `colors`), brighter under the mouse, clearly paler while disabled, and a quiet fill
+  only under the mouse and while pressed. `SetColors` and the toggle keep it.
+
 ### Flicker check, second round (2026-12-18)
 
 - **Fixed:** the frame of a `ListBox` was painted in its old size while the list was resized (a piece in the wrong color

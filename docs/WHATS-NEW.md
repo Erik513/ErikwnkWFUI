@@ -20,6 +20,11 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-20 (Sunday)
+
+- [ ] Own flat symbol buttons (no outline, no fill, quiet fill under the mouse; look re-applied on a theme or state change):
+      `UIStyles.Buttons.CreateSymbol(..., flat: true)`, `CreateToggleSymbolStandard(..., flat: true)`, `CreateToggleSymbolPrimary(..., flat: true)`.
+
 ### 2026-12-18 (Friday)
 
 - [ ] **Changes by itself:** the frame of a `ListBox` stays right while the list is resized.

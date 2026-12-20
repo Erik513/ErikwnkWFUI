@@ -135,21 +135,21 @@ namespace ErikwnkWFUI.Factories
         //   otherwise - and a bit smaller for the symbols that fill their whole cell
         //   (UIStyles.Symbols.GetSizeFactor). Symbols from the Windows icon font get
         //   that font instead of the usual one (UIStyles.Symbols.GetFontName decides).
-        public static Button CreateSymbol(string symbol, string tooltip, Size? size, UIColorSet colors)
+        public static Button CreateSymbol(string symbol, string tooltip, Size? size, UIColorSet colors, bool flat = false)
         {
-            return CreateSymbol(symbol, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors);
+            return CreateSymbol(symbol, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors, flat);
         }
 
         // The same with a color set that is asked for again each time (the primary set follows the accent).
-        public static Button CreateSymbol(string symbol, string tooltip, Size? size, Func<UIColorSet> colors)
+        public static Button CreateSymbol(string symbol, string tooltip, Size? size, Func<UIColorSet> colors, bool flat = false)
         {
             // The colors are read from a holder, so that the program can exchange them later (SetSymbolColors); none is the neutral look.
-            SymbolState state = new SymbolState { Colors = colors, Height = (size ?? DefaultButtonSize).Height };
+            SymbolState state = new SymbolState { Colors = colors, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
 
             // Its own kind of button: it draws the symbol itself, centered on
             // what is actually visible of it (see SymbolButton).
             Button button = CreateButton<SymbolButton>(symbol, tooltip, size, true, () =>
-                state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
+                state.Flat ? GetFlatLook(state) : state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
 
             TrackSymbolState(button, state, symbol);
 
@@ -159,6 +159,12 @@ namespace ErikwnkWFUI.Factories
         private static void TrackSymbolState(Button button, SymbolState state, string symbol)
         {
             SymbolStates.Add(button, state);
+            state.Button = button;
+
+            // A flat button has the color of what it lies on: it takes the new one when it is put on another surface, or the surface changes.
+            if (state.Flat)
+                FollowSurface(button, state);
+
             button.Disposed += delegate
             {
                 if (state.OwnedFont != null)
@@ -177,14 +183,18 @@ namespace ErikwnkWFUI.Factories
             bool isChecked,
             Size? size,
             Func<UIColorSet> colors,
-            bool stateOnSymbolOnly)
+            bool stateOnSymbolOnly,
+            bool flat = false)
         {
             string on = symbolOn ?? "";
             string off = string.IsNullOrEmpty(symbolOff) ? on : symbolOff;
 
-            SymbolState state = new SymbolState { Colors = isChecked ? colors : null, Height = (size ?? DefaultButtonSize).Height };
+            SymbolState state = new SymbolState { Colors = isChecked ? colors : null, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
             ToggleSymbolButton button = CreateButton<ToggleSymbolButton>(isChecked ? on : off, "", size, true, () =>
             {
+                if (state.Flat)
+                    return GetFlatLook(state);
+
                 if (stateOnSymbolOnly)
                     return GetQuietToggleLook(state.Colors);
 
@@ -257,6 +267,65 @@ namespace ErikwnkWFUI.Factories
 
             // The height the button was asked for (the symbol grows with it, in points - not the pixels of a scaled screen).
             public int Height;
+
+            // A button without outline and fill of its own (see GetFlatLook); the button, to ask what it lies on.
+            public bool Flat;
+            public Button Button;
+        }
+
+        private const double FlatSymbolContrast = 3.0;
+        private const double FlatHoverTextShare = 0.45;
+        private const double FlatDisabledShare = 0.4;
+
+        // A symbol button as in a player or a tool bar: no outline, no fill of its own - the color of what it lies on - and a quiet fill only
+        // under the mouse and while pressed (the share of the symbol color that the buttons of the title bar use). The symbol is muted, or in the color
+        // given; brighter under the mouse, and clearly paler while the button is disabled.
+        private static ButtonLook GetFlatLook(SymbolState state)
+        {
+            Control parent = state.Button?.Parent;
+            Color surface = parent == null ? UIColors.BackgroundMedium : ErikwnkWFUI.Helpers.SurfaceColor.Of(parent);
+            UIColorSet colors = state.Colors?.Invoke();
+            Color wanted = colors == null ? UIColors.TextMuted : colors.Basic;
+            Color symbol = UIColors.EnsureContrast(wanted, surface, FlatSymbolContrast);
+            Color hoverSymbol = UIColors.EnsureContrast(UIColors.BlendToward(symbol, UIColors.TextPrimary, FlatHoverTextShare), surface, FlatSymbolContrast);
+
+            return new ButtonLook(
+                surface, symbol, surface, 0,
+                UIColors.BlendToward(surface, hoverSymbol, CaptionHoverBlend), UIColors.BlendToward(surface, hoverSymbol, CaptionPressedBlend),
+                hoverForeColor: hoverSymbol, pressedForeColor: hoverSymbol,
+                disabledBackColor: surface, disabledForeColor: UIColors.BlendToward(surface, symbol, FlatDisabledShare));
+        }
+
+        // The look is asked for again when the button gets another parent and when the color of the parent changes.
+        private static void FollowSurface(Button button, SymbolState state)
+        {
+            Control watched = null;
+            EventHandler refresh = (sender, e) => ButtonLookBehavior.Refresh(button);
+
+            Action watch = () =>
+            {
+                if (watched != null)
+                    watched.BackColorChanged -= refresh;
+
+                watched = button.Parent;
+
+                if (watched != null)
+                    watched.BackColorChanged += refresh;
+            };
+
+            button.ParentChanged += (sender, e) =>
+            {
+                watch();
+                ButtonLookBehavior.Refresh(button);
+            };
+
+            button.Disposed += delegate
+            {
+                if (watched != null)
+                    watched.BackColorChanged -= refresh;
+            };
+
+            watch();
         }
 
         private static readonly ConditionalWeakTable<Button, SymbolState> SymbolStates = new ConditionalWeakTable<Button, SymbolState>();

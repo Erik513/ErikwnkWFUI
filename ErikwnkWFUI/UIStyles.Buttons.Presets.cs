@@ -15,7 +15,7 @@ namespace ErikwnkWFUI
             /// or send, yellow to choose a file or folder, dark gray for navigation and everything
             /// without a color of its own), the same in Dark and
             /// Light; only those in the accent color follow the accent. Hand one to
-            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?)"/> to get the button. A preset
+            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?, bool)"/> to get the button. A preset
             /// you would like a little different is a copy away
             /// (<see cref="UIButtonPreset.WithColors"/>, <see cref="UIButtonPreset.WithSymbol"/>), and
             /// your own presets are made with <see cref="UIButtonPreset"/>.

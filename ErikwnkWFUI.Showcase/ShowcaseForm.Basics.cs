@@ -102,6 +102,14 @@ namespace ErikwnkWFUI.Showcase
                 UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true),
                 UIStyles.Buttons.CreateToggleSymbolPrimary(UIStyles.Symbols.MicrophoneHandheld, tooltipOn: () => "Hide the lyrics", tooltipOff: () => "Show the lyrics", isChecked: true));
 
+            Button flatCopy = UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Copy, "Copy", flat: true);
+            Button flatDisabled = UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Copy, "Copy", flat: true);
+            flatDisabled.Enabled = false;
+            AddTwoColumnRow(table, "CreateSymbol(flat: true): enabled, disabled", flatCopy, flatDisabled);
+            AddTwoColumnRow(table, "CreateSymbol(colors:, flat: true), CreateToggleSymbolStandard(flat: true)",
+                UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Delete, "Delete", colors: UIStyles.Colors.Sets.Red, flat: true),
+                UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true, flat: true));
+
             // Any color, ready-made or your own: fill, hover, pressed, disabled
             // and the text on each come from the color set.
             (string Name, UIColorSet Set)[] sets =
