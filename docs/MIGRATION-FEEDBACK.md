@@ -58,7 +58,9 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-17 (library `1c1324a`). Open: the block below.
+State 2026-12-20 (library `7daeebd`). Open: the wish and the block below.
+
+- **Wish: a symbol button without outline and fill (2026-12-20)** - `DeckLyricsPanel.cs` (`retryButton`, `analysisDetailsButton`, `fullScreenButton`, `lyricsViewButton`): the buttons lie on the lyrics panel like those of a player, and four boxes with an outline there look heavy. `CreateSymbol` / `CreateToggleSymbolStandard` always have a fill and an outline; `CreateCaptionButton` has the look wanted but is internal and for the title bar. Idea: `flat: true` on `Buttons.CreateSymbol` and `CreateToggleSymbolStandard` (and `SetColors` keeps it): no outline, no fill of its own, the symbol muted, brighter under the mouse, clearly paler while disabled, a quiet fill under the mouse and while pressed (as the caption buttons); the toggle shows its state by the symbol color as now. The fill follows the parent's color. Not to be rebuilt in the project: the look is applied again on a change of theme or state. S.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
