@@ -58,10 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-20 (library `2bf4700`). Open: the block below. The flat symbol buttons are in use on the lyrics panel.
-
-- **Built 2026-12-20:** `colorsOff` on `CreateToggleSymbolStandard` / `CreateToggleSymbolPrimary` (named like `symbolOff` / `tooltipOff`): the colors
-  of the unchecked state, kept on every change of state; `lyricsViewButton` can take the gray of the other buttons.
+State 2026-12-21 (library `19c6794`). Open: the block below. The flat symbol buttons and `colorsOff` are in use on the lyrics panel.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
