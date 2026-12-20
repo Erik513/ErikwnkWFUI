@@ -184,12 +184,13 @@ namespace ErikwnkWFUI.Factories
             Size? size,
             Func<UIColorSet> colors,
             bool stateOnSymbolOnly,
-            bool flat = false)
+            bool flat = false,
+            Func<UIColorSet> colorsOff = null)
         {
             string on = symbolOn ?? "";
             string off = string.IsNullOrEmpty(symbolOff) ? on : symbolOff;
 
-            SymbolState state = new SymbolState { Colors = isChecked ? colors : null, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
+            SymbolState state = new SymbolState { Colors = isChecked ? colors : colorsOff, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
             ToggleSymbolButton button = CreateButton<ToggleSymbolButton>(isChecked ? on : off, "", size, true, () =>
             {
                 if (state.Flat)
@@ -202,7 +203,7 @@ namespace ErikwnkWFUI.Factories
             });
 
             TrackSymbolState(button, state, isChecked ? on : off);
-            button.Setup(on, off, tooltipOn, tooltipOff, colors, isChecked);
+            button.Setup(on, off, tooltipOn, tooltipOff, colors, isChecked, colorsOff);
 
             return button;
         }

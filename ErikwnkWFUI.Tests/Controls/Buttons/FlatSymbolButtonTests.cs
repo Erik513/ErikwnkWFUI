@@ -92,6 +92,24 @@ public class FlatSymbolButtonTests
     }
 
     [Fact]
+    public void AToggle_WithColorsOff_HasThemWhileNotChecked_AndKeepsThemAfterAClick()
+    {
+        UIColorSet gray = UIStyles.Colors.CreateSet(Color.FromArgb(200, 200, 200));
+        using ToggleSymbolButton plain = UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, flat: true);
+        using ToggleSymbolButton light = UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, flat: true, colorsOff: gray);
+        using Form form = Place(plain, Color.FromArgb(30, 30, 30));
+        light.Location = new Point(60, 10);
+        form.Controls.Add(light);
+
+        Assert.True(light.ForeColor.GetBrightness() > plain.ForeColor.GetBrightness(), light.ForeColor + " vs " + plain.ForeColor);
+
+        light.Checked = true;
+        light.Checked = false;
+
+        Assert.True(light.ForeColor.GetBrightness() > plain.ForeColor.GetBrightness());
+    }
+
+    [Fact]
     public void ADefaultSymbolButton_IsAsItWas()
     {
         using Button button = UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Copy, "Copy");

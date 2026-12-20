@@ -290,6 +290,7 @@ namespace ErikwnkWFUI
             /// <param name="size">The size of the button; 30 x 30 when left out.</param>
             /// <param name="colors">The color of the symbol while checked (its basic color); the accent by default.</param>
             /// <param name="flat">A flat button without outline and fill of its own (see <see cref="CreateSymbol(string, string, Size?, UIColorSet, bool)"/>); the state is shown by the symbol color.</param>
+            /// <param name="colorsOff">The color of the symbol while not checked (its basic color), instead of the muted gray: say the gray of the other flat buttons around it.</param>
             public static ToggleSymbolButton CreateToggleSymbolStandard(
                 string symbolOn,
                 string symbolOff = null,
@@ -298,13 +299,18 @@ namespace ErikwnkWFUI
                 bool isChecked = false,
                 Size? size = null,
                 UIColorSet colors = null,
-                bool flat = false)
+                bool flat = false,
+                UIColorSet colorsOff = null)
             {
                 return UIButtonFactory.CreateToggleSymbol(
-                    symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => colors ?? UIColors.PrimarySet, true, flat);
+                    symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => colors ?? UIColors.PrimarySet, true, flat,
+                    colorsOff == null ? (Func<UIColorSet>)null : () => colorsOff);
             }
 
-            /// <summary>Like <see cref="CreateToggleSymbolStandard"/>, but the whole button is in the accent while checked (flat: the symbol).</summary>
+            /// <summary>
+            /// Like <see cref="CreateToggleSymbolStandard"/>, but the whole button is in the accent while checked (flat: the symbol). With
+            /// <paramref name="colorsOff"/> the button is in those colors (flat: the symbol) while not checked, instead of the neutral look.
+            /// </summary>
             public static ToggleSymbolButton CreateToggleSymbolPrimary(
                 string symbolOn,
                 string symbolOff = null,
@@ -312,9 +318,11 @@ namespace ErikwnkWFUI
                 Func<string> tooltipOff = null,
                 bool isChecked = false,
                 Size? size = null,
-                bool flat = false)
+                bool flat = false,
+                UIColorSet colorsOff = null)
             {
-                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet, false, flat);
+                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet, false, flat,
+                    colorsOff == null ? (Func<UIColorSet>)null : () => colorsOff);
             }
 
             /// <summary>A button with a symbol in front of its text, such as the logout symbol and "Sign out".</summary>

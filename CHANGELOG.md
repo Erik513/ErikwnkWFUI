@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### From LyricsSync (2026-12-20)
 
+- Added: `colorsOff` on `CreateToggleSymbolStandard` / `Primary`: the colors while the toggle is not checked (the symbol in them, instead of the
+  muted gray), kept on every change of state.
+
 - Added: `flat: true` on `Buttons.CreateSymbol` (both overloads), `CreateToggleSymbolStandard` and `CreateToggleSymbolPrimary`: a symbol
   button without outline and fill of its own, as in a player or a tool bar. It has the color of its parent (also when that changes or
   the button is moved), a muted symbol (or the color of `colors`), brighter under the mouse, clearly paler while disabled, and a quiet fill

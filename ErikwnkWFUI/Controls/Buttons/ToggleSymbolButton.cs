@@ -18,6 +18,7 @@ namespace ErikwnkWFUI.Controls
         private Func<string> _tooltipOn;
         private Func<string> _tooltipOff;
         private Func<UIColorSet> _colors;
+        private Func<UIColorSet> _colorsOff;
 
         /// <summary>The state changed, by a click or by <see cref="Checked"/>.</summary>
         public event EventHandler CheckedChanged;
@@ -39,8 +40,10 @@ namespace ErikwnkWFUI.Controls
             SetState(isChecked);
         }
 
-        internal void Setup(string symbolOn, string symbolOff, Func<string> tooltipOn, Func<string> tooltipOff, Func<UIColorSet> colors, bool isChecked)
+        internal void Setup(string symbolOn, string symbolOff, Func<string> tooltipOn, Func<string> tooltipOff, Func<UIColorSet> colors, bool isChecked,
+            Func<UIColorSet> colorsOff = null)
         {
+            _colorsOff = colorsOff;
             _symbolOn = symbolOn;
             _symbolOff = symbolOff;
             _tooltipOn = tooltipOn;
@@ -75,7 +78,7 @@ namespace ErikwnkWFUI.Controls
             if (!_isReady)
                 return;
 
-            UIButtonFactory.SetSymbol(this, _checked ? _symbolOn : _symbolOff, true, _checked ? _colors : null);
+            UIButtonFactory.SetSymbol(this, _checked ? _symbolOn : _symbolOff, true, _checked ? _colors : _colorsOff);
 
             Func<string> tooltip = _checked ? _tooltipOn : _tooltipOff;
 

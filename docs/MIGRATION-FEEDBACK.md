@@ -58,12 +58,10 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-20. Open: the block below.
+State 2026-12-20 (library `2bf4700`). Open: the block below. The flat symbol buttons are in use on the lyrics panel.
 
-- **Built 2026-12-20:** `flat: true` on `Buttons.CreateSymbol` (both overloads), `CreateToggleSymbolStandard` and `CreateToggleSymbolPrimary`
-  (no outline, no fill of its own - the color of the parent, followed when it changes or the button is moved; symbol muted or in `colors`,
-  brighter under the mouse, paler while disabled, quiet fill under the mouse and while pressed; `SetColors` and the toggle keep it). The
-  four buttons of `DeckLyricsPanel.cs` can use it.
+- **Built 2026-12-20:** `colorsOff` on `CreateToggleSymbolStandard` / `CreateToggleSymbolPrimary` (named like `symbolOff` / `tooltipOff`): the colors
+  of the unchecked state, kept on every change of state; `lyricsViewButton` can take the gray of the other buttons.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
