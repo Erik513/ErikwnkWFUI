@@ -124,7 +124,9 @@ built: a quiet `Shell.OpenFile` and telling an empty clipboard from a held one.
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); checked up to `cc51519` (2026-12-17), not released since. Open for the library: the wishes above.
+Migrated, released as v1.2.0 (2026-11-05); checked up to `8d5be01` (2026-12-21), not released since. Open for the library: the wishes above and:
+
+- **Answered 2026-12-21:** the memory learns only what the user does (end of a drag or resize, maximize / restore); a size set in code is not learned, and the place at the close is kept too, so the next start is as before. You can try `RestorePlaceAfterMonitorChange = true` on `ExecutionForm` again. (Was: **Place memory for a window whose size the program changes itself** (`SmartRoutine/UI/Forms/ExecutionForm.cs`, `CreateOptions`): `RestorePlaceAfterMonitorChange` learns every place that stays a second, also one the program set (a mini player of 300x44 px, a size chosen per web page), and at the next start that place wins over `RememberBoundsKey`. The window sets it to `false`. Idea: ignore changes that happen in code (a flag the program sets around its own resize, or learn only after `WM_EXITSIZEMOVE`), or let the program say which places count.)
 
 Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
 
@@ -136,10 +138,8 @@ Deliberately kept as own code (nothing to do in the library, so that a later che
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0; checked up to `7e5345e` (2026-12-17), not released since. Open for the library: the audio session identity above (also WViewer) and:
+Migrated, released as 1.3.0; checked up to `8d5be01` (2026-12-21), not released since. Open for the library: the audio session identity above (also WViewer) and:
 
-- **Fixed 2026-12-17:** a text label anchored left in a `PropertyTable` cell is filled again; only one that sizes itself
-  (`AutoSize`) or a sign no wider than high (info symbol) keeps its size. The anchor may come back or stay away.
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
 
 ### WViewer

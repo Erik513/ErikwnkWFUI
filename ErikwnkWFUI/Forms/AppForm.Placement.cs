@@ -97,6 +97,7 @@ namespace ErikwnkWFUI.Forms
             Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
 
             WindowPlacementStore.Save(RememberBoundsKey, bounds, maximized);
+            RememberPlaceAtClose();
         }
     }
 }

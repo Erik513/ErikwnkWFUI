@@ -19,13 +19,15 @@ namespace ErikwnkWFUI.Forms
         private Timer _restoreTimer;
         private string _keyWhenMoved;
         private bool _userMoving;
+        private FormWindowState _lastState;
         private bool _placesLoaded;
         private int _restoreRuns;
 
         /// <summary>
         /// Whether the window goes back to its place when a monitor that went away is there again (the system moves the windows to the
-        /// other monitors and leaves them there). The place is learned for each constellation of monitors, after the user moved or resized the window
-        /// and it stayed so for a moment; with <see cref="RememberBoundsKey"/> it is kept between runs too. True by default.
+        /// other monitors and leaves them there). The place is learned for each constellation of monitors from what the user does (a drag, a resize
+        /// with the mouse, maximizing and restoring), not from a size the program sets in code; with <see cref="RememberBoundsKey"/> it is kept
+        /// between runs too, and the place at the close counts as the last one. True by default.
         /// </summary>
         [DefaultValue(true)]
         public bool RestorePlaceAfterMonitorChange { get; set; } = true;
@@ -93,18 +95,18 @@ namespace ErikwnkWFUI.Forms
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
-            PlaceChanged();
+
+            // Only a change of the state (maximized, normal) is the user's here: a size the program sets in code is not learned, a drag or a resize
+            // with the mouse is (see WM_EXITSIZEMOVE).
+            if (WindowState != _lastState)
+            {
+                _lastState = WindowState;
+                ScheduleLearning();
+            }
         }
 
-        /// <inheritdoc/>
-        protected override void OnLocationChanged(EventArgs e)
-        {
-            base.OnLocationChanged(e);
-            PlaceChanged();
-        }
-
-        // A move or a resize: the place is learned when it has stayed for a second (a drag by the user is learned when it ends).
-        private void PlaceChanged()
+        // The place is learned when the window has stayed for a second.
+        private void ScheduleLearning()
         {
             if (_rememberTimer == null || _userMoving || !CanLearnPlace(false))
                 return;
@@ -112,6 +114,31 @@ namespace ErikwnkWFUI.Forms
             _keyWhenMoved = WindowHomeMemory.KeyOf(WindowHomeMemory.GetMonitors());
             _rememberTimer.Stop();
             _rememberTimer.Start();
+        }
+
+        /// <summary>Whether a place is about to be learned (the window changed its state a moment ago).</summary>
+        internal bool IsLearningScheduled
+        {
+            get { return _rememberTimer != null && _rememberTimer.Enabled; }
+        }
+
+        // Keeps the place at the close, so that the next start has the place of the window as it was closed.
+        private void RememberPlaceAtClose()
+        {
+            if (!RestorePlaceAfterMonitorChange || FullScreen || !_home.IsSettled(WindowHomeMemory.Now(), MonitorSettleTime))
+                return;
+
+            MonitorInfo[] monitors = WindowHomeMemory.GetMonitors();
+            bool maximized = WindowState == FormWindowState.Maximized;
+            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+
+            if (!WindowPlacementStore.IsReachable(bounds, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(monitors, monitor => monitor.WorkingArea))))
+                return;
+
+            _home.Remember(monitors, new WindowHomeMemory.Place { Bounds = bounds, Maximized = maximized });
+
+            if (!string.IsNullOrEmpty(RememberBoundsKey))
+                WindowPlacementStore.SavePlaces(RememberBoundsKey, _home.Serialize());
         }
 
         // The window message in the first place: the monitors changed (before the system tells the program), or the user starts / ends a drag.

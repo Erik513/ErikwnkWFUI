@@ -22,12 +22,18 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### From SmartRoutine (2026-12-21): the place memory learns only what the user does
+
+- Changed: `RestorePlaceAfterMonitorChange` no longer learns a size or place the program sets in code (a mini player, a size per web page). It
+  learns when a drag or a resize with the mouse ends, and when the user maximizes or restores the window. The place at the close is kept too, so
+  the next start has the window as it was closed (as before the feature). A window can still switch the memory off.
+
 ### From WViewer (2026-12-21): the window goes back after a monitor failure
 
 - Added: `AppForm.RestorePlaceAfterMonitorChange` (also `FormOptions`, on by default). When a monitor goes away (overheating, a cable) the system
   moves the windows to the others and leaves them there; the window now remembers its place for each constellation of monitors (exact bounds,
   then the device names, for a monitor that comes back in another resolution) and goes back to it when the constellation is as it was.
-  A place is learned after the user moved or resized the window (at once when the drag ends, else after a second of rest), never right after a change of the
+  A place is learned when a drag or a resize ends, or after maximizing / restoring (see the entry above), never right after a change of the
   monitors, in full screen, minimized, or for monitors other than those it was moved on (`WM_DISPLAYCHANGE` is the early marker). With `RememberBoundsKey` the
   places are kept in a file (`<key>.places.txt`) and win over the closing place at the next start; a window closed right after a change does not overwrite it.
   Tunable: `MonitorSettleTime` (4000 ms), `MonitorRestoreDelay` (1500 ms), `MonitorRestoreAttempts` (2). Not tried with a real failing monitor,

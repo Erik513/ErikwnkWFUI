@@ -131,6 +131,38 @@ public class MonitorMemoryTests : IDisposable
     }
 
     [Fact]
+    public void ASizeTheProgramSetsInCode_IsNotLearned_ButAChangeOfTheStateIs()
+    {
+        Monitors(Left, Right);
+        AppForm form = Shown();
+
+        form.Bounds = new Rectangle(2100, 120, 300, 44);
+
+        Assert.False(form.IsLearningScheduled);
+
+        form.WindowState = FormWindowState.Maximized;
+
+        Assert.True(form.IsLearningScheduled);
+    }
+
+    [Fact]
+    public void ThePlaceAtTheClose_IsThePlaceTheNextStartHas()
+    {
+        Monitors(Left, Right);
+        AppForm first = Shown("mini");
+        first.LearnPlace(true, null);
+        first.Bounds = new Rectangle(2100, 120, 300, 44);
+        Rectangle expected = first.Bounds;
+        first.Close();
+
+        AppForm second = _host.Add(UIStyles.Forms.CreateStandard("Main"));
+        second.RememberBoundsKey = "mini";
+        second.Show();
+
+        Assert.Equal(expected, second.Bounds);
+    }
+
+    [Fact]
     public void AWindowTheSystemMoved_GoesBackWhenTheMonitorIsThere()
     {
         Monitors(Left, Right);

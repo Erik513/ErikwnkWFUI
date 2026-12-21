@@ -95,7 +95,7 @@ namespace ErikwnkWFUI.Forms
 
         /// <summary>
         /// Whether the window goes back to its place when a monitor that went away (overheating, a cable) is there again: the system moves the windows
-        /// to the other monitors and leaves them there. The place is learned for each constellation of monitors; with <see cref="RememberBoundsKey"/> it is kept
+        /// to the other monitors and leaves them there. The place is learned for each constellation of monitors from what the user does (not from a size the program sets); with <see cref="RememberBoundsKey"/> it is kept
         /// between runs. True by default.
         /// </summary>
         public bool RestorePlaceAfterMonitorChange { get; set; } = true;
