@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own atomic writing (temp file, then move; `.damaged` copy of an unreadable file): `ErikwnkCore.AtomicFile.WriteAllText` / `WriteAllLines` / `WriteAllBytes`, `KeepDamaged`.
+      Replaces `AtomicFile.cs` (ReleaseUpdaterGui), `WriteAtomic` (LyricsSync), `XmlFile.cs` (WViewer), the temp-file code of `AppDataStore` (DealOrNoDeal).
+
 - [ ] Windows go back to their place when a monitor that failed is there again: `AppForm` does it by itself (`FormOptions.RestorePlaceAfterMonitorChange`,
       on by default; with `RememberBoundsKey` also between runs). To do in every project: give each long-lived window (main window, tool windows) a
       `RememberBoundsKey` (one name per window) if it has none, and remove own code for it (WViewer: `WindowPlaceMemory` and the timers); a window that is

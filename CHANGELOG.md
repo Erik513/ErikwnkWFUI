@@ -22,6 +22,12 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Wave 1 from the project proposals (2026-12-21)
+
+- Added (ErikwnkCore): `AtomicFile.WriteAllText` / `WriteAllLines` / `WriteAllBytes` - the content goes to `<file>.tmp` and replaces the old file in one step, so a crash or a
+  full disk never leaves half a file; the old file stays whole when the writing fails. `AtomicFile.KeepDamaged(path)` copies a file that cannot be read to
+  `<file>.damaged` before anything writes over it. (LyricsSync, ReleaseUpdaterGui, WViewer, DealOrNoDeal.)
+
 ### From SmartRoutine (2026-12-21): the place memory learns only what the user does
 
 - Changed: `RestorePlaceAfterMonitorChange` no longer learns a size or place the program sets in code (a mini player, a size per web page). It
