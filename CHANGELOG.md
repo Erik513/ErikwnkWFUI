@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: \`FormOptions.ShowVersion = true\` shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom of any window, as \`CreateSettings\` does; an explicit \`VersionText\` wins.
+  (\`FormOptions.EntryVersionText\` for the text itself was there already.)
+
 - Fixed: the data grids (`DataGridView`, `ReadOnlyDataGridView`) paint no dotted focus frame around the current cell when whole rows are selected (`FullRowSelect`, `RowHeaderSelect`), and a cell tooltip that is showing
   is closed when rows are removed or the data source changes (it hung over the place before). The selection in the accent color was there already: `colors: UIStyles.Colors.Sets.Primary` of the factory (or `CreateReadOnlyPrimary`).
 

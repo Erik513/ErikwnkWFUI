@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own version text built from the assembly for a plain \`AppForm\` (\`CreateOptions\` in DealOrNoDeal): \`options.ShowVersion = true\`.
+
 - [ ] Own `CellPainting` handler that removes `DataGridViewPaintParts.Focus` for a full-row selection, and own `ShowCellToolTips = false; = true` workaround before rows are removed: delete both, the grid does it.
       Own `SelectionBackColor = UIStyles.Colors.Primary`: use `UIStyles.DataGridViews.CreateReadOnlyStandard(colors: UIStyles.Colors.Sets.Primary)` - it follows the accent.
 
