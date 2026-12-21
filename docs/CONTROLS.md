@@ -102,10 +102,13 @@ Made by `UIStyles.ComboBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `AutoDropDownWidth` | `bool` | `false` | get, set | Whether the list is as wide as its widest entry (at least as wide as the box, at most as wide as the screen) instead of cutting the text at the width of the box. False by default. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the box: the selected (hovered) row of the list, and for the closed box the border when hovered and dropped down (the open list's frame has the latter). Left null, the neutral gray (`UIStyles.Colors.Sets.Gray`) for the closed box and the gray of the selection in other controls for the row; `UIStyles.ComboBoxes.CreatePrimary` makes one in the accent color. |
 | `DropDownAnimation` | `bool` | `true` | get, set | Whether the list slides open (true by default: the setting of the system for the animation of a list). False opens it at once. Only for this box: the setting of the system is put aside while its list opens and put back at once (in memory only; the setting in the Windows settings is not touched). |
 | `DropDownDirection` | `DropDownDirection` | `Down` | get, set | Where the list opens: `Down` (the default, as the system does), `Up`, or `Auto`: below the box, above it when the list would not fit below inside the window of the program (and the screen) - for a box at the bottom of a window. A list that opens upwards does not slide (the slide of the system always goes down). |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
+| `ShowClippedTooltip` | `bool` | `false` | get, set | Whether a tooltip with the whole text shows when the closed box cuts its text ("…") and the mouse rests on it. False by default. |
+| `WheelChangesSelection` | `bool` | `true` | get, set | Whether the mouse wheel over the closed box changes its entry (true by default, as in every combo box). False: the wheel goes on to the window behind the box - a page that scrolls - and a list that is open scrolls as usual; in a settings page the entries then do not change while the page is scrolled. For the box of the drop-down list style (the usual one). |
 
 
 ## ContextMenuStrip

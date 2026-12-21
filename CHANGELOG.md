@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: three ComboBox properties - `WheelChangesSelection` (false: the wheel over the closed box goes on to the window behind it, so a scrolling page does not change entries), `AutoDropDownWidth` (the list is as wide as its widest entry)
+  and `ShowClippedTooltip` (a tooltip with the whole text where the closed box cuts it with "...").
+
 - Added: the tooltip as a function in the factories - `Buttons.CreateSymbol(preset | symbol, Func<string> tooltip, ...)`, `ToggleSwitches.CreateStandard / CreatePrimary(isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, ...)`:
   the same as `UIStyles.LocalizeTooltip(...)` around the factory, in one call.
 

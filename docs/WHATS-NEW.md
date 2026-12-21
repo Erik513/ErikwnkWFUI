@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own wheel-guard code on combo boxes in a scrolling page, own `DropDownWidth` measuring, own tooltip for a cut text: `WheelChangesSelection = false`, `AutoDropDownWidth = true`, `ShowClippedTooltip = true`
+      (set them on any `UIStyles.ComboBoxes` box; they work on `LocalizedComboBox` too).
+
 - [ ] Own "create, then attach the tooltip that follows the language": `UIStyles.Buttons.CreateSymbol(preset, () => Loc.S("add"))` and `UIStyles.ToggleSwitches.CreatePrimary(isChecked, () => ..., () => ...)`.
       Replaces `LocalizedControls.CreateSymbolButton` / `CreateToggle` and `CreateRoutineButton` (SmartRoutine).
 
