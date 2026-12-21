@@ -177,4 +177,8 @@ Checked by the project 2026-12-18 (WFUI `7ebc5f5`): tooltip of the swap symbol w
   place is only learned for the monitors it was moved on; (2) the places are kept in `<key>.places.txt` next to the bounds file (with `RememberBoundsKey`) and win at the next start;
   (3) the key is the exact bounds, then the device names as a fallback (per-monitor DPI not tried); (4) `MonitorSettleTime`, `MonitorRestoreDelay`, `MonitorRestoreAttempts`;
   (5) `WM_ENTERSIZEMOVE` / `WM_EXITSIZEMOVE` - a drag is learned when it ends, also right after a change. Please try it with the real monitor and report.
+- **Taken over 2026-12-21 (WFUI `c0f1351`):** `WindowPlaceMemory`, the timers and the monitor events are removed from WViewer; `RestorePlaceAfterMonitorChange` is on by
+  (default). Build and 186 tests pass. **Not tried with a real monitor** (the project chat cannot switch a monitor off): please try on the machine with the failing
+  monitor - off, on, also maximized and with another resolution - and report. Note: the main window uses `RememberBoundsKey = "Main"` (places kept between runs); the
+  windows opened by a preset have the key set to null, so they keep their places in memory only.
 - No use for now: `Debounce`, `Clipboard`, `Shell.Open...`, `CreatePath`, tab / list / progress additions, lockable password, `SeekBar`, microphone.

@@ -23,7 +23,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 ### 2026-12-21 (Monday)
 
 - [ ] Windows go back to their place when a monitor that failed is there again: `AppForm` does it by itself (`FormOptions.RestorePlaceAfterMonitorChange`,
-      on by default; with `RememberBoundsKey` also between runs). A project with its own code for it (WViewer: `WindowPlaceMemory` and the timers) can remove it.
+      on by default; with `RememberBoundsKey` also between runs). To do in every project: give each long-lived window (main window, tool windows) a
+      `RememberBoundsKey` (one name per window) if it has none, and remove own code for it (WViewer: `WindowPlaceMemory` and the timers); a window that is
+      not an `AppForm` gets nothing by itself. Check with a real monitor that goes off and on.
 
 ### 2026-12-20 (Sunday)
 
@@ -44,4 +46,4 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | ReleaseUpdaterGui | `ebe79f8` | 2026-12-17 | |
 | ViewerForTelegram | `7e5345e` | 2026-12-17 | |
 | DealOrNoDeal | `1b050be` | 2026-12-17 | |
-| WViewer | `7ebc5f5` | 2026-12-18 | |
+| WViewer | `c0f1351` | 2026-12-21 | own place memory removed; real monitor test still open |
