@@ -58,7 +58,7 @@ Migrated and finished.
 
 ### LyricsSync
 
-State 2026-12-21 (library `19c6794`). Open: the block below. The flat symbol buttons and `colorsOff` are in use on the lyrics panel.
+State 2026-12-21 (library `8d5be01`). Open: the block below. The flat symbol buttons and `colorsOff` are in use on the lyrics panel.
 
 #### Animations and transitions: take the logic of LyricsSync (2026-12-16)
 
