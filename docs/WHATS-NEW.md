@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own "create, then attach the tooltip that follows the language": `UIStyles.Buttons.CreateSymbol(preset, () => Loc.S("add"))` and `UIStyles.ToggleSwitches.CreatePrimary(isChecked, () => ..., () => ...)`.
+      Replaces `LocalizedControls.CreateSymbolButton` / `CreateToggle` and `CreateRoutineButton` (SmartRoutine).
+
 - [ ] Own `if (InvokeRequired) { BeginInvoke(new Action(...)); return; }` blocks: `using ErikwnkWFUI.Helpers;` then `control.BeginInvokeIfRequired(() => ...)` or `InvokeIfRequired` (also safe when the window is disposed).
       Replaces the nine places in `MainForm.cs`, `DeckLyricsPanel.cs`, `AnalysisDetailsForm.cs` (LyricsSync); other projects have the same pattern.
 

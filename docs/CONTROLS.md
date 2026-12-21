@@ -1313,6 +1313,8 @@ Flat, themed `Button`s with a caption: `UIStyles.Buttons.CreateStandard` (neutra
 | `CreateRed(string text = "", string tooltip = "", Size? size = null, bool isIcon = false)` | A red button, for deleting or other destructive actions. |
 | `CreateStandard(string text = "", string tooltip = "", Size? size = null, bool isIcon = false, UIColorSet colors = null)` | The neutral button. |
 | `CreateSymbol(UIButtonPreset preset, string tooltip = "", Size? size = null, bool flat = false)` | Makes a symbol button from a ready-made design - the simplest way. The `preset` already says which symbol the button carries and in which colors; you only add what the button is for (the tooltip) and, if the standard 30 x 30 is not what you want, its size. |
+| `CreateSymbol(UIButtonPreset preset, Func<string> tooltip, Size? size = null, bool flat = false)` | Like the preset overload, with a tooltip that is asked again whenever the language changes (`UIStyles.LocalizeTooltip`): `CreateSymbol(Presets.Add, () => Loc.S("add"))`. |
+| `CreateSymbol(string symbol, Func<string> tooltip, Size? size = null, UIColorSet colors = null, bool flat = false)` | Like the overload with a symbol, with a tooltip that is asked again whenever the language changes. |
 | `CreateSymbol(string symbol, string tooltip = "", Size? size = null, UIColorSet colors = null, bool flat = false)` | Makes a symbol button when you want to choose the symbol and the colors yourself: any symbol from `UIStyles.Symbols` (or a symbol of your own), in the neutral look or in the colors of a color set. |
 | `CreateSymbolTextPrimary(string symbol, string text, string tooltip = "", Size? size = null)` | Like `UIStyles.Buttons.CreateSymbolTextStandard` in the accent color. |
 | `CreateSymbolTextStandard(string symbol, string text, string tooltip = "", Size? size = null, UIColorSet colors = null)` | A button with a symbol in front of its text, such as the logout symbol and "Sign out". |
@@ -1688,8 +1690,10 @@ iOS-style on/off `ToggleSwitch`es: `CreateStandard` is gray while it is on, `Cre
 
 | Method | Description |
 |---|---|
+| `CreatePrimary(bool isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, Size? size = null)` | Same, in the accent while on, with tooltips that follow the language. |
 | `CreatePrimary(bool isChecked = true, string tooltipChecked = null, string tooltipUnchecked = null, Size? size = null)` | Same, but the switch follows the theme accent while it is on (the other parameters as there). |
 | `CreateStandard(bool isChecked = true, string tooltipChecked = null, string tooltipUnchecked = null, UIColorSet colors = null, Size? size = null)` | A switch that is gray while it is on, or in the colors of a color set. |
+| `CreateStandard(bool isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, UIColorSet colors = null, Size? size = null)` | A switch with tooltips that are asked again whenever the language changes (`UIStyles.LocalizeTooltip`), gray while on or in the colors of a set. |
 
 ### UIStyles.ToolTips
 

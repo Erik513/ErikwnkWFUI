@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: the tooltip as a function in the factories - `Buttons.CreateSymbol(preset | symbol, Func<string> tooltip, ...)`, `ToggleSwitches.CreateStandard / CreatePrimary(isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, ...)`:
+  the same as `UIStyles.LocalizeTooltip(...)` around the factory, in one call.
+
 - Added: `control.InvokeIfRequired(action)` (runs on the thread of the window and waits) and `control.BeginInvokeIfRequired(action)` (posts) in `ErikwnkWFUI.Helpers.ControlThreading`; both run at once
   on the right thread, do nothing for a disposed control and never throw because the window closed on the way.
 
