@@ -24,6 +24,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: \`TextDragDropHelper.EnableTextDragDrop(control, onDropped, acceptLinks: true)\` and \`GetDroppedLink(data, includeFiles)\` - the address a browser gives (\`UniformResourceLocatorW\`, \`UniformResourceLocator\`), plain text, and a dropped file as its \`file:///\` address.
+
 - Added: \`LanguageComboBox.LanguageChosen\` - the language boxes of \`UIStyles.ComboBoxes.CreateLanguageStandard / CreateLanguagePrimary\` now return a \`LanguageComboBox\` (a \`ComboBox\`; recompile) with the event for a language the user picked, not one the program set.
 
 - Added: \`PropertyTable.RowHeight\` (the height of rows added without one; 42 by default), \`PropertyTable.PreferredHeight\` (what the shown rows need) and \`AppForm.FitHeightTo(table, lockHeight)\` (the window as high as its table needs, optionally as minimum and maximum).
