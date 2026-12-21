@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Fixed: the data grids (`DataGridView`, `ReadOnlyDataGridView`) paint no dotted focus frame around the current cell when whole rows are selected (`FullRowSelect`, `RowHeaderSelect`), and a cell tooltip that is showing
+  is closed when rows are removed or the data source changes (it hung over the place before). The selection in the accent color was there already: `colors: UIStyles.Colors.Sets.Primary` of the factory (or `CreateReadOnlyPrimary`).
+
 - Added: three ComboBox properties - `WheelChangesSelection` (false: the wheel over the closed box goes on to the window behind it, so a scrolling page does not change entries), `AutoDropDownWidth` (the list is as wide as its widest entry)
   and `ShowClippedTooltip` (a tooltip with the whole text where the closed box cuts it with "...").
 

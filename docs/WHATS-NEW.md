@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own `CellPainting` handler that removes `DataGridViewPaintParts.Focus` for a full-row selection, and own `ShowCellToolTips = false; = true` workaround before rows are removed: delete both, the grid does it.
+      Own `SelectionBackColor = UIStyles.Colors.Primary`: use `UIStyles.DataGridViews.CreateReadOnlyStandard(colors: UIStyles.Colors.Sets.Primary)` - it follows the accent.
+
 - [ ] Own wheel-guard code on combo boxes in a scrolling page, own `DropDownWidth` measuring, own tooltip for a cut text: `WheelChangesSelection = false`, `AutoDropDownWidth = true`, `ShowClippedTooltip = true`
       (set them on any `UIStyles.ComboBoxes` box; they work on `LocalizedComboBox` too).
 
