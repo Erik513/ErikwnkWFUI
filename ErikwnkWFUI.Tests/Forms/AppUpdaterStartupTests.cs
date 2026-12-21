@@ -82,6 +82,22 @@ public class AppUpdaterStartupTests : IDisposable
     }
 
     [Fact]
+    public void AddUpdateButton_PutsOneButtonIntoTheStrip_AndAWindowWithoutAStripGetsNone()
+    {
+        AppUpdater updater = UpdaterWithRelease("v9.9.9");
+        AppForm form = Window();
+
+        Button first = form.AddUpdateButton(updater, Release("9.9.9"), new Version(1, 0, 0))!;
+        Button second = form.AddUpdateButton(updater, Release("9.9.9"))!;
+
+        Assert.NotNull(first);
+        Assert.NotSame(first, second);
+        Assert.Single(form.VersionStrip.Controls.Cast<Control>(), control => control is Button);
+        Assert.Throws<ArgumentNullException>(() => form.AddUpdateButton(null!, Release("9.9.9")));
+        Assert.Throws<ArgumentNullException>(() => form.AddUpdateButton(updater, null!));
+    }
+
+    [Fact]
     public void WithPromptOncePerVersion_AVersionShownAtAnEarlierStart_IsNotAskedAgain_ANewerOneIs()
     {
         AppUpdater updater = UpdaterWithRelease("v9.9.9");

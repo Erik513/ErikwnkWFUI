@@ -32,7 +32,6 @@ namespace ErikwnkWFUI.Forms
         private readonly SelfUpdater _selfUpdater;
         private readonly HttpClient _ownedCheckClient;
         private readonly HttpClient _ownedDownloadClient;
-        private Button _startupButton;
 
         /// <summary>
         /// Whether the version the user skips ("Skip this version" in the question) is remembered by the library: in
@@ -249,17 +248,7 @@ namespace ErikwnkWFUI.Forms
 
         private void ShowStartupButton(AppForm form, UpdateCheckResult result, Version version)
         {
-            if (form.IsDisposed)
-                return;
-
-            if (_startupButton != null)
-            {
-                form.VersionStrip.Controls.Remove(_startupButton);
-                _startupButton.Dispose();
-            }
-
-            _startupButton = CreateUpdateAvailableButton(result, version, form);
-            form.VersionStrip.Controls.Add(_startupButton);
+            form.AddUpdateButton(this, result, version);
         }
 
         /// <summary>
