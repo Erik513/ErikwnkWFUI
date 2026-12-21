@@ -24,6 +24,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: `AppUpdater.CheckOnStartupAsync(owner)` - the whole check at the start in one call: silent check, the update button in the `VersionStrip` of an `AppForm` (also for a skipped version),
+  the question unless the version was skipped or already shown (`PromptOncePerVersion`, kept in `notified-update.txt`); never throws (failures go to the `ErrorLog`).
+  `new AppUpdater(owner, repository)` makes and owns its two `HttpClient`s (`AppUpdater` is `IDisposable` now); the constructor with clients stays.
+
 - Added (ErikwnkCore): `SettingsFile` - a settings file of `key=value` lines: `Get<T>(key, default)` / `Set` (text, numbers, bool, enums, DateTime, TimeSpan, Guid, culture-independent),
   lists (`GetList` / `SetList`), `Changed` event, `AutoSave`, saved through `AtomicFile`; keys the program does not know are kept, a missing or damaged file gives the defaults
   (a damaged one is copied to `.damaged`). `SettingsFile.InAppData("name")` gives one shared object per file, so all windows of a program see the same settings.

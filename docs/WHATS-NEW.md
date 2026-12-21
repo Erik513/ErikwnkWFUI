@@ -22,6 +22,10 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own update check at the start (two `HttpClient`s, `AppUpdater`, button in the strip, `IsSkipped`, prompt, `ErrorLog`; "show only once per version"): `new AppUpdater(owner, repo) { RememberSkippedVersion = true,
+      PromptOncePerVersion = true }` and `await updater.CheckOnStartupAsync(this)`; `updater.Dispose()` at the end. Replaces `CheckForUpdatesAsync` (DealOrNoDeal), `MainForm.Update.cs` (SmartRoutine),
+      `CheckForUpdatesOnStartupAsync` + `LastNotifiedUpdateVersion` (LyricsSync), `CheckForUpdatesAsync` + `UpdateNotificationStore` (ViewerForTelegram).
+
 - [ ] Own settings files and `%AppData%\<program>` folders: `ErikwnkCore.SettingsFile.InAppData("name")` (`Get<T>` / `Set` / `GetList` / `Changed` / `Save`, atomic, unknown keys kept),
       `AppData.Folder(sub)`, `KnownFolders.Downloads`. Replaces `AppDataStore` / `GameSettings` / `GameHistory` (DealOrNoDeal), `ViewSettingsStore` (WViewer: a new setting is a key now, not a line number),
       `AppSettings` (LyricsSync), the JSON/line stores of ReleaseUpdaterGui where a flat file is enough, `RoutineRepository` / `PageSizeStore` / `EmbeddedBrowser` folders (SmartRoutine), `AppPaths` (ViewerForTelegram).
