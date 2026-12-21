@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own \`dlg.VersionStrip.Controls.Add(updateButton)\` / \`SetChildIndex\` / \`Padding\` code in the options window (\`OpenSettingsAsync\` in ViewerForTelegram): \`dlg.AddUpdateButton(updater, pendingResult)\`.
+
 - [ ] Own search for the header strip and moving of a help button to the left (\`PlaceHelpNextToThemeButton\` in SettingsForm of ReleaseUpdaterGui): \`form.AddHeaderButton(help, atLeft: true)\`.
 
 - [ ] Own version text built from the assembly for a plain \`AppForm\` (\`CreateOptions\` in DealOrNoDeal): \`options.ShowVersion = true\`.

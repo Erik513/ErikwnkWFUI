@@ -24,6 +24,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: \`AppForm.AddUpdateButton(updater, result, currentVersion = null)\` (also in an \`OptionsForm\`) puts the "update available" button into the version strip, replacing an earlier one; \`CheckOnStartupAsync\` uses it too.
+
 - Added: \`OptionsForm.AddHeaderButton(button, atLeft: true)\` puts the button at the left edge of the header strip (the next one to its right), as big as the theme button.
 
 - Added: \`FormOptions.ShowVersion = true\` shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom of any window, as \`CreateSettings\` does; an explicit \`VersionText\` wins.
