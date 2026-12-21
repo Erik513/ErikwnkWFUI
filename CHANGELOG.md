@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: `control.InvokeIfRequired(action)` (runs on the thread of the window and waits) and `control.BeginInvokeIfRequired(action)` (posts) in `ErikwnkWFUI.Helpers.ControlThreading`; both run at once
+  on the right thread, do nothing for a disposed control and never throw because the window closed on the way.
+
 - Added (ErikwnkCore): `TextSimilarity` - `FoldDiacritics` (accents, also æ ø ß đ ł þ), `Normalize` (lower case, letters and digits only; a text of signs stays), `LevenshteinDistance`, `SimilarityRatio`.
 
 - Added (ErikwnkCore): `WebAddress.TryNormalize(text, out address, allowedSchemes)` - "example.com/page" becomes "https://example.com/page"; refuses empty text, spaces inside, file paths, a host without a
