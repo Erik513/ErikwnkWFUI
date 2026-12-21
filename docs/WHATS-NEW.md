@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own \`AddRow(..., 38, ...)\` in every row: \`table.RowHeight = 38\` once. Own "table height plus 92 px" window sizing (\`ApplySourceRows\` in SettingsForm of ViewerForTelegram): \`FitHeightTo(table, lockHeight: true)\` after rows were shown or hidden.
+
 - [ ] Own \`dlg.VersionStrip.Controls.Add(updateButton)\` / \`SetChildIndex\` / \`Padding\` code in the options window (\`OpenSettingsAsync\` in ViewerForTelegram): \`dlg.AddUpdateButton(updater, pendingResult)\`.
 
 - [ ] Own search for the header strip and moving of a help button to the left (\`PlaceHelpNextToThemeButton\` in SettingsForm of ReleaseUpdaterGui): \`form.AddHeaderButton(help, atLeft: true)\`.

@@ -24,6 +24,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: \`PropertyTable.RowHeight\` (the height of rows added without one; 42 by default), \`PropertyTable.PreferredHeight\` (what the shown rows need) and \`AppForm.FitHeightTo(table, lockHeight)\` (the window as high as its table needs, optionally as minimum and maximum).
+
 - Added: \`AppForm.AddUpdateButton(updater, result, currentVersion = null)\` (also in an \`OptionsForm\`) puts the "update available" button into the version strip, replacing an earlier one; \`CheckOnStartupAsync\` uses it too.
 
 - Added: \`OptionsForm.AddHeaderButton(button, atLeft: true)\` puts the button at the left edge of the header strip (the next one to its right), as big as the theme button.
