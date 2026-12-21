@@ -40,6 +40,29 @@ public class ComboBoxLanguageTests : IDisposable
     }
 
     [Fact]
+    public void LanguageChosen_IsRaisedForThePickOfTheUser_NotForALanguageTheProgramSets()
+    {
+        UIStyles.Language = UILanguage.English;
+        ErikwnkWFUI.Controls.LanguageComboBox box = UIStyles.ComboBoxes.CreateLanguageStandard();
+        ErikwnkWFUI.Controls.LanguageComboBox other = UIStyles.ComboBoxes.CreateLanguagePrimary();
+        int chosen = 0;
+        int otherChosen = 0;
+        box.LanguageChosen += (s, e) => chosen++;
+        other.LanguageChosen += (s, e) => otherChosen++;
+
+        UIStyles.Language = UILanguage.German;
+        Assert.Equal(0, chosen);
+
+        box.SelectedIndex = 0;
+        Assert.Equal(1, chosen);
+        Assert.Equal(UILanguage.English, UIStyles.Language);
+        Assert.Equal(0, otherChosen);
+
+        box.Dispose();
+        other.Dispose();
+    }
+
+    [Fact]
     public void AChangeOfTheLanguageFromElsewhere_MovesTheSelection_WithoutSettingItAgain()
     {
         System.Windows.Forms.ComboBox box = UIStyles.ComboBoxes.CreateLanguagePrimary();

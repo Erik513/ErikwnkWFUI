@@ -31,9 +31,10 @@ namespace ErikwnkWFUI.Factories
         // The language of the library, as a choice: every language with its own name, the current one selected. A choice sets UIStyles.Language
         // (so every dialog and tooltip of the library follows, and the program's own texts, which are asked for the same setting), and a
         // change of the language from elsewhere moves the selection - as the theme button follows the theme.
-        public static ComboBox CreateLanguage(UIColorSet colors, bool primary)
+        public static Controls.LanguageComboBox CreateLanguage(UIColorSet colors, bool primary)
         {
-            Controls.ComboBox comboBox = Create(ComboBoxStyle.DropDownList);
+            Controls.LanguageComboBox comboBox = new Controls.LanguageComboBox();
+            Style(comboBox, ComboBoxStyle.DropDownList);
 
             if (primary)
                 comboBox.FollowColors(() => UIColors.PrimarySet);
@@ -65,8 +66,11 @@ namespace ErikwnkWFUI.Factories
 
             comboBox.SelectedIndexChanged += (sender, e) =>
             {
-                if (!syncing && comboBox.SelectedIndex >= 0)
-                    UIStyles.Language = languages[comboBox.SelectedIndex];
+                if (syncing || comboBox.SelectedIndex < 0)
+                    return;
+
+                UIStyles.Language = languages[comboBox.SelectedIndex];
+                comboBox.RaiseLanguageChosen();
             };
 
             EventHandler changed = (sender, e) =>
