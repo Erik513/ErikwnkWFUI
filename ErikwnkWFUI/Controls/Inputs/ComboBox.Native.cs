@@ -111,6 +111,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
+            if (ForwardWheel(ref m))
+                return;
+
             if (OwnsClosedPainting || OwnsEditableFramePainting)
             {
                 if (m.Msg == WM_ERASEBKGND)

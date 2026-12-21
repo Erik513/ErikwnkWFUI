@@ -158,6 +158,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+            HideClippedToolTip();
             _isHot = false;
             Invalidate();
         }
@@ -181,6 +182,8 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnDropDown(EventArgs e)
         {
+            HideClippedToolTip();
+            ApplyAutoDropDownWidth();
             BeginListOpening();
             base.OnDropDown(e);
             Invalidate();
