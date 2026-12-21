@@ -30,31 +30,17 @@ Later (the user, 2026-12-17: "we do that some other time"), from LyricsSync - de
 - Animations and transitions as a whole (section under LyricsSync): morph, rearranging boxes, full-screen zoom, slide / ease helper.
 - Compact stepper "< +0.5 s >"; themed `SplitContainer`; stat tile; accent color from a picture.
 
+From ReleaseUpdaterGui (2026-12-17), not built yet: a symbol button per grid row (`DataGridView.AddSymbolColumn`), a table from the clipboard or a CSV file (`ErikwnkCore` `TextTable`), a quiet `Shell.OpenFile` (only the reason back) and telling an empty clipboard from a held one (`Clipboard.TryGetText`). Not built, too special or a few lines in the program: a switch symbol with two actions, `WebAddress.TryNormalize`, `InputBoxForm.AddButton`, a column-mapping dialog, `.xlsx` / `.docx` tables.
+
 Second round of the library itself: content jitter when the left or top edge of an `AppForm` is dragged; resize / hover flicker check of every control; 7.5 DPI check; 8.3 remove the `[Obsolete]` aliases (see the memory notes).
 
 ## Todo in the projects
 
-Library state 2026-11-08 that every project may take over (nothing is required; own code can go): themed edit menu in text boxes (`ThemedContextMenu`), lists and grids keep the selection on a click on a control that takes input (a `DeselectOnOutsideClick = false` that only guarded against this can go), `PropertyColumn.CenterControl()`, the mute button of `VolumeControl` follows its colors, `AudioVolumeSnapshot` and the `IAudioVolume` rules in ErikwnkCore (commit `974abab`). Details in `CHANGELOG.md` / `MIGRATION.md`.
-
-Library state 2026-12-17, relevant for every project (details in `CHANGELOG.md`):
-
-- **Looks different by itself:** the formerly blue button presets (`Edit`, `Refresh`, `Login`, `Sync`, `Download`,
-  `Upload`, `Share`, `Send`, `Info`, `Help`, `Mail`, `Calendar`, `Link`, `Globe`) are in the accent color; the switches
-  of `CreateStandard` are light while on (dark theme).
-- **Fixes without a code change:** pressed buttons with a bright accent, cut descenders on low text buttons.
-- **Own code that can go:** combo box item classes with translated texts (`ComboBoxes.CreateLocalizedStandard<T>`),
-  tooltip handling on a language change (`UIStyles.LocalizeTooltip`), flags against events while setting a switch
-  (`SetCheckedSilently`), own info / warning symbols (`Labels.CreateInfoSymbolStandard`), toggle and symbol-and-text
-  buttons (`Buttons.CreateToggleSymbolStandard`, `CreateSymbolTextStandard`), opening folders and links
-  (`UIStyles.Shell`), DPI scaling (`UIStyles.Scale`), filling the last list column (`ListView.StretchLastColumn`),
-  equal tab widths (`TabControl.EqualTabWidths`), bringing the running instance forward
-  (`UIStyles.Forms.BringRunningInstanceForward`), F11 / Escape (`FormOptions.FullScreenKeys`).
+What each project did with the library is in `WHATS-NEW.md` (table at its end); what was answered and taken over is deleted here (git keeps it).
 
 ### DealOrNoDeal
 
-Migrated and finished.
-
-- **Skipped update version (answered by the library 2026-11-08):** `AppUpdater.RememberSkippedVersion = true` (off by default): the combined `CheckForUpdateAsync(version, timeout, owner)` then shows "Skip this version", keeps the version in `%AppData%\ErikwnkWFUI\<program>\skipped-update.txt` and does not ask again for it (a newer one asks again). Silent flow: `updater.IsSkipped(result)`; `ForgetSkippedVersion()` takes it back; the update button of `VersionPanel` stays and always asks. In the project: delete `SkippedUpdateVersion` (`DealOrNoDeal.cs:386-394`, `GameSettings.cs:38,79,97`), set the switch, and skip your own `ShowUpdatePromptAsync(..., allowSkip: true)` when `IsSkipped(result)`.
+Migrated and finished. Nothing open.
 
 ### LyricsSync
 
@@ -81,51 +67,11 @@ What it took to get them clean (worth building in):
 
 ### ReleaseUpdaterGui
 
-Migrated and checked on the real window (2026-11-06 / 07). Nothing open for the project; open for the library: the dialog service above.
-
-Handled 2026-12-16 (library):
-
-- **`UITesting.Render` left the title bar incomplete:** fixed - logo and caption buttons are in the picture of a window that was never shown.
-
-#### Vorschläge zur Erweiterung (proposals, 2026-12-17)
-
-Sorted by general use. Paths in `ReleaseUpdaterGui/`. Effort S / M / L.
-
-**Answered 2026-12-17:** built are the first-fitting seven: text buttons as wide as their text, `CreateButtonRow`,
-`UIStyles.Debounce`, `UIStyles.Clipboard`, `Shell.OpenFile`, `Icons.LoadEmbeddedIcon`, labels in the middle of a
-`PropertyTable` row. Later: a symbol button per grid row, a table from the clipboard or CSV. Not built: the rest
-(too special, or a few lines in the program).
-
-- **A text button as wide as its text** - `SpotifyClientIdHelpForm.cs` (`CreateButtonRow`): fixed sizes, "Copy URI and open dashboard" and its German text were cut off and the width was raised by hand twice. Idea: `UIStyles.Buttons.CreateStandard(text, tooltip, size: null)` measures the text (plus padding, scaled), and follows a change of `Text`. S. Recommended.
-- **Row of buttons at the foot of a window** - built five times with fixed column widths (`MainForm.Layout.cs`, `UnreleasedSongsForm.cs` `BuildUi` "count x width + 16", `LinkForm.cs`, `ImportColumnsForm.cs`, `SpotifyClientIdHelpForm.cs`). Idea: `UIStyles.FlowLayoutPanels.CreateButtonRow(right: ..., left: ...)` - height, spacing and scaling done, one button may stand at the left. S-M. Recommended.
-- **One symbol button with two different actions** - `SymbolToggle.cs` (sign in / out, start / stop): two presets, two tooltips, two accessible names, on top of `SetPreset`. `ToggleSymbolButton` is one symbol on / off and does not fit. Idea: `UIStyles.Buttons.CreateSwitchSymbolStandard(first, second, Func<string> firstText, Func<string> secondText, size)` with `ShowSecond`; texts follow the language. S. Recommended.
-- **Run an action once after the last call (debounce)** - `DelayedAction.cs` (settings written when a number box has settled; `Flush` on closing). Idea: `ErikwnkCore` or `UIStyles.Debounce(action, ms)` returning `Schedule` / `Flush` / `Cancel`. S. Recommended.
-- **Web address from typed text** - `ReleaseUpdater.Core/Services/TrackedSongLinks.cs` (`Normalize`: adds `https://`, only http / https, rejects paths, spaces, no host). `Shell.OpenUrl` takes only a complete address. Idea: `ErikwnkCore` `WebAddress.TryNormalize(text, out address)`. S. Recommended.
-- **Clipboard that does not throw** - `UnreleasedSongsForm.cs` (`PasteFromClipboard`: `ExternalException` while Excel holds it, plain text and HTML), `SpotifyClientIdHelpForm.cs` (`CopyText` with a toast). The library has this inside (grids, list view). Idea: public `UIStyles.Clipboard.TryGetText(out text, TextDataFormat)` / `TrySetText(text, owner, toast: true)`. S. Recommended.
-- **Open a file with its program** - `ReportLauncher.cs` (HTML report: missing / failed). `Shell` has `OpenFolder` and `OpenUrl` only. Idea: `UIStyles.Shell.OpenFile(path, owner)`. S. Recommended.
-- **Embedded window icon** - `MainForm.cs` (`LoadWindowIcon`): `Icons.LoadEmbedded` gives an `Image` only. Idea: `UIStyles.Icons.LoadEmbeddedIcon(assembly, name)`. S. Recommended.
-- **Editor labels of a `PropertyTable` row centered** - `MainForm.Layout.cs` (`CenterPropertyTableText`): a `Label` given as an editor (a status text) keeps its own alignment and margin, the row label is centered. Idea: `ConfigureEditorControl` treats a `Label` like the other editors (fill, `MiddleLeft`, no margin). S. Recommended.
-- **A symbol button per grid row** - `UnreleasedLinkColumn.cs` (link column: painted symbol, dim without a value, cell value stays the link for copying, tooltip per row, click / Ctrl+click, not in the new row). Idea: `DataGridView.AddSymbolColumn(symbol, property, isDimmed, tooltip, activated)` in the look of the delete column. M. Recommended.
-- **`InputBoxForm` with a further button** - `LinkForm.cs` is an input box with validation plus "remove" (red trash) at the left and symbol buttons. `Validator`, `Hint` and `ErrorText` are there already. Idea: `AddButton(preset, tooltip, result)` and symbol OK / Cancel. S. Recommended.
-- **Table from the clipboard or a CSV file** - `ReleaseUpdater.Core/Services/TrackedSongsTransfer.cs` (`ParseClipboardText`, `ParseClipboardHtml` with the address behind a hyperlink, CSV with quotes and delimiter detection), `ImportTable.cs`. Idea: `ErikwnkCore` `TextTable.FromClipboard(text, html)` / `FromCsv` / `ToCsv`. M. Recommended for text and CSV.
-- **Dialog "which column is what"** - `ImportColumnsForm.cs`: a choice above each column over sample rows, each role once, header row dimmed. Idea: `UIStyles.Forms.CreateColumnMappingStandard(rows, roles)`. M. Worth it once a second program imports tables.
-- **Read and write `.xlsx` / `.docx` tables without packages** - `TrackedSongsXlsx.cs`, `TrackedSongsDocx.cs`, `OfficeXml.cs` (no DTD, size limit, merged cells, hyperlinks). Idea: an own part of `ErikwnkCore` on the `TextTable` above. L. Not recommended until a second program needs it.
-
-#### Taken over on 2026-12-17 (library `1c1324a`): what did not fit
-
-**Answered 2026-12-17:** built: a button with `isIcon: true` and no size is measured too (more than one character), and a
-left control of `CreateButtonRow` that is docked to fill takes the free room (`ImportColumnsForm.cs` can use it). Not
-built: a quiet `Shell.OpenFile` and telling an empty clipboard from a held one.
-
-- **A text button with `isIcon: true` and no size** comes out as a square that shows one letter ("U" of "URI kopieren ..."): only `!isIcon` buttons are measured. The program had used `isIcon` for a larger text and dropped it in that dialog. Idea: measure every button whose text is longer than one text element.
-- **`Shell.OpenFile`** not used for the HTML report: it always tells in its own box; the program says "no report yet" quietly in its status line. Idea: an overload that only returns the reason.
-- **`Clipboard.TryGetText`** not used for pasting: false means empty as well as held by another program; the program tells the user to try again in the second case.
-- **`FlowLayoutPanels.CreateButtonRow`** not used in `ImportColumnsForm.cs`: at its left stands a hint that must fill the free width; the left control only gets its own size.
+Migrated and checked on the real window. Nothing open for the project; open for the library: the dialog service and the items from ReleaseUpdaterGui above.
 
 ### SmartRoutine
 
 Migrated, released as v1.2.0 (2026-11-05); checked up to `87ef4d3` (2026-12-21), not released since. Open for the library: the wishes above.
-
 
 Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
 
@@ -143,41 +89,12 @@ Migrated, released as 1.3.0; checked up to `8d5be01` (2026-12-21), not released 
 
 ### WViewer
 
-Migration in progress (WFUI `b89941a`, collected in `WViewer/LIBRARY-ISSUES.md`).
+Migrated, checked up to `c0f1351` (2026-12-21). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
 
-Fixed in the library 2026-12-08, for the project: ErikwnkCore - the update swap tries again while the exe is locked (`Move-Item -ErrorAction Stop`); `AppUpdater.BeforeUpdate = owner => ...` is asked after "Update now" and before the download (false: nothing happens, `UpdateOutcome.Cancelled`) - ask to save the changed preset there. Both must be in the 1.0.0 build.
-
-Handled 2026-12-14 (library, not pushed):
-
-- **`TextField` placeholder cut off after the box grows**: could not be reproduced in tests (widened box, width set before the handle, `TableLayoutPanel`, page shown later; net8 and net48 - the hint area and the window above the box always reached the new width). Hardened anyway: `ApplyInnerMargin` sets the margins before the window above the box measures the hint, and a size change fits that window once more when the messages are through. Four tests guard it. Keep `PlaceholderRefit` until the project checks it on screen without.
-- **Dialogs and toasts behind a `TopMost` owner**: fixed. `AppForm` (in `OnLoad`) and every popup / toast (in `OnVisibleChanged`) become `TopMost` when their owner is - also when their handle existed before the owner was set. `MainForm.TopMost.cs` and the `RaiseToasts` part of `ToastNotification.cs` can go once the project has checked it.
-- **`InvalidOperationException` when a `TextField` is disposed, debugger attached**: not reproduced (a box with auto-complete, removed first, form disposed first, `CheckForIllegalCrossThreadCalls = true`; the plain `TextBox` does the same without a problem). Nothing changed; probably WinForms - keep `SafeDispose`.
-- **Dark box at the right edge in an `AutoScroll` panel**: not reproduced (20 boxes scrolled into view, pixels of the right edge checked). Nothing changed; keep the workaround.
-- **`ComboBox.PreferredSize` smaller than its height**: not a library fault - a plain WinForms `ComboBox` reports the same sizes (the library box is the same as the standard one). Keep the minimum row height.
-- **A failed update swap is silent**: fixed in ErikwnkCore - `SelfUpdater.CanReplaceCurrentExe()`; `DownloadAndPrepareUpdateAsync` does not download when the folder of the exe cannot be written to, and `AppUpdater` says so in the progress window ("...cannot update itself. Opening the release page instead.") and opens the release page.
-- **`Symbols.ExitFullscreen`**: built 2026-12-15 (`\uE73F`) with `Buttons.Presets.ExitFullscreen`; the project can drop its `BackToWindowSymbol` constant in `CellToolbar.cs` and switch with `Buttons.SetPreset(Presets.Fullscreen / Presets.ExitFullscreen)`.
-- **Pressed standard button with the black/white accent**: fixed 2026-12-14 - with an accent of little saturation (black, white, gray) the pressed fill is a shade of the resting fill, darker on the light theme and lighter on the dark one; a colored accent is unchanged. Nothing to do in the project.
-- **Drag a text out of a text box / swap between two boxes** (wish): not built - a design decision (what is dragged, the caret in `WM_LBUTTONDOWN`); keep `LinkDrag.cs`.
-
-Checked by the project 2026-12-16 (WFUI `e36b7d6`), no new findings: `AppUpdater.BeforeUpdate` played through ("Update now", question, cancel: `UpdateOutcome.Cancelled`, window stays open); `Buttons.Presets.Fullscreen` / `ExitFullscreen` in use; `PlaceholderRefit` removed - text fields that grew show the same pixels with and without it (offscreen renders); `MainForm.TopMost.cs` and `RaiseToasts` already removed.
-
-- **Answered 2026-12-17:** the info symbol is brighter under the mouse. Popup transparency and delay stay fixed (nobody
-  needs to choose them yet).
-
-Checked by the project 2026-12-18 (WFUI `7ebc5f5`): tooltip of the swap symbol with `LocalizeTooltip`, the "add" buttons of the library pages with
-`CreateSymbolTextStandard`. Nothing missing. Deliberately not taken over:
+Deliberately not taken over (so that a later check need not ask again):
 
 - `FlowLayoutPanels.CreateButtonRow`: puts Save / Cancel at the right; the editors keep them at the left, under the fields.
 - Text buttons as wide as their text: the project keeps its own width (at least 100 px, more room beside the text).
 - `UIStyles.SystemLanguage` (English stays the default), `FullScreenKeys` (F11 enlarges a single view), `DragToMove` (the title bar comes back at the top edge),
   `LoadEmbeddedIcon` / `UIStyles.Scale` (the existing code is enough).
-- **Built 2026-12-21 (from your description):** `AppForm.RestorePlaceAfterMonitorChange` (on by default) - you can remove `WindowPlaceMemory`, the timers and the
-  monitor events and keep only a call that switches it off, if you want that. Your five weak points: (1) race - `WM_DISPLAYCHANGE` in `WndProc` marks the change early, and a
-  place is only learned for the monitors it was moved on; (2) the places are kept in `<key>.places.txt` next to the bounds file (with `RememberBoundsKey`) and win at the next start;
-  (3) the key is the exact bounds, then the device names as a fallback (per-monitor DPI not tried); (4) `MonitorSettleTime`, `MonitorRestoreDelay`, `MonitorRestoreAttempts`;
-  (5) `WM_ENTERSIZEMOVE` / `WM_EXITSIZEMOVE` - a drag is learned when it ends, also right after a change. Please try it with the real monitor and report.
-- **Taken over 2026-12-21 (WFUI `c0f1351`):** `WindowPlaceMemory`, the timers and the monitor events are removed from WViewer; `RestorePlaceAfterMonitorChange` is on by
-  (default). Build and 186 tests pass. **Not tried with a real monitor** (the project chat cannot switch a monitor off): please try on the machine with the failing
-  monitor - off, on, also maximized and with another resolution - and report. Note: the main window uses `RememberBoundsKey = "Main"` (places kept between runs); the
-  windows opened by a preset have the key set to null, so they keep their places in memory only.
-- No use for now: `Debounce`, `Clipboard`, `Shell.Open...`, `CreatePath`, tab / list / progress additions, lockable password, `SeekBar`, microphone.
+- Kept for now: `LinkDrag.cs` (dragging a text out of a text box, see the wishes above), `SafeDispose`, the workaround for the dark box at the right edge of an `AutoScroll` panel, the minimum row height for a `ComboBox`.
