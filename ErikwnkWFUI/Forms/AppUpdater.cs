@@ -19,7 +19,7 @@ namespace ErikwnkWFUI.Forms
     /// only needs the repo coordinates and a couple of HttpClients to talk to
     /// ErikwnkCore.Updater - the consuming app never touches that library directly.
     /// </summary>
-    public class AppUpdater
+    public class AppUpdater : IDisposable
     {
         // How long the program waits for the toast "the update is ready" before it closes (about the time the toast stays for its text).
         private const int ReadyToastMilliseconds = 4000;
@@ -30,6 +30,9 @@ namespace ErikwnkWFUI.Forms
 
         private readonly GitHubUpdateChecker _updateChecker;
         private readonly SelfUpdater _selfUpdater;
+        private readonly HttpClient _ownedCheckClient;
+        private readonly HttpClient _ownedDownloadClient;
+        private Button _startupButton;
 
         /// <summary>
         /// Whether the version the user skips ("Skip this version" in the question) is remembered by the library: in
@@ -45,10 +48,54 @@ namespace ErikwnkWFUI.Forms
 
         private static string GetSkippedVersionPath()
         {
+            return GetFilePath("skipped-update.txt");
+        }
+
+        private static string GetFilePath(string name)
+        {
             string folder = SkippedVersionDirectory
                 ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ErikwnkWFUI", EntryAssemblyName.Get());
 
-            return Path.Combine(folder, "skipped-update.txt");
+            return Path.Combine(folder, name);
+        }
+
+        /// <summary>
+        /// Whether <see cref="CheckOnStartupAsync"/> asks about a version only once: the window with the question comes at the first start after the
+        /// release, at the next starts only the update button is there (a newer version asks again). Kept in
+        /// <c>%AppData%\ErikwnkWFUI\&lt;program&gt;\notified-update.txt</c>. Off by default.
+        /// </summary>
+        public bool PromptOncePerVersion { get; set; }
+
+        // Whether the question was shown for this version (or a newer one) at an earlier start.
+        internal bool WasNotified(UpdateCheckResult result)
+        {
+            try
+            {
+                string path = GetFilePath("notified-update.txt");
+
+                return PromptOncePerVersion && File.Exists(path)
+                    && Version.TryParse(File.ReadAllText(path).Trim(), out Version notified)
+                    && result.LatestVersion <= notified;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void RememberNotified(UpdateCheckResult result)
+        {
+            try
+            {
+                string path = GetFilePath("notified-update.txt");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, result.LatestVersion.ToString());
+            }
+            catch
+            {
+                // (Not written: the question comes again at the next start.)
+            }
         }
 
         /// <summary>
@@ -121,9 +168,98 @@ namespace ErikwnkWFUI.Forms
             string repositoryName,
             HttpClient checkHttpClient,
             HttpClient downloadHttpClient)
+            : this(repositoryOwner, repositoryName, checkHttpClient, downloadHttpClient, false)
+        {
+        }
+
+        private AppUpdater(string repositoryOwner, string repositoryName, HttpClient checkHttpClient, HttpClient downloadHttpClient, bool ownsClients)
         {
             _updateChecker = new GitHubUpdateChecker(repositoryOwner, repositoryName, checkHttpClient);
             _selfUpdater = new SelfUpdater(downloadHttpClient);
+
+            if (ownsClients)
+            {
+                _ownedCheckClient = checkHttpClient;
+                _ownedDownloadClient = downloadHttpClient;
+            }
+        }
+
+        /// <summary>
+        /// An updater that makes and keeps its two <see cref="HttpClient"/>s itself (disposed by <see cref="Dispose"/>, at the end of the program).
+        /// </summary>
+        public AppUpdater(string repositoryOwner, string repositoryName)
+            : this(repositoryOwner, repositoryName, new HttpClient(), new HttpClient(), true)
+        {
+        }
+
+        /// <summary>Disposes the clients an updater made itself (the one made with a repository only); the clients that were handed in stay the program's.</summary>
+        public void Dispose()
+        {
+            if (_ownedCheckClient != null)
+                _ownedCheckClient.Dispose();
+
+            if (_ownedDownloadClient != null)
+                _ownedDownloadClient.Dispose();
+        }
+
+        /// <summary>
+        /// The whole check at the start of a program, in one call: asks GitHub (silent), shows the update button in the version strip of the window while
+        /// the update is not installed (also for a skipped version), and shows the question unless the version was skipped
+        /// (<see cref="RememberSkippedVersion"/>) or already shown at an earlier start (<see cref="PromptOncePerVersion"/>). Awaited until the question is
+        /// answered. Never throws: a failure goes to the <see cref="ErikwnkCore.ErrorLog"/> and means no update.
+        /// </summary>
+        /// <param name="owner">The window; its <c>VersionStrip</c> takes the button when it has one.</param>
+        /// <param name="timeout">How long the check may take; 10 seconds when left out.</param>
+        /// <param name="currentVersion">The version that runs; the one of the program when left out.</param>
+        /// <returns>Whether there is a newer version.</returns>
+        public async Task<bool> CheckOnStartupAsync(Form owner, TimeSpan? timeout = null, Version currentVersion = null)
+        {
+            try
+            {
+                Version version = currentVersion ?? EntryAssemblyVersion.Get() ?? new Version(1, 0, 0);
+                UpdateCheckResult result = await CheckForUpdateAsync(version, timeout ?? TimeSpan.FromSeconds(10));
+
+                if (result == null || owner == null || owner.IsDisposed)
+                    return false;
+
+                // (The windows belong to their thread: where the check continues on another one - no synchronization context - the button is put in there.)
+                if (owner is AppForm appForm && appForm.VersionStrip != null)
+                {
+                    if (owner.InvokeRequired)
+                        owner.Invoke(new Action(() => ShowStartupButton(appForm, result, version)));
+                    else
+                        ShowStartupButton(appForm, result, version);
+                }
+
+                if (!IsSkipped(result) && !WasNotified(result))
+                {
+                    RememberNotified(result);
+                    await ShowUpdatePromptAsync(result, version, owner, RememberSkippedVersion);
+                }
+
+                return true;
+            }
+            catch (Exception error)
+            {
+                ErikwnkCore.ErrorLog.Write("Update check", error);
+
+                return false;
+            }
+        }
+
+        private void ShowStartupButton(AppForm form, UpdateCheckResult result, Version version)
+        {
+            if (form.IsDisposed)
+                return;
+
+            if (_startupButton != null)
+            {
+                form.VersionStrip.Controls.Remove(_startupButton);
+                _startupButton.Dispose();
+            }
+
+            _startupButton = CreateUpdateAvailableButton(result, version, form);
+            form.VersionStrip.Controls.Add(_startupButton);
         }
 
         /// <summary>
