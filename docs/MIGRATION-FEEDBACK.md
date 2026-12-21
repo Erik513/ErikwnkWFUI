@@ -172,4 +172,9 @@ Checked by the project 2026-12-18 (WFUI `7ebc5f5`): tooltip of the swap symbol w
 - Text buttons as wide as their text: the project keeps its own width (at least 100 px, more room beside the text).
 - `UIStyles.SystemLanguage` (English stays the default), `FullScreenKeys` (F11 enlarges a single view), `DragToMove` (the title bar comes back at the top edge),
   `LoadEmbeddedIcon` / `UIStyles.Scale` (the existing code is enough).
+- **Built 2026-12-21 (from your description):** `AppForm.RestorePlaceAfterMonitorChange` (on by default) - you can remove `WindowPlaceMemory`, the timers and the
+  monitor events and keep only a call that switches it off, if you want that. Your five weak points: (1) race - `WM_DISPLAYCHANGE` in `WndProc` marks the change early, and a
+  place is only learned for the monitors it was moved on; (2) the places are kept in `<key>.places.txt` next to the bounds file (with `RememberBoundsKey`) and win at the next start;
+  (3) the key is the exact bounds, then the device names as a fallback (per-monitor DPI not tried); (4) `MonitorSettleTime`, `MonitorRestoreDelay`, `MonitorRestoreAttempts`;
+  (5) `WM_ENTERSIZEMOVE` / `WM_EXITSIZEMOVE` - a drag is learned when it ends, also right after a change. Please try it with the real monitor and report.
 - No use for now: `Debounce`, `Clipboard`, `Shell.Open...`, `CreatePath`, tab / list / progress additions, lockable password, `SeekBar`, microphone.

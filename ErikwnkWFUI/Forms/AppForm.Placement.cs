@@ -27,6 +27,18 @@ namespace ErikwnkWFUI.Forms
             if (PopupSupport.ShouldBeTopMost(this))
                 TopMost = true;
 
+            // A place learned for the monitors as they are now (it is that of the home, also when the window was closed on another monitor).
+            StartMonitorMemory();
+
+            WindowHomeMemory.Place home;
+
+            if (RestorePlaceAfterMonitorChange && !string.IsNullOrEmpty(RememberBoundsKey) && _home.TryGet(WindowHomeMemory.GetMonitors(), out home))
+            {
+                RestorePlacement(new WindowPlacementStore.Placement { Bounds = home.Bounds, Maximized = home.Maximized });
+
+                return;
+            }
+
             if (!string.IsNullOrEmpty(RememberBoundsKey)
                 && WindowPlacementStore.TryLoad(RememberBoundsKey, WindowPlacementStore.GetWorkingAreas(), out WindowPlacementStore.Placement placement))
             {
@@ -75,6 +87,10 @@ namespace ErikwnkWFUI.Forms
             base.OnFormClosed(e);
 
             if (string.IsNullOrEmpty(RememberBoundsKey))
+                return;
+
+            // Not while the monitors have just changed: the window lies where the system put it, not where its place is.
+            if (RestorePlaceAfterMonitorChange && !_home.IsSettled(WindowHomeMemory.Now(), MonitorSettleTime))
                 return;
 
             bool maximized = WindowState == FormWindowState.Maximized;

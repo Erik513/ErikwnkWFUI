@@ -163,6 +163,7 @@ namespace ErikwnkWFUI.Forms
             _isFixedSize = !options.Resizable;
             _menuColors = options.ColorSource;
             RememberBoundsKey = options.RememberBoundsKey;
+            RestorePlaceAfterMonitorChange = options.RestorePlaceAfterMonitorChange;
             DoubleBuffered = true;
 
             ApplyWindowIcon(options.WindowIcon);
@@ -459,6 +460,7 @@ namespace ErikwnkWFUI.Forms
             if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && !_closeEnabled)
                 return;
 
+            HandleMonitorMessage(ref m);
             base.WndProc(ref m);
 
             if (m.Msg == WmGetMinMaxInfo && FormBorderStyle == FormBorderStyle.None && MaximumSize.IsEmpty)

@@ -20,6 +20,11 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-21 (Monday)
+
+- [ ] Windows go back to their place when a monitor that failed is there again: `AppForm` does it by itself (`FormOptions.RestorePlaceAfterMonitorChange`,
+      on by default; with `RememberBoundsKey` also between runs). A project with its own code for it (WViewer: `WindowPlaceMemory` and the timers) can remove it.
+
 ### 2026-12-20 (Sunday)
 
 - [ ] Own flat symbol buttons (no outline, no fill, quiet fill under the mouse; look re-applied on a theme or state change):

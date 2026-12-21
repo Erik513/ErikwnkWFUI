@@ -76,6 +76,35 @@ namespace ErikwnkWFUI.Helpers
             }
         }
 
+        /// <summary>The places of a window for each constellation of monitors (see <see cref="WindowHomeMemory"/>), as saved; empty when there are none.</summary>
+        public static string LoadPlaces(string key)
+        {
+            try
+            {
+                string path = GetPath(GetDirectory(), key, ".places.txt");
+
+                return File.Exists(path) ? File.ReadAllText(path) : "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        public static void SavePlaces(string key, string text)
+        {
+            try
+            {
+                string folder = GetDirectory();
+                System.IO.Directory.CreateDirectory(folder);
+                File.WriteAllText(GetPath(folder, key, ".places.txt"), text);
+            }
+            catch (Exception)
+            {
+                // Nothing to remember it in: the places live as long as the program.
+            }
+        }
+
         /// <summary>Whether enough of the window is on one of the screens to move it by its title bar.</summary>
         internal static bool IsReachable(Rectangle bounds, Rectangle[] workingAreas)
         {
@@ -105,11 +134,11 @@ namespace ErikwnkWFUI.Helpers
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ErikwnkWFUI", program);
         }
 
-        private static string GetPath(string folder, string key)
+        private static string GetPath(string folder, string key, string extension = ".txt")
         {
             string safe = new string(key.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
 
-            return Path.Combine(folder, safe + ".txt");
+            return Path.Combine(folder, safe + extension);
         }
     }
 }
