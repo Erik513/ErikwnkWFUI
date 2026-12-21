@@ -19,6 +19,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [DataGridView](#datagridview) | Controls | `UIStyles.DataGridViews` |
 | [FlowLayoutPanel](#flowlayoutpanel) | Controls | `UIStyles.FlowLayoutPanels` |
 | [GroupBox](#groupbox) | Controls | `UIStyles.GroupBoxes` |
+| [LanguageComboBox](#languagecombobox) | Controls | - |
 | [ListBox](#listbox) | Controls | `UIStyles.ListBoxes` |
 | [ListView](#listview) | Controls | `UIStyles.ListViews` |
 | [LocalizedComboBox](#localizedcombobox) | Controls | `UIStyles.ComboBoxes` |
@@ -169,6 +170,17 @@ The surface is the one of the parent; children and layout are those of the stand
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the frame: the quiet line of the theme (moved until it is seen against the surface) until it is set; `Empty` gives that back. A `Colors` set colors the frame as long as this is not set by hand. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the frame: the `Hover` color of the set, moved just far enough to be seen against the surface. Null (the default) is the quiet line of the theme; `UIStyles.GroupBoxes.CreatePrimary` makes one that follows the accent. Not written by the designer (a set is code). |
 | `TitleColor` | `Color` | `#686868` | get, set | The color of the title: the primary text color of the theme until it is set (moved lighter or darker only where the surface the box stands on would leave it unread); `Empty` gives that back. (`ForeColor` is not used: it is inherited from the parent and so cannot tell a color chosen for the title from the one of the form.) A disabled box shows it faded. |
+
+
+## LanguageComboBox
+
+`ErikwnkWFUI.Controls.LanguageComboBox` - based on `ComboBox`
+
+The choice of the language made by `UIStyles.ComboBoxes.CreateLanguageStandard` / `CreateLanguagePrimary`. A combo box like any other, with `LanguageChosen`: the event for what the user picked, which `UIStyles.LanguageChanged` cannot tell from a language the program set itself (while it loaded its settings, say).
+
+| Event | Handler | Description |
+|---|---|---|
+| `LanguageChosen` | `EventHandler` | The user picked a language in this box (and the language is set already). Not raised when the language is set by the program or by another box: those only move the selection. |
 
 
 ## ListBox
@@ -443,6 +455,8 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 |---|---|---|---|---|
 | `Colors` | `UIColorSet` | - | get, set | The color of the line at the left edge of each section header: the `Hover` color of the set is the main color (brought to where it is seen against the header). Null (the default) is no line; `UIStyles.PropertyTables.CreatePrimary` makes one that follows the accent; `CreateStandard(colors: ...)` takes a color set or simply a color. The labels, the cells and the controls in them stay as they are (the controls have colors of their own). Not written by the designer (a set is code). |
 | `LabelWidth` | `int` | `130` | get, set | The width of the label column in pixels at 96 dpi (130 by default; scaled to the screen). A label that is longer than this wraps onto more lines; what does not fit the row then is cut, and the whole text is its tooltip. Takes effect at once for the rows that are there. |
+| `PreferredHeight` | `int` | `0` | get | The height in pixels that the rows that are shown need, with the padding of the table: hidden rows (`Visible`) take none. A window that is as high as its table needs is made with `AppForm.FitHeightTo`. |
+| `RowHeight` | `int` | `42` | get, set | The height of a row added without a height of its own, in pixels at 96 dpi (42 by default; a row is always as high as its highest editor needs). It counts for the rows added after it is set; set it before the first `AddRow`. |
 
 | Method | Description |
 |---|---|
@@ -995,6 +1009,8 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 
 | Method | Description |
 |---|---|
+| `AddUpdateButton(AppUpdater updater, UpdateCheckResult result, Version currentVersion)` | Puts the "update available" button into the version strip of the window (`VersionStrip`), next to the version text - in the main window as well as in an options window, whatever the program found out first. A second call replaces the button of the first. The click asks the user as `CreateUpdateAvailableButton` does. |
+| `FitHeightTo(PropertyTable table, bool lockHeight)` | Makes the window as high as the table needs for the rows that are shown (`PreferredHeight`), keeping the room around the table (title bar, buttons, version strip). Call it again after rows were shown or hidden. A window that is maximized or full screen is left as it is. |
 | `ShowSystemMenu(Point screenPosition)` | Shows the system menu (Restore, Minimize, Maximize, Close) at a place on the screen - what a right-click on the title bar and Alt+Space do. The entries the window cannot do are left out. |
 | `ToggleFullScreen()` | Switches between the normal window and full screen (`FullScreen`); a key like F11 calls it. |
 
@@ -1117,7 +1133,7 @@ The defaults below are those of `UIStyles.Forms.CreateOptionsStandard()`: the ty
 
 | Method | Description |
 |---|---|
-| `AddHeaderButton(Button button)` | Puts a button into the strip in the top right corner of the window, to the left of the theme button (and of the buttons added before), as big as the theme button - a help button, say. The strip is made when there is none (an options window without the theme button). The window sizes and places the button; its look and its click are the caller's. |
+| `AddHeaderButton(Button button, bool atLeft)` | Puts a button into the strip in the top right corner of the window, to the left of the theme button (and of the buttons added before), as big as the theme button - a help button, say. The strip is made when there is none (an options window without the theme button). The window sizes and places the button; its look and its click are the caller's. |
 | `AddOption(OptionsPreset preset)` | Puts a ready-made option into the table (under the section "General", which is made with the first one): the row, its choice, and what applying it does. The program keeps the result where it keeps its settings: read `SelectedTheme`, `SelectedAccentColor`, `SelectedLanguage` and `SelectedAlwaysOnTop` in `SaveClicked`. An option that is there already is not added twice: its row is returned. The theme has no row (it is a button in the top right corner of the window), so `Theme` returns null. |
 | `AddOptions(OptionsPreset[] presets)` | Puts several ready-made options into the table, in this order. |
 | `FitToContent(int extraWidth, int extraHeight)` | Sizes the window to exactly fit the rows currently in `PropertyTable` plus the button bar and the version strip - at most as high as the screen allows (then the table scrolls) - call it after the rows are added, instead of guessing a fixed window size. `extraWidth` and `extraHeight` are room (for 96 dpi) added to the width and the height. |
@@ -1372,7 +1388,7 @@ A themed `ComboBox`: the closed box, the rows and the frame of the open list fol
 | Method | Description |
 |---|---|
 | `CreateLanguagePrimary()` | The language choice (see `UIStyles.ComboBoxes.CreateLanguageStandard`) with the selected row in the current accent. |
-| `CreateLanguageStandard(UIColorSet colors = null)` | A choice of the language of the library and of the program's own texts (`UIStyles.Language`): every language with its own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so do the program's own texts that are given as functions or asked for `UIStyles.LanguageChanged` - and a change of the language from elsewhere moves the selection (as the theme button follows the theme). With `UIStyles.RememberAppearance` the choice is kept. |
+| `CreateLanguageStandard(UIColorSet colors = null)` | A choice of the language of the library and of the program's own texts (`UIStyles.Language`): every language with its own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so do the program's own texts that are given as functions or asked for `UIStyles.LanguageChanged` - and a change of the language from elsewhere moves the selection (as the theme button follows the theme). With `UIStyles.RememberAppearance` the choice is kept. `LanguageChosen` is raised for what the user picked only. |
 | `CreateLocalizedPrimary<T>()` | Like `UIStyles.ComboBoxes.CreateLocalizedStandard` with the selected row in the current accent. |
 | `CreateLocalizedStandard<T>(UIColorSet colors = null)` | A choice among values with texts that follow the language: add them with `Add(value, () => text)`, read and set `Value`, and `ValueChanged` is raised for a choice of the user only. |
 | `CreatePrimary(ComboBoxStyle comboBoxStyle = DropDownList)` | Like `UIStyles.ComboBoxes.CreateStandard` but with the selected row in the current accent instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
