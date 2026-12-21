@@ -32,6 +32,7 @@ namespace ErikwnkWFUI.Forms
         private Panel _headerStrip;
         private Button _themeButton;
         private readonly List<Button> _headerButtons = new List<Button>();
+        private readonly List<Button> _leftHeaderButtons = new List<Button>();
         private Func<UIColorSet> _optionColors;
         private ComboBox _accentBox;
         private ComboBox _languageBox;
@@ -454,16 +455,18 @@ namespace ErikwnkWFUI.Forms
         /// as big as the theme button - a help button, say. The strip is made when there is none (an options window without the theme button).
         /// The window sizes and places the button; its look and its click are the caller's.
         /// </summary>
-        public void AddHeaderButton(Button button)
+        /// <param name="button">The button.</param>
+        /// <param name="atLeft">True puts it at the left edge of the strip instead (the next one to its right) - a help button, say, while the theme button is at the right.</param>
+        public void AddHeaderButton(Button button, bool atLeft = false)
         {
             if (button == null)
                 throw new ArgumentNullException(nameof(button));
 
-            if (_headerButtons.Contains(button))
+            if (_headerButtons.Contains(button) || _leftHeaderButtons.Contains(button))
                 return;
 
             EnsureHeaderStrip();
-            _headerButtons.Add(button);
+            (atLeft ? _leftHeaderButtons : _headerButtons).Add(button);
             _headerStrip.Controls.Add(button);
 
             ApplyScale();
@@ -505,6 +508,14 @@ namespace ErikwnkWFUI.Forms
             {
                 button.Location = new Point(right - button.Width, (_headerStrip.ClientSize.Height - button.Height) / 2);
                 right = button.Left - Scale(HeaderButtonGap96);
+            }
+
+            int left = 0;
+
+            foreach (Button button in _leftHeaderButtons)
+            {
+                button.Location = new Point(left, (_headerStrip.ClientSize.Height - button.Height) / 2);
+                left = button.Right + Scale(HeaderButtonGap96);
             }
         }
 

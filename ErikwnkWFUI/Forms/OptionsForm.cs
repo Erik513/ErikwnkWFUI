@@ -266,6 +266,9 @@ namespace ErikwnkWFUI.Forms
                 foreach (Button button in _headerButtons)
                     button.Size = new Size(Scale(32), Scale(32));
 
+                foreach (Button button in _leftHeaderButtons)
+                    button.Size = new Size(Scale(32), Scale(32));
+
                 PositionHeaderButtons();
             }
 

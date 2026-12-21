@@ -1090,6 +1090,47 @@ public class OptionsFormTests : IDisposable
     }
 
     [Fact]
+    public void AHeaderButtonAtTheLeft_StandsAtTheLeftEdge_NextOnesToItsRight_AsBigAsTheThemeButton()
+    {
+        OptionsForm form = _host.Show(UIStyles.Forms.CreateOptionsStandard());
+        Button help = UIStyles.Buttons.CreateStandard("?");
+        Button next = UIStyles.Buttons.CreateStandard("!");
+        Button right = UIStyles.Buttons.CreateStandard("r");
+
+        form.AddHeaderButton(help, atLeft: true);
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(next, atLeft: true);
+        form.AddHeaderButton(right);
+        Application.DoEvents();
+
+        Button theme = Find(form, "_themeButton");
+
+        Assert.Same(theme.Parent, help.Parent);
+        Assert.Equal(theme.Size, help.Size);
+        Assert.Equal(0, help.Left);
+        Assert.True(next.Left >= help.Right);
+        Assert.Equal(theme.Top, help.Top);
+        Assert.True(right.Right <= theme.Left);
+        Assert.True(next.Right < right.Left);
+    }
+
+    [Fact]
+    public void TheVersion_ShowsInAPlainWindowWhenAsked_AndAnExplicitTextWins()
+    {
+        FormOptions plain = FormOptions.CreateStandard("Plain");
+        FormOptions asked = FormOptions.CreateStandard("Asked");
+        asked.ShowVersion = true;
+        FormOptions explicitText = FormOptions.CreateStandard("Own");
+        explicitText.ShowVersion = true;
+        explicitText.VersionText = "build 7";
+
+        Assert.Null(_host.Add(new AppForm(plain)).VersionLabel);
+        string expected = FormOptions.EntryVersionText;
+        Assert.Equal(expected, _host.Add(new AppForm(asked)).VersionLabel?.Text);
+        Assert.Equal("build 7", _host.Add(new AppForm(explicitText)).VersionLabel?.Text);
+    }
+
+    [Fact]
     public void TheWindowOfYourOwn_CanBeMadeFromOptions_AndNullOptionsAreASettingsWindow()
     {
         FormOptions options = FormOptions.CreateSettingsPrimary("Own");
