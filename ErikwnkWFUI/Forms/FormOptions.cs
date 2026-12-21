@@ -138,6 +138,12 @@ namespace ErikwnkWFUI.Forms
         public string VersionText { get; set; } = null;
 
         /// <summary>
+        /// True shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom, as <see cref="CreateSettings"/> does,
+        /// for any window. A <see cref="VersionText"/> that is set wins. False (the default) leaves the strip out.
+        /// </summary>
+        public bool ShowVersion { get; set; }
+
+        /// <summary>
         /// The version of the program as <see cref="CreateSettings"/> shows it ("v1.2.3", from the entry assembly; null when it has none): for a
         /// window made with <see cref="CreateStandard"/> that wants the version strip too, <c>options.VersionText = FormOptions.EntryVersionText</c>.
         /// </summary>

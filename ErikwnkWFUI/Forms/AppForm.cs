@@ -196,9 +196,14 @@ namespace ErikwnkWFUI.Forms
 
             ThemeWatcher.FollowBackColor(_contentPanel, () => UIColors.BackgroundMedium);
 
-            if (!string.IsNullOrEmpty(options.VersionText))
+            string versionText = options.VersionText;
+
+            if (string.IsNullOrEmpty(versionText) && options.ShowVersion)
+                versionText = EntryAssemblyVersion.GetText();
+
+            if (!string.IsNullOrEmpty(versionText))
             {
-                _versionLabel = UILabelFactory.CreateMuted(options.VersionText);
+                _versionLabel = UILabelFactory.CreateMuted(versionText);
                 _versionLabel.AutoSize = true;
                 _versionLabel.TextAlign = ContentAlignment.MiddleRight;
                 _versionStrip = CreateVersionStrip(_versionLabel);
