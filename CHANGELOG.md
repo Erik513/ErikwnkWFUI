@@ -24,6 +24,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added (ErikwnkCore): `TextSimilarity` - `FoldDiacritics` (accents, also æ ø ß đ ł þ), `Normalize` (lower case, letters and digits only; a text of signs stays), `LevenshteinDistance`, `SimilarityRatio`.
+
 - Added (ErikwnkCore): `WebAddress.TryNormalize(text, out address, allowedSchemes)` - "example.com/page" becomes "https://example.com/page"; refuses empty text, spaces inside, file paths, a host without a
   dot (`localhost` and numeric addresses are fine) and schemes that are not allowed (http and https by default; `mailto`, `ftp`, `file` on request).
 

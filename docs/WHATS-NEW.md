@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own text comparison (accents, Levenshtein distance, similarity): `TextSimilarity.FoldDiacritics / Normalize / LevenshteinDistance / SimilarityRatio`.
+      Replaces `TextNormalization.cs` (ReleaseUpdaterGui) and `TextSimilarity.cs` (LyricsSync).
+
 - [ ] Own web address from typed text (adds https://, only http / https, refuses paths): `WebAddress.TryNormalize(text, out address)`, other schemes as further arguments.
       Replaces `TrackedSongLinks.Normalize` (ReleaseUpdaterGui) and `UrlValidationService` (SmartRoutine, ask for `"mailto", "ftp", "file"` where it takes them).
 
