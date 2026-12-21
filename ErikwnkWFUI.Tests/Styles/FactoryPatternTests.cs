@@ -126,7 +126,7 @@ public class FactoryPatternTests
     }
 
     [Fact]
-    public void EveryParameterOfTypeUIColorSet_IsCalledColors_OrPopupColors()
+    public void EveryParameterOfTypeUIColorSet_IsCalledColors_ColorsOff_OrPopupColors()
     {
         List<string> found = new List<string>();
 
@@ -134,7 +134,7 @@ public class FactoryPatternTests
         {
             foreach (MethodInfo method in Methods(factory))
             {
-                foreach (ParameterInfo parameter in method.GetParameters().Where(parameter => parameter.ParameterType == typeof(UIColorSet) && parameter.Name != "colors" && parameter.Name != "popupColors"))
+                foreach (ParameterInfo parameter in method.GetParameters().Where(parameter => parameter.ParameterType == typeof(UIColorSet) && parameter.Name != "colors" && parameter.Name != "colorsOff" && parameter.Name != "popupColors"))
                     found.Add(factory.Name + "." + method.Name + "(" + parameter.Name + ")");
             }
         }
