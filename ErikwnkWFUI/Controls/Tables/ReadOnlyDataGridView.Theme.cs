@@ -124,6 +124,40 @@ namespace ErikwnkWFUI.Controls
         }
 
 
+        internal int HangingToolTipDismissals { get; private set; }
+
+        // A cell tooltip (the one for a cut text) that is showing when its row goes would hang over the place for good: switching the tooltips off
+        // and on closes it.
+        private void DismissCellToolTip()
+        {
+            if (!ShowCellToolTips || !IsHandleCreated)
+                return;
+
+            ShowCellToolTips = false;
+            ShowCellToolTips = true;
+            HangingToolTipDismissals++;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnRowsRemoved(DataGridViewRowsRemovedEventArgs e)
+        {
+            DismissCellToolTip();
+            base.OnRowsRemoved(e);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnDataSourceChanged(EventArgs e)
+        {
+            DismissCellToolTip();
+            base.OnDataSourceChanged(e);
+        }
+
+        // Whole rows are selected: no dotted focus frame around the current cell.
+        internal static bool ShouldHideFocusFrame(DataGridViewSelectionMode mode, int rowIndex)
+        {
+            return rowIndex >= 0 && (mode == DataGridViewSelectionMode.FullRowSelect || mode == DataGridViewSelectionMode.RowHeaderSelect);
+        }
+
         // ColumnHeaderPainting.DrawSortGlyph below draws the triangle. The
         // native SortGlyphDirection glyph is never set on a column (see
         // CycleSort): it does paint, in a style of its own, and the two
@@ -132,6 +166,15 @@ namespace ErikwnkWFUI.Controls
         protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)
         {
             base.OnCellPainting(e);
+
+            // A selection of whole rows has no "current cell" to frame: the dotted frame (it shows up after keyboard use) looks like a glitch there.
+            if (!e.Handled && ShouldHideFocusFrame(SelectionMode, e.RowIndex) && (e.PaintParts & DataGridViewPaintParts.Focus) != 0)
+            {
+                e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.Focus);
+                e.Handled = true;
+
+                return;
+            }
 
             if (e.RowIndex != -1)
             {
