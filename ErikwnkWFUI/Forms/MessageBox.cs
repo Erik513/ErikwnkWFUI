@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text;
 using ErikwnkWFUI.Helpers;
+using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Controls;
 using System.Drawing;
 using System.Windows.Forms;
@@ -45,6 +46,17 @@ namespace ErikwnkWFUI.Forms
         Success
     }
 
+    /// <summary>The answer to <see cref="MessageBox.AskSaveChanges"/>.</summary>
+    public enum SaveChangesResult
+    {
+        /// <summary>Save, then go on.</summary>
+        Save,
+        /// <summary>Go on without saving.</summary>
+        Discard,
+        /// <summary>Stay: neither save nor close.</summary>
+        Cancel
+    }
+
     /// <summary>Which button of a <see cref="MessageBox"/> has the focus first (and answers Enter).</summary>
     public enum MessageBoxDefault
     {
@@ -86,6 +98,30 @@ namespace ErikwnkWFUI.Forms
     /// </remarks>
     public static class MessageBox
     {
+        /// <summary>
+        /// The question "Do you want to save your changes?" with three answers: Save, Don't save, Cancel (the texts follow the language of the library; the
+        /// window closes as Cancel). For a window that is closed or a document that is left with unsaved work.
+        /// </summary>
+        /// <param name="owner">The window it stands over (null: the middle of the screen).</param>
+        /// <param name="message">The question; "Do you want to save your changes?" when left out.</param>
+        /// <param name="title">The title; "Unsaved changes" when left out.</param>
+        /// <param name="defaultButton">Which answer has the focus first and answers Enter: Save by default (it loses nothing), as in other programs.</param>
+        public static SaveChangesResult AskSaveChanges(Form owner = null, string message = null, string title = null, MessageBoxDefault defaultButton = MessageBoxDefault.Button1)
+        {
+            DialogResult result = Show(
+                message ?? UIStrings.Get("MessageBox.SaveChanges"),
+                title ?? UIStrings.Get("MessageBox.SaveChangesTitle"),
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question,
+                owner,
+                defaultButton: defaultButton,
+                buttonTexts: new[] { UIStrings.Get("MessageBox.Save"), UIStrings.Get("MessageBox.Discard"), null });
+
+            return result == DialogResult.Yes ? SaveChangesResult.Save
+                : result == DialogResult.No ? SaveChangesResult.Discard
+                : SaveChangesResult.Cancel;
+        }
+
         /// <summary>The old way to give the size, with <see cref="MessageBoxSize"/>.</summary>
         [Obsolete("Use the size: FormSize (or an own Size) of Show.")]
         public static DialogResult Show(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Form owner, MessageBoxSize size)

@@ -134,6 +134,10 @@ namespace ErikwnkWFUI.Localization
             ["MessageBox.Ignore"] = "Ignore",
             ["MessageBox.Help"] = "Help",
             ["MessageBox.Cancel"] = "Cancel",
+            ["MessageBox.Save"] = "Save",
+            ["MessageBox.Discard"] = "Don't save",
+            ["MessageBox.SaveChanges"] = "Do you want to save your changes?",
+            ["MessageBox.SaveChangesTitle"] = "Unsaved changes",
 
             ["TabControl.AddTab"] = "Add tab",
             ["TabControl.RenameTab"] = "Rename tab",
@@ -277,6 +281,10 @@ namespace ErikwnkWFUI.Localization
             ["MessageBox.Ignore"] = "Ignorieren",
             ["MessageBox.Help"] = "Hilfe",
             ["MessageBox.Cancel"] = "Abbrechen",
+            ["MessageBox.Save"] = "Speichern",
+            ["MessageBox.Discard"] = "Nicht speichern",
+            ["MessageBox.SaveChanges"] = "Möchten Sie Ihre Änderungen speichern?",
+            ["MessageBox.SaveChangesTitle"] = "Nicht gespeicherte Änderungen",
 
             ["TabControl.AddTab"] = "Tab hinzufügen",
             ["TabControl.RenameTab"] = "Tab umbenennen",
