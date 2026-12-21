@@ -42,7 +42,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | Project | Library commit | Date | Note |
 |---|---|---|---|
 | LyricsSync | `8d5be01` | 2026-12-21 | main and analysis window remember their place |
-| SmartRoutine | `8d5be01` | 2026-12-21 | execution window keeps its own sizes, place memory off there |
+| SmartRoutine | `87ef4d3` | 2026-12-21 | place memory on in the execution window too; start checked (player, size per page) |
 | ReleaseUpdaterGui | `8d5be01` | 2026-12-21 | main and songs window remember their place |
 | ViewerForTelegram | `8d5be01` | 2026-12-21 | |
 | DealOrNoDeal | `8d5be01` | 2026-12-21 | |
