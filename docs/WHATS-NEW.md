@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own web address from typed text (adds https://, only http / https, refuses paths): `WebAddress.TryNormalize(text, out address)`, other schemes as further arguments.
+      Replaces `TrackedSongLinks.Normalize` (ReleaseUpdaterGui) and `UrlValidationService` (SmartRoutine, ask for `"mailto", "ftp", "file"` where it takes them).
+
 - [ ] Own "save changes?" question (Yes/No/Cancel with own texts and translation): `MessageBox.AskSaveChanges(owner)` returns `SaveChangesResult.Save / Discard / Cancel`.
       Replaces `ConfirmSaveStepChangesIfNeeded` / `AskToSaveChanges` (SmartRoutine) and the three-button question of `ErrorNotification.cs` (WViewer).
 

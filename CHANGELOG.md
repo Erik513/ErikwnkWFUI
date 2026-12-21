@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added (ErikwnkCore): `WebAddress.TryNormalize(text, out address, allowedSchemes)` - "example.com/page" becomes "https://example.com/page"; refuses empty text, spaces inside, file paths, a host without a
+  dot (`localhost` and numeric addresses are fine) and schemes that are not allowed (http and https by default; `mailto`, `ftp`, `file` on request).
+
 - Added: `MessageBox.AskSaveChanges(owner)` - "Do you want to save your changes?" with Save / Don't save / Cancel (translated, Save is the default, closing is Cancel), the answer as `SaveChangesResult`.
 
 - Added (ErikwnkCore): `AppLocalization.FindProblems(expectedKeys)` - the list of what is wrong with the registered translations: a key without a text in a language, an empty text, other
