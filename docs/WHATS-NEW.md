@@ -44,6 +44,6 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | LyricsSync | `19c6794` | 2026-12-21 | |
 | SmartRoutine | `cc51519` | 2026-12-17 | |
 | ReleaseUpdaterGui | `ebe79f8` | 2026-12-17 | |
-| ViewerForTelegram | `7e5345e` | 2026-12-17 | |
-| DealOrNoDeal | `1b050be` | 2026-12-17 | |
+| ViewerForTelegram | `8d5be01` | 2026-12-21 | |
+| DealOrNoDeal | `8d5be01` | 2026-12-21 | |
 | WViewer | `c0f1351` | 2026-12-21 | own place memory removed; real monitor test still open |
