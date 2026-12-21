@@ -24,6 +24,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added (ErikwnkCore): `SettingsFile` - a settings file of `key=value` lines: `Get<T>(key, default)` / `Set` (text, numbers, bool, enums, DateTime, TimeSpan, Guid, culture-independent),
+  lists (`GetList` / `SetList`), `Changed` event, `AutoSave`, saved through `AtomicFile`; keys the program does not know are kept, a missing or damaged file gives the defaults
+  (a damaged one is copied to `.damaged`). `SettingsFile.InAppData("name")` gives one shared object per file, so all windows of a program see the same settings.
+- Added (ErikwnkCore): `AppData.Folder(sub)` - `%AppData%\<program>[\sub]`, made when missing (`ErrorLog` uses it too; `AppData.Root` for tests) and `KnownFolders.Downloads`.
+
 - Added (ErikwnkCore): `AtomicFile.WriteAllText` / `WriteAllLines` / `WriteAllBytes` - the content goes to `<file>.tmp` and replaces the old file in one step, so a crash or a
   full disk never leaves half a file; the old file stays whole when the writing fails. `AtomicFile.KeepDamaged(path)` copies a file that cannot be read to
   `<file>.damaged` before anything writes over it. (LyricsSync, ReleaseUpdaterGui, WViewer, DealOrNoDeal.)

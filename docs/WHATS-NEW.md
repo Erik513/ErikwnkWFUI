@@ -22,6 +22,10 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own settings files and `%AppData%\<program>` folders: `ErikwnkCore.SettingsFile.InAppData("name")` (`Get<T>` / `Set` / `GetList` / `Changed` / `Save`, atomic, unknown keys kept),
+      `AppData.Folder(sub)`, `KnownFolders.Downloads`. Replaces `AppDataStore` / `GameSettings` / `GameHistory` (DealOrNoDeal), `ViewSettingsStore` (WViewer: a new setting is a key now, not a line number),
+      `AppSettings` (LyricsSync), the JSON/line stores of ReleaseUpdaterGui where a flat file is enough, `RoutineRepository` / `PageSizeStore` / `EmbeddedBrowser` folders (SmartRoutine), `AppPaths` (ViewerForTelegram).
+
 - [ ] Own atomic writing (temp file, then move; `.damaged` copy of an unreadable file): `ErikwnkCore.AtomicFile.WriteAllText` / `WriteAllLines` / `WriteAllBytes`, `KeepDamaged`.
       Replaces `AtomicFile.cs` (ReleaseUpdaterGui), `WriteAtomic` (LyricsSync), `XmlFile.cs` (WViewer), the temp-file code of `AppDataStore` (DealOrNoDeal).
 
