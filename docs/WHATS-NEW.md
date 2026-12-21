@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own "save changes?" question (Yes/No/Cancel with own texts and translation): `MessageBox.AskSaveChanges(owner)` returns `SaveChangesResult.Save / Discard / Cancel`.
+      Replaces `ConfirmSaveStepChangesIfNeeded` / `AskToSaveChanges` (SmartRoutine) and the three-button question of `ErrorNotification.cs` (WViewer).
+
 - [ ] Own tests of the translation tables (same keys in both languages, nothing empty, same placeholders, every key constant has a text): `Assert.Empty(AppLocalization.FindProblems(keys))` in one test.
       Replaces `LocalizationTests.cs` (SmartRoutine), `GameStringsTests.cs` (DealOrNoDeal).
 

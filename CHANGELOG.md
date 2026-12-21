@@ -24,6 +24,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added: `MessageBox.AskSaveChanges(owner)` - "Do you want to save your changes?" with Save / Don't save / Cancel (translated, Save is the default, closing is Cancel), the answer as `SaveChangesResult`.
+
 - Added (ErikwnkCore): `AppLocalization.FindProblems(expectedKeys)` - the list of what is wrong with the registered translations: a key without a text in a language, an empty text, other
   placeholders ({0}, {1}) in the languages, and (with the keys of the program) a key without a text or a text without a key. A program asserts in one test that the list is empty.
 

@@ -1291,6 +1291,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `PopupTransparency` | `Opaque`, `Low`, `Medium`, `High` | How see-through a popup (`InfoPopupForm`, `ToastForm`) is. |
 | `ProgressOutcome` | `Completed`, `Cancelled` | How `Run` ended. |
 | `ProgressState` | `Running`, `Succeeded`, `Failed` | Where a `ProgressForm` is: still working, or finished with `Succeed` or `Fail`. |
+| `SaveChangesResult` | `Save`, `Discard`, `Cancel` | The answer to `AskSaveChanges`. |
 | `StyledFormType` (obsolete) | `Standard`, `Dialog`, `Settings` | Only `Settings` did something (the version strip); `CreateSettings` does it now. |
 | `ToastIcon` | `None`, `Success`, `Info`, `Warning`, `Error` | The symbol at the left of a `ToastForm`: it tells at a glance what kind of message it is. |
 | `ToastPosition` | `BelowCenter`, `Center`, `AboveCenter`, `TopCenter`, `BottomCenter`, `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` | Where a `ToastForm` is shown inside the window it belongs to. The positions at an edge or in a corner keep a fixed distance from the edge, they never touch it. |
