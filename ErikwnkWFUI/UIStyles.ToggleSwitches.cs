@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
@@ -29,6 +30,39 @@ namespace ErikwnkWFUI
                     tooltipUnchecked,
                     colors,
                     size);
+            }
+
+            /// <summary>A switch with tooltips that are asked again whenever the language changes (<see cref="UIStyles.LocalizeTooltip(ToggleSwitch, Func{string}, Func{string})"/>), gray while on or in the colors of a set.</summary>
+            public static ToggleSwitch CreateStandard(
+                bool isChecked,
+                Func<string> tooltipChecked,
+                Func<string> tooltipUnchecked,
+                UIColorSet colors = null,
+                Size? size = null)
+            {
+                if (tooltipChecked == null)
+                    throw new ArgumentNullException(nameof(tooltipChecked));
+
+                if (tooltipUnchecked == null)
+                    throw new ArgumentNullException(nameof(tooltipUnchecked));
+
+                return UIStyles.LocalizeTooltip(CreateStandard(isChecked, tooltipChecked(), tooltipUnchecked(), colors, size), tooltipChecked, tooltipUnchecked);
+            }
+
+            /// <summary>Same, in the accent while on, with tooltips that follow the language.</summary>
+            public static ToggleSwitch CreatePrimary(
+                bool isChecked,
+                Func<string> tooltipChecked,
+                Func<string> tooltipUnchecked,
+                Size? size = null)
+            {
+                if (tooltipChecked == null)
+                    throw new ArgumentNullException(nameof(tooltipChecked));
+
+                if (tooltipUnchecked == null)
+                    throw new ArgumentNullException(nameof(tooltipUnchecked));
+
+                return UIStyles.LocalizeTooltip(CreatePrimary(isChecked, tooltipChecked(), tooltipUnchecked(), size), tooltipChecked, tooltipUnchecked);
             }
 
             /// <summary>Same, but the switch follows the theme accent while it is on (the other parameters as there).</summary>

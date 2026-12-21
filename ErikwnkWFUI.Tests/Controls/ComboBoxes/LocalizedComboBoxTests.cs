@@ -129,6 +129,24 @@ public class LocalizedComboBoxTests
     }
 
     [Fact]
+    public void TheFactories_TakeTheTooltipAsAFunction_AndItFollowsTheLanguage()
+    {
+        WithLanguages(() =>
+        {
+            using Button preset = UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Add, () => Word("Add", "Neu"));
+            using Button symbol = UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Folder, () => Word("Folder", "Ordner"), flat: true);
+            using var toggle = UIStyles.ToggleSwitches.CreatePrimary(true, () => Word("On", "An"), () => Word("Off", "Aus"));
+
+            Assert.Equal(("Add", "Folder", "On"), (preset.AccessibleName, symbol.AccessibleName, toggle.ToolTipTextChecked));
+
+            UIStyles.Language = UILanguage.German;
+
+            Assert.Equal(("Neu", "Ordner", "An"), (preset.AccessibleName, symbol.AccessibleName, toggle.ToolTipTextChecked));
+            Assert.Equal("Aus", toggle.ToolTipTextUnchecked);
+        });
+    }
+
+    [Fact]
     public void ATooltipOfAToggleSwitch_HasATextForEachState_AndFollowsTheLanguage()
     {
         WithLanguages(() =>

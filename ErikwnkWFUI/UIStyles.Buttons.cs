@@ -154,6 +154,36 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// Like the preset overload, with a tooltip that is asked again whenever the language changes (<see cref="UIStyles.LocalizeTooltip{T}(T, Func{string})"/>):
+            /// <c>CreateSymbol(Presets.Add, () =&gt; Loc.S("add"))</c>.
+            /// </summary>
+            public static Button CreateSymbol(
+                UIButtonPreset preset,
+                Func<string> tooltip,
+                Size? size = null,
+                bool flat = false)
+            {
+                if (tooltip == null)
+                    throw new ArgumentNullException(nameof(tooltip));
+
+                return UIStyles.LocalizeTooltip(CreateSymbol(preset, tooltip(), size, flat), tooltip);
+            }
+
+            /// <summary>Like the overload with a symbol, with a tooltip that is asked again whenever the language changes.</summary>
+            public static Button CreateSymbol(
+                string symbol,
+                Func<string> tooltip,
+                Size? size = null,
+                UIColorSet colors = null,
+                bool flat = false)
+            {
+                if (tooltip == null)
+                    throw new ArgumentNullException(nameof(tooltip));
+
+                return UIStyles.LocalizeTooltip(CreateSymbol(symbol, tooltip(), size, colors, flat), tooltip);
+            }
+
+            /// <summary>
             /// Makes a symbol button when you want to choose the symbol and the colors yourself:
             /// any symbol from <see cref="Symbols"/> (or a symbol of your own), in the neutral look
             /// or in the colors of a color set.
