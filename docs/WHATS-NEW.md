@@ -22,6 +22,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-21 (Monday)
 
+- [ ] Own tests of the translation tables (same keys in both languages, nothing empty, same placeholders, every key constant has a text): `Assert.Empty(AppLocalization.FindProblems(keys))` in one test.
+      Replaces `LocalizationTests.cs` (SmartRoutine), `GameStringsTests.cs` (DealOrNoDeal).
+
 - [ ] Own update check at the start (two `HttpClient`s, `AppUpdater`, button in the strip, `IsSkipped`, prompt, `ErrorLog`; "show only once per version"): `new AppUpdater(owner, repo) { RememberSkippedVersion = true,
       PromptOncePerVersion = true }` and `await updater.CheckOnStartupAsync(this)`; `updater.Dispose()` at the end. Replaces `CheckForUpdatesAsync` (DealOrNoDeal), `MainForm.Update.cs` (SmartRoutine),
       `CheckForUpdatesOnStartupAsync` + `LastNotifiedUpdateVersion` (LyricsSync), `CheckForUpdatesAsync` + `UpdateNotificationStore` (ViewerForTelegram).

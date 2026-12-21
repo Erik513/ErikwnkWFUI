@@ -24,6 +24,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Wave 1 from the project proposals (2026-12-21)
 
+- Added (ErikwnkCore): `AppLocalization.FindProblems(expectedKeys)` - the list of what is wrong with the registered translations: a key without a text in a language, an empty text, other
+  placeholders ({0}, {1}) in the languages, and (with the keys of the program) a key without a text or a text without a key. A program asserts in one test that the list is empty.
+
 - Added: `AppUpdater.CheckOnStartupAsync(owner)` - the whole check at the start in one call: silent check, the update button in the `VersionStrip` of an `AppForm` (also for a skipped version),
   the question unless the version was skipped or already shown (`PromptOncePerVersion`, kept in `notified-update.txt`); never throws (failures go to the `ErrorLog`).
   `new AppUpdater(owner, repository)` makes and owns its two `HttpClient`s (`AppUpdater` is `IDisposable` now); the constructor with clients stays.
