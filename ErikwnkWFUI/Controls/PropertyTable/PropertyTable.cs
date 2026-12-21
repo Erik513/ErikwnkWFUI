@@ -27,6 +27,7 @@ namespace ErikwnkWFUI.Controls
         private const int DefaultSectionHeight = 32;
         private const int LabelLeftPadding = 10;
 
+        private int _rowHeight = DefaultRowHeight;
         private readonly System.Windows.Forms.TableLayoutPanel _layout;
         private readonly ColorSetHolder _colorSet = new ColorSetHolder();
 
@@ -253,6 +254,35 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
+        /// The height of a row added without a height of its own, in pixels at 96 dpi (42 by default; a row is always as high as its highest editor
+        /// needs). It counts for the rows added after it is set; set it before the first <c>AddRow</c>.
+        /// </summary>
+        [DefaultValue(42)]
+        public int RowHeight
+        {
+            get { return _rowHeight; }
+            set { _rowHeight = Math.Max(1, value); }
+        }
+
+        /// <summary>
+        /// The height in pixels that the rows that are shown need, with the padding of the table: hidden rows (<see cref="PropertyRow.Visible"/>)
+        /// take none. A window that is as high as its table needs is made with <c>AppForm.FitHeightTo</c>.
+        /// </summary>
+        [Browsable(false)]
+        public int PreferredHeight
+        {
+            get
+            {
+                float height = 0;
+
+                foreach (System.Windows.Forms.RowStyle style in _layout.RowStyles)
+                    height += style.Height;
+
+                return (int)Math.Ceiling(height) + Padding.Vertical;
+            }
+        }
+
+        /// <summary>
         /// Adds a row: a label on the left, one or more editor controls
         /// sharing the remaining width equally on the right (each gets
         /// <see cref="PropertyColumn.Auto"/> sizing). Use the
@@ -268,7 +298,7 @@ namespace ErikwnkWFUI.Controls
 
             return AddRow(
                 labelText,
-                DefaultRowHeight,
+                _rowHeight,
                 columns);
         }
 
@@ -293,7 +323,7 @@ namespace ErikwnkWFUI.Controls
         {
             return AddRow(
                 labelText,
-                DefaultRowHeight,
+                _rowHeight,
                 columns);
         }
 

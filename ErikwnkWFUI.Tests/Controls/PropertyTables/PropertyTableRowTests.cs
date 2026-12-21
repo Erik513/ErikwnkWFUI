@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
+using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
@@ -20,6 +21,80 @@ public class PropertyTableRowTests : IDisposable
     public void Dispose()
     {
         _host.Dispose();
+    }
+
+    [Fact]
+    public void RowHeight_IsTheHeightOfRowsAddedWithoutOne_AndPreferredHeightFollowsTheShownRows()
+    {
+        PropertyTable table = _host.Show(new PropertyTable());
+        Assert.Equal(42, table.RowHeight);
+
+        table.RowHeight = 38;
+        PropertyRow first = table.AddRow("a", new Label { Text = "x" });
+        PropertyRow second = table.AddRow("b", new Label { Text = "y" });
+        PropertyRow own = table.AddRow("c", 50, new Label { Text = "z" });
+        PropertyRow section = table.AddSection("s");
+        int all = table.PreferredHeight;
+
+        Assert.Equal(Dpi.Scale(table, 38 + 38 + 50 + 32) + table.Padding.Vertical, all);
+
+        second.Visible = false;
+        Assert.Equal(all - Dpi.Scale(table, 38), table.PreferredHeight);
+
+        section.Visible = false;
+        own.Visible = false;
+        first.Visible = false;
+        Assert.Equal(table.Padding.Vertical, table.PreferredHeight);
+
+        table.RowHeight = 0;
+        Assert.Equal(1, table.RowHeight);
+    }
+
+    [Fact]
+    public void TheWindow_FitsTheHeightOfItsTable_AndCanLockIt()
+    {
+        PropertyTable table = new PropertyTable { Dock = DockStyle.Fill };
+        using AppForm form = new AppForm(FormOptions.CreateStandard("Fit"))
+        {
+            StartPosition = FormStartPosition.Manual,
+            Location = new Point(-3000, -3000),
+            ShowInTaskbar = false,
+            Opacity = 0
+        };
+        form.ContentPanel.Controls.Add(table);
+        PropertyRow hiddenRow = null!;
+
+        for (int i = 0; i < 6; i++)
+        {
+            PropertyRow row = table.AddRow("r" + i, new Label { Text = "x" });
+            hiddenRow ??= row;
+        }
+
+        form.Show();
+        Application.DoEvents();
+
+        form.FitHeightTo(table);
+        Application.DoEvents();
+        Assert.True(Math.Abs(table.Height - table.PreferredHeight) <= 1, table.Height + " vs " + table.PreferredHeight);
+
+        int sixRows = form.Height;
+        table.AddRow("more", new Label { Text = "z" });
+        form.FitHeightTo(table, lockHeight: true);
+        Application.DoEvents();
+
+        Assert.True(form.Height > sixRows);
+        Assert.Equal(form.Height, form.MinimumSize.Height);
+        Assert.Equal(form.Height, form.MaximumSize.Height);
+
+        int sevenRows = form.Height;
+        hiddenRow.Visible = false;
+        form.FitHeightTo(table, lockHeight: true);
+        Application.DoEvents();
+
+        Assert.True(form.Height < sevenRows);
+        Assert.Equal(form.Height, form.MaximumSize.Height);
+        Assert.Throws<ArgumentNullException>(() => form.FitHeightTo(null!));
+        form.Close();
     }
 
     [Fact]
