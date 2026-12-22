@@ -947,6 +947,7 @@ Made by `UIStyles.VersionPanels` (see the end of this file).
 | Method | Description |
 |---|---|
 | `CheckForUpdateAsync(AppUpdater updater, TimeSpan timeout, Version currentVersion)` | Asks GitHub whether there is a newer version and shows the update button if there is one. Silent: it never shows a message and never throws (no net, a slow answer or no newer version just leave the strip as it is). |
+| `CheckOnStartupAsync(AppUpdater updater, TimeSpan? timeout, Version currentVersion)` | The whole check at the start of a program with the button in this panel, in one call: as `CheckOnStartupAsync` does it for a window (the question unless `AskOnStartup` is off, the version skipped or already shown; `LastResult` has what was found). The question stands over the window the panel is in; where it is in none yet, only the button is shown. |
 | `HideUpdate()` | Takes the update button away (and disposes it). |
 | `ShowUpdate(AppUpdater updater, UpdateCheckResult result, Version currentVersion)` | Shows the update button for an update that is known: a click on it asks the user, downloads and installs the new version (see `ShowUpdatePromptAsync`). A button that was there is replaced. |
 
@@ -1412,8 +1413,8 @@ A themed `DataGridView` for data bound via `DataSource` - the control to reach f
 |---|---|
 | `CreatePrimary(object dataSource = null)` | Like `UIStyles.DataGridViews.CreateStandard` but framed in the current accent color instead of the fixed neutral border - mirrors `UIStyles.ListViews.CreatePrimary`. |
 | `CreateReadOnlyPrimary(object dataSource = null)` | Like `UIStyles.DataGridViews.CreateReadOnlyStandard` but framed in the current accent color instead of the fixed neutral border - the read-only counterpart to `UIStyles.DataGridViews.CreatePrimary`. |
-| `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
-| `CreateStandard(object dataSource = null, UIColorSet colors = null)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
+| `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
+| `CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
 
 ### UIStyles.Errors
 
