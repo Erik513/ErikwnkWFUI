@@ -69,6 +69,47 @@ public class AppUpdaterStartupTests : IDisposable
         return new UpdateCheckResult(Version.Parse(version), "https://example.com/r", null);
     }
 
+    // The host has no window handle, so the button is put in without a call across threads (the test thread is blocked while it waits).
+    [Fact]
+    public void WithAskOnStartupOff_OnlyTheButtonIsShown_AndTheResultIsKept()
+    {
+        AppUpdater updater = UpdaterWithRelease("v9.9.9");
+        updater.AskOnStartup = false;
+        updater.PromptOncePerVersion = true;
+        using Control host = new Control();
+        Version shown = null!;
+
+        bool found = updater.CheckAndAnnounceAsync(host, () => Window(), (result, version) => shown = result.LatestVersion, null, new Version(1, 0, 0))
+            .GetAwaiter().GetResult();
+
+        Assert.True(found);
+        Assert.Equal(new Version(9, 9, 9), shown);
+        Assert.Equal(new Version(9, 9, 9), updater.LastResult!.LatestVersion);
+        Assert.False(updater.WasNotified(Release("9.9.9")));
+    }
+
+    [Fact]
+    public void LastResult_IsNullWithoutANewerVersion_AndAFailedCheckLeavesItAsItWas()
+    {
+        AppUpdater updater = UpdaterWithRelease("v2.0.0");
+        updater.CheckForUpdateAsync(new Version(1, 0, 0), TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        Assert.NotNull(updater.LastResult);
+
+        updater.CheckForUpdateAsync(new Version(3, 0, 0), TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        Assert.Null(updater.LastResult);
+    }
+
+    [Fact]
+    public void AVersionPanel_ChecksAtTheStartToo_AndShowsItsButton()
+    {
+        AppUpdater updater = UpdaterWithRelease("v9.9.9");
+        using ErikwnkWFUI.Controls.VersionPanel panel = new ErikwnkWFUI.Controls.VersionPanel();
+
+        Assert.True(panel.CheckOnStartupAsync(updater, currentVersion: new Version(1, 0, 0)).GetAwaiter().GetResult());
+        Assert.True(panel.UpdateAvailable);
+        Assert.NotNull(updater.LastResult);
+    }
+
     [Fact]
     public void TheButton_IsPutInTheStrip_AndReplacedNotAddedTwice()
     {
@@ -95,6 +136,17 @@ public class AppUpdaterStartupTests : IDisposable
         Assert.Single(form.VersionStrip.Controls.Cast<Control>(), control => control is Button);
         Assert.Throws<ArgumentNullException>(() => form.AddUpdateButton(null!, Release("9.9.9")));
         Assert.Throws<ArgumentNullException>(() => form.AddUpdateButton(updater, null!));
+    }
+
+    [Fact]
+    public void WithoutPromptOncePerVersion_NothingIsNoted_SoTheOptionStartsFresh()
+    {
+        AppUpdater updater = UpdaterWithRelease("v9.9.9");
+
+        updater.InvokePrivate("RememberNotified", Release("9.9.9"));
+        updater.PromptOncePerVersion = true;
+
+        Assert.False(updater.WasNotified(Release("9.9.9")));
     }
 
     [Fact]

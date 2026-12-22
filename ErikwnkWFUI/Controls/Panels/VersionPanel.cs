@@ -143,6 +143,24 @@ namespace ErikwnkWFUI.Controls
             return true;
         }
 
+        /// <summary>
+        /// The whole check at the start of a program with the button in this panel, in one call: as <see cref="AppUpdater.CheckOnStartupAsync"/> does it
+        /// for a window (the question unless <see cref="AppUpdater.AskOnStartup"/> is off, the version skipped or already shown;
+        /// <see cref="AppUpdater.LastResult"/> has what was found). The question stands over the window the panel is in; where it is in none yet, only
+        /// the button is shown.
+        /// </summary>
+        /// <param name="updater">The updater of the program.</param>
+        /// <param name="timeout">How long the check may take; 10 seconds when left out.</param>
+        /// <param name="currentVersion">The version that is running; the one of the program when left out.</param>
+        /// <returns>Whether an update was found.</returns>
+        public Task<bool> CheckOnStartupAsync(AppUpdater updater, TimeSpan? timeout = null, Version currentVersion = null)
+        {
+            if (updater == null)
+                throw new ArgumentNullException(nameof(updater));
+
+            return updater.CheckAndAnnounceAsync(this, () => FindForm(), (result, version) => ShowUpdate(updater, result, version), timeout, currentVersion);
+        }
+
         /// <inheritdoc/>
         protected override void OnLayout(LayoutEventArgs levent)
         {

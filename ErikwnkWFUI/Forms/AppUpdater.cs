@@ -84,6 +84,10 @@ namespace ErikwnkWFUI.Forms
 
         private void RememberNotified(UpdateCheckResult result)
         {
+            // Without the option nothing reads the note: no file is written, and switching it on later starts fresh.
+            if (!PromptOncePerVersion)
+                return;
+
             try
             {
                 string path = GetFilePath("notified-update.txt");
@@ -202,35 +206,64 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>
+        /// Whether <see cref="CheckOnStartupAsync"/> opens the question (the default). False: the check at the start only shows the update button
+        /// (and sets <see cref="LastResult"/>); the question comes when the user clicks the button.
+        /// </summary>
+        public bool AskOnStartup { get; set; } = true;
+
+        /// <summary>
+        /// The newer version that the last check of this updater found (<see cref="CheckOnStartupAsync"/> or a silent check), null when it found none.
+        /// Set before the question of the start check opens: for a button that sits elsewhere, in an options window that is opened later, say
+        /// (<c>window.AddUpdateButton(updater, updater.LastResult)</c>).
+        /// </summary>
+        public UpdateCheckResult LastResult { get; private set; }
+
+        /// <summary>
         /// The whole check at the start of a program, in one call: asks GitHub (silent), shows the update button in the version strip of the window while
-        /// the update is not installed (also for a skipped version), and shows the question unless the version was skipped
-        /// (<see cref="RememberSkippedVersion"/>) or already shown at an earlier start (<see cref="PromptOncePerVersion"/>). Awaited until the question is
-        /// answered. Never throws: a failure goes to the <see cref="ErikwnkCore.ErrorLog"/> and means no update.
+        /// the update is not installed (also for a skipped version), and shows the question unless <see cref="AskOnStartup"/> is off, the version was
+        /// skipped (<see cref="RememberSkippedVersion"/>) or already shown at an earlier start (<see cref="PromptOncePerVersion"/>). Awaited until the
+        /// question is answered. Never throws: a failure goes to the <see cref="ErikwnkCore.ErrorLog"/> and means no update. For a
+        /// <see cref="ErikwnkWFUI.Controls.VersionPanel"/> see its <c>CheckOnStartupAsync</c>.
         /// </summary>
         /// <param name="owner">The window; its <c>VersionStrip</c> takes the button when it has one.</param>
         /// <param name="timeout">How long the check may take; 10 seconds when left out.</param>
         /// <param name="currentVersion">The version that runs; the one of the program when left out.</param>
-        /// <returns>Whether there is a newer version.</returns>
-        public async Task<bool> CheckOnStartupAsync(Form owner, TimeSpan? timeout = null, Version currentVersion = null)
+        /// <returns>Whether there is a newer version (<see cref="LastResult"/> has it).</returns>
+        public Task<bool> CheckOnStartupAsync(Form owner, TimeSpan? timeout = null, Version currentVersion = null)
+        {
+            AppForm appForm = owner as AppForm;
+            Action<UpdateCheckResult, Version> showButton = null;
+
+            if (appForm != null && appForm.VersionStrip != null)
+                showButton = (result, version) => ShowStartupButton(appForm, result, version);
+
+            return CheckAndAnnounceAsync(owner, () => owner, showButton, timeout, currentVersion);
+        }
+
+        // The check at the start for a window (host and owner are the same) or for a panel in one: the button goes where showButton puts it.
+        internal async Task<bool> CheckAndAnnounceAsync(Control host, Func<Form> getOwner, Action<UpdateCheckResult, Version> showButton, TimeSpan? timeout,
+            Version currentVersion)
         {
             try
             {
                 Version version = currentVersion ?? EntryAssemblyVersion.Get() ?? new Version(1, 0, 0);
                 UpdateCheckResult result = await CheckForUpdateAsync(version, timeout ?? TimeSpan.FromSeconds(10));
 
-                if (result == null || owner == null || owner.IsDisposed)
+                if (result == null || host == null || host.IsDisposed)
                     return false;
 
                 // (The windows belong to their thread: where the check continues on another one - no synchronization context - the button is put in there.)
-                if (owner is AppForm appForm && appForm.VersionStrip != null)
+                if (showButton != null)
                 {
-                    if (owner.InvokeRequired)
-                        owner.Invoke(new Action(() => ShowStartupButton(appForm, result, version)));
+                    if (host.InvokeRequired)
+                        host.Invoke(new Action(() => showButton(result, version)));
                     else
-                        ShowStartupButton(appForm, result, version);
+                        showButton(result, version);
                 }
 
-                if (!IsSkipped(result) && !WasNotified(result))
+                Form owner = getOwner();
+
+                if (AskOnStartup && owner != null && !owner.IsDisposed && !IsSkipped(result) && !WasNotified(result))
                 {
                     RememberNotified(result);
                     await ShowUpdatePromptAsync(result, version, owner, RememberSkippedVersion);
@@ -305,7 +338,13 @@ namespace ErikwnkWFUI.Forms
             {
                 using (CancellationTokenSource timeout = new CancellationTokenSource(checkTimeout))
                 {
-                    return await _updateChecker.CheckAsync(currentVersion, timeout.Token);
+                    UpdateCheck check = await _updateChecker.CheckAsync(currentVersion, timeout.Token);
+
+                    // (A check that failed says nothing: what was found before stays.)
+                    if (check.Status != UpdateCheckStatus.Failed)
+                        LastResult = check.Result;
+
+                    return check;
                 }
             }
             catch
