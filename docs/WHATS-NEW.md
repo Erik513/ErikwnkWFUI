@@ -99,7 +99,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `6d254d0` | 2026-12-22 | `LastResult`, `FitHeightTo` in use; `SettingsFile` later |
+| LyricsSync | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; self-review fixes, nothing to change; `SettingsFile` later |
 | SmartRoutine | `6d254d0` | 2026-12-22 | VersionPanel.CheckOnStartupAsync, number arrays in SettingsFile; WebAddress still not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `6d254d0` | 2026-12-22 | ErikwnkCore `b8ee3cb`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `6d254d0` | 2026-12-22 | own update check and grid selection line gone; SettingsFile not taken over |
