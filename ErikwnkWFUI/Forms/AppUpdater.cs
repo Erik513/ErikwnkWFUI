@@ -378,7 +378,8 @@ namespace ErikwnkWFUI.Forms
             string displayedCurrentVersion = FormatVersion(currentVersion);
 
             UpdateOutcome outcome = await UpdatePrompt.ShowAsync(
-                BeforeUpdate,
+                // (A busy window first, then the question of the program - which saves what is open, say.)
+                window => !AppForm.HoldsBackUpdate(window) && (BeforeUpdate == null || BeforeUpdate(window)),
                 displayedCurrentVersion,
                 result.LatestVersion.ToString(),
                 (progress, token) => ApplyUpdateAsync(result, progress, token),

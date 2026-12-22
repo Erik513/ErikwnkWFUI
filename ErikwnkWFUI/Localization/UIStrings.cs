@@ -119,6 +119,8 @@ namespace ErikwnkWFUI.Localization
             ["Update.Downloading"] = "Downloading update...",
             ["Update.Ready"] = "Update completed successfully.",
             ["Update.ReadyClosing"] = "Update completed successfully - the program closes now.",
+            ["Busy.CloseAnyway"] = "Close anyway?",
+            ["Busy.UpdateLater"] = "The update can be installed when this is finished.",
 
             ["Update.DownloadFailedMessage"] = "The update download failed. Opening the release page instead.",
             ["Update.FolderNotWritableMessage"] = "The program's folder cannot be written to, so the program cannot update itself. Opening the release page instead.",
@@ -266,6 +268,8 @@ namespace ErikwnkWFUI.Localization
             ["Update.Downloading"] = "Update wird heruntergeladen...",
             ["Update.Ready"] = "Update erfolgreich abgeschlossen.",
             ["Update.ReadyClosing"] = "Update erfolgreich abgeschlossen - das Programm wird jetzt beendet.",
+            ["Busy.CloseAnyway"] = "Trotzdem schließen?",
+            ["Busy.UpdateLater"] = "Das Update kann installiert werden, wenn das abgeschlossen ist.",
 
             ["Update.DownloadFailedMessage"] = "Der Update-Download ist fehlgeschlagen. Die Release-Seite wird stattdessen geöffnet.",
             ["Update.FolderNotWritableMessage"] = "In den Ordner des Programms kann nicht geschrieben werden, deshalb kann es sich nicht selbst aktualisieren. Die Release-Seite wird stattdessen geöffnet.",

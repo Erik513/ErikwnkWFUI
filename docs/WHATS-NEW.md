@@ -20,6 +20,11 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-23 (Wednesday)
+
+- [ ] `window.BusyReason = () => running ? "..." : null;` - one text for both places: closing asks "Close anyway?", and the updater does not update but shows the reason.
+  ReleaseUpdaterGui can drop `ConfirmCloseWhileRunning` and the box in `PrepareForUpdate` (keep the saving there); its `OnFormClosing` calls the base first and returns on `e.Cancel`.
+
 ### 2026-12-22 (Tuesday)
 
 - [ ] Own buttons in the title bar: `window.AddTitleBarButton(symbol, tooltip, click, atLeft: true)`. WViewer can drop `CreateTitleSettingsButton`.

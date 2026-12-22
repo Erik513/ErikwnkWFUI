@@ -38,7 +38,7 @@ when the movement has ended. Never stretch content while it moves.
   content hidden while dragging 12-23 ms (today 97-292), with one layout of 70-260 ms on release.
 - [x] Own buttons in the title bar (WViewer): `AddTitleBarButton` (2026-12-22).
 - [x] Keep the layout still while an edge is dragged (DealOrNoDeal): `HideContentWhileResizing` (2026-12-22).
-- [ ] One `BusyReason` for closing and for updating, together with the reason from `BeforeUpdate` (ReleaseUpdaterGui).
+- [x] One `BusyReason` for closing and for updating (ReleaseUpdaterGui): `AppForm.BusyReason` (2026-12-23).
 - [ ] A remembered size per name that changes while the window lives, `SwitchBoundsKey` (SmartRoutine).
 - [ ] Snapping to half the screen (Win+Arrow, drag to the edge), perhaps the snap layouts of Windows 11.
 - Only on request: maximize button choosing work area or full screen.

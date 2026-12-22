@@ -26,6 +26,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: BusyReason (2026-12-23)
+
+- `AppForm.BusyReason`: while the program gives a reason, closing the window asks first, and an `AppUpdater` does not update but shows the reason.
+
 ### Second pass: own title bar buttons (2026-12-22)
 
 - `AppForm.AddTitleBarButton(symbol, tooltip, click, atLeft)` and `TitleBarControl.AddButton`: own buttons next to the logo or before the minimize
