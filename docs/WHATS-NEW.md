@@ -98,7 +98,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `e91f0cd` | 2026-12-22 | `FitHeightTo(lockHeight: true)` not adopted (collapses the window), `SettingsFile` later |
+| LyricsSync | `6d254d0` | 2026-12-22 | `LastResult`, `FitHeightTo` in use; `SettingsFile` later |
 | SmartRoutine | `e91f0cd` | 2026-12-21 | tooltip functions, AskSaveChanges, FindProblems, AppData/SettingsFile, AppUpdater with own clients; WebAddress and CheckOnStartupAsync not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `e91f0cd` | 2026-12-22 | ErikwnkCore `f890675`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `e91f0cd` | 2026-12-22 | update check, grid color set and SettingsFile not taken over (see MIGRATION-FEEDBACK) |
