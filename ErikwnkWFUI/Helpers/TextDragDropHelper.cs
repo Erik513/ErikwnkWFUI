@@ -27,10 +27,15 @@ namespace ErikwnkWFUI.Helpers
         /// dragged (the formats <c>UniformResourceLocatorW</c> and <c>UniformResourceLocator</c>), and a file from the file manager, given as its
         /// <c>file:///</c> address. Plain text still counts, and wins over a file. <see cref="GetDroppedLink"/> reads the same from a drop of your own.
         /// </summary>
+        /// <param name="control">The control that takes the drop.</param>
+        /// <param name="onTextDropped">Called with the text or address that was dropped.</param>
+        /// <param name="acceptLinks">Whether links count besides plain text.</param>
+        /// <param name="includeFiles">With <paramref name="acceptLinks"/>: whether a dropped file counts too (true by default).</param>
         public static void EnableTextDragDrop(
             Control control,
             Action<string> onTextDropped,
-            bool acceptLinks)
+            bool acceptLinks,
+            bool includeFiles = true)
         {
             if (control == null)
                 return;
@@ -39,12 +44,12 @@ namespace ErikwnkWFUI.Helpers
 
             control.DragEnter += delegate (object sender, DragEventArgs e)
             {
-                HandleDragEnter(control, e, acceptLinks);
+                HandleDragEnter(control, e, acceptLinks, includeFiles);
             };
 
             control.DragOver += delegate (object sender, DragEventArgs e)
             {
-                HandleDragOver(e, acceptLinks);
+                HandleDragOver(e, acceptLinks, includeFiles);
             };
 
             control.DragLeave += delegate (object sender, EventArgs e)
@@ -54,7 +59,7 @@ namespace ErikwnkWFUI.Helpers
 
             control.DragDrop += delegate (object sender, DragEventArgs e)
             {
-                HandleDragDrop(control, e, onTextDropped, acceptLinks);
+                HandleDragDrop(control, e, onTextDropped, acceptLinks, includeFiles);
             };
         }
 
@@ -116,9 +121,9 @@ namespace ErikwnkWFUI.Helpers
             return (end >= 0 ? text.Substring(0, end) : text).Trim();
         }
 
-        private static void HandleDragEnter(Control control, DragEventArgs e, bool acceptLinks)
+        private static void HandleDragEnter(Control control, DragEventArgs e, bool acceptLinks, bool includeFiles)
         {
-            if (HasDroppable(e, acceptLinks))
+            if (HasDroppable(e, acceptLinks, includeFiles))
             {
                 e.Effect = DragDropEffects.Copy;
                 control.Cursor = Cursors.Hand;
@@ -129,9 +134,9 @@ namespace ErikwnkWFUI.Helpers
             control.Cursor = Cursors.No;
         }
 
-        private static void HandleDragOver(DragEventArgs e, bool acceptLinks)
+        private static void HandleDragOver(DragEventArgs e, bool acceptLinks, bool includeFiles)
         {
-            e.Effect = HasDroppable(e, acceptLinks)
+            e.Effect = HasDroppable(e, acceptLinks, includeFiles)
                 ? DragDropEffects.Copy
                 : DragDropEffects.None;
         }
@@ -140,11 +145,12 @@ namespace ErikwnkWFUI.Helpers
             Control control,
             DragEventArgs e,
             Action<string> onTextDropped,
-            bool acceptLinks)
+            bool acceptLinks,
+            bool includeFiles)
         {
             try
             {
-                string droppedText = acceptLinks ? GetDroppedLink(e?.Data) : GetDroppedText(e);
+                string droppedText = acceptLinks ? GetDroppedLink(e?.Data, includeFiles) : GetDroppedText(e);
 
                 if (!string.IsNullOrWhiteSpace(droppedText) && onTextDropped != null)
                     onTextDropped(droppedText);
@@ -155,14 +161,14 @@ namespace ErikwnkWFUI.Helpers
             }
         }
 
-        private static bool HasDroppable(DragEventArgs e, bool acceptLinks)
+        private static bool HasDroppable(DragEventArgs e, bool acceptLinks, bool includeFiles)
         {
             if (HasTextData(e))
                 return true;
 
             return acceptLinks && e != null && e.Data != null
                 && (e.Data.GetDataPresent("UniformResourceLocatorW") || e.Data.GetDataPresent("UniformResourceLocator")
-                    || e.Data.GetDataPresent(DataFormats.UnicodeText) || e.Data.GetDataPresent(DataFormats.FileDrop));
+                    || e.Data.GetDataPresent(DataFormats.UnicodeText) || (includeFiles && e.Data.GetDataPresent(DataFormats.FileDrop)));
         }
 
         private static bool HasTextData(DragEventArgs e)

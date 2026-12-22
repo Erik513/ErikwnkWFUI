@@ -103,6 +103,25 @@ public class TextDragDropHelperTests
     }
 
     [Fact]
+    public void WithoutFiles_ADroppedFileIsNotDroppable()
+    {
+        StaThread.Run(() =>
+        {
+            using TextBox box = new TextBox();
+            string got = null!;
+            TextDragDropHelper.EnableTextDragDrop(box, text => got = text, acceptLinks: true, includeFiles: false);
+            DataObject file = new DataObject(DataFormats.FileDrop, new[] { Path.Combine(Path.GetTempPath(), "a.txt") });
+            DragEventArgs over = Drag(file);
+
+            Raise(box, "OnDragOver", over);
+            Raise(box, "OnDragDrop", Drag(file));
+
+            Assert.Equal(DragDropEffects.None, over.Effect);
+            Assert.Null(got);
+        });
+    }
+
+    [Fact]
     public void WithoutAControl_NothingHappens()
     {
         StaThread.Run(() => Assert.Null(Record.Exception(() => TextDragDropHelper.EnableTextDragDrop(null!, text => { }))));
