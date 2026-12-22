@@ -102,5 +102,5 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | SmartRoutine | `e91f0cd` | 2026-12-21 | tooltip functions, AskSaveChanges, FindProblems, AppData/SettingsFile, AppUpdater with own clients; WebAddress and CheckOnStartupAsync not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `6d254d0` | 2026-12-22 | ErikwnkCore `b8ee3cb`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `e91f0cd` | 2026-12-22 | update check, grid color set and SettingsFile not taken over (see MIGRATION-FEEDBACK) |
-| DealOrNoDeal | `e91f0cd` | 2026-12-22 | ShowVersion, CheckOnStartupAsync, SettingsFile, AtomicFile, LanguageChosen, FindProblems; looked at in the real window |
+| DealOrNoDeal | `6d254d0` | 2026-12-22 | ErikwnkCore `b8ee3cb`; `InAppData("settings.txt")`; the other 2026-12-22 points do not concern it; looked at in the real window |
 | WViewer | `e91f0cd` | 2026-12-22 | drop reader, wheel guard, atomic writing, settings file, address check, tooltips; real monitor test still open |

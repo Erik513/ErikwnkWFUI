@@ -39,8 +39,6 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 ### DealOrNoDeal
 
-**Library (2026-12-22, see WHATS-NEW):** `InAppData("settings.txt")` works now; nothing is written while `PromptOncePerVersion` is off.
-
 Migrated and finished. Proposals for the library from a look at the project (2026-12-21; none is needed for the project to work):
 
 - **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
@@ -51,14 +49,10 @@ Migrated and finished. Proposals for the library from a look at the project (202
 **Removed from the project:** `AppDataStore.cs` (`AtomicFile`, `AppData.Folder`, `AppData.Root` in the tests); the reading and writing of `settings.txt` by hand (`SettingsFile`; the old files are read as they are);
 the version text of `CreateOptions` (`FormOptions.ShowVersion`); the own update check with its two `HttpClient`s (`new AppUpdater(owner, repo)` + `CheckOnStartupAsync`); the language box with its index mapping
 (`CreateLanguageStandard` + `LanguageChosen`); two translation tests (`AppLocalization.FindProblems`) and the tests of the removed store. `RememberBoundsKey` was in use already.
+With the 2026-12-22 additions also the own `SettingsFile` object (`SettingsFile.InAppData("settings.txt")`).
 
 **Does not fit, or differs:**
 
-- **`SettingsFile.InAppData` always means `<name>.ini`:** the released versions have `settings.txt`, so the project makes its own `new SettingsFile(path)` and keeps the one object itself. A full file name
-  in `InAppData` would remove that.
-- **`CheckOnStartupAsync` writes `notified-update.txt` also with `PromptOncePerVersion = false`** (`AppUpdater.RememberNotified` has no check; only the reading has one). Harmless, but a file nobody asked for,
-  and switching the option on later counts the versions seen before.
-  **Library (2026-12-22):** fixed: nothing is written while the option is off.
 - **The default timeout of `CheckOnStartupAsync` is 10 s** (the project had 5 s); no difference in use, the check does not block.
 
 ### LyricsSync
