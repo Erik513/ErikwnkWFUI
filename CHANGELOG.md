@@ -22,8 +22,18 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Self-review (2026-12-22)
+
+- Fixed: `SettingsFile` refuses keys that would break its file (empty, starting with `#`, ending in `[]`, holding `=` or a line break); an empty list stays in the file; a file that was locked while it was read is read again before `Save` instead of being written over; a half damaged file is copied to `.damaged`; `double` and `float` keep all digits on .NET Framework.
+- Fixed: `WebAddress.TryNormalize` no longer takes a bare mail address (`john@example.com`) for a web page, and accepts `mailto:` addresses that start with a digit.
+- Fixed: `InvokeIfRequired` / `BeginInvokeIfRequired` work for a child without a handle in a shown window, and an exception of the action is no longer swallowed.
+- Fixed: the tool tip of `ComboBox.ShowClippedTooltip` is disposed with the box.
+- The library's small stores (window places, appearance, update notes) are written atomically.
+- `tools/Run-TestBlocks.ps1` names a test that hangs for two minutes.
+
 ### Wishes from the projects (2026-12-22)
 
+- Note: `PromptOncePerVersion` keeps its note in `%AppData%\ErikwnkWFUI\<program>\notified-update.txt`, not in the program's own data folder: a program that noted the version in a file of its own asks once more after switching, and deleting its data folder does not reset it.
 - Added: `AppUpdater.LastResult` (the newer version the last check found) and `AppUpdater.AskOnStartup` (false: the check at the start only shows the button); `VersionPanel.CheckOnStartupAsync(updater)`.
 - Changed: `UIStyles.ComboBoxes.CreateStandard / CreatePrimary` return the library's `ComboBox` (a `System.Windows.Forms.ComboBox`; recompile).
 - Added: `MessageBox.AskSaveChanges(..., saveText, discardText)`; `TextDragDropHelper.EnableTextDragDrop(..., includeFiles)`; `accentSelection` in `UIStyles.DataGridViews.CreateStandard / CreateReadOnlyStandard`.

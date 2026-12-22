@@ -59,12 +59,21 @@ foreach ($name in $blocks.Keys) {
 
     $file = "$name-$Framework-$stamp.trx"
     $filter = ($blocks[$name] | ForEach-Object { "FullyQualifiedName~$ns$_" }) -join '|'
-    $arguments = "ErikwnkWFUI.Tests -f $Framework --no-build --filter `"$filter`" --logger `"trx;LogFileName=$file`" --results-directory `"$results`""
+    $arguments = "ErikwnkWFUI.Tests -f $Framework --no-build --filter `"$filter`" --logger `"trx;LogFileName=$file`" --results-directory `"$results`" --blame-hang-timeout 2m --blame-hang-dump-type none"
 
     $started = Get-Date
     Write-Host ("[{0:HH:mm:ss}] {1} ..." -f $started, $name)
     $null = & (Join-Path $PSScriptRoot 'Run-IsolatedTests.ps1') -Arguments $arguments -WorkingDirectory $root -TimeoutSeconds ($TimeoutMinutes * 60)
     $seconds = [int]((Get-Date) - $started).TotalSeconds
+
+    # A test that hangs for two minutes ends the run (blame); the sequence file names the tests that had started and not finished.
+    $sequence = Get-ChildItem $results -Recurse -Filter 'Sequence_*.xml' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $started }
+    foreach ($item in $sequence) {
+        [xml]$order = Get-Content $item.FullName -Raw
+        @($order.TestSequence.Test | Where-Object { $_.Completed -eq 'False' }) | ForEach-Object {
+            $failures += [pscustomobject]@{ Block = $name; Test = $_.Name; Message = 'Hung or crashed while running (see the sequence file)' }
+        }
+    }
 
     $path = Join-Path $results $file
     if (-not (Test-Path $path)) {

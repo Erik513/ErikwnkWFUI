@@ -35,7 +35,7 @@ namespace ErikwnkWFUI.Helpers
                 System.IO.Directory.CreateDirectory(folder);
 
                 string text = string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};{3};{4}", bounds.X, bounds.Y, bounds.Width, bounds.Height, maximized ? 1 : 0);
-                File.WriteAllText(GetPath(folder, key), text);
+                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key), text);
             }
             catch (Exception)
             {
@@ -97,7 +97,7 @@ namespace ErikwnkWFUI.Helpers
             {
                 string folder = GetDirectory();
                 System.IO.Directory.CreateDirectory(folder);
-                File.WriteAllText(GetPath(folder, key, ".places.txt"), text);
+                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key, ".places.txt"), text);
             }
             catch (Exception)
             {

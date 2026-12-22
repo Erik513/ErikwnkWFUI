@@ -93,7 +93,7 @@ namespace ErikwnkWFUI.Forms
                 string path = GetFilePath("notified-update.txt");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, result.LatestVersion.ToString());
+                ErikwnkCore.AtomicFile.WriteAllText(path, result.LatestVersion.ToString());
             }
             catch
             {
@@ -147,7 +147,7 @@ namespace ErikwnkWFUI.Forms
                 string path = GetSkippedVersionPath();
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, result.LatestVersion.ToString());
+                ErikwnkCore.AtomicFile.WriteAllText(path, result.LatestVersion.ToString());
             }
             catch
             {

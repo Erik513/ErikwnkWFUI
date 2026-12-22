@@ -128,6 +128,7 @@ namespace ErikwnkWFUI.Controls
             if (disposing)
             {
                 _bufferContext.Dispose();
+                _clippedToolTip?.Dispose();
                 DisposeClickWatcher();
             }
 

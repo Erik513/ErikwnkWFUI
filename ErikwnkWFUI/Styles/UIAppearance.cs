@@ -94,7 +94,7 @@ namespace ErikwnkWFUI.Styles
                     text.Append("  \"Accent\": \"").Append(Accent.Trim().ToUpperInvariant()).Append("\",\n");
 
                 text.Append("  \"Language\": \"").Append(Language).Append("\"\n}\n");
-                File.WriteAllText(path, text.ToString());
+                ErikwnkCore.AtomicFile.WriteAllText(path, text.ToString());
 
                 return true;
             }

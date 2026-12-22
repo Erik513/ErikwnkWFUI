@@ -100,6 +100,43 @@ public class ControlThreadingTests
         Assert.True(ran);
     }
 
+    // A child that was not shown yet (on a tab page, say) has no handle of its own; the window it is in has one, and that is the thread it belongs to.
+    [Fact]
+    public void AChildWithoutAHandle_InAShownWindow_GetsItsActionOnTheThreadOfTheWindow()
+    {
+        using LoopThread loop = new LoopThread();
+        Label child = null!;
+        loop.Form.Invoke(new Action(() =>
+        {
+            child = new Label { Visible = false };
+            loop.Form.Controls.Add(child);
+        }));
+        Assert.False(child.IsHandleCreated);
+
+        int invokedOn = 0;
+        Assert.True(child.InvokeIfRequired(() => invokedOn = Environment.CurrentManagedThreadId));
+        Assert.Equal(loop.ThreadId, invokedOn);
+
+        int postedOn = 0;
+        using ManualResetEventSlim posted = new ManualResetEventSlim();
+        Assert.True(child.BeginInvokeIfRequired(() =>
+        {
+            postedOn = Environment.CurrentManagedThreadId;
+            posted.Set();
+        }));
+        Assert.True(posted.Wait(3000));
+        Assert.Equal(loop.ThreadId, postedOn);
+    }
+
+    [Fact]
+    public void AnErrorOfTheAction_ReachesTheCaller_AlsoADisposedOne()
+    {
+        using LoopThread loop = new LoopThread();
+
+        Assert.Throws<ObjectDisposedException>(() => loop.Form.InvokeIfRequired(() => throw new ObjectDisposedException("of the program")));
+        Assert.Throws<InvalidOperationException>(() => loop.Form.InvokeIfRequired(() => throw new InvalidOperationException("of the program")));
+    }
+
     [Fact]
     public void ANullControlOrAction_IsAnError()
     {

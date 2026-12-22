@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-22 (Tuesday)
 
+- [ ] Self-review fixes, they act by themselves. Worth a look only where a program relied on the old behavior: `SettingsFile.Set` throws for a key holding `=` or a line break (or starting with `#`, ending in `[]`); `WebAddress.TryNormalize` refuses `john@example.com` without `mailto:`; an exception inside `InvokeIfRequired` now reaches the caller.
 - [ ] Update check at the start: `updater.LastResult` for a button elsewhere (`window.AddUpdateButton(updater, updater.LastResult)`), `updater.AskOnStartup = false` for the button without the question, `versionPanel.CheckOnStartupAsync(updater)` for a `VersionPanel`. Replaces the own checks in LyricsSync, ViewerForTelegram, WViewer, SmartRoutine, ReleaseUpdaterGui.
 - [ ] Casts of `UIStyles.ComboBoxes.CreateStandard / CreatePrimary` to the library `ComboBox` can go (ViewerForTelegram, WViewer); recompile.
 - [ ] `MessageBox.AskSaveChanges(owner, message, title, saveText: ..., discardText: ...)` for own button texts (WViewer `ErrorNotification.AskToSave`).
@@ -99,8 +100,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | Project | Library commit | Date | Note |
 |---|---|---|---|
 | LyricsSync | `6d254d0` | 2026-12-22 | `LastResult`, `FitHeightTo` in use; `SettingsFile` later |
-| SmartRoutine | `e91f0cd` | 2026-12-21 | tooltip functions, AskSaveChanges, FindProblems, AppData/SettingsFile, AppUpdater with own clients; WebAddress and CheckOnStartupAsync not usable (see MIGRATION-FEEDBACK) |
+| SmartRoutine | `6d254d0` | 2026-12-22 | VersionPanel.CheckOnStartupAsync, number arrays in SettingsFile; WebAddress still not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `6d254d0` | 2026-12-22 | ErikwnkCore `b8ee3cb`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `6d254d0` | 2026-12-22 | own update check and grid selection line gone; SettingsFile not taken over |
 | DealOrNoDeal | `6d254d0` | 2026-12-22 | ErikwnkCore `b8ee3cb`; `InAppData("settings.txt")`; the other 2026-12-22 points do not concern it; looked at in the real window |
-| WViewer | `e91f0cd` | 2026-12-22 | drop reader, wheel guard, atomic writing, settings file, address check, tooltips; real monitor test still open |
+| WViewer | `6d254d0` | 2026-12-22 | update check, save question, combo box types; real monitor test still open |

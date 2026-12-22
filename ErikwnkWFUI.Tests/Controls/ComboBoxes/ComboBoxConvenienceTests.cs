@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
+using ErikwnkWFUI.Tests.Infrastructure;
 using Combo = ErikwnkWFUI.Controls.ComboBox;
 
 namespace ErikwnkWFUI.Tests.Controls.ComboBoxes;
@@ -90,6 +91,26 @@ public class ComboBoxConvenienceTests
         Wheel(box, -120);
 
         Assert.Equal(1, box.SelectedIndex);
+    }
+
+    [Fact]
+    public void TheToolTipForACutText_IsDisposedWithTheBox()
+    {
+        Combo box = Box("a text that cannot possibly fit into one hundred pixels");
+        box.ShowClippedTooltip = true;
+        box.SelectedIndex = 0;
+        using Form form = new Form { ShowInTaskbar = false, Opacity = 0, StartPosition = FormStartPosition.Manual, Location = new Point(-3000, -3000) };
+        form.Controls.Add(box);
+        _ = form.Handle;
+        _ = box.Handle;
+        box.InvokePrivate("OnMouseHover", EventArgs.Empty);
+        ToolTip tip = box.GetPrivateField<ToolTip>("_clippedToolTip")!;
+        bool disposed = false;
+        tip.Disposed += (sender, e) => disposed = true;
+
+        box.Dispose();
+
+        Assert.True(disposed);
     }
 
     private static void Wheel(Control control, int delta)

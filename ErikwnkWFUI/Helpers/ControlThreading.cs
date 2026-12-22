@@ -33,20 +33,18 @@ namespace ErikwnkWFUI.Helpers
                 return true;
             }
 
-            if (!control.IsHandleCreated)
-                return false;
-
+            // (A child without a handle of its own is marshalled by the window it is in: Invoke works.)
             try
             {
                 control.Invoke(action);
 
                 return true;
             }
-            catch (ObjectDisposedException)
+            catch (ObjectDisposedException) when (control.IsDisposed || control.Disposing)
             {
                 return false;
             }
-            catch (InvalidOperationException) when (control.IsDisposed || !control.IsHandleCreated)
+            catch (InvalidOperationException) when (control.IsDisposed || control.Disposing)
             {
                 // The window closed while the call was on its way.
                 return false;
@@ -76,30 +74,17 @@ namespace ErikwnkWFUI.Helpers
                 return true;
             }
 
-            if (!control.IsHandleCreated)
-            {
-                EventHandler onCreated = null;
-                onCreated = (sender, e) =>
-                {
-                    control.HandleCreated -= onCreated;
-                    control.BeginInvokeIfRequired(action);
-                };
-                control.HandleCreated += onCreated;
-
-                return true;
-            }
-
             try
             {
                 control.BeginInvoke(action);
 
                 return true;
             }
-            catch (ObjectDisposedException)
+            catch (ObjectDisposedException) when (control.IsDisposed || control.Disposing)
             {
                 return false;
             }
-            catch (InvalidOperationException) when (control.IsDisposed || !control.IsHandleCreated)
+            catch (InvalidOperationException) when (control.IsDisposed || control.Disposing)
             {
                 return false;
             }
