@@ -20,22 +20,32 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-22 (Tuesday)
+
+- [ ] Update check at the start: `updater.LastResult` for a button elsewhere (`window.AddUpdateButton(updater, updater.LastResult)`), `updater.AskOnStartup = false` for the button without the question, `versionPanel.CheckOnStartupAsync(updater)` for a `VersionPanel`. Replaces the own checks in LyricsSync, ViewerForTelegram, WViewer, SmartRoutine, ReleaseUpdaterGui.
+- [ ] Casts of `UIStyles.ComboBoxes.CreateStandard / CreatePrimary` to the library `ComboBox` can go (ViewerForTelegram, WViewer); recompile.
+- [ ] `MessageBox.AskSaveChanges(owner, message, title, saveText: ..., discardText: ...)` for own button texts (WViewer `ErrorNotification.AskToSave`).
+- [ ] `EnableTextDragDrop(control, onDropped, acceptLinks: true, includeFiles: false)` where a box should not take files (WViewer address box).
+- [ ] Selection in the accent without colored frame and header: `CreateReadOnlyStandard(accentSelection: true)` (ViewerForTelegram, own `SelectionBackColor` line).
+- [ ] `SettingsFile.InAppData("settings.txt")` for a file that exists already (DealOrNoDeal); `Get("size", new int[0])` / `Set("size", new[] { w, h })` (SmartRoutine `PageSizeStore`, the old "w;h;max" text is read as `int[]` as it is).
+- [ ] `AppForm.FitHeightTo(table, lockHeight: true)` is fixed: the own window sizing can go now (LyricsSync, `SettingsForm.ApplySourceRows`).
+
 ### 2026-12-21 (Monday)
 
-- [ ] Own reader for dropped text, links and files (\`DroppedTextReader\`): \`TextDragDropHelper.EnableTextDragDrop(control, onDropped, acceptLinks: true)\` or \`GetDroppedLink(e.Data)\`.
+- [ ] Own reader for dropped text, links and files (`DroppedTextReader`): `TextDragDropHelper.EnableTextDragDrop(control, onDropped, acceptLinks: true)` or `GetDroppedLink(e.Data)`.
 
-- [ ] Own flag \`isLoadingSettings\` to tell the choice of the user from a language set while loading (\`AppLocalization_LanguageChanged\` in ReleaseUpdaterGui): \`languageBox.LanguageChosen += ...\`.
+- [ ] Own flag `isLoadingSettings` to tell the choice of the user from a language set while loading (`AppLocalization_LanguageChanged` in ReleaseUpdaterGui): `languageBox.LanguageChosen += ...`.
 
-- [ ] Own \`AddRow(..., 38, ...)\` in every row: \`table.RowHeight = 38\` once. Own "table height plus 92 px" window sizing (\`ApplySourceRows\` in SettingsForm of ViewerForTelegram): \`FitHeightTo(table, lockHeight: true)\` after rows were shown or hidden.
+- [ ] Own `AddRow(..., 38, ...)` in every row: `table.RowHeight = 38` once. Own "table height plus 92 px" window sizing (`ApplySourceRows` in SettingsForm of ViewerForTelegram): `FitHeightTo(table, lockHeight: true)` after rows were shown or hidden.
 
-- [ ] Own \`dlg.VersionStrip.Controls.Add(updateButton)\` / \`SetChildIndex\` / \`Padding\` code in the options window (\`OpenSettingsAsync\` in ViewerForTelegram): \`dlg.AddUpdateButton(updater, pendingResult)\`.
+- [ ] Own `dlg.VersionStrip.Controls.Add(updateButton)` / `SetChildIndex` / `Padding` code in the options window (`OpenSettingsAsync` in ViewerForTelegram): `dlg.AddUpdateButton(updater, pendingResult)`.
 
-- [ ] Own search for the header strip and moving of a help button to the left (\`PlaceHelpNextToThemeButton\` in SettingsForm of ReleaseUpdaterGui): \`form.AddHeaderButton(help, atLeft: true)\`.
+- [ ] Own search for the header strip and moving of a help button to the left (`PlaceHelpNextToThemeButton` in SettingsForm of ViewerForTelegram): `form.AddHeaderButton(help, atLeft: true)`.
 
-- [ ] Own version text built from the assembly for a plain \`AppForm\` (\`CreateOptions\` in DealOrNoDeal): \`options.ShowVersion = true\`.
+- [ ] Own version text built from the assembly for a plain `AppForm` (`CreateOptions` in DealOrNoDeal): `options.ShowVersion = true`.
 
 - [ ] Own `CellPainting` handler that removes `DataGridViewPaintParts.Focus` for a full-row selection, and own `ShowCellToolTips = false; = true` workaround before rows are removed: delete both, the grid does it.
-      Own `SelectionBackColor = UIStyles.Colors.Primary`: use `UIStyles.DataGridViews.CreateReadOnlyStandard(colors: UIStyles.Colors.Sets.Primary)` - it follows the accent.
+      Own `SelectionBackColor = UIStyles.Colors.Primary`: use `UIStyles.DataGridViews.CreateReadOnlyStandard(colors: UIStyles.Colors.Sets.Primary)` - it follows the accent (it colors the frame and the header lines too).
 
 - [ ] Own wheel-guard code on combo boxes in a scrolling page, own `DropDownWidth` measuring, own tooltip for a cut text: `WheelChangesSelection = false`, `AutoDropDownWidth = true`, `ShowClippedTooltip = true`
       (set them on any `UIStyles.ComboBoxes` box; they work on `LocalizedComboBox` too).
@@ -89,8 +99,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | Project | Library commit | Date | Note |
 |---|---|---|---|
 | LyricsSync | `e91f0cd` | 2026-12-22 | `FitHeightTo(lockHeight: true)` not adopted (collapses the window), `SettingsFile` later |
-| SmartRoutine | `87ef4d3` | 2026-12-21 | place memory on in the execution window too; start checked (player, size per page) |
+| SmartRoutine | `e91f0cd` | 2026-12-21 | tooltip functions, AskSaveChanges, FindProblems, AppData/SettingsFile, AppUpdater with own clients; WebAddress and CheckOnStartupAsync not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `e91f0cd` | 2026-12-22 | ErikwnkCore `f890675`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `e91f0cd` | 2026-12-22 | update check, grid color set and SettingsFile not taken over (see MIGRATION-FEEDBACK) |
 | DealOrNoDeal | `e91f0cd` | 2026-12-22 | ShowVersion, CheckOnStartupAsync, SettingsFile, AtomicFile, LanguageChosen, FindProblems; looked at in the real window |
-| WViewer | `c0f1351` | 2026-12-21 | own place memory removed; real monitor test still open |
+| WViewer | `e91f0cd` | 2026-12-22 | drop reader, wheel guard, atomic writing, settings file, address check, tooltips; real monitor test still open |

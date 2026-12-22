@@ -22,20 +22,33 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Wishes from the projects (2026-12-22)
+
+- Added: `AppUpdater.LastResult` (the newer version the last check found) and `AppUpdater.AskOnStartup` (false: the check at the start only shows the button); `VersionPanel.CheckOnStartupAsync(updater)`.
+- Changed: `UIStyles.ComboBoxes.CreateStandard / CreatePrimary` return the library's `ComboBox` (a `System.Windows.Forms.ComboBox`; recompile).
+- Added: `MessageBox.AskSaveChanges(..., saveText, discardText)`; `TextDragDropHelper.EnableTextDragDrop(..., includeFiles)`; `accentSelection` in `UIStyles.DataGridViews.CreateStandard / CreateReadOnlyStandard`.
+- Added (ErikwnkCore): `SettingsFile.InAppData` takes a whole file name (`settings.txt`); `Get` / `Set` of number arrays (`int[]`, `double[]`); `AppLocalization.FindProblems` reports "No translations are registered."
+
+### Fixes from the projects (2026-12-22)
+
+- Fixed: `AppForm.FitHeightTo(table, lockHeight: true)` collapsed a window that had a `MaximumSize` (the width stayed limited, the height was taken as 0), and one without limits lost its width. A maximized window keeps its limits.
+- Fixed: `AppUpdater` wrote `notified-update.txt` although `PromptOncePerVersion` was off.
+- Fixed (ErikwnkCore): `WebAddress.TryNormalize` refuses control characters.
+
 ### Wave 1 from the project proposals (2026-12-21)
 
-- Added: \`TextDragDropHelper.EnableTextDragDrop(control, onDropped, acceptLinks: true)\` and \`GetDroppedLink(data, includeFiles)\` - the address a browser gives (\`UniformResourceLocatorW\`, \`UniformResourceLocator\`), plain text, and a dropped file as its \`file:///\` address.
+- Added: `TextDragDropHelper.EnableTextDragDrop(control, onDropped, acceptLinks: true)` and `GetDroppedLink(data, includeFiles)` - the address a browser gives (`UniformResourceLocatorW`, `UniformResourceLocator`), plain text, and a dropped file as its `file:///` address.
 
-- Added: \`LanguageComboBox.LanguageChosen\` - the language boxes of \`UIStyles.ComboBoxes.CreateLanguageStandard / CreateLanguagePrimary\` now return a \`LanguageComboBox\` (a \`ComboBox\`; recompile) with the event for a language the user picked, not one the program set.
+- Added: `LanguageComboBox.LanguageChosen` - the language boxes of `UIStyles.ComboBoxes.CreateLanguageStandard / CreateLanguagePrimary` now return a `LanguageComboBox` (a `ComboBox`; recompile) with the event for a language the user picked, not one the program set.
 
-- Added: \`PropertyTable.RowHeight\` (the height of rows added without one; 42 by default), \`PropertyTable.PreferredHeight\` (what the shown rows need) and \`AppForm.FitHeightTo(table, lockHeight)\` (the window as high as its table needs, optionally as minimum and maximum).
+- Added: `PropertyTable.RowHeight` (the height of rows added without one; 42 by default), `PropertyTable.PreferredHeight` (what the shown rows need) and `AppForm.FitHeightTo(table, lockHeight)` (the window as high as its table needs, optionally as minimum and maximum).
 
-- Added: \`AppForm.AddUpdateButton(updater, result, currentVersion = null)\` (also in an \`OptionsForm\`) puts the "update available" button into the version strip, replacing an earlier one; \`CheckOnStartupAsync\` uses it too.
+- Added: `AppForm.AddUpdateButton(updater, result, currentVersion = null)` (also in an `OptionsForm`) puts the "update available" button into the version strip, replacing an earlier one; `CheckOnStartupAsync` uses it too.
 
-- Added: \`OptionsForm.AddHeaderButton(button, atLeft: true)\` puts the button at the left edge of the header strip (the next one to its right), as big as the theme button.
+- Added: `OptionsForm.AddHeaderButton(button, atLeft: true)` puts the button at the left edge of the header strip (the next one to its right), as big as the theme button.
 
-- Added: \`FormOptions.ShowVersion = true\` shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom of any window, as \`CreateSettings\` does; an explicit \`VersionText\` wins.
-  (\`FormOptions.EntryVersionText\` for the text itself was there already.)
+- Added: `FormOptions.ShowVersion = true` shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom of any window, as `CreateSettings` does; an explicit `VersionText` wins.
+  (`FormOptions.EntryVersionText` for the text itself was there already.)
 
 - Fixed: the data grids (`DataGridView`, `ReadOnlyDataGridView`) paint no dotted focus frame around the current cell when whole rows are selected (`FullRowSelect`, `RowHeaderSelect`), and a cell tooltip that is showing
   is closed when rows are removed or the data source changes (it hung over the place before). The selection in the accent color was there already: `colors: UIStyles.Colors.Sets.Primary` of the factory (or `CreateReadOnlyPrimary`).

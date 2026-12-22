@@ -39,6 +39,8 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 ### DealOrNoDeal
 
+**Library (2026-12-22, see WHATS-NEW):** `InAppData("settings.txt")` works now; nothing is written while `PromptOncePerVersion` is off.
+
 Migrated and finished. Proposals for the library from a look at the project (2026-12-21; none is needed for the project to work):
 
 - **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
@@ -56,15 +58,19 @@ the version text of `CreateOptions` (`FormOptions.ShowVersion`); the own update 
   in `InAppData` would remove that.
 - **`CheckOnStartupAsync` writes `notified-update.txt` also with `PromptOncePerVersion = false`** (`AppUpdater.RememberNotified` has no check; only the reading has one). Harmless, but a file nobody asked for,
   and switching the option on later counts the versions seen before.
+  **Library (2026-12-22):** fixed: nothing is written while the option is off.
 - **The default timeout of `CheckOnStartupAsync` is 10 s** (the project had 5 s); no difference in use, the check does not block.
 
 ### LyricsSync
+
+**Library (2026-12-22, see WHATS-NEW):** `FitHeightTo` fixed; `AppUpdater.LastResult` hands out what the start check found.
 
 State 2026-12-22 (library `e91f0cd`). Open: the two blocks below.
 
 #### Found while adopting the entries of 2026-12-21
 
 - **`FitHeightTo(table, lockHeight: true)` collapses the window** - `Forms/AppForm.FitHeight.cs`. To lift the old limits it sets `MaximumSize = new Size(MaximumSize.Width, 0)`; with a width that is not 0, Windows takes the height 0 literally. A window with `MinimumSize = MaximumSize = 600x638` ends at 600x39 and the table at 1 px (measured in the settings window of LyricsSync; without `lockHeight` nothing moves, because of the old `MaximumSize`). LyricsSync keeps its own sizing (`SettingsForm.ApplySourceRows`, now with `PreferredHeight`) until this is fixed.
+  **Library (2026-12-22):** fixed (also without limits, where the width went to 0); take it into use and delete this.
 - **`CheckOnStartupAsync` does not hand back the release** - it returns `bool`, and it puts the update button only into the strip of the owner. A program whose button sits in the options window (LyricsSync: the main window shows no version) needs the `UpdateCheckResult` for `AddUpdateButton`, so it asks GitHub a second time, and only after the question was answered. Wish: a property such as `AppUpdater.LastResult`, set before the question opens.
 
 Adopted on 2026-12-22, own code removed: `TextSimilarity.cs` (`SimilarityRatio(..., normalize: false)`), the four `InvokeRequired` blocks (`BeginInvokeIfRequired`; the entry says nine, there were four left), the own "once per version" notice and its setting (`PromptOncePerVersion`, `CheckOnStartupAsync`), `AddUpdateButton`, `table.RowHeight`, the temp-file code of `WriteAtomic` (`AtomicFile`, now also for blocklist, timing store and lyrics cache), the separate `LocalizeTooltip` calls (tooltip as a function in `CreateSymbol`). Not adopted: `SettingsFile` for `AppSettings` (the existing settings file would have to be carried over; later).
@@ -97,6 +103,8 @@ What it took to get them clean (worth building in):
 
 ### ReleaseUpdaterGui
 
+**Library (2026-12-22, see WHATS-NEW):** `updater.AskOnStartup = false` shows only the button; control characters are refused by `TryNormalize`. "Public hosts only" is not built.
+
 Migrated and checked on the real window. Nothing open for the project; open for the library: the dialog service and the items from ReleaseUpdaterGui above.
 
 #### Simplifications the library could take over (2026-12-21)
@@ -124,7 +132,27 @@ Paths in `ReleaseUpdaterGui/` unless stated. Effort S / M / L. Where another pro
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); checked up to `87ef4d3` (2026-12-21), not released since. Open for the library: the wishes above.
+**Library (2026-12-22, see WHATS-NEW):** `VersionPanel.CheckOnStartupAsync`, `int[]` in `SettingsFile`, `FindProblems` with no tables. `WebAddress.Repair` and a scan for used keys: open (second wave).
+
+Migrated, released as v1.2.0 (2026-11-05); checked up to `e91f0cd` (2026-12-21), not released since. Open for the library: the wishes above and the points below.
+
+Taken over from the 2026-12-21 list (own code deleted; build 0 warnings, 246 tests, lists and editor rendered off-screen, no real mouse test):
+
+- Tooltips as functions: `UIStyles.Buttons.CreateSymbol(preset, Loc.F(key), size)` and `UIStyles.ToggleSwitches.CreatePrimary(on, Loc.F(..), Loc.F(..))`. Deleted `UI/Helpers/LocalizedControls.cs` (symbol button, toggle, yes/no toggle) and the `UIStyles.Localize(button, ... UpdateTooltip ...)` in `RoutinesViewUC.CreateRoutineButton`.
+- `MessageBox.AskSaveChanges(owner, message, title)`: both own YesNoCancel boxes in `RoutineEditorUC` (`ConfirmSaveStepChangesIfNeeded`, `AskToSaveChanges`) now use it; the `DialogResult` switch became `SaveChangesResult`.
+- `AppLocalization.FindProblems()`: three own tests (both languages, no empty text, same placeholders) became one; the test that scans the source for used keys stays (see below).
+- `AppData.Folder(...)`: database path (`RoutineRepository`) and the WebView2 data folder (`EmbeddedBrowser`) no longer build `%AppData%\SmartRoutine` by hand. `PageSizeStore` now uses `SettingsFile.InAppData("page-sizes")` (atomic write, damaged file handled); the test seam is `AppData.Root`.
+- `AppUpdater(owner, repo)` with its own clients: the two `HttpClient`s and their disposal are gone from `MainForm.Update.cs`.
+- `CreateLanguagePrimary` gives a `LanguageComboBox`: recompiled, the cast to the library `ComboBox` for `DropDownDirection` is gone. Works.
+
+Does not fit / missing / different from the description:
+
+- **`WebAddress.TryNormalize` does not replace `UrlValidationService`, so it stays.** The note says it replaces it, but the service also: repairs typos of the scheme (`htps://`, `http//`, `ttp://`), strips quotes and `<...>`, turns a bare e-mail address into `mailto:`, turns a local path into `file:///`, accepts a bare IP with port as `http://`, and says why an address is wrong (spaces / e-mail / Windows path) in the message. `TryNormalize` gives only true/false, takes `https` for a typed IP, and refuses a path. Idea: `WebAddress.Repair(text)` for the typo and quote cases and a reason (`out WebAddressProblem`) instead of only false. S / M.
+- **`AppUpdater.CheckOnStartupAsync(owner)` is not used.** It needs an `AppForm` with a `VersionStrip`; SmartRoutine shows version and update button in a `VersionPanel` inside a view (the bottom bar of the routine list, not of the window), so it still calls `VersionPanel.CheckForUpdateAsync(updater, timeout)`. Also the question window (`RememberSkippedVersion`, `PromptOncePerVersion`) is not wanted there: only the quiet button. Wish: `VersionPanel.CheckOnStartupAsync(updater)` with the same options.
+- **`SettingsFile` has no typed `Size` / `int[]`**: `PageSizeStore` writes `"w;h;max"` as a text and parses it. A `Get<Size>` (or `Get<int[]>`) would remove that code. The old `page-sizes.json` is not read (never released, so no migration).
+- **`FindProblems` cannot see keys that are used but missing**: it checks what the tables hold. `EveryKeyUsedInTheCodeExists` (scan of `Loc.S("...")` / `Loc.F("...")` in the source) stays as own test. Idea: a helper that gives the keys a source folder uses, or a Roslyn-free scan in `ErikwnkCore.Tests` helpers.
+- `FindProblems` throws no error when no language is registered yet (empty list = all fine); the test had to touch `Loc` first. A "no language registered" problem would be safer.
+- Not verified: a real mouse test, the update check against GitHub, the new `ToggleSwitches` tooltips on hover.
 
 Proposals (2026-12-21, from a search of the project for code the library could offer; paths in `SmartRoutine/`). Effort S / M.
 
@@ -141,6 +169,8 @@ Deliberately kept as own code (nothing to do in the library, so that a later che
 
 ### ViewerForTelegram
 
+**Library (2026-12-22, see WHATS-NEW):** `LastResult`, library type from the combo box factories, `accentSelection` for the grid.
+
 Migrated, released as 1.3.0; checked up to `e91f0cd` (2026-12-22), not released since. Open for the library: the audio session identity above (also WViewer) and:
 
 - **Taken over on 2026-12-22, own code removed:** language choice (`CreateLanguagePrimary`), `PropertyTable.RowHeight`, `AddHeaderButton(atLeft: true)`, `AddUpdateButton`, tooltips as functions, grid focus frame and hanging tooltip, `AutoDropDownWidth` / `ShowClippedTooltip`, `BeginInvokeIfRequired`, `KnownFolders.Downloads`, `AtomicFile` (with `KeepDamaged` for the config), `AppLocalization.FindProblems`.
@@ -156,6 +186,8 @@ Migrated, released as 1.3.0; checked up to `e91f0cd` (2026-12-22), not released 
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
 
 ### WViewer
+
+**Library (2026-12-22, see WHATS-NEW):** library type from the combo box factories, `includeFiles`, `AskSaveChanges` texts, `VersionPanel.CheckOnStartupAsync` / `LastResult`. Title bar buttons: open (second wave).
 
 Migrated, checked up to `c0f1351` (2026-12-21). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
 
@@ -174,3 +206,24 @@ Simplifications found in WViewer (2026-12-21, confirmed by the user; project cod
 3. **Settings sidebar** (`UI/Forms/SettingsSidebar.cs`): every program starts the same - section "Appearance" with language box and theme button, a scrolling `PropertyTable`, a close button in a header, the version bar below; plus a row with a switch and an info symbol, and a switch with three texts (tooltip on, tooltip off, label). Wish: a `SettingsSidebar` control or a `FormOptions` option. M.
 
 Kept as own code for now (so that a later check need not ask again): `StartQueue` (staggered start of views), `TitleBarAutoHide` (only if a second program needs it), `BrowserEnvironment` (the library has no WebView2 dependency), `SiteIconProvider` (with `SiteLogo` above), `QuietChange` (a second user of `UpdateWithoutDrawing`, nothing to add).
+
+Taken over 2026-12-22 (WFUI `e91f0cd`; build and 184 tests pass, windows checked in offscreen renders):
+
+- **Removed:** `DroppedTextReader` (-> `TextDragDropHelper`, `acceptLinks` / `GetDroppedLink`), `WheelGuard` (-> `WheelChangesSelection = false`), the writing code of `XmlFile`
+  (-> `AtomicFile`, `KeepDamaged`; the XML serialization stays), the line-by-line file of `ViewSettingsStore` (-> `SettingsFile`, the old `view-settings.txt` is read once and
+  left in place), `WebsiteAddress.TryParse` (-> `WebAddress.TryNormalize`), the "create, then `LocalizeTooltip`" pairs, the `%AppData%\WViewer` paths (-> `AppData.Folder`).
+
+Does not fit / missing:
+
+- **`WheelChangesSelection`, `AutoDropDownWidth`, `ShowClippedTooltip` are not reachable on the factory's boxes:** `UIStyles.ComboBoxes.CreateStandard` / `CreatePrimary`
+  are declared as `System.Windows.Forms.ComboBox`, so the project casts to `ErikwnkWFUI.Controls.ComboBox` (`LibraryToolbar.cs`, `LinkCard.cs`, `WorkspaceSettingsSidebar.cs`).
+  Wish: declare the library type as return type, as the language box does. S.
+- `EnableTextDragDrop(..., acceptLinks: true)` always takes dropped files; `includeFiles` exists only on `GetDroppedLink`. The address box of a view did not take files
+  before, it does now.
+- `WebAddress.TryNormalize` refuses a host without a dot (`http://intranet/`), which WViewer accepted before; taken as it is.
+- `MessageBox.AskSaveChanges` has no own button texts: WViewer says "Save and close / Close without saving" and "Save and switch / Switch without saving", so
+  `ErrorNotification.AskToSave` stays. Wish: optional `buttonTexts`. S.
+- `AppUpdater.CheckOnStartupAsync` does not hand out the found update: WViewer shows the button in a `VersionPanel` of its settings sidebar, not in the strip of the
+  `AppForm`, so its own check stays. Wish: return the `UpdateCheckResult` (null: none). S.
+- `AppForm.AddHeaderButton` does not exist (it is on `OptionsForm`): the gear in WViewer's title bar stays own code. Wish: a place for own buttons in the title bar. S-M.
+- Windows opened by a preset keep `RememberBoundsKey = null` on purpose (the preset decides their size; one key per window would override it).
