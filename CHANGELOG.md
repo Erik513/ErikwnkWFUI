@@ -22,6 +22,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.Shell.OpenFolder` / `OpenUrl`, `UIStyles.Scale(control, pixelsAt96)`, `UIStyles.Forms.BringForward` / `BringRunningInstanceForward`.
 - Added: `ListView.StretchLastColumn`, `TabControl.EqualTabWidths`, `FormOptions.FullScreenKeys` (F11, Escape) with the cancelable `AppForm.FullScreenRequested`.
 
+### Second pass: AppForm (2026-12-22)
+
+- New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
+
 ### Self-review (2026-12-22)
 
 - Fixed: `SettingsFile` refuses keys that would break its file (empty, starting with `#`, ending in `[]`, holding `=` or a line break); an empty list stays in the file; a file that was locked while it was read is read again before `Save` instead of being written over; a half damaged file is copied to `.damaged`; `double` and `float` keep all digits on .NET Framework.

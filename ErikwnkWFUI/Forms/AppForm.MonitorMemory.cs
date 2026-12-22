@@ -94,6 +94,7 @@ namespace ErikwnkWFUI.Forms
         /// <inheritdoc/>
         protected override void OnSizeChanged(EventArgs e)
         {
+            HideContentForResize();
             base.OnSizeChanged(e);
 
             // Only a change of the state (maximized, normal) is the user's here: a size the program sets in code is not learned, a drag or a resize

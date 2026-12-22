@@ -29,9 +29,15 @@ when the movement has ended. Never stretch content while it moves.
 
 ### AppForm, title bar (start here)
 
-- [ ] Content jitters while the left or top edge is dragged (needs the user at the real window).
+- [x] Content jitters while the left or top edge is dragged: for windows with `HideContentWhileResizing` (2026-12-22).
+  Measured 2026-12-22 (Release, hidden desktop, noisy by about half): an empty `AppForm` takes 6-7 ms per resize step,
+  a Showcase page 29-330 ms (TextBoxes worst, 174 controls), of that 70-80 % layout and the rest painting. 30 library
+  controls of a kind cost about as much as 30 Windows originals (`ListBox`, `ListView` up to twice). So the lever is
+  not the single control but how much is laid out while dragging.
+  Tried and decided (the user, hide the content; built as `HideContentWhileResizing`): layout held while dragging 47-104 ms per step,
+  content hidden while dragging 12-23 ms (today 97-292), with one layout of 70-260 ms on release.
 - [ ] Own buttons in the title bar (WViewer).
-- [ ] Keep the layout still while an edge is dragged (DealOrNoDeal).
+- [x] Keep the layout still while an edge is dragged (DealOrNoDeal): `HideContentWhileResizing` (2026-12-22).
 - [ ] One `BusyReason` for closing and for updating, together with the reason from `BeforeUpdate` (ReleaseUpdaterGui).
 - [ ] A remembered size per name that changes while the window lives, `SwitchBoundsKey` (SmartRoutine).
 - [ ] Snapping to half the screen (Win+Arrow, drag to the edge), perhaps the snap layouts of Windows 11.

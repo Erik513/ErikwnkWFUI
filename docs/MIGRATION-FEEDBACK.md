@@ -43,7 +43,7 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 Migrated and finished. Proposals for the library from a look at the project (2026-12-21; none is needed for the project to work):
 
-- **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
+- **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. **Library (2026-12-22):** built as `FormOptions.HideContentWhileResizing` (see WHATS-NEW); try it in place of the workaround. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
 - **A content block centered in the middle** (S): the same table of rows 100 % / auto / 100 % with `Anchor = None` children, four times: `ucGameOver.cs:42-53`, `ucBankerOffer.cs:111-121` and `:168-176`, and the `Anchor = None` flow panels for the button pairs (`ucGameOver.cs:91-93`, `ucFinalChoice.cs:48-50`). Idea: `UIStyles.Panels.CreateCenteredStack(params Control[])` (vertical, horizontal or both).
 
 #### Taken over on 2026-12-22 (library `e91f0cd`)

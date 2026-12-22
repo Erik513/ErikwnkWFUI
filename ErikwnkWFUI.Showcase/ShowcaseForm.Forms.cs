@@ -26,6 +26,7 @@ namespace ErikwnkWFUI.Showcase
         private ToggleSwitch _formClose;
         private ToggleSwitch _formCloseEnabled;
         private ToggleSwitch _formShadow;
+        private ToggleSwitch _formHideContent;
         private ToggleSwitch _formResizable;
         private ToggleSwitch _formBorderless;
         private ToggleSwitch _formEscape;
@@ -89,6 +90,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("Resizable", _formResizable);
             table.AddRow("Borderless", _formBorderless);
 
+            _formHideContent = CreateFormSwitch("HideContentWhileResizing: the content is hidden while an edge is dragged and laid out once when the mouse is let go (for windows full of controls).");
             _formEscape = CreateFormSwitch("CloseOnEscape: Escape closes the window, as it does in every dialog.");
             _formVersion = CreateFormSwitch("VersionText: the strip at the bottom shows this text instead of the version of the program (without it a Window has no strip).");
             _formRemember = CreateFormSwitch("RememberBoundsKey: move this window, resize it, close it with Close and open it again: it comes back where it was.");
@@ -96,6 +98,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("CloseOnEscape", _formEscape);
             table.AddRow("VersionText (own text)", _formVersion);
             table.AddRow("RememberBoundsKey", _formRemember);
+            table.AddRow("HideContentWhileResizing", _formHideContent);
 
             Button openBar = UIStyles.Buttons.CreateStandard("Open a bar", size: new Size(110, 32));
             openBar.Click += (sender, e) => ShowToolBarSample();
@@ -188,6 +191,7 @@ namespace ErikwnkWFUI.Showcase
             options.Resizable = _formResizable.Checked;
             options.Borderless = _formBorderless.Checked;
             options.CloseOnEscape = _formEscape.Checked;
+            options.HideContentWhileResizing = _formHideContent.Checked;
 
             if (_formVersion.Checked)
                 options.VersionText = FormOwnVersionText;
@@ -219,6 +223,7 @@ namespace ErikwnkWFUI.Showcase
                 _formEscape.Checked = preset.CloseOnEscape;
                 _formVersion.Checked = false;
                 _formRemember.Checked = false;
+                _formHideContent.Checked = false;
             }
             finally
             {
@@ -255,6 +260,7 @@ namespace ErikwnkWFUI.Showcase
             if (now.Shadow != preset.Shadow) changes.Add("Shadow = " + now.Shadow);
             if (now.Resizable != preset.Resizable) changes.Add("Resizable = " + now.Resizable);
             if (now.Borderless != preset.Borderless) changes.Add("Borderless = " + now.Borderless);
+            if (now.HideContentWhileResizing) changes.Add("HideContentWhileResizing = True");
             if (now.CloseOnEscape != preset.CloseOnEscape) changes.Add("CloseOnEscape = " + now.CloseOnEscape);
             if (now.VersionText != preset.VersionText) changes.Add("VersionText = \"" + now.VersionText + "\"");
             if (now.RememberBoundsKey != null) changes.Add("RememberBoundsKey = \"" + now.RememberBoundsKey + "\"");

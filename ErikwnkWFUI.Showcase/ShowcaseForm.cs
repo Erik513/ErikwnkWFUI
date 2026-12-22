@@ -85,6 +85,9 @@ namespace ErikwnkWFUI.Showcase
             Size = new Size(1320, 900);
             MinimumSize = new Size(700, 500);
 
+            // Hundreds of controls: they are hidden while an edge is dragged, so that the window follows the mouse.
+            HideContentWhileResizing = true;
+
             // 1% every 60ms - a full 0->100 sweep takes 6 seconds, slow
             // enough to actually watch rather than just flicker by.
             _progressBarAnimationTimer = new Timer { Interval = 60 };

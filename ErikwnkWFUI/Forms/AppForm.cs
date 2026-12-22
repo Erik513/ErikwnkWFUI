@@ -165,6 +165,7 @@ namespace ErikwnkWFUI.Forms
             RememberBoundsKey = options.RememberBoundsKey;
             RestorePlaceAfterMonitorChange = options.RestorePlaceAfterMonitorChange;
             DoubleBuffered = true;
+            HideContentWhileResizing = options.HideContentWhileResizing;
 
             ApplyWindowIcon(options.WindowIcon);
             ApplyFrame(options);

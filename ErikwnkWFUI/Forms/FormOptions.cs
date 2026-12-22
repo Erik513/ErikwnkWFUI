@@ -144,6 +144,12 @@ namespace ErikwnkWFUI.Forms
         public bool ShowVersion { get; set; }
 
         /// <summary>
+        /// Sets <see cref="AppForm.HideContentWhileResizing"/>: the content is hidden while an edge is dragged and comes back when the mouse is let
+        /// go, for a window with many controls. False by default.
+        /// </summary>
+        public bool HideContentWhileResizing { get; set; }
+
+        /// <summary>
         /// The version of the program as <see cref="CreateSettings"/> shows it ("v1.2.3", from the entry assembly; null when it has none): for a
         /// window made with <see cref="CreateStandard"/> that wants the version strip too, <c>options.VersionText = FormOptions.EntryVersionText</c>.
         /// </summary>
