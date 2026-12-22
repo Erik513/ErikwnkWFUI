@@ -469,6 +469,7 @@ await updater.CheckOnStartupAsync(window);             // silent check, update b
 | A box for a file or folder path | `UIStyles.TextBoxes.CreatePath(...)` |
 | Combo box: wheel, long entries | `WheelChangesSelection`, `AutoDropDownWidth`, `ShowClippedTooltip` |
 | Grid selection in the accent | `UIStyles.DataGridViews.CreateStandard(accentSelection: true)` |
+| A size of its own per view | `window.UseSizeFor("preview", new Size(1400, 900))`, `window.UseSizeFor(null)` |
 | Busy: ask before closing, no update meanwhile | `window.BusyReason = () => running ? "Still working." : null` |
 | Own buttons in the title bar | `window.AddTitleBarButton(UIStyles.Symbols.Settings, "Settings", click, atLeft: true)` |
 | Window height that fits its table | `window.FitHeightTo(table)` |

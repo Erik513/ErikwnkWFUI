@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] `window.UseSizeFor("name", firstSize)` / `UseSizeFor(null)`: a size of its own per view. SmartRoutine can drop `PageSizeStore` and `ExecutionForm.PageSize.cs` (sizes saved
+  there so far are lost once).
 - [ ] `window.BusyReason = () => running ? "..." : null;` - one text for both places: closing asks "Close anyway?", and the updater does not update but shows the reason.
   ReleaseUpdaterGui can drop `ConfirmCloseWhileRunning` and the box in `PrepareForUpdate` (keep the saving there); its `OnFormClosing` calls the base first and returns on `e.Cancel`.
 

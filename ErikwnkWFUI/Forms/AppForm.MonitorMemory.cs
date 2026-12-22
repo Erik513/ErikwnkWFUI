@@ -130,8 +130,7 @@ namespace ErikwnkWFUI.Forms
                 return;
 
             MonitorInfo[] monitors = WindowHomeMemory.GetMonitors();
-            bool maximized = WindowState == FormWindowState.Maximized;
-            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            GetOwnPlace(out Rectangle bounds, out bool maximized);
 
             if (!WindowPlacementStore.IsReachable(bounds, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(monitors, monitor => monitor.WorkingArea))))
                 return;
@@ -176,7 +175,8 @@ namespace ErikwnkWFUI.Forms
         // Learns the place of the window for the monitors as they are - when they are still as they were when the window moved.
         internal void LearnPlace(bool ignoreSettleTime, string keyWhenMoved)
         {
-            if (!CanLearnPlace(ignoreSettleTime))
+            // (The size of a view is not the window's place.)
+            if (_viewName != null || !CanLearnPlace(ignoreSettleTime))
                 return;
 
             MonitorInfo[] monitors = WindowHomeMemory.GetMonitors();
@@ -199,7 +199,7 @@ namespace ErikwnkWFUI.Forms
         // Goes back to the place that belongs to the monitors as they are now, unless the window is there already.
         internal void RestorePlace()
         {
-            if (IsDisposed || !RestorePlaceAfterMonitorChange || !IsHandleCreated || !Visible || FullScreen || _userMoving
+            if (_viewName != null || IsDisposed || !RestorePlaceAfterMonitorChange || !IsHandleCreated || !Visible || FullScreen || _userMoving
                 || WindowState == FormWindowState.Minimized)
                 return;
 

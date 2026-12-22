@@ -35,6 +35,7 @@ namespace ErikwnkWFUI.Forms
             if (RestorePlaceAfterMonitorChange && !string.IsNullOrEmpty(RememberBoundsKey) && _home.TryGet(WindowHomeMemory.GetMonitors(), out home))
             {
                 RestorePlacement(new WindowPlacementStore.Placement { Bounds = home.Bounds, Maximized = home.Maximized });
+                StartViewSize();
 
                 return;
             }
@@ -43,11 +44,13 @@ namespace ErikwnkWFUI.Forms
                 && WindowPlacementStore.TryLoad(RememberBoundsKey, WindowPlacementStore.GetWorkingAreas(), out WindowPlacementStore.Placement placement))
             {
                 RestorePlacement(placement);
+                StartViewSize();
 
                 return;
             }
 
             CenterOverOwner();
+            StartViewSize();
         }
 
         // A window that opens over another one (Show(owner), ShowDialog(owner)) is centred over it, not on the screen.
@@ -86,6 +89,10 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnFormClosed(e);
 
+            // A view that is shown at the close keeps what the user made of it.
+            if (_viewName != null)
+                LeaveViewSize();
+
             if (string.IsNullOrEmpty(RememberBoundsKey))
                 return;
 
@@ -93,8 +100,7 @@ namespace ErikwnkWFUI.Forms
             if (RestorePlaceAfterMonitorChange && !_home.IsSettled(WindowHomeMemory.Now(), MonitorSettleTime))
                 return;
 
-            bool maximized = WindowState == FormWindowState.Maximized;
-            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            GetOwnPlace(out Rectangle bounds, out bool maximized);
 
             WindowPlacementStore.Save(RememberBoundsKey, bounds, maximized);
             RememberPlaceAtClose();

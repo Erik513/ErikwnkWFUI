@@ -31,6 +31,7 @@ namespace ErikwnkWFUI.Showcase
         private ToggleSwitch _formUpdateButton;
         private ToggleSwitch _formTitleButtons;
         private ToggleSwitch _formBusy;
+        private ToggleSwitch _formViewSize;
         private ToggleSwitch _formResizable;
         private ToggleSwitch _formBorderless;
         private ToggleSwitch _formEscape;
@@ -96,6 +97,7 @@ namespace ErikwnkWFUI.Showcase
 
             _formHideContent = CreateFormSwitch("HideContentWhileResizing: the content is hidden while an edge is dragged and laid out once when the mouse is let go (for windows full of controls).");
             _formShowVersion = CreateFormSwitch("ShowVersion: the strip at the bottom with the version of the program, for any kind of window.");
+            _formViewSize = CreateFormSwitch("UseSizeFor: a button in the title bar switches the window to the size of a second view and back; each keeps what you make of it.");
             _formBusy = CreateFormSwitch("BusyReason: closing the window shows the reason and asks whether to close anyway.");
             _formTitleButtons = CreateFormSwitch("AddTitleBarButton: own buttons in the title bar, one next to the logo and one before the minimize button.");
             _formUpdateButton = CreateFormSwitch("AddUpdateButton: the green button of a known update next to the version (a made-up release).");
@@ -109,6 +111,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("HideContentWhileResizing", _formHideContent);
             table.AddRow("AddTitleBarButton (window.AddTitleBarButton)", _formTitleButtons);
             table.AddRow("BusyReason (window.BusyReason)", _formBusy);
+            table.AddRow("UseSizeFor (window.UseSizeFor)", _formViewSize);
             table.AddRow("ShowVersion", _formShowVersion);
             table.AddRow("AddUpdateButton (window.AddUpdateButton)", _formUpdateButton);
 
@@ -241,6 +244,7 @@ namespace ErikwnkWFUI.Showcase
                 _formUpdateButton.Checked = false;
                 _formTitleButtons.Checked = false;
                 _formBusy.Checked = false;
+                _formViewSize.Checked = false;
             }
             finally
             {
@@ -281,6 +285,7 @@ namespace ErikwnkWFUI.Showcase
             if (_formUpdateButton.Checked) changes.Add("AddUpdateButton");
             if (_formTitleButtons.Checked) changes.Add("AddTitleBarButton");
             if (_formBusy.Checked) changes.Add("BusyReason");
+            if (_formViewSize.Checked) changes.Add("UseSizeFor");
             if (now.HideContentWhileResizing) changes.Add("HideContentWhileResizing = True");
             if (now.CloseOnEscape != preset.CloseOnEscape) changes.Add("CloseOnEscape = " + now.CloseOnEscape);
             if (now.VersionText != preset.VersionText) changes.Add("VersionText = \"" + now.VersionText + "\"");
@@ -323,6 +328,16 @@ namespace ErikwnkWFUI.Showcase
             {
                 form.AddTitleBarButton(UIStyles.Symbols.Settings, "Settings (next to the logo)", null, atLeft: true);
                 form.AddTitleBarButton(UIStyles.Symbols.Pin, "Always on top", (sender, e) => form.TopMost = !form.TopMost);
+            }
+
+            if (_formViewSize.Checked)
+            {
+                bool large = false;
+                form.AddTitleBarButton(UIStyles.Symbols.Maximize, "Large view / back", (sender, e) =>
+                {
+                    large = !large;
+                    form.UseSizeFor(large ? "Showcase.LargeView" : null, new Size(1100, 750));
+                });
             }
 
             if (_formBusy.Checked)

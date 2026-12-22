@@ -139,7 +139,7 @@ Does not fit / missing / different from the description:
 Proposals (2026-12-21, from a search of the project for code the library could offer; paths in `SmartRoutine/`). Effort S / M.
 
 - **A popup per list item on hover** - `UI/Controls/RoutinesViewUC.cs` (`LstRoutines_MouseMove`, `_lastHoveredRoutineIndex`, delayed show, `CancelPendingShow`): details of the item under the mouse. Idea: `ListBox.ItemPopup = index => (title, text)` with delay and hiding built in. S-M. Recommended.
-- **A size per name that changes while the window lives** - `UI/Forms/ExecutionForm.PageSize.cs`, `Logic/Services/PageSizeStore.cs`: the window has its own size for each web page step, kept in a second store because `WindowPlacementStore` is internal. Idea: `AppForm.SwitchBoundsKey(key)` - saves under the old key, restores under the new. M. Only if the store is opened anyway; otherwise the second store stays.
+- **A size per name that changes while the window lives** (**done 2026-12-23:** `AppForm.UseSizeFor`) - `UI/Forms/ExecutionForm.PageSize.cs`, `Logic/Services/PageSizeStore.cs`: the window has its own size for each web page step, kept in a second store because `WindowPlacementStore` is internal. Idea: `AppForm.SwitchBoundsKey(key)` - saves under the old key, restores under the new. M. Only if the store is opened anyway; otherwise the second store stays.
 
 Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
 

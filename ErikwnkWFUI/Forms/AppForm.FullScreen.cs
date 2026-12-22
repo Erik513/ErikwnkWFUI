@@ -77,6 +77,9 @@ namespace ErikwnkWFUI.Forms
             WindowState = _stateBeforeFullScreen == FormWindowState.Minimized ? FormWindowState.Normal : _stateBeforeFullScreen;
 
             ResumeLayout(true);
+
+            // A view that was asked for in full screen takes its size now.
+            ApplyViewSize();
         }
 
         /// <summary>Where a window that covers the whole screen goes: the bounds of the screen, relative to its top left corner (as the system asks for it).</summary>

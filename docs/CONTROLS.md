@@ -1020,6 +1020,7 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 | `FitHeightTo(PropertyTable table, bool lockHeight)` | Makes the window as high as the table needs for the rows that are shown (`PreferredHeight`), keeping the room around the table (title bar, buttons, version strip). Call it again after rows were shown or hidden. A window that is maximized or full screen is left as it is. |
 | `ShowSystemMenu(Point screenPosition)` | Shows the system menu (Restore, Minimize, Maximize, Close) at a place on the screen - what a right-click on the title bar and Alt+Space do. The entries the window cannot do are left out. |
 | `ToggleFullScreen()` | Switches between the normal window and full screen (`FullScreen`); a key like F11 calls it. |
+| `UseSizeFor(string name, Size? firstSize)` | Gives the window the size kept under `name` (for a view with its own needs: a web page, a preview), and with null the window's own size again. The window stays around the same middle and on the screen; "maximized" counts as part of the size. A view whose size was never changed has the window's own size (or `firstSize`); a size is kept, between runs too, only when it was changed. `RememberBoundsKey` still keeps the window's own size, also when it is closed while showing a view. In full screen and while minimized the size follows when the window is back. |
 
 
 ## InfoPopupForm
