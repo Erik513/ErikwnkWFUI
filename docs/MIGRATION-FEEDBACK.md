@@ -60,7 +60,14 @@ the version text of `CreateOptions` (`FormOptions.ShowVersion`); the own update 
 
 ### LyricsSync
 
-State 2026-12-21 (library `8d5be01`). Open: the block below. The flat symbol buttons and `colorsOff` are in use on the lyrics panel.
+State 2026-12-22 (library `e91f0cd`). Open: the two blocks below.
+
+#### Found while adopting the entries of 2026-12-21
+
+- **`FitHeightTo(table, lockHeight: true)` collapses the window** - `Forms/AppForm.FitHeight.cs`. To lift the old limits it sets `MaximumSize = new Size(MaximumSize.Width, 0)`; with a width that is not 0, Windows takes the height 0 literally. A window with `MinimumSize = MaximumSize = 600x638` ends at 600x39 and the table at 1 px (measured in the settings window of LyricsSync; without `lockHeight` nothing moves, because of the old `MaximumSize`). LyricsSync keeps its own sizing (`SettingsForm.ApplySourceRows`, now with `PreferredHeight`) until this is fixed.
+- **`CheckOnStartupAsync` does not hand back the release** - it returns `bool`, and it puts the update button only into the strip of the owner. A program whose button sits in the options window (LyricsSync: the main window shows no version) needs the `UpdateCheckResult` for `AddUpdateButton`, so it asks GitHub a second time, and only after the question was answered. Wish: a property such as `AppUpdater.LastResult`, set before the question opens.
+
+Adopted on 2026-12-22, own code removed: `TextSimilarity.cs` (`SimilarityRatio(..., normalize: false)`), the four `InvokeRequired` blocks (`BeginInvokeIfRequired`; the entry says nine, there were four left), the own "once per version" notice and its setting (`PromptOncePerVersion`, `CheckOnStartupAsync`), `AddUpdateButton`, `table.RowHeight`, the temp-file code of `WriteAtomic` (`AtomicFile`, now also for blocklist, timing store and lyrics cache), the separate `LocalizeTooltip` calls (tooltip as a function in `CreateSymbol`). Not adopted: `SettingsFile` for `AppSettings` (the existing settings file would have to be carried over; later).
 
 #### Proposals for simplifications (2026-12-21)
 

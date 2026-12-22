@@ -88,7 +88,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `8d5be01` | 2026-12-21 | main and analysis window remember their place |
+| LyricsSync | `e91f0cd` | 2026-12-22 | `FitHeightTo(lockHeight: true)` not adopted (collapses the window), `SettingsFile` later |
 | SmartRoutine | `87ef4d3` | 2026-12-21 | place memory on in the execution window too; start checked (player, size per page) |
 | ReleaseUpdaterGui | `e91f0cd` | 2026-12-22 | ErikwnkCore `f890675`; real window not looked at (blocked for computer use) |
 | ViewerForTelegram | `8d5be01` | 2026-12-21 | |
