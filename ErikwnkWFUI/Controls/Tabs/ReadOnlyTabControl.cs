@@ -543,6 +543,14 @@ namespace ErikwnkWFUI.Controls
         // (The native control keeps a small margin beside the tabs; without it the last one goes into a second row.)
         private const int TabStripMargin = 6;
 
+        // Setting ItemSize makes Windows Forms resize the control "by the program": whatever height a layout has just given it (50 in the first pass of a
+        // table, say) would be kept as the height it wants, and a table would make it that high for good.
+        /// <inheritdoc/>
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            base.SetBoundsCore(x, y, width, height, _isFittingTabs ? BoundsSpecified.None : specified);
+        }
+
         private void FitTabWidths()
         {
             if (!_equalTabWidths || Width <= TabStripMargin)

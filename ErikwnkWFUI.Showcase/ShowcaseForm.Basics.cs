@@ -106,7 +106,7 @@ namespace ErikwnkWFUI.Showcase
             Button flatDisabled = UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Copy, "Copy", flat: true);
             flatDisabled.Enabled = false;
             AddTwoColumnRow(table, "CreateSymbol(flat: true): enabled, disabled", flatCopy, flatDisabled);
-            AddTwoColumnRow(table, "CreateSymbol(colors:, flat: true), CreateToggleSymbolStandard(flat: true)",
+            AddTwoColumnRow(table, "CreateSymbol, toggle (colors:, flat: true)",
                 UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Delete, "Delete", colors: UIStyles.Colors.Sets.Red, flat: true),
                 UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true, flat: true));
 
@@ -477,6 +477,10 @@ namespace ErikwnkWFUI.Showcase
                 Framed(UIStyles.TextBoxes.CreatePath(placeholder: "A file", filter: "Text files|*.txt|All files|*.*")),
                 Framed(UIStyles.TextBoxes.CreatePath(placeholder: "A folder", folder: true)));
 
+            var dropBox = UIStyles.TextBoxes.CreateStandard("", "Drag a text or a link from a browser onto this box");
+            ErikwnkWFUI.Helpers.TextDragDropHelper.EnableTextDragDrop(dropBox, dropped => dropBox.Text = dropped, acceptLinks: true);
+            AddSingleRow(table, "EnableTextDragDrop (acceptLinks: true)", Framed(dropBox));
+
             // Click into a box to see the frame while it has the focus; a click anywhere else takes the focus out of it again.
             AddTwoColumnRow(table, "CreateStandard",
                 Framed(UIStyles.TextBoxes.CreateStandard("", "Standard")),
@@ -590,6 +594,19 @@ namespace ErikwnkWFUI.Showcase
                 WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Up, true, "Up"),
                 WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Auto, true, "Auto"),
                 WithDrop(UIStyles.ComboBoxes.CreateStandard(), DropDownDirection.Down, false, "No animation"));
+
+            Controls.ComboBox noWheel = UIStyles.ComboBoxes.CreateStandard();
+            noWheel.WheelChangesSelection = false;
+            noWheel.Items.AddRange(new object[] { "The wheel changes nothing", "Option B" });
+            noWheel.SelectedIndex = 0;
+
+            Controls.ComboBox wideList = UIStyles.ComboBoxes.CreateStandard();
+            wideList.AutoDropDownWidth = true;
+            wideList.ShowClippedTooltip = true;
+            wideList.Items.AddRange(new object[] { "A very long entry: the list is as wide as it needs, and the box shows a tooltip when it cuts the text", "Short" });
+            wideList.SelectedIndex = 0;
+
+            AddComboBoxesInARow(table, "WheelChangesSelection = false; AutoDropDownWidth + ShowClippedTooltip", noWheel, wideList);
         }
 
         // Boxes side by side in one row.

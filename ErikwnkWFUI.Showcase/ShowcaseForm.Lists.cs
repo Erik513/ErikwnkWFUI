@@ -261,6 +261,11 @@ namespace ErikwnkWFUI.Showcase
             disabledYellowGrid.Enabled = false;
             NarrowLengthColumn(disabledYellowGrid);
 
+            var accentGrid = UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks(), accentSelection: true);
+            accentGrid.Dock = DockStyle.Fill;
+            NarrowLengthColumn(accentGrid);
+            table.AddRow("accentSelection: true (click a row)", 180, accentGrid);
+
             table.AddRow(
                 "CreateReadOnlyStandard(colors: Yellow)",
                 180,

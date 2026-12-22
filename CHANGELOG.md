@@ -26,6 +26,14 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Documentation and Showcase check (2026-12-22)
+
+- Fixed: a `TabControl` with `EqualTabWidths` in a `PropertyTable` (or another layout) could stay 50 pixels high instead of its own height.
+- Fixed: `TextDragDropHelper.EnableTextDragDrop` threw in a process without a thread for drag and drop (a test host).
+- Showcase: rows and switches for features that had none (combo box wheel and long entries, `EnableTextDragDrop`, `accentSelection`,
+  `AskSaveChanges`, `AddHeaderButton`, `ShowVersion`, `AddUpdateButton`).
+- README: sections for updates and the small helpers.
+
 ### Self-review (2026-12-22)
 
 - Fixed: `SettingsFile` refuses keys that would break its file (empty, starting with `#`, ending in `[]`, holding `=` or a line break); an empty list stays in the file; a file that was locked while it was read is read again before `Save` instead of being written over; a half damaged file is copied to `.damaged`; `double` and `float` keep all digits on .NET Framework.

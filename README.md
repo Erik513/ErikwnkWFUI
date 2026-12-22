@@ -447,6 +447,33 @@ var yellow = UIStyles.Buttons.CreateThemeToggleStandard(colors: UIStyles.Colors.
 toggle.Click += (s, e) => UIAppearance.Capture().Save(appearancePath);
 ```
 
+## Updates
+
+```csharp
+var updater = new AppUpdater("owner", "repository");   // releases of a GitHub repository
+updater.PromptOncePerVersion = true;                   // ask about a version only once
+await updater.CheckOnStartupAsync(window);             // silent check, update button in the window, the question
+```
+
+`AskOnStartup = false` shows the button only; `LastResult` keeps what was found, for a button elsewhere
+(`window.AddUpdateButton(updater, updater.LastResult)`); a `VersionPanel` has `CheckOnStartupAsync(updater)`.
+`BeforeUpdate` can hold an update back.
+
+## Small helpers
+
+| What | How |
+|---|---|
+| "Save the changes?" with three answers | `MessageBox.AskSaveChanges(window)` (`saveText:`, `discardText:` for own texts) |
+| Run on the thread of a control | `control.InvokeIfRequired(...)`, `control.BeginInvokeIfRequired(...)` (`ErikwnkWFUI.Helpers`) |
+| Text or links dropped on a control | `TextDragDropHelper.EnableTextDragDrop(control, dropped, acceptLinks: true)` |
+| A box for a file or folder path | `UIStyles.TextBoxes.CreatePath(...)` |
+| Combo box: wheel, long entries | `WheelChangesSelection`, `AutoDropDownWidth`, `ShowClippedTooltip` |
+| Grid selection in the accent | `UIStyles.DataGridViews.CreateStandard(accentSelection: true)` |
+| Window height that fits its table | `window.FitHeightTo(table)` |
+| Stutter while an edge is dragged | `FormOptions.HideContentWhileResizing = true` |
+
+Settings files, atomic writing, web address checks and text comparison are in the sibling library `ErikwnkCore`.
+
 ## Theming
 
 Two independent knobs. Both can be changed **at any time, also while windows

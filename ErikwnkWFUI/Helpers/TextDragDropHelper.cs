@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using ErikwnkWFUI.Controls;
 
 namespace ErikwnkWFUI.Helpers
 {
@@ -40,7 +41,8 @@ namespace ErikwnkWFUI.Helpers
             if (control == null)
                 return;
 
-            control.AllowDrop = true;
+            // (Without a thread for drag and drop - a test host - registering fails; nothing could be dropped there anyway.)
+            DragDropSupport.EnableDropIfSta(control);
 
             control.DragEnter += delegate (object sender, DragEventArgs e)
             {

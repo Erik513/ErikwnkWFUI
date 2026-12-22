@@ -240,6 +240,26 @@ public class SmallBuildingBlockTests
     }
 
     [Fact]
+    public void EqualTabWidths_KeepTheHeightOfTheControl_InAPropertyTable()
+    {
+        using Form form = new Form { ClientSize = new Size(900, 400) };
+        var table = UIStyles.PropertyTables.CreateStandard();
+        table.Dock = DockStyle.Fill;
+        var tabs = UIStyles.TabControls.CreateStandard();
+        tabs.TabPages.Add("A");
+        tabs.TabPages.Add("B");
+        tabs.EqualTabWidths = true;
+        table.AddRow("Tabs", 140, tabs);
+        form.Controls.Add(table);
+
+        form.CreateControl();
+        _ = form.Handle;
+        form.PerformLayout();
+
+        Assert.Equal(100, tabs.Height);
+    }
+
+    [Fact]
     public void EqualTabWidths_ShareTheWidth_AlsoWhenATabIsRemoved()
     {
         using var tabs = UIStyles.TabControls.CreateStandard();

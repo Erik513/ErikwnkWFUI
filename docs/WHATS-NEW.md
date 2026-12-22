@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-22 (Tuesday)
 
+- [ ] Fixed: a tab control with `EqualTabWidths` in a property table could be only 50 pixels high. If a project set a height or a
+  work-around for this, it can go.
 - [ ] A window that stutters or jitters while an edge is dragged: `options.HideContentWhileResizing = true` (or the property of the `AppForm`). The content is hidden while dragging and comes back when the mouse is let go. DealOrNoDeal can drop its `OnResizeBegin` / `OnResizeEnd` workaround.
 - [ ] Self-review fixes, they act by themselves. Worth a look only where a program relied on the old behavior: `SettingsFile.Set` throws for a key holding `=` or a line break (or starting with `#`, ending in `[]`); `WebAddress.TryNormalize` refuses `john@example.com` without `mailto:`; an exception inside `InvokeIfRequired` now reaches the caller.
 - [ ] Update check at the start: `updater.LastResult` for a button elsewhere (`window.AddUpdateButton(updater, updater.LastResult)`), `updater.AskOnStartup = false` for the button without the question, `versionPanel.CheckOnStartupAsync(updater)` for a `VersionPanel`. Replaces the own checks in LyricsSync, ViewerForTelegram, WViewer, SmartRoutine, ReleaseUpdaterGui.
