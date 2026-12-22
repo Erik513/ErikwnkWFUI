@@ -91,6 +91,6 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | LyricsSync | `e91f0cd` | 2026-12-22 | `FitHeightTo(lockHeight: true)` not adopted (collapses the window), `SettingsFile` later |
 | SmartRoutine | `87ef4d3` | 2026-12-21 | place memory on in the execution window too; start checked (player, size per page) |
 | ReleaseUpdaterGui | `e91f0cd` | 2026-12-22 | ErikwnkCore `f890675`; real window not looked at (blocked for computer use) |
-| ViewerForTelegram | `8d5be01` | 2026-12-21 | |
+| ViewerForTelegram | `e91f0cd` | 2026-12-22 | update check, grid color set and SettingsFile not taken over (see MIGRATION-FEEDBACK) |
 | DealOrNoDeal | `e91f0cd` | 2026-12-22 | ShowVersion, CheckOnStartupAsync, SettingsFile, AtomicFile, LanguageChosen, FindProblems; looked at in the real window |
 | WViewer | `c0f1351` | 2026-12-21 | own place memory removed; real monitor test still open |
