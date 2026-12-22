@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: own title bar buttons (2026-12-22)
+
+- `AppForm.AddTitleBarButton(symbol, tooltip, click, atLeft)` and `TitleBarControl.AddButton`: own buttons next to the logo or before the minimize
+  button, as big and as flat as the window buttons; the tooltip can follow the language.
+
 ### Documentation and Showcase check (2026-12-22)
 
 - Fixed: a `TabControl` with `EqualTabWidths` in a `PropertyTable` (or another layout) could stay 50 pixels high instead of its own height.

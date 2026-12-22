@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-22 (Tuesday)
 
+- [ ] Own buttons in the title bar: `window.AddTitleBarButton(symbol, tooltip, click, atLeft: true)`. WViewer can drop `CreateTitleSettingsButton`.
 - [ ] Fixed: a tab control with `EqualTabWidths` in a property table could be only 50 pixels high. If a project set a height or a
   work-around for this, it can go.
 - [ ] A window that stutters or jitters while an edge is dragged: `options.HideContentWhileResizing = true` (or the property of the `AppForm`). The content is hidden while dragging and comes back when the mouse is let go. DealOrNoDeal can drop its `OnResizeBegin` / `OnResizeEnd` workaround.

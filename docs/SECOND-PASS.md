@@ -36,7 +36,7 @@ when the movement has ended. Never stretch content while it moves.
   not the single control but how much is laid out while dragging.
   Tried and decided (the user, hide the content; built as `HideContentWhileResizing`): layout held while dragging 47-104 ms per step,
   content hidden while dragging 12-23 ms (today 97-292), with one layout of 70-260 ms on release.
-- [ ] Own buttons in the title bar (WViewer).
+- [x] Own buttons in the title bar (WViewer): `AddTitleBarButton` (2026-12-22).
 - [x] Keep the layout still while an edge is dragged (DealOrNoDeal): `HideContentWhileResizing` (2026-12-22).
 - [ ] One `BusyReason` for closing and for updating, together with the reason from `BeforeUpdate` (ReleaseUpdaterGui).
 - [ ] A remembered size per name that changes while the window lives, `SwitchBoundsKey` (SmartRoutine).

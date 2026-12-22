@@ -192,6 +192,7 @@ Does not fit / missing:
 
 - `WebAddress.TryNormalize` refuses a host without a dot (`http://intranet/`), which WViewer accepted before; taken as it is.
 - Own buttons in the title bar of an `AppForm` (the library's second wave): the gear next to the logo stays own code until then (`MainForm.CreateTitleSettingsButton`).
+  **Done 2026-12-22:** `window.AddTitleBarButton(UIStyles.Symbols.Settings, () => Loc.S("Settings"), (s, e) => ToggleSettingsSidebar(), atLeft: true)`.
 - Windows opened by a preset keep `RememberBoundsKey = null` on purpose (the preset decides their size; one key per window would override it).
 
 Taken over 2026-12-22, second round (WFUI `6d254d0`; build and 184 tests pass, the pages and the save question checked in offscreen renders, English and German):

@@ -765,6 +765,8 @@ A custom-drawn window title bar: logo, title text, minimize/maximize/ close butt
 
 | Method | Description |
 |---|---|
+| `AddButton(string symbol, string tooltip, EventHandler click, bool atLeft)` | Puts an own button into the title bar, as big and as flat as the window buttons and following the theme like them. The buttons at the left stand next to the logo, those at the right before the minimize button, each side in the order of the calls; a thin line parts the right ones from the window buttons. A click on it does not drag the window. The title takes the room that is left. |
+| `AddButton(string symbol, Func<string> tooltip, EventHandler click, bool atLeft)` | The same with a tooltip that follows the language: `tooltip` is asked now and after each change of the language. |
 | `DisposeDragHandle()` | Lets go of the handles that drag the window by the bar (also done when the bar is disposed). |
 | `UpdateMaximizeButton(bool isMaximized)` | Makes the maximize button show what it does now: restore while the window is maximized, maximize otherwise (the bar does it by itself; for a window that has no bar of this kind). |
 
@@ -1011,6 +1013,8 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 
 | Method | Description |
 |---|---|
+| `AddTitleBarButton(string symbol, string tooltip, EventHandler click, bool atLeft)` | Puts an own button into the title bar of the window (`AddButton`): before the minimize button, or with `atLeft` next to the logo. A window with the native frame (`Borderless` off) has no such bar, so the button is not seen there. |
+| `AddTitleBarButton(string symbol, Func<string> tooltip, EventHandler click, bool atLeft)` | The same with a tooltip that follows the language. |
 | `AddUpdateButton(AppUpdater updater, UpdateCheckResult result, Version currentVersion)` | Puts the "update available" button into the version strip of the window (`VersionStrip`), next to the version text - in the main window as well as in an options window, whatever the program found out first. A second call replaces the button of the first. The click asks the user as `CreateUpdateAvailableButton` does. |
 | `FitHeightTo(PropertyTable table, bool lockHeight)` | Makes the window as high as the table needs for the rows that are shown (`PreferredHeight`), keeping the room around the table (title bar, buttons, version strip). Call it again after rows were shown or hidden. A window that is maximized or full screen is left as it is. |
 | `ShowSystemMenu(Point screenPosition)` | Shows the system menu (Restore, Minimize, Maximize, Close) at a place on the screen - what a right-click on the title bar and Alt+Space do. The entries the window cannot do are left out. |

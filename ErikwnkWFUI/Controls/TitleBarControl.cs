@@ -17,7 +17,7 @@ namespace ErikwnkWFUI.Controls
     /// building a custom top-level window from scratch instead of deriving
     /// from AppForm.
     /// </summary>
-    public class TitleBarControl : System.Windows.Forms.Panel
+    public partial class TitleBarControl : System.Windows.Forms.Panel
     {
         private const int TitleBarHeight96 = 30;
 
@@ -41,6 +41,10 @@ namespace ErikwnkWFUI.Controls
         private Button _minimizeButton;
         private Button _maximizeButton;
         private Button _closeButton;
+
+        // What a button of the bar is made with, the own ones as well.
+        private readonly Func<Color> _barColor;
+        private readonly Func<UIColorSet> _colors;
 
         // Which buttons the bar has - kept here: Control.Visible is false for every control of a window that is not shown (yet or for the
         // moment), and the layout must not depend on that.
@@ -209,6 +213,9 @@ namespace ErikwnkWFUI.Controls
             _showMinimize = showMinimizeButton;
             _showMaximize = showMaximizeButton;
             _showClose = showCloseButton;
+
+            _barColor = barColor;
+            _colors = colors;
 
             _minimizeButton = CreateTitleBarButton(UIStyles.Symbols.Minimize, UIStrings.Get("TitleBar.Minimize"), showMinimizeButton, barColor, colors, false);
             _maximizeButton = CreateTitleBarButton(UIStyles.Symbols.Maximize, UIStrings.Get("TitleBar.Maximize"), showMaximizeButton, barColor, colors, false);
@@ -495,6 +502,7 @@ namespace ErikwnkWFUI.Controls
             right = PositionButtonFromRight(_closeButton, _showClose, right);
             right = PositionButtonFromRight(_maximizeButton, _showMaximize, right);
             right = PositionButtonFromRight(_minimizeButton, _showMinimize, right);
+            right = LayoutOwnButtonsAtRight(right);
 
             int left = 0;
 
@@ -507,7 +515,10 @@ namespace ErikwnkWFUI.Controls
                 left = IconLeftMargin + IconSize + Dpi.Scale(this, IconTitleGap96);
             }
 
+            left = LayoutOwnButtonsAtLeft(left);
+
             UpdateTitleLabelBounds(left, right);
+            Invalidate();
 
             _titleLabel.SendToBack();
         }
