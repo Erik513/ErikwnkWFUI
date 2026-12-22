@@ -1,0 +1,96 @@
+# Second pass over the controls - checklist
+
+Agreed on 2026-12-22. One control after the other: first the checks, then the wishes listed for that control (design is
+agreed with the user before anything is built). The details of a wish are in [MIGRATION-FEEDBACK.md](MIGRATION-FEEDBACK.md),
+under the project named in brackets.
+
+## Checks for every control
+
+- [ ] No flicker while resized (slowly, fast), hovered, scrolled, typed into, enabled / disabled.
+- [ ] Looks right at 125, 150 and 200 % (needs a per-monitor DPI mode in the Showcase first).
+- [ ] Disabled text readable in the Light theme (`TextDisabled` is faint).
+
+## Animations (noted 2026-12-22)
+
+One general part in the library, each control only says what moves. How it is built (above all for performance) is
+discussed with the user before the first line.
+
+1. Engine: duration and easing give a progress from 0 to 1 (see `FrameTicker`; `AnimationSettings` switches all off).
+2. Values: number, color or position from that progress.
+3. View transitions: picture before, picture after, an overlay (`CrossFade`, later morph and zoom, from LyricsSync).
+
+Order: engine, tried out on `ToggleSwitch`; then the small effects when their control is reached (hover color of
+`Button` and `CheckBox`, gliding `ProgressBar`, ...); view transitions (`TabControl`, `MultiPanel`, views) last.
+
+The user's way in LyricsSync, to take over: while a box grows or shrinks, the controls in it are hidden and come back
+when the movement has ended. Never stretch content while it moves.
+
+## Wishes per control
+
+### AppForm, title bar (start here)
+
+- [ ] Content jitters while the left or top edge is dragged (needs the user at the real window).
+- [ ] Own buttons in the title bar (WViewer).
+- [ ] Keep the layout still while an edge is dragged (DealOrNoDeal).
+- [ ] One `BusyReason` for closing and for updating, together with the reason from `BeforeUpdate` (ReleaseUpdaterGui).
+- [ ] A remembered size per name that changes while the window lives, `SwitchBoundsKey` (SmartRoutine).
+- [ ] Snapping to half the screen (Win+Arrow, drag to the edge), perhaps the snap layouts of Windows 11.
+- Only on request: maximize button choosing work area or full screen.
+
+### Panels
+
+- [ ] A block of controls centered in the middle (DealOrNoDeal).
+
+### PropertyTable
+
+- [ ] Long labels wrap or end in an ellipsis with a tool tip (WViewer).
+- [ ] Settings sidebar: appearance section, scrolling table, close button, version bar (WViewer).
+- [ ] `ClearRows` may leave an editor whose drop-down is open (test on the real screen).
+
+### TextBox
+
+- [ ] `CreateBorderless(colors:)`.
+- [ ] `SelectAllOnClick` for a read-only field that is there to be copied (ViewerForTelegram).
+- [ ] Drag a text out of a box, swap two boxes (WViewer).
+
+### ListBox
+
+- [ ] A popup per item on hover (SmartRoutine).
+
+### ListView, DataGridView
+
+- [ ] Drag a file out of a list (ViewerForTelegram).
+- [ ] Grid columns with a width that fits header or widest text (ViewerForTelegram).
+- [ ] A symbol button per grid row (ReleaseUpdaterGui).
+- Only on request: toggle the mark of whole rows; undo button in the toast after a delete.
+
+### Dialogs (MessageBox, InputBox, toast)
+
+- [ ] Replaceable dialog service for tests, with `Info` / `Warning` / `Error` / `AskYesNoCancel` (ReleaseUpdaterGui).
+- [ ] Toast when a window is visible, else a box; Yes / No with a default title (WViewer).
+- [ ] A text dialog that fits its text (ViewerForTelegram, ReleaseUpdaterGui).
+
+### Colors and theme (with whichever control needs it first)
+
+- [ ] A public way to follow the theme (ViewerForTelegram).
+- [ ] One control with a color of its own per theme (ViewerForTelegram).
+
+### At the end of the pass
+
+- [ ] Remove the `[Obsolete]` names (first check that no project uses them).
+
+## Without a control - separately, whenever it fits
+
+- [ ] `WebAddress.Repair` and a reason why an address is wrong (SmartRoutine).
+- [ ] Find translation keys that are used but missing (SmartRoutine).
+- [ ] Retry with a pause, classifier of failures (ViewerForTelegram).
+- [ ] Download a file, atomic and with progress (LyricsSync).
+- [ ] Sign-in with PKCE (LyricsSync, ReleaseUpdaterGui).
+- [ ] Name and logo in the Windows volume mixer (SmartRoutine, ViewerForTelegram, WViewer).
+- [ ] Tell library controls from hand-made ones (SmartRoutine).
+- [ ] Table from clipboard or CSV, quiet `Shell.OpenFile`, `Clipboard.TryGetText` (ReleaseUpdaterGui).
+- [ ] WViewer's building blocks: toolbar above a list, confirm bar, link row, preset tile, layout picker.
+
+## Later (LyricsSync, "some other time")
+
+Image view with cross-fade, compact stepper, `SplitContainer`, stat tile, accent color from a picture.
