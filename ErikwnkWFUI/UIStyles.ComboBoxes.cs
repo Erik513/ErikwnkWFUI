@@ -18,7 +18,7 @@ namespace ErikwnkWFUI
             /// one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a
             /// <see cref="Color"/>.
             /// </param>
-            public static System.Windows.Forms.ComboBox CreateStandard(
+            public static Controls.ComboBox CreateStandard(
                 ComboBoxStyle comboBoxStyle = ComboBoxStyle.DropDownList,
                 UIColorSet colors = null)
             {
@@ -28,7 +28,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but with the selected row in the current accent instead of the neutral gray - mirrors <see cref="Buttons.CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.ComboBox CreatePrimary(
+            public static Controls.ComboBox CreatePrimary(
                 ComboBoxStyle comboBoxStyle = ComboBoxStyle.DropDownList)
             {
                 return UIComboBoxFactory.CreatePrimary(

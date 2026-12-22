@@ -8,7 +8,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UIComboBoxFactory
     {
-        public static ComboBox CreateStandard(
+        public static Controls.ComboBox CreateStandard(
             ComboBoxStyle comboBoxStyle = ComboBoxStyle.DropDownList,
             UIColorSet colors = null)
         {
@@ -19,7 +19,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The Standard one with the accent: the selected row in the primary color set.
-        public static ComboBox CreatePrimary(
+        public static Controls.ComboBox CreatePrimary(
             ComboBoxStyle comboBoxStyle = ComboBoxStyle.DropDownList)
         {
             Controls.ComboBox comboBox = Create(comboBoxStyle);
