@@ -97,6 +97,53 @@ public class PropertyTableRowTests : IDisposable
         form.Close();
     }
 
+    [Theory]
+    [InlineData(600, 600)]
+    [InlineData(0, 0)]
+    [InlineData(400, 900)]
+    public void LockingTheHeight_KeepsTheWidthLimits_AndTheWindowStaysAsHighAsTheTable(int minWidth, int maxWidth)
+    {
+        PropertyTable table = new PropertyTable { Dock = DockStyle.Fill };
+        using AppForm form = new AppForm(FormOptions.CreateStandard("Fit"))
+        {
+            StartPosition = FormStartPosition.Manual,
+            Location = new Point(-3000, -3000),
+            ShowInTaskbar = false,
+            Opacity = 0,
+            ClientSize = new Size(600, 500)
+        };
+        form.ContentPanel.Controls.Add(table);
+
+        for (int i = 0; i < 6; i++)
+            table.AddRow("r" + i, new Label { Text = "x" });
+
+        form.Show();
+        Application.DoEvents();
+        form.MinimumSize = new Size(minWidth, minWidth == 600 ? form.Height : 0);
+        form.MaximumSize = new Size(maxWidth, maxWidth > 0 ? form.Height : 0);
+        int width = form.Width;
+
+        for (int round = 0; round < 2; round++)
+        {
+            form.FitHeightTo(table, lockHeight: true);
+            Application.DoEvents();
+
+            Assert.Equal(width, form.Width);
+            Assert.True(Math.Abs(table.Height - table.PreferredHeight) <= 1, table.Height + " vs " + table.PreferredHeight);
+            Assert.Equal(form.Height, form.MinimumSize.Height);
+            Assert.Equal(form.Height, form.MaximumSize.Height);
+        }
+
+        // The width stays free where it was free, the height does not move.
+        int height = form.Height;
+        form.Size = new Size(width + 100, height + 100);
+        Application.DoEvents();
+
+        Assert.Equal(height, form.Height);
+        Assert.Equal(maxWidth == 600 ? width : width + 100, form.Width);
+        form.Close();
+    }
+
     [Fact]
     public void ACenteredColumn_HoldsItsButtonInTheMiddleOfTheCell_AnOrdinaryOneAtTheLeft()
     {
