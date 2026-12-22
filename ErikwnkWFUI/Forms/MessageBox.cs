@@ -106,7 +106,10 @@ namespace ErikwnkWFUI.Forms
         /// <param name="message">The question; "Do you want to save your changes?" when left out.</param>
         /// <param name="title">The title; "Unsaved changes" when left out.</param>
         /// <param name="defaultButton">Which answer has the focus first and answers Enter: Save by default (it loses nothing), as in other programs.</param>
-        public static SaveChangesResult AskSaveChanges(Form owner = null, string message = null, string title = null, MessageBoxDefault defaultButton = MessageBoxDefault.Button1)
+        /// <param name="saveText">The text of the first button ("Save and close", say); "Save" when left out.</param>
+        /// <param name="discardText">The text of the second button; "Don't save" when left out.</param>
+        public static SaveChangesResult AskSaveChanges(Form owner = null, string message = null, string title = null, MessageBoxDefault defaultButton = MessageBoxDefault.Button1,
+            string saveText = null, string discardText = null)
         {
             DialogResult result = Show(
                 message ?? UIStrings.Get("MessageBox.SaveChanges"),
@@ -115,7 +118,7 @@ namespace ErikwnkWFUI.Forms
                 MessageBoxIcon.Question,
                 owner,
                 defaultButton: defaultButton,
-                buttonTexts: new[] { UIStrings.Get("MessageBox.Save"), UIStrings.Get("MessageBox.Discard"), null });
+                buttonTexts: new[] { saveText ?? UIStrings.Get("MessageBox.Save"), discardText ?? UIStrings.Get("MessageBox.Discard"), null });
 
             return result == DialogResult.Yes ? SaveChangesResult.Save
                 : result == DialogResult.No ? SaveChangesResult.Discard

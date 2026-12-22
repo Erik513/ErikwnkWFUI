@@ -47,4 +47,30 @@ public class MessageBoxSaveChangesTests : IDisposable
         Assert.Equal("Save", buttons[0].Text);
         Assert.Equal("Don't save", buttons[1].Text);
     }
+    [Fact]
+    public void OwnButtonTexts_ReplaceTheOnesOfTheLibrary()
+    {
+        string[] seen = null!;
+
+        // The window is made and read while it is open; a timer closes it (it counts as Cancel).
+        using System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 50 };
+        timer.Tick += (sender, e) =>
+        {
+            MessageBoxForm? form = Application.OpenForms.OfType<MessageBoxForm>().FirstOrDefault();
+
+            if (form == null)
+                return;
+
+            timer.Stop();
+            seen = form.GetPrivateField<List<Button>>("_dialogButtons")!.Select(button => button.Text).ToArray();
+            form.Close();
+        };
+        timer.Start();
+
+        SaveChangesResult result = ErikwnkWFUI.Forms.MessageBox.AskSaveChanges(saveText: "Save and close", discardText: "Close anyway");
+
+        Assert.Equal(SaveChangesResult.Cancel, result);
+        Assert.Equal(new[] { "Save and close", "Close anyway" }, seen.Take(2).ToArray());
+    }
+
 }
