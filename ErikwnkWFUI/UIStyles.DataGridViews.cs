@@ -17,17 +17,19 @@ namespace ErikwnkWFUI
             /// <see cref="Color"/>. The border, the selection, the column drag line and the
             /// context menu's selection then use its color.
             /// </param>
-            public static System.Windows.Forms.DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null)
+            /// <param name="accentSelection">True marks the selection in the accent color (and follows it), while frame and header stay as they are.</param>
+            public static System.Windows.Forms.DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
             {
-                return UIDataGridViewFactory.CreateStandard(dataSource, colors);
+                return UIDataGridViewFactory.CreateStandard(dataSource, colors, accentSelection);
             }
 
             /// <summary>The display-only variant - column-header sorting, but no editing. Use <see cref="CreateStandard"/> instead for a grid that needs to be editable.</summary>
             /// <param name="dataSource">The data to bind, or none.</param>
             /// <param name="colors">A color set for the border, selection and menu instead of the neutral gray; see <see cref="CreateStandard"/>.</param>
-            public static System.Windows.Forms.DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null)
+            /// <param name="accentSelection">True marks the selection in the accent color; see <see cref="CreateStandard"/>.</param>
+            public static System.Windows.Forms.DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
             {
-                return UIDataGridViewFactory.CreateReadOnlyStandard(dataSource, colors);
+                return UIDataGridViewFactory.CreateReadOnlyStandard(dataSource, colors, accentSelection);
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but framed in the current accent color instead of the fixed neutral border - mirrors <see cref="ListViews.CreatePrimary"/>.</summary>

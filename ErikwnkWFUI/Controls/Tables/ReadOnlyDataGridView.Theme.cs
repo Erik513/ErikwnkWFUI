@@ -46,6 +46,14 @@ namespace ErikwnkWFUI.Controls
         }
 
 
+        // Only the selected rows / cells in the accent; the frame, the header lines and the menu keep their look.
+        internal void FollowAccentSelection()
+        {
+            _selectionBackColor.SetDefault(() => UIColors.PrimarySet.Hover);
+            ApplyStyles();
+        }
+
+
         // The columns that are not text keep the system's look unless told otherwise: white
         // buttons and combo boxes and dark-blue links on the dark rows. Put in the grid's
         // colors here, when the column comes in; a consumer can still change them afterwards.

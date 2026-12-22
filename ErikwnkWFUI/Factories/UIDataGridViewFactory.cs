@@ -10,7 +10,7 @@ namespace ErikwnkWFUI.Factories
     // "using System.Windows.Forms;" in most consuming files).
     internal static class UIDataGridViewFactory
     {
-        public static DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null)
+        public static DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
         {
             Controls.DataGridView grid = new Controls.DataGridView
             {
@@ -19,10 +19,13 @@ namespace ErikwnkWFUI.Factories
 
             ApplyColors(grid, ColorSetSource.Of(colors));
 
+            if (accentSelection)
+                grid.FollowAccentSelection();
+
             return grid;
         }
 
-        public static DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null)
+        public static DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
         {
             Controls.ReadOnlyDataGridView grid = new Controls.ReadOnlyDataGridView
             {
@@ -30,6 +33,9 @@ namespace ErikwnkWFUI.Factories
             };
 
             ApplyColors(grid, ColorSetSource.Of(colors));
+
+            if (accentSelection)
+                grid.FollowAccentSelection();
 
             return grid;
         }

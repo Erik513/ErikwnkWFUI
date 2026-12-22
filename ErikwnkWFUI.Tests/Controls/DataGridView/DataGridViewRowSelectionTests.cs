@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
+using ErikwnkWFUI;
 using ErikwnkWFUI.Controls;
 
 namespace ErikwnkWFUI.Tests.Controls.DataGridView;
@@ -88,4 +89,17 @@ public class DataGridViewRowSelectionTests
         Assert.Equal(before + 1, grid.HangingToolTipDismissals);
         Assert.False(grid.ShowCellToolTips);
     }
+    [Fact]
+    public void AccentSelection_ColorsOnlyTheSelection()
+    {
+        using var plain = (ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard();
+        using var accent = (ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(accentSelection: true);
+        using var editable = (ErikwnkWFUI.Controls.DataGridView)UIStyles.DataGridViews.CreateStandard(accentSelection: true);
+
+        Assert.Equal(UIStyles.Colors.Primary.ToArgb(), accent.SelectionBackColor.ToArgb());
+        Assert.Equal(accent.SelectionBackColor, editable.SelectionBackColor);
+        Assert.NotEqual(plain.SelectionBackColor, accent.SelectionBackColor);
+        Assert.Equal(plain.BorderColor, accent.BorderColor);
+    }
+
 }
