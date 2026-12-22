@@ -41,8 +41,22 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 Migrated and finished. Proposals for the library from a look at the project (2026-12-21; none is needed for the project to work):
 
-- **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:414-440` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
+- **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
 - **A content block centered in the middle** (S): the same table of rows 100 % / auto / 100 % with `Anchor = None` children, four times: `ucGameOver.cs:42-53`, `ucBankerOffer.cs:111-121` and `:168-176`, and the `Anchor = None` flow panels for the button pairs (`ucGameOver.cs:91-93`, `ucFinalChoice.cs:48-50`). Idea: `UIStyles.Panels.CreateCenteredStack(params Control[])` (vertical, horizontal or both).
+
+#### Taken over on 2026-12-22 (library `e91f0cd`)
+
+**Removed from the project:** `AppDataStore.cs` (`AtomicFile`, `AppData.Folder`, `AppData.Root` in the tests); the reading and writing of `settings.txt` by hand (`SettingsFile`; the old files are read as they are);
+the version text of `CreateOptions` (`FormOptions.ShowVersion`); the own update check with its two `HttpClient`s (`new AppUpdater(owner, repo)` + `CheckOnStartupAsync`); the language box with its index mapping
+(`CreateLanguageStandard` + `LanguageChosen`); two translation tests (`AppLocalization.FindProblems`) and the tests of the removed store. `RememberBoundsKey` was in use already.
+
+**Does not fit, or differs:**
+
+- **`SettingsFile.InAppData` always means `<name>.ini`:** the released versions have `settings.txt`, so the project makes its own `new SettingsFile(path)` and keeps the one object itself. A full file name
+  in `InAppData` would remove that.
+- **`CheckOnStartupAsync` writes `notified-update.txt` also with `PromptOncePerVersion = false`** (`AppUpdater.RememberNotified` has no check; only the reading has one). Harmless, but a file nobody asked for,
+  and switching the option on later counts the versions seen before.
+- **The default timeout of `CheckOnStartupAsync` is 10 s** (the project had 5 s); no difference in use, the check does not block.
 
 ### LyricsSync
 
