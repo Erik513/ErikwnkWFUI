@@ -95,8 +95,6 @@ What it took to get them clean (worth building in):
 
 ### ReleaseUpdaterGui
 
-**Library (2026-12-22, see WHATS-NEW):** `updater.AskOnStartup = false` shows only the button; control characters are refused by `TryNormalize`. "Public hosts only" is not built.
-
 Migrated and checked on the real window. Nothing open for the project; open for the library: the dialog service and the items from ReleaseUpdaterGui above.
 
 #### Simplifications the library could take over (2026-12-21)
@@ -109,18 +107,13 @@ Paths in `ReleaseUpdaterGui/` unless stated. Effort S / M / L. Where another pro
 - **Later: sign-in with PKCE and a loopback callback in `ErikwnkCore`** - `ReleaseUpdater.Spotify/Auth/SpotifyAuthService.cs`, `ReleaseUpdater.Data/Storage/FileTokenStore.cs`: code challenge, a local listener for the one redirect, exchange and renewal of the token, the token file. LyricsSync does the same in `LyricsSync.Spotify/SpotifyAuth.cs`. Only the provider-independent part. M-L.
 - **Not proposed, only so that nobody asks again:** a request pacer with a budget per window and a slow mode after a 429 (`ReleaseUpdater.Spotify/Api/SpotifyApiRateLimiter.cs`), a label for the elapsed time of a run (`MainForm.cs`, `elapsedTimeTimer`), a log text box (`MainForm.Layout.cs`, `txtOutput`), file dialogs with filters (`UnreleasedFileDialogs.cs`), an HTML report writer (`HtmlReportWriter.cs`, `ReportTheme.cs`) - one program needs each of them. `VersionRules.cs` (remixes), `PlaylistValidator` and the Spotify calls are knowledge of this program and stay.
 
-#### Taken over on 2026-12-22 (library `e91f0cd`, ErikwnkCore `f890675`)
+#### Taken over on 2026-12-22 (library `6d254d0`, ErikwnkCore `b8ee3cb`)
 
-**Removed from the program:** `AtomicFile.cs` (`ErikwnkCore.AtomicFile`, and `KeepDamaged` for a damaged settings file); `FoldDiacritics`, `Normalize`, `LevenshteinDistance` and `SimilarityRatio` in `TextNormalization.cs` (`TextSimilarity`); the address parsing in `TrackedSongLinks.cs` (`WebAddress.TryNormalize`); the two `HttpClient`s of the updater (`new AppUpdater(owner, repo)`); the flag that told the user's language from a loaded one (`LanguageChosen`); `LocalizeTooltip` after two symbol buttons (tooltip as a function); the row height in every `AddRow` (`RowHeight`); the try / catch around `BeginInvoke` (`BeginInvokeIfRequired`); five tests of the translation tables (`AppLocalization.FindProblems`).
+**Removed from the program:** `AtomicFile.cs` (`ErikwnkCore.AtomicFile`, `KeepDamaged`); the own text comparison in `TextNormalization.cs` (`TextSimilarity`); the address parsing and the control-character check in `TrackedSongLinks.cs` (`WebAddress.TryNormalize`); the two `HttpClient`s of the updater; the silent update check (`VersionPanel.CheckOnStartupAsync` with `AskOnStartup = false`); the flag for the user's language (`LanguageChosen`); `LocalizeTooltip` after two symbol buttons; the row height per `AddRow` (`RowHeight`); the try / catch around `BeginInvoke`; five tests of the translation tables (`FindProblems`).
 
-**Does not fit, or differs:**
+**Stays different, nothing to do unless the library wants it:** `WebAddress.TryNormalize` accepts `localhost` and hosts without a dot, so the program checks the host itself; `SettingsFile` / `AppData.Folder` do not fit the typed settings object and the existing folder name. `TextSimilarity.Normalize` keeps the inner spaces of a text of signs only (accepted).
 
-- **`CheckOnStartupAsync` not used:** it always asks at the start. The program only shows the button (silent check, `VersionPanel.CheckForUpdateAsync`). Wish: an option for the button without the question.
-- **`WebAddress.TryNormalize` accepts `localhost` and addresses of a host without a dot:** a song is never there, so the program checks the host itself. It also still refuses control characters itself (not checked whether the library does). Wish: an argument "public hosts only".
-- **`TextSimilarity.Normalize` of a text of signs only** keeps its inner spaces; the own code dropped them ("! ! !" and "!!!" were the same, now they are not). Accepted.
-- **`SettingsFile` / `AppData.Folder` not used:** the settings are one typed object with snake_case names in the files users already have, in a folder (`SpotifyReleaseUpdater`) that is not the name of the entry assembly.
-- **WHATS-NEW names `PlaceHelpNextToThemeButton` in a `SettingsForm` of ReleaseUpdaterGui:** this program has neither.
-- **Real window:** the computer-use tools block the program by policy, so it was looked at with `UITesting.Render` only (pictures unchanged); it was started and closed once without an error.
+**Not checked by eye:** the computer-use tools block the program by policy; windows were compared as `UITesting.Render` pictures, the program was started and closed without an error.
 
 ### SmartRoutine
 
