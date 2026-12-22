@@ -100,8 +100,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | Project | Library commit | Date | Note |
 |---|---|---|---|
 | LyricsSync | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; self-review fixes, nothing to change; `SettingsFile` later |
-| SmartRoutine | `6d254d0` | 2026-12-22 | VersionPanel.CheckOnStartupAsync, number arrays in SettingsFile; WebAddress still not usable (see MIGRATION-FEEDBACK) |
+| SmartRoutine | `1ae897d` | 2026-12-22 | self-review fixes checked, no change needed (ErikwnkCore `bd7bd0b`); WebAddress still not usable (see MIGRATION-FEEDBACK) |
 | ReleaseUpdaterGui | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; nothing to change in the project |
 | ViewerForTelegram | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; self-review fixes, nothing to change; SettingsFile not taken over |
 | DealOrNoDeal | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; own save no longer removes the best after a locked settings file |
-| WViewer | `6d254d0` | 2026-12-22 | update check, save question, combo box types; real monitor test still open |
+| WViewer | `1ae897d` | 2026-12-22 | self-review fixes checked, nothing relied on the old behavior; real monitor test still open |

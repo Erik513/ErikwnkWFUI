@@ -180,7 +180,7 @@ The choice of the language made by `UIStyles.ComboBoxes.CreateLanguageStandard` 
 
 | Event | Handler | Description |
 |---|---|---|
-| `LanguageChosen` | `EventHandler` | The user picked a language in this box (and the language is set already). Not raised when the language is set by the program or by another box: those only move the selection. |
+| `LanguageChosen` | `EventHandler` | The user picked a language in this box (and the language is set already). Not raised when the language is set by the program (`UIStyles.Language`) or by another box: those only move the selection. A program that sets `SelectedIndex` of this box itself counts as a pick. |
 
 
 ## ListBox
