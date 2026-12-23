@@ -992,6 +992,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `ShowBorder` | `bool` | `true` | get, set | Whether a frame is drawn around the title and the list (true by default). False leaves it without one, the title bar and the list reach the edge of the control. |
 | `ShowCheckBoxes` | `bool` | `false` | get, set |  |
 | `ShowEnumeration` | `bool` | `false` | get, set |  |
+| `ShowItemCount` | `bool` | `false` | get, set | The number of the items behind the title, "Files (12)", kept up to date. Off by default; it needs a `Title`. |
 | `Sorted` | `bool` | `false` | get, set |  |
 | `Title` | `string` | `""` | get, set | The title in the bar above the list; the bar is not shown while it is empty. |
 | `TopIndex` | `int` | `0` | get, set |  |
@@ -1010,6 +1011,8 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 
 | Method | Description |
 |---|---|
+| `AddHeaderButton(string symbol, string tooltip, Action onClick)` | Puts a small button with a symbol (`UIStyles.Symbols` or one of your own) at the right end of the title bar; further ones follow to the right. The button is returned, to disable or hide it. The title bar is shown as soon as it has a button, also without a title. |
+| `AddHeaderButton(string symbol, Func<string> tooltip, Action onClick)` | Like `AddHeaderButton` with a tooltip that follows the language. |
 | `BeginUpdate()` |  |
 | `ClearSelected()` |  |
 | `EndUpdate()` |  |

@@ -69,6 +69,18 @@ namespace ErikwnkWFUI.Showcase
             TitledListBox titledYellow = UIStyles.TitledListBoxes.CreateStandard("Sample list", allowReorder: true, showEnumeration: true, colors: UIStyles.Colors.Sets.Yellow);
             FillListBoxDemo(titledYellow.InnerListBox);
             table.AddRow("CreateStandard(colors: Yellow)", 240, titledYellow);
+
+            // The number of the items behind the title, and buttons at the right of the title bar.
+            TitledListBox withButtons = UIStyles.TitledListBoxes.CreateStandard("Files");
+            withButtons.ShowItemCount = true;
+            withButtons.Items.AddRange(new object[] { "Report.docx", "Photo.png" });
+            withButtons.AddHeaderButton(UIStyles.Symbols.Add, "Add", () => withButtons.Items.Add("New file " + (withButtons.Items.Count + 1)));
+            withButtons.AddHeaderButton(UIStyles.Symbols.Delete, "Remove the selected one", () =>
+            {
+                if (withButtons.SelectedIndex >= 0)
+                    withButtons.Items.RemoveAt(withButtons.SelectedIndex);
+            });
+            table.AddRow("ShowItemCount, AddHeaderButton", 160, withButtons);
         }
 
         private void AddListViewSection(PropertyTable table)

@@ -228,6 +228,18 @@ Gebaut am 2026-12-23: Ziehen und Mittelklick, dazu der Seitenwechsel in einem St
 Gebaut am 2026-12-23: Löschen-Knopf und Suchfeld, dazu `SelectAllOnClick` und `CreateBorderless(colors:)`. Prüfen und Zeichenzähler: für später.
 Runde Ecken für TextBox, ComboBox und NumericUpDown: gebaut am 2026-12-23.
 
+## TitledListBox
+
+(Nachgeholt am 2026-12-23; steht in der Showcase auf der Seite "ListBox". Die öffentlichen Member der ListBox reicht sie durch.)
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Anzahl der Einträge in der Überschrift ("Dateien (12)"). | klein | ja |
+| Kleine Symbol-Knöpfe rechts in der Überschrift (z. B. Hinzufügen, Löschen). | mittel | ja |
+| Liste durch Klick auf die Überschrift einklappen. | mittel | später |
+
+Gebaut am 2026-12-23: `ShowItemCount`, `AddHeaderButton`; Einklappen nicht.
+
 ## ToastForm
 
 | Vorschlag | Aufwand | Empfohlen |

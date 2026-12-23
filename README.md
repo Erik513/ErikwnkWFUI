@@ -120,6 +120,8 @@ list.EmptyText = "No entries";                 // while there are no items
 list.ShowCheckBoxes = true;                    // click the box, or Space
 var chosen = list.CheckedItems;                // also: IsChecked, SetChecked, SetAllChecked, ItemCheckedChanged
 list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()) };   // about the item under the mouse
+titled.ShowItemCount = true;                   // TitledListBox: "Files (12)"
+titled.AddHeaderButton(UIStyles.Symbols.Add, "Add", AddFile);   // a small button in the title bar
 ```
 
 A check mark belongs to its item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects.

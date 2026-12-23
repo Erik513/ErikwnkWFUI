@@ -39,6 +39,7 @@ namespace ErikwnkWFUI.Controls
         private const int LB_INSERTSTRING = 0x0181;
         private const int LB_DELETESTRING = 0x0182;
         private const int LB_RESETCONTENT = 0x0184;
+        private const int LB_GETCOUNT = 0x018B;
 
         private string _emptyText = "";
         private bool _showCheckBoxes;
@@ -97,9 +98,21 @@ namespace ErikwnkWFUI.Controls
                 return;
 
             HideItemPopup();
+            ItemCountChanged?.Invoke(this, EventArgs.Empty);
 
             if (_emptyText.Length > 0)
                 Invalidate();
+        }
+
+        // ---- the number of items ----
+
+        // For a title bar that shows it. (The collection is not yet changed while the native list is told of a removal: once there is
+        // a window, its count is the one to ask.)
+        internal event EventHandler ItemCountChanged;
+
+        internal int ItemCount
+        {
+            get { return IsHandleCreated ? (int)Native.NativeMethods.SendMessage(Handle, LB_GETCOUNT, IntPtr.Zero, IntPtr.Zero) : Items.Count; }
         }
 
         // ---- the check boxes ----

@@ -100,13 +100,11 @@ namespace ErikwnkWFUI.Controls
         [DefaultValue("")]
         public string Title
         {
-            get { return _titleLabel.Text; }
+            get { return _title; }
             set
             {
-                string title = value ?? "";
-
-                _titleLabel.Text = title;
-                _headerPanel.Visible = !string.IsNullOrWhiteSpace(title);
+                _title = value ?? "";
+                ApplyTitle();
             }
         }
 
@@ -118,6 +116,7 @@ namespace ErikwnkWFUI.Controls
             {
                 _headerHeightWasSet = true;
                 _headerPanel.Height = Math.Max(0, value);
+                PlaceHeaderButtons();
             }
         }
 
@@ -187,6 +186,7 @@ namespace ErikwnkWFUI.Controls
             if (!_headerHeightWasSet)
                 _headerPanel.Height = Px(DefaultHeaderHeight);
 
+            PlaceHeaderButtons();
             _titleLabel.Padding = GetHeaderPadding(_titleLabel.TextAlign);
         }
 
@@ -270,6 +270,7 @@ namespace ErikwnkWFUI.Controls
         {
             _headerHeightWasSet = false;
             _headerPanel.Height = Px(DefaultHeaderHeight);
+            PlaceHeaderButtons();
         }
 
         private bool ShouldSerializeHeaderFont()
@@ -353,6 +354,7 @@ namespace ErikwnkWFUI.Controls
         // and goes with it, so nothing needs to be taken off again.
         private void WireEvents()
         {
+            _listBox.ItemCountChanged += (s, e) => { if (_showItemCount) ApplyTitle(); };
             _listBox.SelectedIndexChanged += (s, e) => SelectedIndexChanged?.Invoke(this, e);
             _listBox.ItemsReordered += (s, e) => ItemsReordered?.Invoke(this, e);
             _listBox.SelectedValueChanged += (s, e) => SelectedValueChanged?.Invoke(this, e);
