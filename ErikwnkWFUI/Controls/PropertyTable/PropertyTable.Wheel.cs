@@ -43,11 +43,15 @@ namespace ErikwnkWFUI.Controls
             // (The editor, or a part of one: a number box and a combo box have windows of their own inside.)
             for (Control control = Control.FromChildHandle(m.HWnd); control != null && control != this; control = control.Parent)
             {
-                if (!_editors.Contains(control))
-                    continue;
+                // (A label of the left column has nothing to scroll: it is always the table that scrolls.)
+                if (!(control is SelectableText))
+                {
+                    if (!_editors.Contains(control))
+                        continue;
 
-                if (control.ContainsFocus)
-                    return false;
+                    if (control.ContainsFocus)
+                        return false;
+                }
 
                 NativeMethods.SendMessage(Handle, m.Msg, m.WParam, m.LParam);
 

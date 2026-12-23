@@ -34,6 +34,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **Panels:** `UIStyles.Panels.CreateCentered(a, b)` / `CreateCenteredRow(a, b)` instead of a table of three rows and columns to center something.
 - **Progress bars and rings:** `State = ProgressFillState.Error` / `Paused` instead of changing colors by hand and back; `Animated = true` lets the fill glide. (The ring with a percentage is `UIStyles.Spinners.CreateProgress…` with `IsIndeterminate = false`.)
 - **Settings tables:** `table.CollapsibleSections = true` folds sections away; `row.Description = "..."` explains a setting in a quiet line under it - instead of own hint labels in extra rows.
+- **Settings tables:** the texts of the left column can now be selected and copied, without any change in the program.
 - **Divided view:** `UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split")` instead of the standard `SplitContainer` or fixed columns; the user can drag the divider and it stays there.
 - **ListView:** `EmptyText`. **Files out of lists:** `UIStyles.FileDrag.Enable(list, item => path, item => cleanName)` (ListView, ListBox, DataGridView) instead of own drag code with a temporary copy.
 - **ListBox / TitledListBox:** `EmptyText`; `ShowCheckBoxes` (with `CheckedItems`, `ItemCheckedChanged`) instead of a `CheckedListBox`; `ItemPopup = item => new[] { new InfoPopupSection(title, text) }` instead of own hover code.

@@ -754,6 +754,8 @@ namespace ErikwnkWFUI.Controls
             label.MouseEnter += (sender, e) => toolTip.Update(label.Text, IsCut(label));
             label.Disposed += (sender, e) => toolTip.Dispose();
 
+            MakeTextSelectable(label);
+
             return label;
         }
 

@@ -98,7 +98,7 @@ public class PropertyTableRowChangeTests
         {
             control = table.Form.GetNextControl(control, true);
         }
-        while (control != null && control is not TextBox);
+        while (control != null && !(control is TextBox && control.TabStop));   // as the Tab key goes
 
         return control;
     }

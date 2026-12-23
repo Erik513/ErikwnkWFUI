@@ -29,6 +29,9 @@ namespace ErikwnkWFUI.Controls
             TabStop = selectable;
         }
 
+        // Set where a child of the label shows its text (the labels of a property table, so that they can be copied): the label draws none.
+        internal bool TextIsShownByChild { get; set; }
+
         // ---- the constants ----
 
         // The least contrast the text of a label has against what is behind it (a color that reads already stays).
@@ -161,6 +164,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (TextIsShownByChild)
+                return;
+
             // A text that is cut is painted here: the standard label would bring the tooltip of Windows for it,
             // and the library has its own (see UpdateFullTextToolTip). It only knows that a text is cut when it paints it.
             bool moving = _maxOffset > 0 || _cycle > 0;

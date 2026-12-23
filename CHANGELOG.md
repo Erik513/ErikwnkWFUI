@@ -30,6 +30,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - Added: `CollapsibleSections`, `PropertyRow.Collapsed` and `CollapsedChanged` - sections that fold away.
 - Added: `PropertyRow.Description` / `DescriptionSource` - a quiet line under the editors of a row.
+- **Changed:** the texts of the left column can be selected and copied (`SelectableLabels`, on by default).
 - Fixed: `ClearRows` and `RemoveRow` close an open combo box list first.
 
 ### Second pass: ProgressBars (2026-12-23)

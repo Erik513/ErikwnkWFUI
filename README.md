@@ -241,6 +241,7 @@ its size at the left, a number box is as wide as it is, and the others (text box
   is rebuilt after a language switch.
 - `CollapsibleSections = true` lets the user fold a section away with a click on its header (or Space, Enter and the arrow keys); the program sets
   `Collapsed` on the handle of the section and hears `CollapsedChanged`, to remember it.
+- The texts of the left column can be selected and copied (Ctrl+C or the right-click menu); `SelectableLabels = false` switches that off.
 - `Description` on the handle of a row writes a quiet line under its editors that says what the setting does (`DescriptionSource` follows the language).
 
 ```csharp

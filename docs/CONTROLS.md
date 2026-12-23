@@ -511,6 +511,7 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 | `LabelWidth` | `int` | `130` | get, set | The width of the label column in pixels at 96 dpi (130 by default; scaled to the screen). A label that is longer than this wraps onto more lines; what does not fit the row then is cut, and the whole text is its tooltip. Takes effect at once for the rows that are there. |
 | `PreferredHeight` | `int` | `0` | get | The height in pixels that the rows that are shown need, with the padding of the table: hidden rows (`Visible`) take none. A window that is as high as its table needs is made with `AppForm.FitHeightTo`. |
 | `RowHeight` | `int` | `42` | get, set | The height of a row added without a height of its own, in pixels at 96 dpi (42 by default; a row is always as high as its highest editor needs). It counts for the rows added after it is set; set it before the first `AddRow`. |
+| `SelectableLabels` | `bool` | `true` | get, set | Whether the texts of the left column can be selected with the mouse and copied (Ctrl+C or the right-click menu); they cannot be changed. On by default. The Tab key does not stop on them. The titles of the sections are not affected. |
 
 | Method | Description |
 |---|---|

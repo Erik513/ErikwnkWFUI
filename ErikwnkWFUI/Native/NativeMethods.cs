@@ -112,6 +112,9 @@ namespace ErikwnkWFUI.Native
 
         // ---- user32: messages ----
         // Reads a setting of Windows; the value is a BOOL here (0 or 1).
+        [DllImport("user32.dll")]
+        public static extern bool HideCaret(IntPtr window);
+
         [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SystemParametersInfo(uint action, uint parameter, ref int value, uint winIni);

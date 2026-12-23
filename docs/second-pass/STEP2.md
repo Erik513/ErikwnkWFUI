@@ -154,7 +154,8 @@ Gebaut am 2026-12-23: `Animated` und `State` (Fehler/Pause) an beiden Balken und
 | Eine gedämpfte Erklärungszeile je Eintrag. | klein | ja |
 | Zeilen aus einem Objekt erzeugen (Eigenschaften mit passendem Editor). | groß |  |
 
-Gebaut am 2026-12-23: einklappbare Abschnitte und Erklärungszeile. Für später empfohlen: fertige Seitenleiste für Einstellungen (Wunsch WViewer), Zeilen aus einem Objekt.
+Gebaut am 2026-12-23: einklappbare Abschnitte und Erklärungszeile. Eigener Punkt, gebaut: Text der linken Spalte auswählbar und kopierbar.
+Für später empfohlen: fertige Seitenleiste für Einstellungen (Wunsch WViewer), Zeilen aus einem Objekt.
 
 ## RadioButtons
 
