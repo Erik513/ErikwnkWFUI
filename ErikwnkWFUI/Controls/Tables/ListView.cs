@@ -67,6 +67,7 @@ namespace ErikwnkWFUI.Controls
         private const int CheckBoxSize96 = 16;
         private const int CheckBoxLeft96 = 2;
         private const int CheckBoxGap96 = 6;
+        private const int ItemImageGap96 = 4;
         private const int ResizeGripWidth96 = 5;
         private const int ToolTipOffsetX96 = 12;
         private const int ToolTipOffsetY96 = 18;

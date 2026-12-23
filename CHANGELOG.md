@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `ListView`: the pictures of `SmallImageList` (`ImageKey` / `ImageIndex`) are drawn in the first column; before, they were missing.
+
 - `ListView`: cells and headers follow `ColumnHeader.TextAlign`; before, everything stood on the left.
 
 - `CheckBox`, `RadioButton`: a text of several lines gets their height and is centered; before, it was cut.

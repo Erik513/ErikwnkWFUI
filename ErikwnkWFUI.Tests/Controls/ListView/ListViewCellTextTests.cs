@@ -50,6 +50,49 @@ public class ListViewCellTextTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheFirstCell_ShowsThePictureOfItsRow_AndTheTextStartsBehindIt(bool checkBoxes)
+    {
+        using ImageList images = new ImageList { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit };
+        using Bitmap red = new Bitmap(16, 16);
+        using (Graphics g = Graphics.FromImage(red))
+            g.Clear(Color.Red);
+        images.Images.Add("red", red);
+        using Form form = new Form { ClientSize = new Size(500, 200) };
+        WfuiListView list = new WfuiListView { Size = new Size(480, 150), CheckBoxes = checkBoxes };
+        list.Columns.Add("A", 200);
+        list.Columns.Add("B", 100);
+        Rectangle before = TextRectangle(list, new Rectangle(0, 0, 200, 20), 0);
+        list.SmallImageList = images;
+        list.Items.Add(new ListViewItem(new[] { "by key", "x" }, "red"));
+        list.Items.Add(new ListViewItem(new[] { "by index", "x" }, 0));
+        list.Items.Add(new ListViewItem(new[] { "none", "x" }));
+        form.Controls.Add(list);
+        _ = list.Handle;
+        using Bitmap picture = new Bitmap(list.Width, list.Height);
+        list.DrawToBitmap(picture, new Rectangle(Point.Empty, list.Size));
+
+        bool IsRed(int row, int x) => picture.GetPixel(x, list.Items[row].Bounds.Top + list.Items[row].Bounds.Height / 2).ToArgb() == Color.Red.ToArgb();
+        int imageAt = before.Left + 8;
+
+        Assert.True(IsRed(0, imageAt));
+        Assert.True(IsRed(1, imageAt));
+        Assert.False(IsRed(2, imageAt));
+        Assert.Equal(before.Left + 16 + 4, TextRectangle(list, new Rectangle(0, 0, 200, 20), 0).Left);
+        Assert.Equal(6, TextRectangle(list, new Rectangle(0, 0, 100, 20), 1).Left);
+    }
+
+    [Fact]
+    public void TheImageListOfTheRowHeight_TakesNoRoom()
+    {
+        using WfuiListView list = new WfuiListView { DpiOverride = 96, RowHeight = 30 };
+        list.Columns.Add("A", 200);
+
+        Assert.Equal(6, TextRectangle(list, new Rectangle(0, 0, 200, 20), 0).Left);
+    }
+
     [Fact]
     public void TheTextOfACell_StartsSixPixelsFromTheLeft_AndEndsThreeBeforeTheRight()
     {

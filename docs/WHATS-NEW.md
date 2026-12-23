@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] `ListView`: rows can show icons (`SmallImageList` + `ImageKey` / `ImageIndex`, as in the standard list). Own drawing of icons in a `ListView` could be dropped.
 - [ ] `ListView`: a right-aligned or centered column is now drawn that way (cells and header); it acts by itself. Check columns whose `TextAlign` was set and never seen.
 - [ ] `CheckBox` / `RadioButton`: the size follows a text set later; it acts by itself. Own widths set again after a language switch can go.
 - [ ] `PropertyTable`: the mouse wheel scrolls the table, an editor takes it only with the focus; it acts by itself. Own workarounds

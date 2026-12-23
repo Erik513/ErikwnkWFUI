@@ -483,6 +483,9 @@ namespace ErikwnkWFUI.Controls
                     DeviceDpi);
             }
 
+            if (HasImageRoom(e.ColumnIndex))
+                DrawItemImage(e.Graphics, e.Item, bounds);
+
             TextRenderer.DrawText(
                 e.Graphics,
                 text,
@@ -505,13 +508,58 @@ namespace ErikwnkWFUI.Controls
             return new Rectangle(cell.X + Px(CheckBoxLeft96), cell.Y + (cell.Height - side) / 2, side, side);
         }
 
+        // Where the picture or the text of a cell starts: behind the box, or a little behind its left edge.
+        private int GetCellContentLeft(Rectangle cell, int columnIndex)
+        {
+            return HasCheckBox(columnIndex)
+                ? GetCheckBoxRectangle(cell).Right + Px(CheckBoxGap96)
+                : cell.X + Px(CellTextLeft96);
+        }
+
+        // The first cell of a list with a SmallImageList keeps room for a picture, in every row, as the standard control does.
+        // (The list RowHeight uses is not one with pictures.)
+        private bool HasImageRoom(int columnIndex)
+        {
+            ImageList images = SmallImageList;
+
+            return columnIndex == 0 && images != null && images != _rowHeightImageList && images.Images.Count > 0;
+        }
+
+        // The picture of a row (ImageKey or ImageIndex), gray in a disabled list.
+        private void DrawItemImage(Graphics graphics, ListViewItem item, Rectangle cell)
+        {
+            ImageList images = SmallImageList;
+            int index = string.IsNullOrEmpty(item.ImageKey) ? item.ImageIndex : images.Images.IndexOfKey(item.ImageKey);
+
+            if (index < 0 || index >= images.Images.Count)
+                return;
+
+            Size size = images.ImageSize;
+            var target = new Rectangle(GetCellContentLeft(cell, 0), cell.Y + (cell.Height - size.Height) / 2, size.Width, size.Height);
+
+            // (A narrow column cuts the picture as it cuts the text.)
+            System.Drawing.Drawing2D.GraphicsState state = graphics.Save();
+            graphics.SetClip(cell, System.Drawing.Drawing2D.CombineMode.Intersect);
+
+            using (Image image = images.Images[index])
+            {
+                if (Enabled)
+                    graphics.DrawImage(image, target);
+                else
+                    ControlPaint.DrawImageDisabled(graphics, image, target.X, target.Y, Color.Transparent);
+            }
+
+            graphics.Restore(state);
+        }
+
         // Where the text of a cell goes: from a little behind its left edge (behind the box, in the first cell of a list with
         // CheckBoxes) to a little before its right edge. What is drawn there and what the tooltip measures are the same.
         private Rectangle GetCellTextRectangle(Rectangle cell, int columnIndex)
         {
-            int left = HasCheckBox(columnIndex)
-                ? GetCheckBoxRectangle(cell).Right + Px(CheckBoxGap96)
-                : cell.X + Px(CellTextLeft96);
+            int left = GetCellContentLeft(cell, columnIndex);
+
+            if (HasImageRoom(columnIndex))
+                left += SmallImageList.ImageSize.Width + Px(ItemImageGap96);
 
             // (Right-aligned text keeps the room of the left side on the right.)
             int right = GetColumnAlignment(columnIndex) == HorizontalAlignment.Right ? Px(CellTextLeft96) : Px(CellTextRight96);
