@@ -19,8 +19,9 @@ Report after each step and wait for the user's word.
 
 1. Original control: anything the Windows control can that is missing? New names consistent?
 2. Features and bugs: own proposals first, then the user's notes, the wishes below, and animation where the control needs one (discussed first).
+   Rounded corners (see below) are built here too, where the control has a box of its own.
 3. Tests, with edge cases.
-4. Looks: light and dark, every single color selectable, the checks below.
+4. Looks: light and dark, every single color selectable, square / 4 px / 8 px corners, the checks below.
 5. Showcase and language (German, English), comments.
 6. Refactoring and bug hunt.
 7. A second, final check with fresh eyes.
