@@ -158,6 +158,7 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -166,6 +167,7 @@ namespace ErikwnkWFUI.Controls
             base.Dispose(disposing);
         }
 
+        /// <summary>An empty symbol button; <c>UIStyles.Buttons.CreateSymbol</c> makes a complete one.</summary>
         public SymbolButton()
         {
             // Every paint covers the whole button with an opaque fill, so

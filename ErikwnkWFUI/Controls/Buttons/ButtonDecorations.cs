@@ -224,7 +224,7 @@ namespace ErikwnkWFUI.Controls
             else if (state != null && state.Menu != null)
                 DrawArrow(button, graphics);
 
-            if (!(button is CaptionButton))
+            if (!(button is Factories.CaptionButton))
                 DrawCorners(button, graphics);
         }
 
