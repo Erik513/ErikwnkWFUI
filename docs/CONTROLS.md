@@ -18,6 +18,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [ComboBox](#combobox) | Controls | `UIStyles.ComboBoxes` |
 | [ContextMenuStrip](#contextmenustrip) | Controls | `UIStyles.ContextMenuStrips` |
 | [DataGridView](#datagridview) | Controls | `UIStyles.DataGridViews` |
+| [EnumRadioPanel](#enumradiopanel) | Controls | `UIStyles.RadioButtons` |
 | [FlowLayoutPanel](#flowlayoutpanel) | Controls | `UIStyles.FlowLayoutPanels` |
 | [GroupBox](#groupbox) | Controls | `UIStyles.GroupBoxes` |
 | [LanguageComboBox](#languagecombobox) | Controls | - |
@@ -33,6 +34,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [ProgressBar](#progressbar) | Controls | `UIStyles.ProgressBars` |
 | [PropertyTable](#propertytable) | Controls | `UIStyles.PropertyTables` |
 | [RadioButton](#radiobutton) | Controls | `UIStyles.RadioButtons` |
+| [RadioPanel](#radiopanel) | Controls | `UIStyles.RadioButtons` |
 | [ReadOnlyDataGridView](#readonlydatagridview) | Controls | `UIStyles.DataGridViews` |
 | [ReadOnlyTabControl](#readonlytabcontrol) | Controls | `UIStyles.TabControls` |
 | [ScrollingLabel](#scrollinglabel) | Controls | `UIStyles.Labels` |
@@ -163,6 +165,19 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `ShowDeleteRowColumn` | `bool` | `false` | get, set | Whether a small "delete this row" button column is shown, pinned as the rightmost column regardless of what else is added afterward. Off by default - a consumer opts in any time after construction (typically right after adding its own columns). The column's own cells are never selectable (clicking one only ever deletes that row, same as selecting a row and pressing Delete already does) and it's never sortable. Also respects `AllowUserToDeleteRows`: clicking the button does nothing while that's false. |
+
+
+## EnumRadioPanel
+
+`ErikwnkWFUI.Controls.EnumRadioPanel` - based on `RadioPanel`
+
+A `RadioPanel` with a button for every value of an enum: the program reads and sets the value itself (`SelectedValue`) instead of an index, which stays right when the order changes.
+
+Made by `UIStyles.RadioButtons` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `SelectedValue` | `T?` | - | get, set | The chosen value; null for none. A value that has no button clears the choice. |
 
 
 ## FlowLayoutPanel
@@ -546,6 +561,25 @@ Radio buttons with the same parent are one group; use RadioGroup for one choice 
 |---|---|---|---|---|
 | `Colors` | `UIColorSet` | - | get, set | The colors of the selected box: its fill at rest, hovered and pressed, and the dot on each. Left null, the box is filled in the neutral gray (`UIStyles.Colors.Sets.Gray`); `UIStyles.RadioButtons.CreatePrimary` makes one in the accent color. |
 | `ForeColor` | `Color` | `ControlText` | get, set | The color of the label. Without one that was set (also when the parent has one) the label has the color of the theme, moved lighter or darker where the page behind it would leave it unread, and follows a change of the theme. A color that was set is the label's color as it is (dimmed when the box is disabled); set `Color.Empty` for the color of the library again. The box and its mark have the colors of `Colors`, whatever this says. |
+
+
+## RadioPanel
+
+`ErikwnkWFUI.Controls.RadioPanel` - based on `FlowLayoutPanel`
+
+The radio buttons of one choice, made from their texts and laid out one under the other or side by side, with the `RadioGroup` that knows the choice; made by `UIStyles.RadioButtons.CreateGroupStandard` and `CreateGroupPrimary`. It is as big as its buttons need.
+
+Made by `UIStyles.RadioButtons` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Buttons` | `IReadOnlyList<RadioButton>` | - | get | The buttons, in the order of their texts. |
+| `Group` | `RadioGroup` | - | get | The group behind the buttons. |
+| `SelectedIndex` | `int` | - | get, set | The index of the chosen button, -1 for none. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `SelectionChanged` | `EventHandler` | Raised when another button is chosen, or the choice is cleared. |
 
 
 ## ReadOnlyDataGridView
@@ -1751,6 +1785,10 @@ Themed `RadioButton`s, drawn by the library: `UIStyles.RadioButtons.CreateStanda
 
 | Method | Description |
 |---|---|
+| `CreateGroupPrimary(String[] texts, int selectedIndex = 0, Orientation orientation = Vertical)` | Like `UIStyles.RadioButtons.CreateGroupStandard` in the current accent. |
+| `CreateGroupPrimary<T>(Func<T, string> text = null, T? selected = null, Orientation orientation = Vertical)` | Like `CreateGroupStandard` for an enum in the current accent. |
+| `CreateGroupStandard(String[] texts, int selectedIndex = 0, Orientation orientation = Vertical, UIColorSet colors = null)` | A whole group from its texts: the buttons one under the other (or side by side), with the group that knows the choice. |
+| `CreateGroupStandard<T>(Func<T, string> text = null, T? selected = null, Orientation orientation = Vertical, UIColorSet colors = null)` | A group with a button for every value of an enum; `SelectedValue` reads and sets the value itself. |
 | `CreatePrimary(string text = "", bool isChecked = false)` | Like `UIStyles.RadioButtons.CreateStandard` but with the button filled in the current accent instead of the neutral gray - mirrors `UIStyles.CheckBoxes.CreatePrimary`. |
 | `CreatePrimaryCompact(bool isChecked = false)` | Like `UIStyles.RadioButtons.CreateStandardCompact` but in the current accent - the compact counterpart to `UIStyles.RadioButtons.CreatePrimary`. |
 | `CreateStandard(string text = "", bool isChecked = false, UIColorSet colors = null)` |  |

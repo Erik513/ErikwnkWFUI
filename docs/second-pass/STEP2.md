@@ -164,6 +164,8 @@ Für später empfohlen: fertige Seitenleiste für Einstellungen (Wunsch WViewer)
 | Eine Factory, die aus Texten gleich die ganze Gruppe samt Anordnung und `RadioGroup` baut. | klein | ja |
 | Gruppe an ein enum binden (ausgewählter Wert statt Index). | klein | ja |
 
+Gebaut am 2026-12-23: beides (`CreateGroupStandard`/`CreateGroupPrimary`, auch für ein enum).
+
 ## Spinner
 
 | Vorschlag | Aufwand | Empfohlen |

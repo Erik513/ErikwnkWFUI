@@ -19,6 +19,8 @@
   "ScrollingLabel": { "factory": "Labels" },
   "StatusLabel": { "factory": "Labels" },
   "CardPanel": { "factory": "Panels" },
+  "EnumRadioPanel": { "factory": "RadioButtons" },
+  "RadioPanel": { "factory": "RadioButtons" },
   "CenteredPanel": { "factory": "Panels" },
   "InfoPopupForm": { "factory": "InfoPopups" },
   "ToastForm": { "factory": "Toasts" },
