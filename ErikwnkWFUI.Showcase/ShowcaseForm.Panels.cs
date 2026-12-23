@@ -197,6 +197,12 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("CreatePrimary", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreatePrimary()));
             table.AddRow("CreateStandard(colors: Yellow)", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateStandard(yellow)));
             table.AddRow("CreateTransparent", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateTransparent()));
+            table.AddRow("CreateDark", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateDark()));
+
+            FlowLayoutPanel spaced = UIStyles.FlowLayoutPanels.CreateStandard();
+            Control spacedDemo = CreateFlowDemo(spaced);
+            spaced.SetSpacing(16);
+            table.AddRow("SetSpacing(16)", spacedDemo);
 
             // BorderStyle alone: the frame in the color of the theme (BorderColor not set).
             FlowLayoutPanel framedDefault = UIStyles.FlowLayoutPanels.CreateStandard();

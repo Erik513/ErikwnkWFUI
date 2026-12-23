@@ -60,6 +60,18 @@ Gebaut am 2026-12-23: Hinweistext (`EmptyText`), Spalten merken (`RememberColumn
 | Spaltenbreiten, Reihenfolge und Sortierung über Programmstarts merken (gemeinsam mit der ListView). | mittel | ja |
 | Filtern nach einem Suchtext. | mittel |  |
 
+## FlowLayoutPanel
+
+(Nachgeholt am 2026-12-23; steht in der Showcase auf der Seite "Panels".)
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Gleicher Abstand zwischen den Controls (`Spacing`). | klein | ja |
+| `CreateDark`, wie bei Panel und TableLayoutPanel. | klein | ja |
+| Controls durch Ziehen umsortieren. | mittel | nein |
+
+Gebaut am 2026-12-23: `SetSpacing`, `CreateDark`.
+
 ## Forms (Dialoge)
 
 Gebaut am 2026-12-23: Fortschritt in der Taskleiste und die Wünsche aus SECOND-PASS.md (Dialogdienst, Toast oder Box, Textdialog, formatierte Release-Notes, "Über"-Fenster). Countdown-MessageBox und InputBox mit mehreren Feldern nicht.

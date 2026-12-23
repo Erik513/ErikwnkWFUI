@@ -40,6 +40,12 @@ namespace ErikwnkWFUI
                 return UIFlowLayoutPanelFactory.CreatePrimary();
             }
 
+            /// <summary>A flow layout panel in the darkest background of the theme (<c>UIColors.BackgroundDark</c>, the same as <see cref="Panels.CreateDark"/>), otherwise like <see cref="CreateStandard"/>. Follows a change of the theme.</summary>
+            public static FlowLayoutPanel CreateDark()
+            {
+                return UIFlowLayoutPanelFactory.CreateDark();
+            }
+
             /// <summary>A flow layout panel without a background of its own (what lies behind it shows through), otherwise like <see cref="CreateStandard"/>.</summary>
             public static FlowLayoutPanel CreateTransparent()
             {

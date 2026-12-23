@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- **Flow panels:** `panel.SetSpacing(8)` replaces the `Margin` on every control; `FlowLayoutPanels.CreateDark()`.
 - **Tables (layout):** `table.SetColumns(TableSize.Percent(100), TableSize.Pixels(200), TableSize.Auto)`, `SetRows(...)` and `table.Add(control, column, row, columnSpan: 2)` replace the `ColumnStyles.Clear()` / `Add` lines.
 - **Toasts:** `button: new ToastButton("Undo", () => ...)` puts a button into a toast - "Undo" after deleting, "Open" after saving.
 - **Buttons:** `button.RunBusy(async () => ...)` shows a spinner while work runs; `button.AttachMenu(menu)` makes a menu button; buttons follow `UIStyles.Corners`; `Buttons.CreateSymbols(...)` puts several symbols on one button.

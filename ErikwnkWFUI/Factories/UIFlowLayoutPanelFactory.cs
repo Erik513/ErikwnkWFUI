@@ -22,6 +22,11 @@ namespace ErikwnkWFUI.Factories
             return CreateFlowLayoutPanel(() => UIColors.PrimaryDarkDark, true);
         }
 
+        public static FlowLayoutPanel CreateDark()
+        {
+            return CreateFlowLayoutPanel(() => UIColors.BackgroundDark, true);
+        }
+
         // Nothing is seen of the size of a transparent one, and the programs that use it for a row of buttons are laid out with the
         // size it has always had (at least that of a panel, 200 x 100): it does not shrink.
         public static FlowLayoutPanel CreateTransparent()
