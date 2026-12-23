@@ -26,6 +26,12 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: PropertyTable (2026-12-23)
+
+- Added: `CollapsibleSections`, `PropertyRow.Collapsed` and `CollapsedChanged` - sections that fold away.
+- Added: `PropertyRow.Description` / `DescriptionSource` - a quiet line under the editors of a row.
+- Fixed: `ClearRows` and `RemoveRow` close an open combo box list first.
+
 ### Second pass: ProgressBars (2026-12-23)
 
 - Added: `Animated` on `ProgressBar`, `SlimProgressBar` and `Spinner` (a known load) - the fill glides to a greater value; off by default, and off while Windows has its animations off.

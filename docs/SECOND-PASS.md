@@ -91,9 +91,9 @@ when the movement has ended. Never stretch content while it moves.
 
 - [x] 2026-12-23: the mouse wheel over a combo box in a row changes its entry instead of scrolling the table (ViewerForTelegram switches it off itself). Check the
   other editors too (`NumericUpDown`, `TrackBar`).
-- [ ] Long labels wrap or end in an ellipsis with a tool tip (WViewer).
+- [x] Long labels wrap or end in an ellipsis with a tool tip (WViewer). Already so: two lines, then a tool tip; `LabelWidth`.
 - [ ] Settings sidebar: appearance section, scrolling table, close button, version bar (WViewer).
-- [ ] `ClearRows` may leave an editor whose drop-down is open (test on the real screen).
+- [x] `ClearRows` may leave an editor whose drop-down is open. 2026-12-23: the list is closed first (tested in a hidden window, not by hand).
 
 ### TextBox
 

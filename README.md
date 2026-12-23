@@ -239,12 +239,15 @@ its size at the left, a number box is as wide as it is, and the others (text box
   option that depends on another one.
 - `ClearRows()` removes all rows. The editors are only detached, not disposed, so they keep their state and can be added again - this is how a table
   is rebuilt after a language switch.
+- `CollapsibleSections = true` lets the user fold a section away with a click on its header (or Space, Enter and the arrow keys); the program sets
+  `Collapsed` on the handle of the section and hears `CollapsedChanged`, to remember it.
+- `Description` on the handle of a row writes a quiet line under its editors that says what the setting does (`DescriptionSource` follows the language).
 
 ```csharp
 var table = UIStyles.PropertyTables.CreatePrimary();
 table.LabelWidth = 160;
 table.AddSection("General");
-table.AddRow("Name", UIStyles.TextBoxes.CreateStandard("My playlist"));
+table.AddRow("Name", UIStyles.TextBoxes.CreateStandard("My playlist")).Description = "Shown in the title bar.";
 var advanced = UIStyles.ToggleSwitches.CreateStandard(isChecked: false);
 table.AddRow("Advanced", advanced);
 PropertyRow details = table.AddRow("Details", UIStyles.TextBoxes.CreateStandard());

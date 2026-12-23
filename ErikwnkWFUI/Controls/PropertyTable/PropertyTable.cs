@@ -123,16 +123,16 @@ namespace ErikwnkWFUI.Controls
         /// keep whatever state they had (text, selection, checked state,
         /// ...) and can be re-added afterward via a fresh AddRow; if a caller
         /// genuinely wants the old controls gone for good, dispose them
-        /// explicitly first. Do not call it from the event of an editor that is in use
-        /// (a combo box that has just been chosen from, on a language switch): taking the
-        /// control out of the table while its drop-down is still open leaves it empty and
-        /// dead. For a language switch give the labels as functions
+        /// explicitly first. An open drop-down list of a combo box is closed first. Still,
+        /// better not call it from the event of an editor that is in use (a combo box that
+        /// has just been chosen from, on a language switch). For a language switch give the labels as functions
         /// (<see cref="AddRow(Func{string},Control[])"/>) - the table follows the language by itself. Everything the table built
         /// itself (labels, cells) is disposed, and the <see cref="PropertyRow"/>
         /// handles of the old rows do nothing any more.
         /// </summary>
         public void ClearRows()
         {
+            CloseDropDowns(_editors);
             _sectionLabels.Clear();
             _rows.Clear();
 
@@ -167,6 +167,7 @@ namespace ErikwnkWFUI.Controls
             _layout.SuspendLayout();
             _rows.RemoveAt(index);
             _layout.RowStyles.Remove(row.Style);
+            CloseDropDowns(_editors.Where(editor => row.Parts.Any(part => part.Contains(editor))));
 
             foreach (Control editor in _editors.Where(editor => row.Parts.Any(part => part.Contains(editor))).ToList())
             {
@@ -184,6 +185,7 @@ namespace ErikwnkWFUI.Controls
             }
 
             PlaceRows();
+            ApplySections();
             _layout.ResumeLayout(true);
 
             return true;
@@ -213,9 +215,22 @@ namespace ErikwnkWFUI.Controls
             _layout.RowStyles.Insert(index, row.Style);
 
             PlaceRows();
+            ApplySections();
             _layout.ResumeLayout(true);
 
             return true;
+        }
+
+        // A combo box that is taken out of the table with its list open would stay empty and dead: the lists are closed first.
+        private static void CloseDropDowns(IEnumerable<Control> editors)
+        {
+            foreach (Control editor in editors.ToList())
+            {
+                if (editor is System.Windows.Forms.ComboBox box && box.DroppedDown)
+                    box.DroppedDown = false;
+
+                CloseDropDowns(editor.Controls.Cast<Control>());
+            }
         }
 
         // Every row stands in the line of the layout that is its place in the list; Tab goes through them in that order.
@@ -332,7 +347,11 @@ namespace ErikwnkWFUI.Controls
             _layout.Controls.Add(label, 0, row);
             _layout.SetColumnSpan(label, 2);
 
-            return AddHandle(new PropertyRow(_layout.RowStyles[row], DefaultSectionHeight, label));
+            PropertyRow section = AddHandle(new PropertyRow(_layout.RowStyles[row], DefaultSectionHeight, label));
+            ListenToHeader((ScrollingLabel)label, section);
+            SetUpHeader((ScrollingLabel)label);
+
+            return section;
         }
 
         /// <summary>
@@ -434,6 +453,9 @@ namespace ErikwnkWFUI.Controls
         {
             _rows.Add(row);
             row.SourceAssigned = ListenToLanguage;
+            row.SectionChanged = OnSectionChanged;
+            row.DescriptionChanged = OnDescriptionChanged;
+            ApplySections();
 
             return row;
         }

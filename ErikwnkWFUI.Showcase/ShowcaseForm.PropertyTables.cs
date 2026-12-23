@@ -28,6 +28,10 @@ namespace ErikwnkWFUI.Showcase
 
             AddSampleRow(table, "A tall editor makes its row higher (here a list of 120 px)", CreateTallEditorSample());
 
+            table.AddSection("Folding sections and descriptions");
+
+            AddSampleRow(table, "CollapsibleSections (click a header) | Description", CreateSectionsSample());
+
             table.AddSection("The handle of a row (PropertyRow) and ClearRows");
 
             AddSampleRow(table, "Visible | Enabled | ClearRows", CreateHandleSample());
@@ -45,6 +49,15 @@ namespace ErikwnkWFUI.Showcase
             sample.AddRow("Notifications", UIStyles.ToggleSwitches.CreateStandard());
             sample.AddSection("Advanced");
             sample.AddRow("Mode", UIStyles.ToggleSwitches.CreatePrimary(false));
+
+            return sample;
+        }
+
+        private static PropertyTable CreateSectionsSample()
+        {
+            PropertyTable sample = CreateSample(UIStyles.PropertyTables.CreatePrimary());
+            sample.CollapsibleSections = true;
+            sample.AddRow("Language", UIStyles.TextBoxes.CreateStandard("English")).Description = "Applies after a restart.";
 
             return sample;
         }

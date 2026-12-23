@@ -22,6 +22,13 @@ namespace ErikwnkWFUI.Controls
     /// </remarks>
     public sealed partial class ScrollingLabel : Label
     {
+        // For a label that is used as a button (a section header of a property table): Tab reaches it and it takes the focus.
+        internal void MakeSelectable(bool selectable)
+        {
+            SetStyle(ControlStyles.Selectable, selectable);
+            TabStop = selectable;
+        }
+
         // ---- the constants ----
 
         // The least contrast the text of a label has against what is behind it (a color that reads already stays).
