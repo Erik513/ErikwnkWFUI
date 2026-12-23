@@ -218,6 +218,8 @@ theme's back). The surface is the one of the parent, and the children are added 
 `UIStyles.TabControls` makes the tab control: `CreateStandard` / `CreatePrimary` let the user add, rename, move and close tabs,
 `CreateReadOnly...` only switch between them. A double-click renames a tab, dragging moves it (`AllowUserToReorderTabs`, the event
 `TabMoved`, `MoveTab` to restore a saved order) and a middle click closes it (`CloseTabOnMiddleClick`; `TabClosing` can refuse).
+`SortTabs()` orders them by name ("Tab 2" before "Tab 10") or by a comparison of yours; `AllowUserToSortTabs` puts that into the
+right-click menu (`TabsSorted` to save the new order).
 
 ## Tables
 

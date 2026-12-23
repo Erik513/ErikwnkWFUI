@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
+using static ErikwnkWFUI.Native.NativeMethods;
 
 namespace ErikwnkWFUI.Controls
 {
@@ -10,6 +13,7 @@ namespace ErikwnkWFUI.Controls
     {
         private bool _allowUserToReorderTabs = true;
         private bool _closeTabOnMiddleClick = true;
+        private bool _allowUserToSortTabs;
 
         private TabPage _pressedPage;
         private Point _pressedAt;
@@ -94,6 +98,52 @@ namespace ErikwnkWFUI.Controls
                 SyncLockSlots();
                 Repaint();
             }
+        }
+
+        /// <summary>Raised after the user sorted the tabs from the menu, when their order changed.</summary>
+        public event EventHandler TabsSorted;
+
+        /// <summary>
+        /// Adds "Sort tabs by name" to the right-click menu. Off by default; <see cref="SortTabs(Comparison{TabPage})"/> sorts
+        /// from code with or without it.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool AllowUserToSortTabs
+        {
+            get => _allowUserToSortTabs;
+            set
+            {
+                _allowUserToSortTabs = value;
+                UpdateBuiltInMenu();
+
+                if (_builtInMenu != null)
+                    PlaceSortItem(_builtInMenu);
+            }
+        }
+
+        /// <summary>
+        /// Puts the tabs in order: by their names, A to Z with numbers as numbers ("Tab 2" before "Tab 10"), or as the given
+        /// comparison says. Pages that compare as equal keep their order, and the selection stays on its page.
+        /// </summary>
+        public void SortTabs(Comparison<TabPage> comparison = null)
+        {
+            if (comparison == null)
+                comparison = (a, b) => StrCmpLogicalW(a.Text, b.Text);
+
+            // (OrderBy keeps equal ones as they were, which List.Sort does not.)
+            List<TabPage> sorted = TabPages.Cast<TabPage>().OrderBy(page => page, Comparer<TabPage>.Create(comparison)).ToList();
+
+            for (int i = 0; i < sorted.Count; i++)
+                MoveTab(sorted[i], i);
+        }
+
+        private void SortTabsFromMenu()
+        {
+            TabPage[] before = TabPages.Cast<TabPage>().ToArray();
+            SortTabs();
+
+            if (!before.SequenceEqual(TabPages.Cast<TabPage>()))
+                TabsSorted?.Invoke(this, EventArgs.Empty);
         }
 
         private void RememberPress(MouseEventArgs e)

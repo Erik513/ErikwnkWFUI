@@ -17,6 +17,7 @@ namespace ErikwnkWFUI.Controls
         private ContextMenuStrip _builtInMenu;
         private ToolStripMenuItem _addTabItem;
         private ToolStripMenuItem _closeTabItem;
+        private ToolStripMenuItem _sortTabsItem;
 
         // Tab under the last right-click, taken on mouse down - and the one
         // the open menu acts on, fixed when the menu opens. -1 when the
@@ -51,7 +52,7 @@ namespace ErikwnkWFUI.Controls
         // always wins.
         private void UpdateBuiltInMenu()
         {
-            bool wanted = _allowUserToAddTabs || _allowUserToCloseTabs || _allowUserToRenameTabs;
+            bool wanted = _allowUserToAddTabs || _allowUserToCloseTabs || _allowUserToRenameTabs || _allowUserToSortTabs;
 
             if (wanted && ContextMenuStrip == null)
             {
@@ -70,6 +71,7 @@ namespace ErikwnkWFUI.Controls
                 _addTabItem = null;
                 _renameTabItem = null;
                 _closeTabItem = null;
+                _sortTabsItem = null;
             }
         }
 
@@ -85,6 +87,7 @@ namespace ErikwnkWFUI.Controls
             _addTabItem = new ToolStripMenuItem(UIStrings.Get("TabControl.AddTab"), null, (sender, e) => AddTabFromMenu());
             _renameTabItem = new ToolStripMenuItem(UIStrings.Get("TabControl.RenameTab"), null, (sender, e) => RenameTabFromMenu());
             _closeTabItem = new ToolStripMenuItem(UIStrings.Get("TabControl.CloseTab"), null, (sender, e) => CloseTabFromMenu());
+            _sortTabsItem = new ToolStripMenuItem(UIStrings.Get("TabControl.SortTabs"), null, (sender, e) => SortTabsFromMenu());
 
             menu.Items.Add(_addTabItem);
             menu.Items.Add(_renameTabItem);
@@ -100,9 +103,21 @@ namespace ErikwnkWFUI.Controls
                 _renameTabItem.Enabled = CanRenameTab(_menuTargetIndex);
                 _closeTabItem.Visible = _allowUserToCloseTabs;
                 _closeTabItem.Enabled = CanCloseTab(_menuTargetIndex);
+                _sortTabsItem.Enabled = TabCount > 1;
             };
 
+            PlaceSortItem(menu);
+
             return menu;
+        }
+
+        // The entry is in the menu only while sorting is allowed.
+        private void PlaceSortItem(ContextMenuStrip menu)
+        {
+            if (!_allowUserToSortTabs)
+                menu.Items.Remove(_sortTabsItem);
+            else if (!menu.Items.Contains(_sortTabsItem))
+                menu.Items.Add(_sortTabsItem);
         }
 
         // A tab can be closed while it exists, is not the last one left and
@@ -208,6 +223,7 @@ namespace ErikwnkWFUI.Controls
             _addTabItem.Text = UIStrings.Get("TabControl.AddTab");
             _renameTabItem.Text = UIStrings.Get("TabControl.RenameTab");
             _closeTabItem.Text = UIStrings.Get("TabControl.CloseTab");
+            _sortTabsItem.Text = UIStrings.Get("TabControl.SortTabs");
         }
     }
 }

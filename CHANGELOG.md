@@ -31,6 +31,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: tabs can be dragged to another place (`AllowUserToReorderTabs`, `TabMoved`, `MoveTab`).
 - Added: a middle click closes a tab (`CloseTabOnMiddleClick`).
 - Changed: both are on by default on the editable tab control.
+- Added: `SortTabs()`, and "Sort tabs by name" in the right-click menu with `AllowUserToSortTabs` (`TabsSorted`).
 - Fixed: a page that the user switches to comes up in one piece, not as an empty area with a scroll bar first.
 
 ### Second pass: Symbols (2026-12-23)

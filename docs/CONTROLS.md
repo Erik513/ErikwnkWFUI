@@ -818,6 +818,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `AllowUserToCloseTabs` | `bool` | `true` | get, set | Lets the user close tabs from the right-click menu - never the last one. On by default. |
 | `AllowUserToRenameTabs` | `bool` | `true` | get, set | Lets the user rename tabs - from the right-click menu and, see `RenameTabOnDoubleClick`, by double-clicking. On by default. |
 | `AllowUserToReorderTabs` | `bool` | `true` | get, set | Lets the user drag a tab to another place among the others. On by default. Not with more than one row of tabs, where the native control moves the rows about by itself. |
+| `AllowUserToSortTabs` | `bool` | `false` | get, set | Adds "Sort tabs by name" to the right-click menu. Off by default; `SortTabs` sorts from code with or without it. |
 | `CloseTabOnMiddleClick` | `bool` | `true` | get, set | Whether a click with the middle button closes the tab, as in a browser. On by default; only where the user may close it (`AllowUserToCloseTabs`, `SetTabClosable`, never the last one), and `TabClosing` is asked. |
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Selection color of the built-in right-click menu. Defaults to a neutral gray (`BorderLight`); the Primary factory sets it to the accent, same as on `ContextMenuSelectionColor`. |
 | `IsRenamingTab` | `bool` | `false` | get | Whether a tab's name is being edited right now. |
@@ -835,6 +836,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `TabRenameStarting` | `EventHandler<TabRenameStartingEventArgs>` | Raised when a rename is about to start - and also when the control only checks whether one would be allowed, to enable or disable the menu entry. Cancel it to keep that tab's name from being edited. |
 | `TabRenamed` | `EventHandler<TabRenamedEventArgs>` | Raised after a tab got its new name. |
 | `TabRenaming` | `EventHandler<TabRenamingEventArgs>` | Raised before a typed name is applied to a tab. Cancel it to keep the old name, or change `NewName`. |
+| `TabsSorted` | `EventHandler` | Raised after the user sorted the tabs from the menu, when their order changed. |
 
 | Method | Description |
 |---|---|
@@ -844,6 +846,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `MoveTab(TabPage tabPage, int newIndex)` | Puts a page at another index, to restore a saved order for example. The selection stays on its page; no event is raised. |
 | `SetTabClosable(TabPage tabPage, bool closable)` | Allows or forbids the user to close one tab, on top of `AllowUserToCloseTabs` (which forbids it for all). A tab is closable until this says otherwise - though never the last one left. |
 | `SetTabRenamable(TabPage tabPage, bool renamable)` | Allows or forbids the user to rename one tab, on top of `AllowUserToRenameTabs` (which forbids it for all). A tab is renamable until this says otherwise. |
+| `SortTabs(Comparison<TabPage> comparison)` | Puts the tabs in order: by their names, A to Z with numbers as numbers ("Tab 2" before "Tab 10"), or as the given comparison says. Pages that compare as equal keep their order, and the selection stays on its page. |
 
 
 ## TableLayoutPanel

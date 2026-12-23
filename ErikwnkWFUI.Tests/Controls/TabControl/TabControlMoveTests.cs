@@ -139,6 +139,56 @@ public class TabControlMoveTests : IDisposable
     }
 
     [Fact]
+    public void SortTabs_OrdersByName_WithNumbersAsNumbers_AndKeepsTheSelection()
+    {
+        _pages[0].Text = "Tab 10";
+        _pages[1].Text = "Tab 2";
+        _pages[2].Text = "alpha";
+        _tabs.SelectedIndex = 0;
+
+        _tabs.SortTabs();
+
+        Assert.Equal("2,1,0", Order());
+        Assert.Same(_pages[0], _tabs.SelectedTab);
+
+        _tabs.SortTabs((a, b) => a.Text.Length.CompareTo(b.Text.Length));
+
+        // ("alpha" and "Tab 2" are equally long and keep their order.)
+        Assert.Equal("2,1,0", Order());
+    }
+
+    [Fact]
+    public void TheMenuEntry_IsThereOnlyWhenSwitchedOn_AndReportsAChangedOrder()
+    {
+        ToolStripItem Entry()
+        {
+            var menu = _tabs.ContextMenuStrip!;
+            menu.Show(_tabs, new Point(5, 5));
+            ToolStripItem item = menu.Items[menu.Items.Count - 1];
+            menu.Close();
+
+            return item;
+        }
+
+        Assert.Equal(3, _tabs.ContextMenuStrip!.Items.Count);
+
+        _tabs.AllowUserToSortTabs = true;
+        int sorted = 0;
+        _tabs.TabsSorted += (s, e) => sorted++;
+        _pages[0].Text = "c";
+        _pages[1].Text = "b";
+        _pages[2].Text = "a";
+        ToolStripItem entry = Entry();
+
+        Assert.True(entry.Available);
+        entry.PerformClick();
+        entry.PerformClick();
+
+        Assert.Equal("2,1,0", Order());
+        Assert.Equal(1, sorted);
+    }
+
+    [Fact]
     public void LettingGoOfTheMiddleButtonElsewhere_ClosesNothing()
     {
         Drag(0, Middle(1), MouseButtons.Middle);
