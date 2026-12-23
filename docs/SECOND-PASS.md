@@ -107,7 +107,7 @@ when the movement has ended. Never stretch content while it moves.
 
 ### ListView, DataGridView
 
-- [ ] Drag a file out of a list (ViewerForTelegram).
+- [x] Drag a file out of a list (ViewerForTelegram): `UIStyles.FileDrag` (2026-12-23). To check by hand.
 - [ ] Grid columns with a width that fits header or widest text (ViewerForTelegram).
 - [ ] A symbol button per grid row (ReleaseUpdaterGui).
 - Only on request: toggle the mark of whole rows; undo button in the toast after a delete.

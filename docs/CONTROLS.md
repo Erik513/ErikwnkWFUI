@@ -271,6 +271,7 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected item in this ListView's own right-click context menu. Defaults to a fixed neutral gray, matching `ContextMenuStrip`'s own CreateStandard default; `CreatePrimary` sets this to `Primary` instead, same pattern as `BorderColor`. |
 | `CopyConfirmation` | `CopyConfirmationStyle` | `Toast` | get, set | How a Ctrl+C/Ctrl+Shift+C copy is confirmed. Defaults to `Toast` (unchanged from before this existed). |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the list while it has no items ("No entries"). Empty (the default) shows none. |
 | `FixedRowCount` | `int` | `0` | get, set | The number of rows the list has room for: 0 (the default) is an ordinary list, one that is as big as it is made and scrolls. More than 0 makes it a display: it is exactly as wide as its columns and as high as the header and this many rows, whatever size it is given, so it never needs a scroll bar (a `MaximumSize` still limits it, as it does any control). Everything that does not change that size stays as it is: sorting, reordering the columns, selecting (switch them off with `SortingEnabled`, `AllowColumnReordering` and `AllowSelection` where the list only shows). A column that is made wider makes the list wider (`AllowColumnResizing` keeps them as they are). |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the rows (see `RowForeColor`, the same color); follows the theme until it is set. |
 | `HeaderBackColor` | `Color` | `#191919` | get, set | Background color of the column header row. |
@@ -1526,6 +1527,16 @@ What happens to an exception nobody has caught.
 | Method | Description |
 |---|---|
 | `HandleUnhandled(Action beforeShow = null)` | Writes every unhandled exception - of the windows' thread and of others - to the `ErrorLog` and tells the user in a themed box, never a box on top of another one. Call it at the start of `Main`, before the first window: after an error on the windows' thread the program then goes on. |
+
+### UIStyles.FileDrag
+
+Lets the user drag the files of a list into the Explorer or another program. The program says which file belongs to an entry and, where it wants, under which name it arrives (a copy in the temporary folder is made for that, at the start of the drag; it is removed when the program ends). Call `Enable` once per list. Entries without an existing file are left out; the entry that is pressed goes with the rest of the selection.
+
+| Method | Description |
+|---|---|
+| `Enable(ListView list, Func<ListViewItem, string> path, Func<ListViewItem, string> name = null)` | Files out of a list view: the selected items are dragged. |
+| `Enable(ListBox list, Func<object, string> path, Func<object, string> name = null)` | Files out of a list box. A list that can be reordered keeps its handle for that, and check boxes are not dragged by. |
+| `Enable(DataGridView grid, Func<DataGridViewRow, string> path, Func<DataGridViewRow, string> name = null)` | Files out of a table: the rows are dragged by their cells. |
 
 ### UIStyles.FlowLayoutPanels
 

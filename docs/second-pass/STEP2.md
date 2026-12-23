@@ -107,6 +107,8 @@ Gebaut am 2026-12-23: EmptyText, ShowCheckBoxes, ItemPopup (auch auf TitledListB
 
 ## ListView
 
+Gebaut am 2026-12-23: EmptyText; UIStyles.FileDrag (ListView, ListBox, DataGridView).
+
 Behoben am 2026-12-23: Sortieren zerstörte die Gruppen; im virtuellen Modus stürzten Spaltenklick und Strg+C ab (sortiert wird dort jetzt nicht, das macht das Programm).
 
 | Vorschlag | Aufwand | Empfohlen |

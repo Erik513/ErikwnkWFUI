@@ -24,7 +24,7 @@ $blocks = [ordered]@{
     'TabControl'     = @('Controls.TabControl')
     'DataGridView'   = @('Controls.DataGridView')
     'Labels'         = @('Controls.Labels')
-    'Lists'          = @('Controls.ListBox', 'Controls.ListView')
+    'Lists'          = @('Controls.ListBox', 'Controls.ListView', 'Controls.FileDragTests')
     'Styles'         = @('Styles')
     'Popups'         = @('Controls.ToastForm', 'Controls.InfoPopupForm')
     'Inputs'         = @('Controls.TextBoxes', 'Controls.NumericUpDown', 'Controls.ComboBox')
@@ -32,7 +32,7 @@ $blocks = [ordered]@{
     'Sliders'        = @('Controls.TrackBars', 'Controls.SeekBars', 'Controls.VolumeControls')
     'Buttons'        = @('Controls.Buttons', 'Controls.TitleBar')
     'Switches'       = @('Controls.CheckBox', 'Controls.RadioButtons', 'Controls.ToggleSwitches')
-    'Containers'     = @('Controls.Panels', 'Controls.PropertyTables', 'Controls.ContextMenuStrip')
+    'Containers'     = @('Controls.Panels', 'Controls.PropertyTables', 'Controls.ContextMenuStrip', 'Controls.GroupBoxCheckTests', 'Controls.PropertyTableWheelTests')
     'Helpers'        = @('Helpers')
     'Rest'           = @('Localization', 'Infrastructure', 'Docs',
                          'Controls.ColorSetControlsTests', 'Controls.ColumnDragStateTests', 'Controls.ColumnFeatureSwitchTests',

@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: ListView (2026-12-23)
+
+- Added: `ListView.EmptyText`, the text of a list without items.
+- Added: `UIStyles.FileDrag.Enable(list, path, name)` - files are dragged out of a list view, list box or table into the Explorer or another program, on request under another name.
+
 ### Second pass: ListBox (2026-12-23)
 
 - Added: `EmptyText`, the text of a list without items.

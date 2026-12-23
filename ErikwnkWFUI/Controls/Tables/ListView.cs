@@ -349,6 +349,8 @@ namespace ErikwnkWFUI.Controls
             {
                 FillRowAreaTrailingBackground();
             }
+
+            HandleEmptyText(ref m, m.Msg == WM_PAINT);
         }
     }
 }

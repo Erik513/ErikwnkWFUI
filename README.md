@@ -125,6 +125,16 @@ list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()
 A check mark belongs to its item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects.
 A screen reader is not told about the check marks.
 
+## Files out of lists
+
+```csharp
+UIStyles.FileDrag.Enable(listView, item => (string)item.Tag, item => item.Text);   // also for a ListBox or a DataGridView
+```
+
+The user drags an entry, or the selection with it, into the Explorer or another program. The second function says which file belongs to
+an entry, the third, optional, under which name it arrives: for that a copy is made in the temporary folder when the drag starts (a very
+large file makes it wait a moment) and removed when the program ends.
+
 ## Combo boxes
 
 `UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.

@@ -75,6 +75,21 @@ namespace ErikwnkWFUI.Showcase
         {
             const int demoWidth = 300;
 
+            var emptyView = (ErikwnkWFUI.Controls.ListView)UIStyles.ListViews.CreateStandard();
+            emptyView.Columns.Add("Name", 180);
+            emptyView.EmptyText = "No entries";
+            table.AddRow("EmptyText", 90, PropertyColumn.Absolute(emptyView, demoWidth));
+
+            // The files of the program's own folder, to be dragged into the Explorer.
+            var files = UIStyles.ListViews.CreateStandard();
+            files.Columns.Add("File (drag it into the Explorer)", demoWidth - 25);
+
+            foreach (string path in System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.dll"))
+                files.Items.Add(new ListViewItem(System.IO.Path.GetFileName(path)) { Tag = path });
+
+            UIStyles.FileDrag.Enable(files, item => (string)item.Tag, item => "Copy of " + item.Text);
+            table.AddRow("UIStyles.FileDrag.Enable", 120, PropertyColumn.Absolute(files, demoWidth));
+
             var standardListView = UIStyles.ListViews.CreateStandard();
             PopulateListViewDemo(standardListView);
             table.AddRow("CreateStandard", 260, PropertyColumn.Absolute(standardListView, demoWidth));

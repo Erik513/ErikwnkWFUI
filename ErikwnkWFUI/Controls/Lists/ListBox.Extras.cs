@@ -243,6 +243,12 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        // Whether a press here is meant for the list itself: its drag handle or its check box (see UIStyles.FileDrag).
+        internal bool IsOverOwnPart(int index, Point location)
+        {
+            return IsOverCheckBox(index, location) || (CanReorder && GetDragHandleRectangle(GetItemRectangle(index)).Contains(location));
+        }
+
         // ---- the popup of an item ----
 
         /// <summary>

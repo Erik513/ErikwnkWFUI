@@ -29,6 +29,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **Tables:** `grid.EmptyText`; `RememberColumnsKey` (DataGridView and ListView) keeps widths, order and sorting over restarts - call `RestoreColumns()` after filling rows that arrive later.
 - **Dialogs:** `UIStyles.Dialogs.Confirm/Info/Warning/Error/AskYesNoCancel/Notify/Input` (replaceable in tests by `RecordingDialogService`), `MessageBox.ShowText`, `versionPanel.About = new AboutInfo { License, Link }`. `ProgressForm` shows in the taskbar; release notes are formatted. `window.CloseConfirmation = CloseConfirmation.ClickTwice` closes on the second click (instead of a question box).
 - **GroupBox:** `ShowCheckBox` puts a check box in the title that locks the contents (`Checked`, `CheckedChanged`).
+- **ListView:** `EmptyText`. **Files out of lists:** `UIStyles.FileDrag.Enable(list, item => path, item => cleanName)` (ListView, ListBox, DataGridView) instead of own drag code with a temporary copy.
 - **ListBox / TitledListBox:** `EmptyText`; `ShowCheckBoxes` (with `CheckedItems`, `ItemCheckedChanged`) instead of a `CheckedListBox`; `ItemPopup = item => new[] { new InfoPopupSection(title, text) }` instead of own hover code.
 - **Status label:** `UIStyles.Labels.CreateStatus()`, then `status.Add(myValue, "Connected", UIStyles.Colors.Sets.Green)` and `status.State = myValue` - instead of an own colored label or dot.
 - **Labels:** `UIStyles.Labels.CreateLink("Web page", url)` (or with an action) instead of `LinkLabel`. Cut label texts show the tooltip of the library by themselves.
