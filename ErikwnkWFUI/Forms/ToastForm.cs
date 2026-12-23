@@ -135,9 +135,10 @@ namespace ErikwnkWFUI.Forms
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
             ToastPosition position = ToastPosition.BelowCenter,
-            bool durationGrowsWithText = true)
+            bool durationGrowsWithText = true,
+            ToastButton button = null)
         {
-            ShowToast(new InfoPopupSection(null, message), owner, colors, transparency, duration, delay, icon, symbol, position, durationGrowsWithText);
+            ShowToast(new InfoPopupSection(null, message), owner, colors, transparency, duration, delay, icon, symbol, position, durationGrowsWithText, button);
         }
 
         /// <summary>Like the call with a message, but with a title above the message and, if wanted, own colors for each (<see cref="InfoPopupSection.HeaderColor"/> for the title, <see cref="InfoPopupSection.TextColor"/> for the message). A part left empty is not shown; with neither there is no toast.</summary>
@@ -161,7 +162,8 @@ namespace ErikwnkWFUI.Forms
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
             ToastPosition position = ToastPosition.BelowCenter,
-            bool durationGrowsWithText = true)
+            bool durationGrowsWithText = true,
+            ToastButton button = null)
         {
             InfoPopupSection[] kept = InfoPopupSection.Normalize(new[] { content });
 
@@ -178,7 +180,8 @@ namespace ErikwnkWFUI.Forms
                 Icon = icon,
                 CustomSymbol = symbol,
                 Position = position,
-                DurationGrowsWithText = durationGrowsWithText
+                DurationGrowsWithText = durationGrowsWithText,
+                Button = button
             };
 
             // A toast is often asked for when a task has finished, on another thread: it is shown
@@ -228,6 +231,8 @@ namespace ErikwnkWFUI.Forms
 
             if (_closeLabel != null)
                 _closeLabel.ForeColor = text;
+
+            ApplyButtonColors(text);
 
             if (_titleLabel != null)
                 _titleLabel.ForeColor = _content.HeaderColor.IsEmpty ? text : _content.HeaderColor;
@@ -339,12 +344,15 @@ namespace ErikwnkWFUI.Forms
             int indent = GetShownGlyph().Length == 0 ? 0 : TextIndentWithSymbol96;
             Padding panel = _contentPanel.Padding;
 
-            _contentPanel.Padding = new Padding(Dpi.Scale(ContentPaddingHorizontal96 + indent, _dpi), panel.Top, panel.Right, panel.Bottom);
-            // (A toast that stays until it is clicked keeps the room for its cross to the right of the text. Its own state, not the Visible of the
-            // label: a control of a window that is not shown yet is never Visible.)
             int cross = _duration == PopupDuration.UntilClicked ? Dpi.Scale(CloseSpace96, _dpi) : 0;
 
-            _messageLabel.Padding = new Padding(0, 0, Dpi.Scale(TextRightPadding96, _dpi) + cross, 0);
+            // The room of a button is in the padding of the panel too (no label may lie on it); the one of the cross is then in front of it.
+            int right = _button == null ? Dpi.Scale(ContentPaddingHorizontal96, _dpi) : ButtonRoom + cross;
+
+            _contentPanel.Padding = new Padding(Dpi.Scale(ContentPaddingHorizontal96 + indent, _dpi), panel.Top, right, panel.Bottom);
+            // (A toast that stays until it is clicked keeps the room for its cross to the right of the text. Its own state, not the Visible of the
+            // label: a control of a window that is not shown yet is never Visible.)
+            _messageLabel.Padding = new Padding(0, 0, Dpi.Scale(TextRightPadding96, _dpi) + (_button == null ? cross : 0), 0);
             _titleLabel.Padding = _messageLabel.Padding;
         }
 
@@ -383,7 +391,8 @@ namespace ErikwnkWFUI.Forms
             if (_duration == PopupDuration.UntilClicked)
                 return 0;
 
-            int level = _duration.ToToastMilliseconds();
+            // (A button must be there long enough to be read and clicked.)
+            int level = Math.Max(_duration.ToToastMilliseconds(), _button == null ? 0 : ShortestWithButtonMilliseconds);
 
             if (!DurationGrowsWithText)
                 return level;

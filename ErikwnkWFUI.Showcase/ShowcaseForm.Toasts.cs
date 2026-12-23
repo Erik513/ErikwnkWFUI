@@ -22,6 +22,9 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("ShowPrimary", CreateToastButton(() => UIStyles.Toasts.ShowPrimary(SampleToastMessage, this, icon: ToastIcon.Success)));
             table.AddRow("ShowStandard(colors: Yellow)", CreateToastButton(() => UIStyles.Toasts.ShowStandard(SampleToastMessage, this, UIStyles.Colors.Sets.Yellow, icon: ToastIcon.Success)));
 
+            var undo = new ToastButton("Undo", () => UIStyles.Toasts.ShowPrimary("The entry is back.", this, icon: ToastIcon.Success));
+            table.AddRow("button: ToastButton(\"Undo\", …)", CreateToastButton(() => UIStyles.Toasts.ShowPrimary("The entry was deleted.", this, icon: ToastIcon.Info, button: undo)));
+
             table.AddSection("CreateStandard / CreatePrimary - the settings as properties");
 
             Toaster primary = UIStyles.Toasts.CreatePrimary(icon: ToastIcon.Success);

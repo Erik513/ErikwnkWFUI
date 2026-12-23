@@ -65,9 +65,10 @@ namespace ErikwnkWFUI
                 PopupDelay delay = PopupDelay.Instant,
                 ToastIcon icon = ToastIcon.None,
                 string symbol = null,
-                ToastPosition position = ToastPosition.BelowCenter)
+                ToastPosition position = ToastPosition.BelowCenter,
+                ToastButton button = null)
             {
-                UIToastFactory.ShowStandard(message, owner, colors, transparency, duration, delay, icon, symbol, position);
+                UIToastFactory.ShowStandard(message, owner, colors, transparency, duration, delay, icon, symbol, position, button);
             }
 
             /// <summary>Shows a toast in the neutral gray with a title above the message and, if wanted, own colors for each (see <see cref="InfoPopupSection"/>).</summary>
@@ -89,9 +90,10 @@ namespace ErikwnkWFUI
                 PopupDelay delay = PopupDelay.Instant,
                 ToastIcon icon = ToastIcon.None,
                 string symbol = null,
-                ToastPosition position = ToastPosition.BelowCenter)
+                ToastPosition position = ToastPosition.BelowCenter,
+                ToastButton button = null)
             {
-                UIToastFactory.ShowStandard(content, owner, colors, transparency, duration, delay, icon, symbol, position);
+                UIToastFactory.ShowStandard(content, owner, colors, transparency, duration, delay, icon, symbol, position, button);
             }
 
             /// <summary>Like <see cref="ShowStandard(string, Form, UIColorSet, PopupTransparency, PopupDuration, PopupDelay, ToastIcon, string, ToastPosition)"/> but in the current accent color instead of the neutral gray - mirrors <see cref="Buttons.CreatePrimary"/>.</summary>
@@ -103,9 +105,10 @@ namespace ErikwnkWFUI
                 PopupDelay delay = PopupDelay.Instant,
                 ToastIcon icon = ToastIcon.None,
                 string symbol = null,
-                ToastPosition position = ToastPosition.BelowCenter)
+                ToastPosition position = ToastPosition.BelowCenter,
+                ToastButton button = null)
             {
-                UIToastFactory.ShowPrimary(message, owner, transparency, duration, delay, icon, symbol, position);
+                UIToastFactory.ShowPrimary(message, owner, transparency, duration, delay, icon, symbol, position, button);
             }
 
             /// <summary>Like <see cref="ShowPrimary(string, Form, PopupTransparency, PopupDuration, PopupDelay, ToastIcon, string, ToastPosition)"/>, with a title and, if wanted, own colors for the title and the message.</summary>
@@ -117,9 +120,10 @@ namespace ErikwnkWFUI
                 PopupDelay delay = PopupDelay.Instant,
                 ToastIcon icon = ToastIcon.None,
                 string symbol = null,
-                ToastPosition position = ToastPosition.BelowCenter)
+                ToastPosition position = ToastPosition.BelowCenter,
+                ToastButton button = null)
             {
-                UIToastFactory.ShowPrimary(content, owner, transparency, duration, delay, icon, symbol, position);
+                UIToastFactory.ShowPrimary(content, owner, transparency, duration, delay, icon, symbol, position, button);
             }
         }
     }

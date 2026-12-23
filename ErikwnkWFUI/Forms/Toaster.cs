@@ -52,15 +52,15 @@ namespace ErikwnkWFUI.Forms
         public ToastPosition Position { get; set; } = ToastPosition.BelowCenter;
 
         /// <summary>Shows a toast with this message in <paramref name="owner"/>, at <see cref="Position"/>.</summary>
-        public void Show(string message, Form owner)
+        public void Show(string message, Form owner, ToastButton button = null)
         {
-            ToastForm.ShowToast(message, owner, Colors, Transparency, Duration, Delay, Icon, CustomSymbol, Position, DurationGrowsWithText);
+            ToastForm.ShowToast(message, owner, Colors, Transparency, Duration, Delay, Icon, CustomSymbol, Position, DurationGrowsWithText, button);
         }
 
         /// <summary>Shows a toast with a title and a message (and their own colors) in <paramref name="owner"/>, at <see cref="Position"/>.</summary>
-        public void Show(InfoPopupSection content, Form owner)
+        public void Show(InfoPopupSection content, Form owner, ToastButton button = null)
         {
-            ToastForm.ShowToast(content, owner, Colors, Transparency, Duration, Delay, Icon, CustomSymbol, Position, DurationGrowsWithText);
+            ToastForm.ShowToast(content, owner, Colors, Transparency, Duration, Delay, Icon, CustomSymbol, Position, DurationGrowsWithText, button);
         }
     }
 }

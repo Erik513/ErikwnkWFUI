@@ -479,7 +479,8 @@ list.ContextMenuStrip = menu;
   (`ToastIcon`: check mark, info, warning, error, or any `UIStyles.Symbols`
   symbol), a place in the window (`ToastPosition`, below the middle by default),
   transparency, duration and delay. A click closes it, and it stays while the mouse
-  is on it. `UIStyles.Toasts.CreateStandard` keeps all these settings as
+  is on it. A button (`ToastButton`, "Undo" say) runs an action of the program.
+  `UIStyles.Toasts.CreateStandard` keeps all these settings as
   properties for repeated use.
 - **`UIStyles.InfoPopups`** - a popup with blocks of a header and a text, as a
   replacement for the standard tooltip (it also shows when Tab brings the focus to the control). `popup.AttachTo(control, "Text")` makes it

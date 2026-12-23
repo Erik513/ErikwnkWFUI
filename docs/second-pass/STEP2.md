@@ -212,6 +212,8 @@ Runde Ecken für TextBox, ComboBox und NumericUpDown: gebaut am 2026-12-23.
 | Fortschritts-Toast, der sich aktualisieren lässt. | mittel |  |
 | Ein- und Ausblenden (Animation, vorher zu besprechen). | klein |  |
 
+Gebaut am 2026-12-23: der Knopf (`ToastButton`); Fortschritts-Toast und Animation nicht.
+
 ## ToggleSwitches
 
 | Vorschlag | Aufwand | Empfohlen |
