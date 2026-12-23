@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- The `GroupBox`, the cards (`CardPanel`, `MultiPanel` cards), the info popup and the toast follow `UIStyles.Corners` (and `SetCorners`); they were always rounded and are square by default now. A `CornerRadius` that was set stays.
+
 - `PropertyTable`: `RemoveRow(row)` takes out a single row or section, `MoveRow(row, before)` moves it (add and move to insert).
 
 - `MessageBox`, `InputBox.Show`: the owner can be any `IWin32Window` (a UserControl too), not only a `Form`.

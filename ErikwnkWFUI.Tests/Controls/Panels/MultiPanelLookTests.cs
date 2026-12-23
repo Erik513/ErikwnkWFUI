@@ -80,7 +80,7 @@ public class MultiPanelLookTests : MultiPanelTestBase
     }
 
     [Fact]
-    public void TheFlatOnesAreSquareWithoutALine_TheCardsAreRoundedWithOne()
+    public void TheFlatOnesAreSquareWithoutALine_TheCardsHaveOneAndTheCornersOfTheProgram()
     {
         using MultiPanel flat = UIStyles.MultiPanels.CreateStandard();
         using MultiPanel card = UIStyles.MultiPanels.CreateCardStandard();
@@ -88,7 +88,11 @@ public class MultiPanelLookTests : MultiPanelTestBase
         Assert.Equal(0, flat.CornerRadius);
         Assert.Equal(BorderStyle.None, flat.BorderStyle);
         Assert.Equal(DockStyle.Fill, flat.Dock);
-        Assert.True(card.CornerRadius > 0);
+        Assert.Equal((int)UIStyles.Corners, card.CornerRadius);
+        card.SetCorners(UICorners.Round);
+        Assert.Equal(8, card.CornerRadius);
+        flat.SetCorners(UICorners.Round);
+        Assert.Equal(0, flat.CornerRadius);
         Assert.Equal(BorderStyle.FixedSingle, card.BorderStyle);
         Assert.Equal(DockStyle.None, card.Dock);
     }

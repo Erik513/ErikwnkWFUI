@@ -21,7 +21,6 @@ namespace ErikwnkWFUI.Controls
     public class GroupBox : System.Windows.Forms.GroupBox
     {
         // The measures at 96 dpi.
-        private const int CornerRadius96 = 4;
         private const int TitleInset96 = 10;
         private const int TitleGap96 = 4;
         private const double SetFrameContrast = 3.0;
@@ -218,7 +217,7 @@ namespace ErikwnkWFUI.Controls
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                using (GraphicsPath path = RoundedRectangle.CreatePath(frame, Dpi.Scale(CornerRadius96, DeviceDpi)))
+                using (GraphicsPath path = RoundedRectangle.CreatePath(frame, Dpi.Scale((int)this.GetCorners(), DeviceDpi)))
                 using (Pen pen = new Pen(GetFrameColor(surface), Math.Max(1f, Dpi.Scale(10, DeviceDpi) / 10f)))
                 {
                     // The gap for the title: the frame is drawn everywhere but behind the title.

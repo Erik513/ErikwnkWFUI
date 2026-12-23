@@ -144,7 +144,7 @@ var size = new RadioGroup(small, large);
 size.SelectionChanged += (s, e) => Apply(size.SelectedButton.Text);
 ```
 
-`UIStyles.GroupBoxes` is a thin rounded frame with the title in a gap of its upper edge: `CreateStandard` has the quiet line of the theme (or the color of a
+`UIStyles.GroupBoxes` is a thin frame (rounded as `UIStyles.Corners` says) with the title in a gap of its upper edge: `CreateStandard` has the quiet line of the theme (or the color of a
 set: `CreateStandard("Options", colors)`), `CreatePrimary` a frame in the accent. `BorderColor` and `TitleColor` set the colors by hand (`Color.Empty` gives the
 theme's back). The surface is the one of the parent, and the children are added and laid out as in a standard group box.
 
@@ -270,7 +270,7 @@ the box is open; a title or button text that was given stays as it is.
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual
 background), `CreatePrimary` (a very dark shade of the accent), `CreateStandard(colors)`,
 `CreateDark`, `CreateMedium`, `CreateElevated`, `CreateTransparent`, and cards
-(`CreateCardStandard`, `CreateCardPrimary`) with rounded corners and a thin line.
+(`CreateCardStandard`, `CreateCardPrimary`) with a thin line; their corners are those of `UIStyles.Corners`.
 `UIStyles.TableLayoutPanels` and `UIStyles.FlowLayoutPanels` have the same surfaces for
 tables and rows of controls (a flow panel with a background is as big as its content).
 

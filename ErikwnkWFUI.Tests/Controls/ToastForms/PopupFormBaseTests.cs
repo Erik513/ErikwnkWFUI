@@ -31,8 +31,9 @@ public class PopupFormBaseTests
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr handle, int attribute, out int value, int size);
 
-        private static Bitmap Layer(PopupFormBase popup, int width, int height)
+        private static Bitmap Layer(PopupFormBase popup, int width, int height, UICorners corners = UICorners.Round)
     {
+        popup.SetCorners(corners);
         popup.Transparency = PopupTransparency.Opaque;
         popup.Size = new Size(width, height);
         _ = popup.Handle;
@@ -69,6 +70,20 @@ public class PopupFormBaseTests
                 }
 
                 Assert.True(partly >= 6, "the corner has no smoothed pixels: " + partly);
+            }
+        }
+    }
+
+    [Fact]
+    public void BothPopups_AreSquare_AsTheProgramIsByDefault()
+    {
+        foreach (PopupFormBase popup in Both())
+        {
+            using (popup)
+            using (Bitmap layer = Layer(popup, 200, 60, UICorners.Square))
+            {
+                Assert.Equal(255, layer.GetPixel(0, 0).A);
+                Assert.Equal(255, layer.GetPixel(199, 59).A);
             }
         }
     }

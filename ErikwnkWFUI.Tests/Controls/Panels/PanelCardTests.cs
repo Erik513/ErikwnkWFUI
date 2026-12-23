@@ -26,6 +26,7 @@ public class PanelCardTests : IDisposable
         card.Size = new Size(100, 60);
         card.BackColor = Color.Black;
         card.Location = new Point(20, 20);
+        card.SetCorners(UICorners.Round);
         Form host = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000), ShowInTaskbar = false, ClientSize = new Size(300, 200), BackColor = Color.White };
         host.Controls.Add(card);
         host.Show();

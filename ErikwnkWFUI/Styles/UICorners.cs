@@ -75,7 +75,8 @@ namespace ErikwnkWFUI
 
             Form form = control as Form;
 
-            if (form != null)
+            // (The popups of the library are windows that cut their corners themselves: Windows must not round them too.)
+            if (form != null && !(form is Forms.PopupFormBase))
             {
                 FollowWindow(form);
                 ApplyToWindow(form);

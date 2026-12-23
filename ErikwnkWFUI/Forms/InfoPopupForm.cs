@@ -552,13 +552,6 @@ namespace ErikwnkWFUI.Forms
 
 
         /// <inheritdoc/>
-        protected override int CornerRadius96
-        {
-            get { return IsFixed ? 6 : 12; }
-        }
-
-
-        /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
