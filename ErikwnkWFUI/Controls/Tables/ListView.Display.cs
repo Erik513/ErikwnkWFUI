@@ -84,7 +84,7 @@ namespace ErikwnkWFUI.Controls
                 _allowSelection = value;
 
                 if (!value)
-                    SelectedItems.Clear();
+                    SelectedIndices.Clear();
             }
         }
 

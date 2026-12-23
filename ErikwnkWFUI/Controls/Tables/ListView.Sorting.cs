@@ -16,7 +16,9 @@ namespace ErikwnkWFUI.Controls
         /// descending, and original item order - mirrors
         /// <see cref="Controls.ReadOnlyDataGridView.SortingEnabled"/>. Defaults
         /// to true. Turn a single column off instead via
-        /// <see cref="SetColumnSortable"/> if only that one shouldn't sort.
+        /// <see cref="SetColumnSortable"/> if only that one shouldn't sort. In
+        /// <c>VirtualMode</c> the list does not sort at all: the rows are the program's, which
+        /// gets <c>ColumnClick</c> and sorts them itself. Rows stay in their groups.
         /// </summary>
         [DefaultValue(true)]
         public bool SortingEnabled { get; set; } = true;
@@ -41,7 +43,7 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether a click on the header of this column sorts the list by it (see <see cref="SortingEnabled"/> and <see cref="SetColumnSortable"/>).</summary>
         public bool IsColumnSortable(int columnIndex)
         {
-            return SortingEnabled && !_nonSortableColumns.Contains(columnIndex);
+            return SortingEnabled && !VirtualMode && !_nonSortableColumns.Contains(columnIndex);
         }
 
         /// <summary>
@@ -111,14 +113,23 @@ namespace ErikwnkWFUI.Controls
             InvalidateHeader();
         }
 
-        // All items out and in again in the new order, in one update: painted once, not once per item.
+        // All items out and in again in the new order, in one update: painted once, not once per item. Taking an item out takes it
+        // out of its group too, so the groups are noted first and given back.
         private void ApplyItemOrder(List<ListViewItem> desiredOrder)
         {
             BeginUpdate();
             try
             {
+                ListViewGroup[] groups = desiredOrder.Select(item => item.Group).ToArray();
+
                 Items.Clear();
                 Items.AddRange(desiredOrder.ToArray());
+
+                for (int i = 0; i < groups.Length; i++)
+                {
+                    if (groups[i] != null)
+                        desiredOrder[i].Group = groups[i];
+                }
             }
             finally
             {

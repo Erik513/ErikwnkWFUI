@@ -40,7 +40,7 @@ namespace ErikwnkWFUI.Controls
             }
 
             var hitTest = SafeHitTest(e.Location);
-            if (hitTest.Item != null && hitTest.Item.Selected && SelectedItems.Count == 1)
+            if (hitTest.Item != null && hitTest.Item.Selected && SelectedIndices.Count == 1)
             {
                 _pendingToggleDeselectItemIndex = hitTest.Item.Index;
             }
@@ -265,9 +265,10 @@ namespace ErikwnkWFUI.Controls
             BeginUpdate();
             try
             {
-                foreach (ListViewItem item in Items)
+                // (By index: the items of a VirtualMode list cannot be enumerated.)
+                for (var index = 0; index < Items.Count; index++)
                 {
-                    item.Selected = true;
+                    Items[index].Selected = true;
                 }
             }
             finally
@@ -282,7 +283,7 @@ namespace ErikwnkWFUI.Controls
         // find it gone.
         private bool IsOutsideClickThatDeselects(System.IntPtr hwnd)
         {
-            if (!DeselectOnOutsideClick || IsDisposed || !IsHandleCreated || SelectedItems.Count == 0)
+            if (!DeselectOnOutsideClick || IsDisposed || !IsHandleCreated || SelectedIndices.Count == 0)
             {
                 return false;
             }
@@ -293,10 +294,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DeselectAll()
         {
-            foreach (ListViewItem item in SelectedItems.Cast<ListViewItem>().ToList())
-            {
-                item.Selected = false;
-            }
+            SelectedIndices.Clear();
         }
     }
 }

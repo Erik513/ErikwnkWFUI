@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- **ListView:** sorting by a click on a header keeps every row in its group (all groups were lost).
+- **ListView:** `VirtualMode` no longer throws on a header click or on copying. A virtual list does not sort by itself; handle `ColumnClick` and sort your data.
 - `ListView`: a list with a closed group (`CollapsedState`) no longer makes the program stand still when it is painted.
 
 - `ListView`: group headers are drawn in the text color of the rows with a thin line; the dark blue of the system could not be read on a dark list.

@@ -87,8 +87,7 @@ Geprüft: öffentliche Schnittstelle durchsucht und wenige riskante Fälle der L
 
 ## ListView
 
-- **Fehler:** Im virtuellen Modus (`VirtualMode`) stürzen ein Klick auf den Spaltenkopf und Strg+C ab (`InvalidOperationException`). Beides ausprobiert.
-- **Fehler:** Sortieren zerstört die Gruppen: Nach einem Klick auf den Spaltenkopf gehört keine Zeile mehr zu einer Gruppe, auch "unsortiert" stellt sie nicht her. Ausprobiert.
+Behoben am 2026-12-23: Sortieren zerstörte die Gruppen; im virtuellen Modus stürzten Spaltenklick und Strg+C ab (sortiert wird dort jetzt nicht, das macht das Programm).
 
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
