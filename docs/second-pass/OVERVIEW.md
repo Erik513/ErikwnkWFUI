@@ -5,7 +5,15 @@ auf seinem Branch `second-pass/<control>` in `docs/second-pass/<control>.md`.
 
 Wie geprüft: Code gelesen und viele Zustände im Hintergrund nachgezeichnet. Nichts am echten Bildschirm, keine Bedienung mit Maus und Tastatur.
 
-## Fehler, die ich empfehle zu beheben
+## Stand 2026-12-23 abends
+
+Die sieben Fehler der Tabelle sind behoben und einzeln committet, dazu ein achter: das weiße Textfeld der deaktivierten ComboBox im Stil `Simple`.
+
+Am echten Fensterinhalt nachgesehen (im Hintergrund): Die helle Fläche und das weiße Stück der ListView gibt es nicht, das lag an der ersten
+Aufnahmeart. Gruppenüberschriften erscheinen, aber in dem dunklen Blau des Systems und kaum lesbar (dokumentiert, offene Entscheidung). Die
+ComboBox `Simple` zeichnet ihren Rahmen weiter wie das System (dokumentiert), rechts sieht das unsauber aus.
+
+## Fehler, die ich empfehle zu beheben (erledigt)
 
 | # | Control | Was | Aufwand |
 |---|---|---|---|
@@ -32,6 +40,8 @@ Wie geprüft: Code gelesen und viele Zustände im Hintergrund nachgezeichnet. Ni
 | ToggleSwitch | Eigene Beschriftung? Dritter Zustand? |
 | PropertyTable | Einzelne Zeile entfernen/einfügen? |
 | DataGridView | Dunkle Scrollbalken wie in der ListBox? |
+| ListView | Gruppenüberschriften lesbar in Theme-Farbe zeichnen? |
+| ComboBox | Stil `Simple` selbst zeichnen (Rahmen)? |
 
 ## Runde Ecken: eigene Rundungen, die der Einstellung noch nicht folgen
 
