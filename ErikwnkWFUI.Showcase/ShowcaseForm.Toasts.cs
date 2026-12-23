@@ -13,9 +13,9 @@ namespace ErikwnkWFUI.Showcase
         private const string SampleToastMessage = "Sample toast message";
 
         // Stands for some work: the loading toast stays while it runs and then says how it ended.
-        private async void ShowLoadingSample(string text, string title, string error = null)
+        private async void ShowLoadingSample(string text, string title, string error = null, int size = 0, ToastPosition position = ToastPosition.BottomRight)
         {
-            using (LoadingToast loading = UIStyles.Toasts.ShowLoading(this, text, title))
+            using (LoadingToast loading = UIStyles.Toasts.ShowLoading(this, text, title, position: position, size: size))
             {
                 await System.Threading.Tasks.Task.Delay(3000);
 
@@ -42,6 +42,8 @@ namespace ErikwnkWFUI.Showcase
             table.AddSection("Loading toasts - ShowLoading; here they end by themselves after three seconds");
 
             table.AddRow("ShowLoading(this): the ring alone", CreateToastButton(() => ShowLoadingSample(null, null)));
+            table.AddRow("size: 32 (the ring alone)", CreateToastButton(() => ShowLoadingSample(null, null, size: 32)));
+            table.AddRow("size: 96, position: Center", CreateToastButton(() => ShowLoadingSample(null, null, size: 96, position: ToastPosition.Center)));
             table.AddRow("ShowLoading(this, text)", CreateToastButton(() => ShowLoadingSample("Loading the files ...", null)));
             table.AddRow("ShowLoading(this, text, title)", CreateToastButton(() => ShowLoadingSample("The list is being filled, this may take a moment.", "Please wait")));
             table.AddRow("... and Failed(message)", CreateToastButton(() => ShowLoadingSample("Connecting ...", null, "No connection to the server.")));

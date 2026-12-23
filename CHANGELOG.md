@@ -40,7 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: a middle click closes a tab (`CloseTabOnMiddleClick`).
 - Changed: both are on by default on the editable tab control.
 - Added: `SortTabs()`, and "Sort tabs by name" in the right-click menu with `AllowUserToSortTabs` (`TabsSorted`).
-- Added: `UIStyles.Toasts.ShowLoading(window, text, title)` - a toast with a turning ring while something is loaded (`Done`, `Failed`, `Close` or `using`).
+- Added: `UIStyles.Toasts.ShowLoading(window, text, title)` - a toast with a turning ring while something is loaded (`Done`, `Failed`, `Close` or `using`); `size:` for the ring alone.
 - Changed: in a `VolumeControl` the slider's popup shows while the mouse is on any part of it, the mute button too.
 - Added: `TrackBar.Step` - what the user sets is a whole number of steps.
 - Changed: the thumb of a `TrackBar` (also in `SeekBar` and `VolumeControl`) follows `UIStyles.Corners` - **square by default now**.

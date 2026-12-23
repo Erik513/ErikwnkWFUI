@@ -35,6 +35,23 @@ public class LoadingToastTests : ToastTestBase
     }
 
     [Fact]
+    public void TheRingAlone_CanBeOfAnotherSize_ALineNot()
+    {
+        Form host = Host();
+
+        using LoadingToast small = UIStyles.Toasts.ShowLoading(host, delay: PopupDelay.Instant, size: 32);
+        int edge = Window(small).Width;
+        using LoadingToast large = UIStyles.Toasts.ShowLoading(host, delay: PopupDelay.Instant, size: 96);
+
+        Assert.Equal(96.0 / 32.0, Window(large).Width / (double)edge, 1);
+        Assert.Equal(Window(large).Width, Window(large).Height);
+
+        using LoadingToast line = UIStyles.Toasts.ShowLoading(host, "Loading", delay: PopupDelay.Instant, size: 96);
+        Assert.True(Window(line).Height < Window(large).Height);
+        Assert.Throws<ArgumentOutOfRangeException>(() => UIStyles.Toasts.ShowLoading(host, size: 10));
+    }
+
+    [Fact]
     public void ItStaysUntilItIsClosed_AtTheBottomRight()
     {
         Form host = Host();

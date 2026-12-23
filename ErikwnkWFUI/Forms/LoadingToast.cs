@@ -19,6 +19,7 @@ namespace ErikwnkWFUI.Forms
         private readonly Form _owner;
         private readonly UIColorSet _colors;
         private readonly ToastPosition _position;
+        private readonly int _size;
         private LoadingToastForm _form;
         private Timer _delay;
         private string _text;
@@ -26,13 +27,14 @@ namespace ErikwnkWFUI.Forms
         private bool _due;
         private volatile bool _closed;
 
-        internal LoadingToast(Form owner, string text, string title, UIColorSet colors, ToastPosition position, PopupDelay delay)
+        internal LoadingToast(Form owner, string text, string title, UIColorSet colors, ToastPosition position, PopupDelay delay, int size)
         {
             _owner = owner;
             _text = text;
             _title = title;
             _colors = colors;
             _position = position;
+            _size = size;
 
             OnOwnerThread(() => Start(delay));
         }
@@ -223,7 +225,7 @@ namespace ErikwnkWFUI.Forms
 
             if (_form == null)
             {
-                _form = new LoadingToastForm(_colors, ToastForm.OwnerDpi(_owner));
+                _form = new LoadingToastForm(_colors, ToastForm.OwnerDpi(_owner), _size);
                 _form.SetContent(_text, _title);
             }
 

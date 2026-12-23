@@ -40,6 +40,7 @@ namespace ErikwnkWFUI.Forms
 
         private readonly UIColorSet _colors;
         private readonly int _dpi;
+        private readonly int _aloneSize;
         private readonly FrameTicker _ticker;
         private string _text = "";
         private string _title = "";
@@ -50,8 +51,9 @@ namespace ErikwnkWFUI.Forms
         private Form _owner;
         private ToastPosition _position;
 
-        public LoadingToastForm(UIColorSet colors, int dpi)
+        public LoadingToastForm(UIColorSet colors, int dpi, int size)
         {
+            _aloneSize = size > 0 ? size : AloneSize;
             AutoScaleMode = AutoScaleMode.None;
             _colors = colors;
             _dpi = dpi;
@@ -99,8 +101,10 @@ namespace ErikwnkWFUI.Forms
 
             if (_title.Length == 0 && _text.Length == 0)
             {
-                Size = new Size(Px(AloneSize), Px(AloneSize));
-                _ring = new Rectangle((Width - Px(AloneRing)) / 2, (Height - Px(AloneRing)) / 2, Px(AloneRing), Px(AloneRing));
+                // (The ring keeps its share of the square.)
+                int ring = Px(_aloneSize * AloneRing / AloneSize);
+                Size = new Size(Px(_aloneSize), Px(_aloneSize));
+                _ring = new Rectangle((Width - ring) / 2, (Height - ring) / 2, ring, ring);
             }
             else if (_title.Length == 0)
             {
@@ -182,7 +186,8 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnPaint(e);
             Color text = PopupSupport.GetTextColor(ColorSet);
-            float stroke = Math.Max(2, Px(Stroke));
+            // (A large ring alone is drawn with a heavier line.)
+            float stroke = Math.Max(2, _title.Length == 0 && _text.Length == 0 ? _ring.Width / (float)AloneRing * Stroke : Px(Stroke));
             RectangleF ring = RectangleF.Inflate(_ring, -stroke / 2, -stroke / 2);
 
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;

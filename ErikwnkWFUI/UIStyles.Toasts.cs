@@ -23,18 +23,23 @@ namespace ErikwnkWFUI
             /// <param name="colors">A color set for it; the neutral gray when left out.</param>
             /// <param name="position">Where in the window.</param>
             /// <param name="delay">How long the work has to take before it is shown.</param>
+            /// <param name="size">The edge of the square of the ring alone, in pixels at 96 dpi; 56 when left out, at least 24. With a text or a title it has no effect.</param>
             public static LoadingToast ShowLoading(
                 Form owner,
                 string text = null,
                 string title = null,
                 UIColorSet colors = null,
                 ToastPosition position = ToastPosition.BottomRight,
-                PopupDelay delay = PopupDelay.Short)
+                PopupDelay delay = PopupDelay.Short,
+                int size = 0)
             {
                 if (owner == null)
                     throw new System.ArgumentNullException(nameof(owner));
 
-                return new LoadingToast(owner, text, title, colors, position, delay);
+                if (size < 0 || (size > 0 && size < 24))
+                    throw new System.ArgumentOutOfRangeException(nameof(size));
+
+                return new LoadingToast(owner, text, title, colors, position, delay, size);
             }
 
             /// <summary>Creates the settings of a toast as properties, to show toasts with them again and again (<see cref="Toaster.Show(string, Form)"/>); in the neutral gray unless <paramref name="colors"/> says otherwise.</summary>
