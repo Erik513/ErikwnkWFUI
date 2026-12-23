@@ -1,0 +1,187 @@
+# Zweite Runde - Schritt 2: meine Vorschläge und gefundene Fehler (2026-12-23)
+
+Reihenfolge wie im Showcase. **Nichts davon ist gebaut.** Schritt 2 bleibt offen: Danach kommen die Notizen des Benutzers, Control für Control.
+Die schon notierten Wünsche aus [SECOND-PASS.md](../SECOND-PASS.md) stehen hier nicht noch einmal.
+
+"Empfohlen" heißt: allgemein nützlich und den Aufwand wert. Aufwand: klein, mittel, groß.
+
+Geprüft: öffentliche Schnittstelle durchsucht und wenige riskante Fälle der Listen und Tabellen ausprobiert. Keine vollständige Fehlersuche (das ist Schritt 6).
+
+## Buttons
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Beschäftigt-Zustand: Der Button zeigt einen Spinner und sperrt sich, solange eine Aufgabe läuft (z. B. `button.RunBusy(async () => ...)`). | mittel | ja |
+| Runde Ecken (0 / 4 / 8 px), Teil dieses Schritts laut Plan. | mittel | ja |
+| Button mit Menü: Ein Pfeil öffnet ein ContextMenuStrip. | mittel | ja |
+| Farbe beim Überfahren sanft wechseln (Animation, vorher zu besprechen). | mittel |  |
+| Zahl-Abzeichen an einem Symbol-Button (z. B. neue Meldungen). | klein |  |
+| Symbol-Button zeigt auch ein `Image`. | klein |  |
+
+## CheckBoxes
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| "Alle auswählen": Eine übergeordnete CheckBox steuert eine Gruppe und zeigt den dritten Zustand (Gegenstück zur RadioGroup). | klein | ja |
+| Die Ecken des Kästchens folgen `UIStyles.Corners`. Achtung: Standard ist eckig, heute ist es leicht rund. | klein |  |
+| Zweite, gedämpfte Beschreibungszeile unter dem Text. | mittel |  |
+
+## ComboBoxes
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Platzhaltertext, solange nichts gewählt ist (das Original kann das bei `DropDownList` nicht). | klein | ja |
+| Suche beim Tippen: die Liste zeigt alle Einträge, die den Text irgendwo enthalten. | mittel | ja |
+| Mehrfachauswahl mit Häkchen. | mittel |  |
+| Symbole und Trennlinien/Überschriften in der Liste. | mittel |  |
+
+## ContextMenuStrip
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Kurzschreibweise für Einträge: `menu.Add("Löschen", UIStyles.Symbols.Delete, Delete)` mit Symbol in Theme-Farbe. | klein | ja |
+| Gefährliche Einträge rot. | klein |  |
+
+## DataGridView
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Hinweistext in der leeren Tabelle. | klein | ja |
+| Spaltenbreiten, Reihenfolge und Sortierung über Programmstarts merken (gemeinsam mit der ListView). | mittel | ja |
+| Filtern nach einem Suchtext. | mittel |  |
+
+## Forms (Dialoge)
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Fortschritt auch in der Taskleiste (ProgressForm). | klein | ja |
+| MessageBox, die sich nach Ablauf selbst mit der sicheren Antwort schließt (Countdown im Knopf). | klein |  |
+| InputBox mit mehreren Feldern (ein kleines Formular). | mittel |  |
+
+## GroupBoxes
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Häkchen im Titel, das den ganzen Inhalt sperrt oder freigibt. | klein | ja |
+
+## InfoPopupForm
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Auch beim Tastaturfokus erscheinen, nicht nur mit der Maus. | klein | ja |
+
+## Labels
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Link-Label (Ersatz für `LinkLabel`, gibt es nicht). | klein | ja |
+| Text mit "Kopieren" per Rechtsklick. | klein |  |
+
+## ListBox
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Hinweistext in der leeren Liste ("Keine Einträge"). | klein | ja |
+| Liste mit Häkchen (Ersatz für `CheckedListBox`, den es in der Bibliothek nicht gibt). | mittel | ja |
+| Filtern von außen (Suchtext), ohne die Einträge neu zu füllen. | mittel |  |
+
+## ListView
+
+- **Fehler:** Im virtuellen Modus (`VirtualMode`) stürzen ein Klick auf den Spaltenkopf und Strg+C ab (`InvalidOperationException`). Beides ausprobiert.
+- **Fehler:** Sortieren zerstört die Gruppen: Nach einem Klick auf den Spaltenkopf gehört keine Zeile mehr zu einer Gruppe, auch "unsortiert" stellt sie nicht her. Ausprobiert.
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Hinweistext in der leeren Liste. | klein | ja |
+| Spaltenbreiten, Reihenfolge und Sortierung über Programmstarts merken. | mittel | ja |
+| Häkchen im Spaltenkopf für "alle". | klein |  |
+
+## NumericUpDown
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Leerer Zustand (kein Wert), z. B. für "beliebig". | mittel | ja |
+| Umschalt + Pfeil/Mausrad in 10er-Schritten. | klein | ja |
+| Kompakte Form mit - und + links und rechts (steht schon unter "später"). | mittel |  |
+
+## Panels
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Geteilte Ansicht mit ziehbarem Trenner (`SplitContainer` im Look, steht schon unter "später"). | mittel | ja |
+| Aufklappbare Karte (Überschrift anklicken). | mittel |  |
+
+## ProgressBars
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Gleitende Bewegung zum neuen Wert (Animation, vorher zu besprechen). | klein | ja |
+| Zustände Fehler / Pause als Farbe auf Knopfdruck. | klein |  |
+| Kreisförmiger Fortschritt mit Prozent (zusammen mit dem Spinner). | mittel |  |
+
+## PropertyTable
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Einklappbare Abschnitte. | mittel | ja |
+| Eine gedämpfte Erklärungszeile je Eintrag. | klein | ja |
+| Zeilen aus einem Objekt erzeugen (Eigenschaften mit passendem Editor). | groß |  |
+
+## RadioButtons
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Eine Factory, die aus Texten gleich die ganze Gruppe samt Anordnung und `RadioGroup` baut. | klein | ja |
+| Gruppe an ein enum binden (ausgewählter Wert statt Index). | klein | ja |
+
+## Spinner
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Überlagerung "lädt": Spinner über einem beliebigen Control, das solange gesperrt ist. | mittel | ja |
+
+## Symbols
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| `UIStyles.Symbols.ToImage(symbol, Größe, Farbe)`: ein Symbol als Bild, für Menüs, Listen-Symbole und eigene Zeichnungen. | klein | ja |
+
+## TabControl
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Reiter per Ziehen umsortieren. | mittel | ja |
+| Mittelklick schließt den Reiter. | klein | ja |
+| Zahl-Abzeichen oder Punkt "geändert" am Reiter. | klein |  |
+
+## TextBoxes
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Löschen-Knopf (x) im Feld. | klein | ja |
+| Suchfeld: Lupe, x und ein Ereignis, das erst nach einer Tipp-Pause kommt. | klein | ja |
+| Eingabe prüfen: nur Zahlen bzw. eigene Regel, mit der vorhandenen Fehleranzeige. | mittel |  |
+| Zeichenzähler bei `MaxLength`. | klein |  |
+
+## ToastForm
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Ein Knopf im Toast, z. B. "Rückgängig" (deckt die Idee nach dem Löschen ab). | mittel | ja |
+| Fortschritts-Toast, der sich aktualisieren lässt. | mittel |  |
+| Ein- und Ausblenden (Animation, vorher zu besprechen). | klein |  |
+
+## ToggleSwitches
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Den Knopf mit der Maus ziehen, wie beim Schalter von Windows 11. | klein | ja |
+| Wahlweise "An / Aus" neben dem Schalter (übersetzt). | klein |  |
+| Bei eckiger Einstellung auch ein eckiger Schalter. | klein |  |
+
+## TrackBar (mit VolumeControl)
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Teilstriche oder Markierungen (z. B. Kapitel beim SeekBar). | mittel |  |
+| Zwei Griffe für einen Bereich (von-bis). | mittel |  |
