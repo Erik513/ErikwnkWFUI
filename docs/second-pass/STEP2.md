@@ -88,7 +88,7 @@ Gebaut am 2026-12-23: Anzeige auch beim Tastaturfokus; auf Wunsch statt der Tool
 
 ## Labels
 
-Gebaut am 2026-12-23: CreateLink; Tooltip der Bibliothek bei abgeschnittenem Text.
+Gebaut am 2026-12-23: CreateLink; Tooltip der Bibliothek bei abgeschnittenem Text; Wunsch des Nutzers: CreateStatus (eigene Zustände mit Text und Farbe).
 
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|

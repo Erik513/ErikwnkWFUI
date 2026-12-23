@@ -97,6 +97,16 @@ var banner = UIStyles.Labels.CreatePrimary("", scroll: LabelScroll.Endless(new[]
 `CreateLink("Web page", "https://...")` is a link (or `CreateLink(text, () => ...)` for an action of your own): accent color, underlined under
 the mouse, reached with Tab and followed with Enter. A text that ends in an ellipsis shows the whole of it in a tooltip.
 
+`CreateStatus()` is a colored dot with a text for the state of something. The program says which states there are, then only sets the state
+(also from a background thread); a state without a color has a gray dot:
+
+```csharp
+var status = UIStyles.Labels.CreateStatus("Not connected");
+status.Add(Link.Online, "Connected", UIStyles.Colors.Sets.Green);
+status.Add(Link.Lost, "Connection lost", Color.OrangeRed);
+status.State = Link.Online;
+```
+
 The text moves smoothly on the beat of the display, back and forth stands still when the text fits (endless keeps going, a short text
 keeps the room of the label), and not at
 all where Windows has the animations switched off.

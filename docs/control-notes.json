@@ -17,6 +17,7 @@
   },
   "TextField": { "factory": "TextBoxes" },
   "ScrollingLabel": { "factory": "Labels" },
+  "StatusLabel": { "factory": "Labels" },
   "CardPanel": { "factory": "Panels" },
   "InfoPopupForm": { "factory": "InfoPopups" },
   "ToastForm": { "factory": "Toasts" },

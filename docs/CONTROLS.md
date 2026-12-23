@@ -38,6 +38,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
+| [StatusLabel](#statuslabel) | Controls | `UIStyles.Labels` |
 | [SymbolButton](#symbolbutton) | Controls | - |
 | [TabControl](#tabcontrol) | Controls | `UIStyles.TabControls` |
 | [TableLayoutPanel](#tablelayoutpanel) | Controls | `UIStyles.TableLayoutPanels` |
@@ -689,6 +690,28 @@ Made by `UIStyles.Spinners` (see the end of this file).
 | `Thickness` | `int` | `0` | get, set | Stroke width in pixels. 0 (the default) scales it to the size of the control (an eighth, at least 2 px). |
 | `UseStatusGradient` | `bool` | `false` | get, set | True = the arc color tells the state of the load: a solid color blended red (0) over yellow to green (100) by `Value`. Ignored when `ArcColor` is set. As `UseStatusGradient`. |
 | `Value` | `int` | `0` | get, set | The load, as a percentage from 0 to 100 (a value outside is limited to it; 0 by default). It colors the arc with `UseStatusGradient`, is written in the centre with `ShowPercentage`, is the length of the arc with `IsIndeterminate` off and then also the value for a screen reader. |
+
+
+## StatusLabel
+
+`ErikwnkWFUI.Controls.StatusLabel` - based on `Control`
+
+A colored dot and a text that show in which state something is, made by `UIStyles.Labels.CreateStatus`. The program says which states there are (`Add`: a value of its own, such as one of an enum or a text, with the text and the color to show) and then only sets `State`. A state without a color, and the label without a state, has a gray dot.
+
+Made by `UIStyles.Labels` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `State` | `object` | - | get, set | The state that is shown; null for none (the text the label was made with, and a gray dot). Only a state that was made known with `Add` can be set. May be set from any thread. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `StateChanged` | `EventHandler` | Raised when `State` has become another one, on the thread of the label. |
+
+| Method | Description |
+|---|---|
+| `Add(object state, string text, UIColorSet colors)` | Makes a state known: the text and the color the label shows while `State` is it. Adding a state again replaces it, for another language for example. |
+| `Set(object state, string text)` | Sets `State` and shows another text than the one of the state, until the state is set again. May be used from any thread. |
 
 
 ## SymbolButton
@@ -1573,6 +1596,7 @@ Themed `Label`s: `UIStyles.Labels.CreateStandard` (body text, gray) and `UIStyle
 | `CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | De-emphasized text: smaller and dimmer than the standard one. With a color set the text takes its main color, dimmed toward the page behind it, so it stays quiet. |
 | `CreatePrimary(string text = "", LabelScroll scroll = null)` | Like `UIStyles.Labels.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | Body text in the neutral gray. |
+| `CreateStatus(string text = "")` | A colored dot and a text that show in which state something is. Make the states known with `Add` (a value of your own, a text, a color) and then set `State`: `status.Add(Link.Online, "Connected", UIStyles.Colors.Sets.Green); status.State = Link.Online;`. |
 | `CreateTitle(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | A heading: bold and larger, centered, on the background it sits on (transparent). |
 
 ### UIStyles.ListBoxes

@@ -855,6 +855,10 @@ namespace ErikwnkWFUI.Showcase
 
             AddLabelRow(table, "CreateLink (click, or Tab and Enter)", "A web page", text => UIStyles.Labels.CreateLink(text, "https://github.com/Erik513/ErikwnkWFUI"));
 
+            table.AddSection("Status");
+
+            AddTwoColumnRow(table, "CreateStatus + Add (click to change)", CreateStatusSample(enabled: true), CreateStatusSample(enabled: false));
+
             table.AddSection("Cut text");
 
             AddLabelRow(table, "CreateStandard, too long (hover)", "A text that is too long for the label ends in an ellipsis, and the whole of it shows in the tooltip of the library.", text => UIStyles.Labels.CreateStandard(text));
@@ -896,6 +900,23 @@ namespace ErikwnkWFUI.Showcase
         }
 
         // One row: the label, and the same label disabled in the second column.
+        // States of its own: a text and a color each; a click goes on to the next one.
+        private static Control CreateStatusSample(bool enabled)
+        {
+            var status = UIStyles.Labels.CreateStatus("No state yet (click)");
+            status.Add("off", "Not connected", UIStyles.Colors.Sets.Red);
+            status.Add("search", "Searching …", UIStyles.Colors.Sets.Yellow);
+            status.Add("online", "Connected", UIStyles.Colors.Sets.Green);
+            status.Add("ready", "Ready (no color)");
+
+            string[] states = { "off", "search", "online", "ready" };
+            int next = 0;
+            status.Click += (sender, e) => status.State = states[next++ % states.Length];
+            status.Enabled = enabled;
+
+            return status;
+        }
+
         private void AddLabelRow(PropertyTable table, string name, string text, Func<string, Label> create)
         {
             Label label = create(text);

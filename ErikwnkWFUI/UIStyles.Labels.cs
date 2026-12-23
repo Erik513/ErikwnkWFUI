@@ -63,6 +63,17 @@ namespace ErikwnkWFUI
                 return UILabelFactory.CreateLink(text, action, colors);
             }
 
+            /// <summary>
+            /// A colored dot and a text that show in which state something is. Make the states known with <see cref="StatusLabel.Add"/>
+            /// (a value of your own, a text, a color) and then set <see cref="StatusLabel.State"/>:
+            /// <c>status.Add(Link.Online, "Connected", UIStyles.Colors.Sets.Green); status.State = Link.Online;</c>.
+            /// </summary>
+            /// <param name="text">The text while there is no state.</param>
+            public static StatusLabel CreateStatus(string text = "")
+            {
+                return UILabelFactory.CreateStatus(text);
+            }
+
             /// <summary>Body text in the neutral gray.</summary>
             /// <param name="text">The text of the label.</param>
             /// <param name="colors">

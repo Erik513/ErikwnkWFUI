@@ -28,6 +28,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: Labels (2026-12-23)
 
+- Added: `UIStyles.Labels.CreateStatus()` - a `StatusLabel`: a colored dot and a text. The program adds its own states (`Add(value, text, color)`, gray without a color) and sets `State`, from any thread.
 - Added: `UIStyles.Labels.CreateLink(text, url)` and `CreateLink(text, action)` - a link in the accent color, followed with a click or with Tab and Enter.
 - **Changed:** a label whose text ends in an ellipsis shows the tooltip of the library instead of the one of Windows (so `ReplaceToolTips` reaches it too); `ShowFullTextToolTip = false` switches it off.
 

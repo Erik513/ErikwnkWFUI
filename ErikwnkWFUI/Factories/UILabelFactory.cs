@@ -33,6 +33,15 @@ namespace ErikwnkWFUI.Factories
             return Create(text, () => UIColors.TextMuted, ColorSetSource.Of(colors), UIFonts.Small, ContentAlignment.MiddleLeft, true, scroll);
         }
 
+        public static StatusLabel CreateStatus(string text)
+        {
+            return new StatusLabel(text)
+            {
+                Font = UIFonts.Normal,
+                Anchor = AllSides
+            };
+        }
+
         // A link: as big as its text, so that only the text is clickable.
         public static ScrollingLabel CreateLink(string text, Action action, UIColorSet colors)
         {
