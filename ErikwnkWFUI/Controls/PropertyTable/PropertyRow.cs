@@ -4,8 +4,8 @@ namespace ErikwnkWFUI.Controls
 {
     /// <summary>
     /// A row (or section header) of a <see cref="PropertyTable"/>, as <c>AddRow</c> and <c>AddSection</c> return it: it can be hidden or
-    /// disabled later, for an option that depends on another one. After <see cref="PropertyTable.ClearRows"/> the row is gone and
-    /// the handle does nothing any more.
+    /// disabled later, for an option that depends on another one. After <see cref="PropertyTable.ClearRows"/> or
+    /// <see cref="PropertyTable.RemoveRow"/> the row is gone and the handle does nothing any more.
     /// </summary>
     public sealed class PropertyRow
     {
@@ -26,6 +26,17 @@ namespace ErikwnkWFUI.Controls
             _height96 = height96;
             _height = style.Height;
             _parts = parts;
+        }
+
+        // The row in the layout of the table: its height, and what stands in it (the label, and the area of the editors).
+        internal RowStyle Style
+        {
+            get { return _style; }
+        }
+
+        internal Control[] Parts
+        {
+            get { return _parts; }
         }
 
         internal void Rescale(System.Func<int, int> scale)

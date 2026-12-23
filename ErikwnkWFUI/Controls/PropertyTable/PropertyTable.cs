@@ -152,6 +152,88 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
+        /// Removes one row or section; the rows below move up. As with <see cref="ClearRows"/> the editors of the row are only
+        /// detached (not disposed), so they can be added again. Do not call it from the event of an editor of that row that is in use.
+        /// </summary>
+        /// <param name="row">The handle <c>AddRow</c> or <c>AddSection</c> returned.</param>
+        /// <returns>False when the row is not (or no longer) one of this table.</returns>
+        public bool RemoveRow(PropertyRow row)
+        {
+            int index = _rows.IndexOf(row);
+
+            if (index < 0)
+                return false;
+
+            _layout.SuspendLayout();
+            _rows.RemoveAt(index);
+            _layout.RowStyles.Remove(row.Style);
+
+            foreach (Control editor in _editors.Where(editor => row.Parts.Any(part => part.Contains(editor))).ToList())
+            {
+                editor.Parent?.Controls.Remove(editor);
+                _editors.Remove(editor);
+            }
+
+            foreach (Control part in row.Parts)
+            {
+                if (part is Label section)
+                    _sectionLabels.Remove(section);
+
+                _layout.Controls.Remove(part);
+                part.Dispose();
+            }
+
+            PlaceRows();
+            _layout.ResumeLayout(true);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Moves a row or section in front of another one, or to the end. To insert a row between others, add it and move it:
+        /// <c>table.MoveRow(table.AddRow("Name", box), otherRow);</c>
+        /// </summary>
+        /// <param name="row">The row to move.</param>
+        /// <param name="before">The row it shall stand in front of; null for the end of the table.</param>
+        /// <returns>False when one of the two is not (or no longer) a row of this table.</returns>
+        public bool MoveRow(PropertyRow row, PropertyRow before)
+        {
+            if (!_rows.Contains(row) || (before != null && !_rows.Contains(before)))
+                return false;
+
+            if (row == before)
+                return true;
+
+            _layout.SuspendLayout();
+            _rows.Remove(row);
+            _layout.RowStyles.Remove(row.Style);
+
+            int index = before == null ? _rows.Count : _rows.IndexOf(before);
+            _rows.Insert(index, row);
+            _layout.RowStyles.Insert(index, row.Style);
+
+            PlaceRows();
+            _layout.ResumeLayout(true);
+
+            return true;
+        }
+
+        // Every row stands in the line of the layout that is its place in the list; Tab goes through them in that order.
+        private void PlaceRows()
+        {
+            _layout.RowCount = _rows.Count;
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                foreach (Control part in _rows[i].Parts)
+                {
+                    _layout.SetRow(part, i);
+                    part.TabIndex = i;
+                }
+            }
+        }
+
+        /// <summary>
         /// A section whose title follows the language: <paramref name="title"/> is asked now and again each time the language changes
         /// (<see cref="UIStyles.LanguageChanged"/>) - for a program's own texts.
         /// </summary>
