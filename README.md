@@ -437,6 +437,9 @@ var card = UIStyles.Panels.CreateCardStandard();
 var table = (ErikwnkWFUI.Controls.TableLayoutPanel)UIStyles.TableLayoutPanels.CreateStandard(3, 2);   // the factories hand back the standard type; the cast reaches CellBorderLines
 table.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
 table.CellBorderLines = CellBorderLines.InnerOnly;
+table.SetColumns(TableSize.Percent(100), TableSize.Pixels(200), TableSize.Auto);   // on any TableLayoutPanel; SetRows alike
+table.SetRows(TableSize.Auto, TableSize.Percent(100));
+table.Add(new Button(), 0, 1, columnSpan: 3);                                      // control, column, row
 ```
 
 `UIStyles.MultiPanels` has several pages of which one is shown at a time, like a book

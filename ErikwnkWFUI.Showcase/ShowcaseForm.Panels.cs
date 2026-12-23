@@ -177,6 +177,20 @@ namespace ErikwnkWFUI.Showcase
             twoColors.InnerCellBorderColor = UIStyles.Colors.Sets.Green.Basic;
             table.AddRow("CreateStandard (OuterCellBorderColor, InnerCellBorderColor)", 72, twoColors);
 
+            // The short way: the sizes in one line each, a control with its cell and span in one call.
+            TableLayoutPanel built = UIStyles.TableLayoutPanels.CreateTransparent(1, 1);
+            built.SetColumns(TableSize.Pixels(90), TableSize.Percent(100), TableSize.Auto);
+            built.SetRows(TableSize.Percent(50), TableSize.Percent(50));
+            built.Size = new Size(360, 72);
+            built.MinimumSize = built.Size;
+            Button wide = UIStyles.Buttons.CreateStandard("columnSpan: 3");
+            wide.Dock = DockStyle.Fill;
+            built.Add(UIStyles.Labels.CreateStandard("90 px"), 0, 0);
+            built.Add(UIStyles.Labels.CreateStandard("Percent(100)"), 1, 0);
+            built.Add(UIStyles.Labels.CreateStandard("Auto"), 2, 0);
+            built.Add(wide, 0, 1, columnSpan: 3);
+            table.AddRow("SetColumns, SetRows, Add", 84, built);
+
             table.AddSection("Flow layout panels");
 
             table.AddRow("CreateStandard", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateStandard()));

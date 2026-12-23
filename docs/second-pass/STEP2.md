@@ -182,6 +182,18 @@ Gebaut am 2026-12-23: `UIStyles.Spinners.ShowOverlay`.
 
 Gebaut am 2026-12-23.
 
+## TableLayoutPanel
+
+(Nachgeholt am 2026-12-23; steht in der Showcase auf der Seite "Panels".)
+
+| Vorschlag | Aufwand | Empfohlen |
+|---|---|---|
+| Spalten und Zeilen in einer Zeile angeben (`SetColumns` / `SetRows`). | klein | ja |
+| Steuerelement mit Zelle und Spannweite in einem Aufruf hinzufügen. | klein | ja |
+| Gleicher Abstand zwischen den Zellen (`Spacing`). | mittel | später |
+
+Gebaut am 2026-12-23: `SetColumns` / `SetRows` mit `TableSize`, `Add` mit Zelle und Spannweite.
+
 ## TabControl
 
 | Vorschlag | Aufwand | Empfohlen |
