@@ -515,6 +515,17 @@ var load = UIStyles.Spinners.CreateProgressStatus();
 load.Value = 73;
 ```
 
+While something is loading, a ring can lie over a control, a page or the whole window; the control is seen dimmed behind it and cannot be
+used until the block ends (a window keeps its title bar):
+
+```csharp
+using (var overlay = UIStyles.Spinners.ShowOverlay(list, "Loading..."))
+{
+    await LoadAsync();
+    overlay.Text = "Sorting...";
+}
+```
+
 `UIStyles.VolumeControls` is a ready-made volume control for audio: a mute button (a loudspeaker, crossed out while muted) with a
 `TrackBar` beside it, as on video sites. A click on the button (or the key M on the slider) mutes and brings the volume back the next
 time, the slider moved to 0 mutes and moved away from 0 turns the sound on again, and the slider shows the percentage in a popup (or,

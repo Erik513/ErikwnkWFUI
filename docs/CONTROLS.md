@@ -1407,6 +1407,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `ComboBoxItemEventArgs` | class | Controls | The entry of a `ComboBox` the user removes by a right click (see `AllowRemoveItems`). |
 | `ItemCheckedEventArgs` | class | Controls | What happened to the check box of an item of a `ListBox`. |
 | `LabelScroll` | class | Controls | How the text of a `ScrollingLabel` moves when it is too long for the label, all in one value to hand to `UIStyles.Labels` (or to `Scroll`): `LabelScroll.Endless()`, `LabelScroll.BackAndForth(LabelScrollSpeed.Fast)`. It cannot be changed; one value can serve any number of labels. |
+| `LoadingOverlay` | class | Controls | A spinner over a control while it is busy, made by `UIStyles.Spinners.ShowOverlay`: the control is seen dimmed behind it and cannot be used; disposing takes it away and gives back what was there (`Enabled` and the focus). Shown again for a control that is covered already, it stays one overlay, which goes when every one that was asked for is disposed. |
 | `PropertyColumn` | class | Controls | Pairs a `Control` (or a null placeholder) with a `TableLayoutPanel` column width, for `PropertyTable`'s multi-column row overloads. Build one with `Auto`, `Absolute`, or `Percent` rather than constructing it directly. |
 | `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` or `RemoveRow` the row is gone and the handle does nothing any more. |
 | `RadioGroup` | class | Controls | One choice among several radio buttons that do not have to share a parent: the standard grouping works only for buttons in the same container, which is awkward in a table layout or when a choice is spread over several panels. Put the buttons into a group; selecting one clears the others, and `SelectionChanged` tells the new choice once. |
@@ -1838,6 +1839,7 @@ A rotating `Spinner` for "loading ..." states. Plain variants are neutral gray, 
 | `CreateProgressStatus(int size = 40, int thickness = 0)` | Shows a percentage in the centre; the arc is a solid color blended red (0) → yellow → green (100) by that value. |
 | `CreateStandard(int size = 24, int thickness = 0, UIColorSet colors = null)` | A neutral-gray spinner, or one in the color of a color set; set `ArcColor` for any other color. |
 | `CreateStatus(int size = 24, int thickness = 0)` | The arc is a solid color blended red (0) → yellow → green (100) by `Value` (starts at 0 - raise it as the load advances); no number in the centre. |
+| `ShowOverlay(Control target, string text = "", UIColorSet colors = null)` | Lays a turning ring over a control (a list, a panel, a whole window) while something is loading: the control is seen dimmed and cannot be used until the result is disposed. `using (UIStyles.Spinners.ShowOverlay(list, "Loading...")) { await LoadAsync(); }` |
 
 ### UIStyles.SplitContainers
 

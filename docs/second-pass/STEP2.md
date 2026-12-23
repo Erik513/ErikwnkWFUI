@@ -172,6 +172,8 @@ Gebaut am 2026-12-23: beides (`CreateGroupStandard`/`CreateGroupPrimary`, auch f
 |---|---|---|
 | Überlagerung "lädt": Spinner über einem beliebigen Control, das solange gesperrt ist. | mittel | ja |
 
+Gebaut am 2026-12-23: `UIStyles.Spinners.ShowOverlay`.
+
 ## Symbols
 
 | Vorschlag | Aufwand | Empfohlen |

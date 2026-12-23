@@ -105,6 +105,24 @@ namespace ErikwnkWFUI.Showcase
             below.Width = 120;
             below.Height = 84;
             AddSpinnerRow(table, "Text | TextPosition = Below", right, below, rowHeight: 96);
+
+            table.AddSection("Loading overlay");
+
+            ErikwnkWFUI.Controls.ListBox busy = UIStyles.ListBoxes.CreateStandard();
+            busy.Items.AddRange(new object[] { "First entry", "Second entry", "Third entry", "Fourth entry" });
+            busy.Height = 110;
+            System.Windows.Forms.Button load = UIStyles.Buttons.CreateStandard("Load for three seconds");
+            load.Click += async (sender, e) =>
+            {
+                load.Enabled = false;
+
+                using (UIStyles.Spinners.ShowOverlay(busy, "Loading..."))
+                    await System.Threading.Tasks.Task.Delay(3000);
+
+                load.Enabled = true;
+            };
+            table.AddRow("ShowOverlay(list, text)", 120, busy);
+            table.AddRow("", load);
         }
 
         private void AddSpinnerRow(PropertyTable table, string label, Spinner a, Spinner b, bool animate = false, int rowHeight = 0)
