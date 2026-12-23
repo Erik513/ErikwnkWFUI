@@ -123,7 +123,7 @@ public class VolumeControlTests : IDisposable
         Assert.False(control.IsMuted);
         Assert.Equal(0.4, control.EffectiveVolume);
         Assert.Equal(0.4, control.Slider.Value, 6);
-        Assert.Equal(UIStyles.Symbols.Volume, control.MuteButton.Text);
+        Assert.Equal(UIStyles.Symbols.VolumeMedium, control.MuteButton.Text);
         Assert.Equal(2, events);
     }
 
@@ -174,7 +174,7 @@ public class VolumeControlTests : IDisposable
 
         Assert.False(control.IsMuted);
         Assert.Equal(0.25, control.EffectiveVolume, 2);
-        Assert.Equal(UIStyles.Symbols.Volume, control.MuteButton.Text);
+        Assert.Equal(UIStyles.Symbols.VolumeLow, control.MuteButton.Text);
     }
 
     [Fact]

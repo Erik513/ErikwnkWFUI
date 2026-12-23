@@ -226,7 +226,7 @@ public class VolumeControlTargetTests
         player.ChangeByItself(0.2, false);
         Assert.Equal(0.2, control.Volume);
         Assert.Equal(0.2, control.Slider.Value, 6);
-        Assert.Equal(UIStyles.Symbols.Volume, control.MuteButton.Text);
+        Assert.Equal(UIStyles.Symbols.VolumeLow, control.MuteButton.Text);
 
         player.ChangeByItself(0.2, true);
         Assert.True(control.IsMuted);

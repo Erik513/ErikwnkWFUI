@@ -566,7 +566,7 @@ volume.VolumeChanged += (s, e) => player.Volume = (float)volume.EffectiveVolume;
 People do not hear loudness linearly (a plain linear gain at 50 % already sounds almost as loud as at 100 %), so an audio output usually gets a
 curve of the slider: `AudioVolumeState.ToGain(volume)` (or `state.Gain()`) squares it, `ToGain(volume, 3)` makes a cube.
 
-`UIStyles.TrackBars` is the slider alone (any range, steps, keys, wheel, a popup with the value).
+`UIStyles.TrackBars` is the slider alone (any range, fixed steps with `Step`, keys, wheel, a popup with the value).
 
 `UIStyles.ToggleSwitches` is an on/off switch, an alternative to a check box: `CreateStandard` is gray while it is on, `CreatePrimary` follows
 the accent, and `colors:` takes a color set or a single color (`Color.Red` for a switch that is always a danger); `size:` makes it smaller or

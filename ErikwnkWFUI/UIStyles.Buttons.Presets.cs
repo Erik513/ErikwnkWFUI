@@ -229,6 +229,12 @@ namespace ErikwnkWFUI
                 /// <summary>Sound on: a loudspeaker, on dark gray.</summary>
                 public static UIButtonPreset Volume { get; } = new UIButtonPreset(Symbols.Volume, WhiteOn(Colors.Sets.Dark));
 
+                /// <summary>Sound quiet: a loudspeaker without waves, on dark gray.</summary>
+                public static UIButtonPreset VolumeLow { get; } = new UIButtonPreset(Symbols.VolumeLow, WhiteOn(Colors.Sets.Dark));
+
+                /// <summary>Sound in the middle: a loudspeaker with one wave, on dark gray.</summary>
+                public static UIButtonPreset VolumeMedium { get; } = new UIButtonPreset(Symbols.VolumeMedium, WhiteOn(Colors.Sets.Dark));
+
                 /// <summary>Sound off: a crossed loudspeaker, on dark gray.</summary>
                 public static UIButtonPreset Mute { get; } = new UIButtonPreset(Symbols.Mute, WhiteOn(Colors.Sets.Dark));
 

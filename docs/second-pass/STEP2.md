@@ -264,5 +264,11 @@ Gebaut am 2026-12-23: Ziehen, Form nach `UIStyles.Corners` (standardmäßig ecki
 
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
-| Teilstriche oder Markierungen (z. B. Kapitel beim SeekBar). | mittel |  |
-| Zwei Griffe für einen Bereich (von-bis). | mittel |  |
+| Feste Schritte (z. B. in 5er-Schritten); eigene Notiz vom 2026-10-19. | klein | ja |
+| Griff folgt `UIStyles.Corners`. | klein | ja |
+| VolumeControl: Lautsprecher-Symbol je nach Lautstärke. | klein | ja |
+| Teilstriche oder Markierungen (z. B. Kapitel beim SeekBar). | mittel | später |
+| Senkrechter Schieberegler. | mittel | später |
+| Zwei Griffe für einen Bereich (von-bis). | mittel | später |
+
+Gebaut am 2026-12-24: Schritte (`Step`), Griffform nach `UIStyles.Corners`, Lautsprecher-Symbole.

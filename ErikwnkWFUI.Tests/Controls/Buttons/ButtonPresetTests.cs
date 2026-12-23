@@ -115,6 +115,8 @@ public class ButtonPresetTests
             ("SkipBack", UIStyles.Symbols.SkipBack, UIStyles.Colors.Sets.Dark),
             ("SkipForward", UIStyles.Symbols.SkipForward, UIStyles.Colors.Sets.Dark),
             ("Volume", UIStyles.Symbols.Volume, UIStyles.Colors.Sets.Dark),
+            ("VolumeLow", UIStyles.Symbols.VolumeLow, UIStyles.Colors.Sets.Dark),
+            ("VolumeMedium", UIStyles.Symbols.VolumeMedium, UIStyles.Colors.Sets.Dark),
             ("Mute", UIStyles.Symbols.Mute, UIStyles.Colors.Sets.Dark),
             ("Music", UIStyles.Symbols.Music, UIStyles.Colors.Sets.Purple),
             ("Microphone", UIStyles.Symbols.Microphone, UIStyles.Colors.Sets.Dark),

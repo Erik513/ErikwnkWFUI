@@ -226,7 +226,15 @@ namespace ErikwnkWFUI.Controls
 
         private string GetSymbol()
         {
-            return EffectiveVolume <= 0 ? UIStyles.Symbols.Mute : UIStyles.Symbols.Volume;
+            double volume = EffectiveVolume;
+
+            if (volume <= 0)
+                return UIStyles.Symbols.Mute;
+
+            if (volume <= 1.0 / 3)
+                return UIStyles.Symbols.VolumeLow;
+
+            return volume <= 2.0 / 3 ? UIStyles.Symbols.VolumeMedium : UIStyles.Symbols.Volume;
         }
 
         // The slider, the symbol and the tooltip show what the state is.

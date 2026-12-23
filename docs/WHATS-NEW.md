@@ -20,6 +20,11 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-24 (Thursday)
+
+- **Sliders:** `trackBar.Step = 5` makes fixed steps. The thumb follows `UIStyles.Corners` - **square by default now**, also in `SeekBar` and `VolumeControl` (`bar.Slider.SetCorners(UICorners.Round)` looks as before).
+- **VolumeControl:** the symbol shows quiet, medium and loud (`Symbols.VolumeLow`, `VolumeMedium`).
+
 ### 2026-12-23 (Wednesday)
 
 - **Titled lists:** `ShowItemCount` ("Files (12)") and `AddHeaderButton(UIStyles.Symbols.Add, "Add", action)` in the title bar - own rows of buttons above such a list can go.

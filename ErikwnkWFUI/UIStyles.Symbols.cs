@@ -256,6 +256,10 @@ namespace ErikwnkWFUI
             public const string SkipForward = "\u23ED";
             /// <summary>A loudspeaker with sound waves.</summary>
             public const string Volume = "\U0001F50A";
+            /// <summary>A quiet loudspeaker, without sound waves.</summary>
+            public const string VolumeLow = "\U0001F508";
+            /// <summary>A loudspeaker with one sound wave.</summary>
+            public const string VolumeMedium = "\U0001F509";
             /// <summary>A crossed-out loudspeaker.</summary>
             public const string Mute = "\U0001F507";
             /// <summary>A microphone, the usual sign for singing along and lyrics.</summary>

@@ -164,20 +164,20 @@ namespace ErikwnkWFUI.Controls
             {
                 case Keys.Left:
                 case Keys.Down:
-                    SetValueFromUser(_value - SmallChange);
+                    MoveByUser(-SmallChange);
                     e.Handled = true;
                     break;
                 case Keys.Right:
                 case Keys.Up:
-                    SetValueFromUser(_value + SmallChange);
+                    MoveByUser(SmallChange);
                     e.Handled = true;
                     break;
                 case Keys.PageDown:
-                    SetValueFromUser(_value - LargeChange);
+                    MoveByUser(-LargeChange);
                     e.Handled = true;
                     break;
                 case Keys.PageUp:
-                    SetValueFromUser(_value + LargeChange);
+                    MoveByUser(LargeChange);
                     e.Handled = true;
                     break;
                 case Keys.Home:
@@ -221,7 +221,7 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
-            SetValueFromUser(_value + delta / (double)SystemInformation.MouseWheelScrollDelta * SmallChange);
+            MoveByWheel(delta);
         }
 
         /// <inheritdoc/>
