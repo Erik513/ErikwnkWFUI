@@ -4,6 +4,29 @@ Agreed on 2026-12-22. One control after the other: first the checks, then the wi
 agreed with the user before anything is built). The details of a wish are in [MIGRATION-FEEDBACK.md](MIGRATION-FEEDBACK.md),
 under the project named in brackets.
 
+## Order (decided 2026-12-23)
+
+As in the first round, control by control in the alphabetical order of the Showcase pages. The wishes below are built when their control is reached;
+`AppForm` is done.
+
+Buttons (next), CheckBoxes, ComboBoxes, ContextMenuStrip, DataGridView, Forms (the dialogs), GroupBoxes, InfoPopupForm, Labels, ListBox, ListView,
+NumericUpDown, Panels, ProgressBars, PropertyTable, RadioButtons, Spinner, Symbols, TabControl, TextBoxes, ToastForm, ToggleSwitches, TrackBar
+(with VolumeControl).
+
+## Steps per control (decided 2026-12-23)
+
+Report after each step and wait for the user's word.
+
+1. Original control: anything the Windows control can that is missing? New names consistent?
+2. Features and bugs: own proposals first, then the user's notes, the wishes below, and animation where the control needs one (discussed first).
+3. Tests, with edge cases.
+4. Looks: light and dark, every single color selectable, the checks below.
+5. Showcase and language (German, English), comments.
+6. Refactoring and bug hunt.
+7. A second, final check with fresh eyes.
+
+The whole-project analysis (report only) after about every fifth control and at the end.
+
 ## Checks for every control
 
 - [ ] No flicker while resized (slowly, fast), hovered, scrolled, typed into, enabled / disabled.
@@ -27,7 +50,7 @@ when the movement has ended. Never stretch content while it moves.
 
 ## Wishes per control
 
-### AppForm, title bar (start here)
+### AppForm, title bar (done 2026-12-23)
 
 - [x] Content jitters while the left or top edge is dragged: for windows with `HideContentWhileResizing` (2026-12-22).
   Measured 2026-12-22 (Release, hidden desktop, noisy by about half): an empty `AppForm` takes 6-7 ms per resize step,

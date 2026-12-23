@@ -557,24 +557,45 @@ namespace ErikwnkWFUI.Factories
                 return;
             }
 
-            Rectangle textArea = Rectangle.Inflate(button.ClientRectangle, -2, -2);
+            DrawDisabled(button, e.Graphics);
+            DrawDescenders(button, e.Graphics);
+        }
 
-            using (SolidBrush backBrush = new SolidBrush(button.BackColor))
-                e.Graphics.FillRectangle(backBrush, textArea);
+        // The disabled button as the framework lays it out when enabled, only in the disabled colors: a button that is never shown takes over
+        // everything that decides where text and picture go, and its picture is drawn over the framework's own. So nothing moves or gets lost
+        // when a button is disabled.
+        private static void DrawDisabled(Button button, Graphics graphics)
+        {
+            if (button.Width <= 0 || button.Height <= 0)
+                return;
 
-            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
+            using (Button twin = new Button())
+            using (Image grayed = button.Image == null ? null : ToolStripRenderer.CreateDisabledImage(button.Image))
+            using (Bitmap picture = new Bitmap(button.Width, button.Height))
+            {
+                twin.FlatStyle = button.FlatStyle;
+                twin.FlatAppearance.BorderSize = button.FlatAppearance.BorderSize;
+                twin.FlatAppearance.BorderColor = button.FlatAppearance.BorderColor;
+                twin.BackColor = button.BackColor;
+                twin.ForeColor = button.ForeColor;
+                twin.BackgroundImage = button.BackgroundImage;
+                twin.BackgroundImageLayout = button.BackgroundImageLayout;
+                twin.Font = button.Font;
+                twin.Padding = button.Padding;
+                twin.Size = button.Size;
+                twin.Text = button.Text;
+                twin.TextAlign = button.TextAlign;
+                twin.Image = grayed;
+                twin.ImageAlign = button.ImageAlign;
+                twin.TextImageRelation = button.TextImageRelation;
+                twin.AutoEllipsis = button.AutoEllipsis;
+                twin.UseMnemonic = button.UseMnemonic;
+                twin.UseCompatibleTextRendering = button.UseCompatibleTextRendering;
+                twin.RightToLeft = button.RightToLeft;
 
-            // A button that does not use mnemonics shows "&" as it is.
-            if (!button.UseMnemonic)
-                flags |= TextFormatFlags.NoPrefix;
-
-            TextRenderer.DrawText(
-                e.Graphics,
-                button.Text,
-                button.Font,
-                button.ClientRectangle,
-                button.ForeColor,
-                flags);
+                twin.DrawToBitmap(picture, new Rectangle(0, 0, button.Width, button.Height));
+                graphics.DrawImageUnscaled(picture, 0, 0);
+            }
         }
 
         // The flat button lays its text out in an area some pixels inside the button and cuts what does not fit, so on a low button the letters
@@ -610,7 +631,8 @@ namespace ErikwnkWFUI.Factories
         {
             PointerState state;
 
-            if (!PointerStates.TryGetValue(button, out state))
+            // (A disabled button gets no MouseLeave: what was noted last would stay.)
+            if (!button.Enabled || !PointerStates.TryGetValue(button, out state))
                 return button.BackColor;
 
             Color fill = state.IsHeld && state.IsOver ? button.FlatAppearance.MouseDownBackColor

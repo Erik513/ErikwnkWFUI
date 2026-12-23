@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: buttons (2026-12-23)
+
+- A disabled button keeps its `Image` (grayed) and the place of its text (`TextAlign`, `TextImageRelation`); before, the picture vanished and the
+  text jumped to the middle.
+
 ### Second pass: docking to half a screen (2026-12-23)
 
 - A resizable `AppForm` with a maximize button (and `AllowWindowSnapAndMaximize`) can be docked like a normal window: Win+Arrow, dragging to an edge
