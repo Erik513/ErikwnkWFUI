@@ -112,15 +112,15 @@ when the movement has ended. Never stretch content while it moves.
 - [ ] A symbol button per grid row (ReleaseUpdaterGui).
 - Only on request: toggle the mark of whole rows; undo button in the toast after a delete.
 
-### Dialogs (MessageBox, InputBox, toast)
+### Dialogs (MessageBox, InputBox, toast) (done 2026-12-23, to check by hand)
 
-- [ ] Replaceable dialog service for tests, with `Info` / `Warning` / `Error` / `AskYesNoCancel` (ReleaseUpdaterGui).
-- [ ] Toast when a window is visible, else a box; Yes / No with a default title (WViewer).
-- [ ] A text dialog that fits its text (ViewerForTelegram, ReleaseUpdaterGui).
-- [ ] The release notes of the update window do not look nice (the user, 2026-12-23): show them as formatted text (headings larger and bold,
+- [x] Replaceable dialog service for tests, with `Info` / `Warning` / `Error` / `AskYesNoCancel` (ReleaseUpdaterGui).
+- [x] Toast when a window is visible, else a box; Yes / No with a default title (WViewer).
+- [x] A text dialog that fits its text (ViewerForTelegram, ReleaseUpdaterGui).
+- [x] The release notes of the update window do not look nice (the user, 2026-12-23): show them as formatted text (headings larger and bold,
   indented lists, clickable links). Today `ReleaseNotesText` only strips the Markdown marks to plain text (since 2026-11-23); check also what is
   left raw (tables, code blocks, pictures, HTML) and whether the program where it was seen has the current library.
-- [ ] A small "About" window (name, version, "© 2026 Erik Wink", license, link to GitHub), optionally opened by a click on the version number of the
+- [x] A small "About" window (name, version, "© 2026 Erik Wink", license, link to GitHub), optionally opened by a click on the version number of the
   `VersionPanel`; the strip itself looks as before (the user, 2026-12-23).
 
 ### Colors and theme (with whichever control needs it first)

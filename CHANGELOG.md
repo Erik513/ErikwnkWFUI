@@ -26,6 +26,14 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: dialogs (2026-12-23)
+
+- New: `UIStyles.Dialogs` (`Info`, `Warning`, `Error`, `Confirm`, `AskYesNoCancel`, `Notify`, `Input`) over `IDialogService`, replaceable by `RecordingDialogService` in tests.
+- New: `MessageBox.ShowText` / `Forms.CreateTextStandard` (a window fitted to a longer text).
+- New: `AboutInfo` and `VersionPanel.About` (a click on the version opens an "About" window).
+- New: `ProgressForm` shows its progress in the taskbar (`TaskbarProgress`, on by default).
+- **Changed look:** the release notes of the update window are formatted.
+
 ### Second pass: DataGridView (2026-12-23)
 
 - New: `EmptyText` of a `DataGridView`.

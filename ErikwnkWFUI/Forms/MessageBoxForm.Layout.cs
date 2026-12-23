@@ -135,6 +135,15 @@ namespace ErikwnkWFUI.Forms
                 width = Math.Max(width, frame + preset.ButtonPanelPadding.Horizontal + left + _columnsWidth + 8);
             }
 
+            // (A text: as wide as its longest line, between the small and the large width.)
+            if (_fitText && !_size.Custom.HasValue)
+            {
+                int longest = TextRenderer.MeasureText(_message, _messageLabel.Font, Size.Empty, TextFormatFlags.NoPrefix).Width;
+                int wanted = longest + preset.ContentPadding.Horizontal + Width - ContentPanel.ClientSize.Width + 8;
+                int least = Math.Max(FormSizes.Get(FormKind.MessageBox, FormSize.Small).Width, width > preset.FormSize.Width ? width : 0);
+                width = Math.Max(least, Math.Min(wanted, FormSizes.Get(FormKind.MessageBox, FormSize.Large).Width));
+            }
+
             Size = new Size(width, Height);
 
             int contentWidth = ContentPanel.ClientSize.Width;
@@ -152,7 +161,7 @@ namespace ErikwnkWFUI.Forms
             if (!_size.Custom.HasValue)
             {
                 int room = Screen.FromControl(this).WorkingArea.Height - 40 - outside - preset.ButtonPanelHeight - detailsHeight - checkHeight;
-                messageHeight = Math.Max(available, Math.Min(needed, room));
+                messageHeight = _fitText ? Math.Min(needed, room) : Math.Max(available, Math.Min(needed, room));
             }
 
             bool scrolls = needed > messageHeight;

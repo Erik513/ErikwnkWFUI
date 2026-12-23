@@ -188,6 +188,24 @@ namespace ErikwnkWFUI
                 return form;
             }
 
+            /// <summary>The window of <c>MessageBox.ShowText</c>: a text to read, left-aligned, the window fitted to it.</summary>
+            public static ErikwnkWFUI.Forms.MessageBoxForm CreateTextStandard(string text, string title = null, ErikwnkWFUI.Forms.MessageBoxButtons buttons = ErikwnkWFUI.Forms.MessageBoxButtons.OK, string[] buttonTexts = null, UIColorSet colors = null)
+            {
+                ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessageStandard(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, colors, buttonTexts: buttonTexts);
+                form.FitText = true;
+
+                return form;
+            }
+
+            /// <summary>The same with the accent in the title bar.</summary>
+            public static ErikwnkWFUI.Forms.MessageBoxForm CreateTextPrimary(string text, string title = null, ErikwnkWFUI.Forms.MessageBoxButtons buttons = ErikwnkWFUI.Forms.MessageBoxButtons.OK, string[] buttonTexts = null)
+            {
+                ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessagePrimary(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, buttonTexts: buttonTexts);
+                form.FitText = true;
+
+                return form;
+            }
+
             // The options of a message box: a dialog (the Primary one with the accent in the title bar), the icon of the kind of message in the bar.
             private static ErikwnkWFUI.Forms.FormOptions MessageOptions(string title, ErikwnkWFUI.Forms.MessageBoxIcon icon, bool primary)
             {

@@ -27,6 +27,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **ComboBoxes:** `Placeholder`, `SearchAsYouType` (finds the text anywhere) and `AllowRemoveItems` (right click in the open list; save in `ItemRemoved`).
 - **ContextMenuStrip:** `menu.Add("Delete", UIStyles.Symbols.Delete, Delete)` - entry, symbol in the theme color and action in one line.
 - **Tables:** `grid.EmptyText`; `RememberColumnsKey` (DataGridView and ListView) keeps widths, order and sorting over restarts - call `RestoreColumns()` after filling rows that arrive later.
+- **Dialogs:** `UIStyles.Dialogs.Confirm/Info/Warning/Error/AskYesNoCancel/Notify/Input` (replaceable in tests by `RecordingDialogService`), `MessageBox.ShowText`, `versionPanel.About = new AboutInfo { License, Link }`. `ProgressForm` shows in the taskbar; release notes are formatted.
 - [ ] **ListView:** sorting keeps the groups; in `VirtualMode` header clicks and Ctrl+C no longer crash (sorting is the program's job there).
 - [ ] `ListView`: group headers are readable on the dark theme; it acts by itself.
 - [ ] **Look changes:** group boxes, cards, popups and toasts are square by default now. For the old rounded look set `UIStyles.Corners = UICorners.Round;` once at the start (windows are rounded then too).

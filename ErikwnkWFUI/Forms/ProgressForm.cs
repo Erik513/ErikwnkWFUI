@@ -91,6 +91,65 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Raised (on the thread of the window) when the user asks to stop: the Cancel button or Escape. <see cref="IsCancelled"/> is true then.</summary>
         public event EventHandler CancelRequested;
 
+        private bool _taskbarProgress = true;
+        private IntPtr _taskbarWindow;
+
+        /// <summary>
+        /// Whether the progress is also shown on the program's button in the taskbar (of this window's owner, or of the program's window):
+        /// running, indeterminate, red after <see cref="Fail"/>. It is taken away when the window closes. On by default.
+        /// </summary>
+        [DefaultValue(true)]
+        public bool TaskbarProgress
+        {
+            get { return _taskbarProgress; }
+            set
+            {
+                _taskbarProgress = value;
+
+                if (value)
+                    PushState(layout: false);
+                else
+                    ClearTaskbar();
+            }
+        }
+
+        private void ShowOnTaskbar(TaskbarState state, int percent)
+        {
+            if (!_taskbarProgress || !Visible)
+                return;
+
+            Form window = Helpers.TaskbarProgress.FindTaskbarWindow(this);
+
+            if (window == null)
+                return;
+
+            _taskbarWindow = window.Handle;
+            Helpers.TaskbarProgress.Set(_taskbarWindow, state, percent);
+        }
+
+        private void ClearTaskbar()
+        {
+            if (_taskbarWindow == IntPtr.Zero)
+                return;
+
+            Helpers.TaskbarProgress.Set(_taskbarWindow, TaskbarState.None, 0);
+            _taskbarWindow = IntPtr.Zero;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            ApplyState(false);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            ClearTaskbar();
+            base.OnFormClosed(e);
+        }
+
         /// <param name="options">The options of the window (a dialog, as <see cref="FormOptions.CreateDialog"/>).</param>
         /// <param name="status">The text above the bar.</param>
         /// <param name="cancelable">Whether the window has a Cancel button.</param>
@@ -570,6 +629,8 @@ namespace ErikwnkWFUI.Forms
                 layout = true;
             }
 
+            ShowOnTaskbar(state == ProgressState.Failed ? TaskbarState.Error : indeterminate ? TaskbarState.Indeterminate : TaskbarState.Normal, percent);
+
             // The user may close the window once the task has ended.
             CloseEnabled = state != ProgressState.Running;
             UpdateButton();
@@ -693,6 +754,7 @@ namespace ErikwnkWFUI.Forms
             if (disposing)
             {
                 UIStrings.LanguageChanged -= OnLanguageChanged;
+                ClearTaskbar();
                 _timer.Dispose();
                 _cancellation.Dispose();
             }

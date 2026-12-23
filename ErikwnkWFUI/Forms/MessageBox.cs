@@ -180,6 +180,17 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>
+        /// A longer text to read (instructions, a help text): left-aligned, without an icon, the window as wide and as high as the text wants
+        /// (it scrolls when the screen is not high enough). The buttons and their texts as in <c>Show</c>.
+        /// </summary>
+        public static DialogResult ShowText(string text, string title = null, IWin32Window owner = null, MessageBoxButtons buttons = MessageBoxButtons.OK,
+            string[] buttonTexts = null, UIColorSet colors = null)
+        {
+            using (MessageBoxForm form = UIStyles.Forms.CreateTextStandard(text, title, buttons, buttonTexts, colors))
+                return owner != null ? form.ShowDialog(owner) : form.ShowDialog();
+        }
+
+        /// <summary>
         /// Like <c>Show</c> with a check box under the message ("Do not ask again", "Apply to all"): <paramref name="isChecked"/> is what it
         /// starts with and what the user left it at (also when the dialog was closed without a button).
         /// </summary>

@@ -44,6 +44,19 @@ namespace ErikwnkWFUI.Forms
         private CheckBox _checkBox;
         private Button _helpButton;
         private bool _helpShown;
+        private bool _fitText;
+
+        // A dialog for a longer text (MessageBox.ShowText): left-aligned, the window as wide and as high as the text wants.
+        internal bool FitText
+        {
+            get { return _fitText; }
+            set
+            {
+                _fitText = value;
+                _messageLabel.TextAlign = value ? ContentAlignment.TopLeft : ContentAlignment.TopCenter;
+                LayoutContent();
+            }
+        }
 
 
         /// <summary>The old way to give the size, with <see cref="MessageBoxSize"/>.</summary>

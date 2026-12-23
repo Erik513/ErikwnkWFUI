@@ -184,6 +184,11 @@ namespace ErikwnkWFUI.Showcase
             table.AddSection("Version panels");
 
             table.AddRow("CreateStandard", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard()));
+
+            // With About the version is a link to the "About" window.
+            VersionPanel about = CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard());
+            about.About = new ErikwnkWFUI.Forms.AboutInfo { License = "MIT License", Link = "https://github.com/Erik513" };
+            table.AddRow("About (click the version)", about);
             table.AddRow("CreatePrimary", CreateVersionPanelDemo(UIStyles.VersionPanels.CreatePrimary()));
             table.AddRow("CreateStandard(colors: Yellow)", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard(yellow)));
             table.AddRow("CreateElevated", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateElevated()));

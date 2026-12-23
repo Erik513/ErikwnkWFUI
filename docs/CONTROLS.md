@@ -965,6 +965,7 @@ Made by `UIStyles.VersionPanels` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `About` | `AboutInfo` | - | get, set | When set, the version is a link: a click on it opens the "About" window with these texts (its version is this strip's unless set). |
 | `UpdateAvailable` | `bool` | `false` | get | Whether the update button is there (an update was announced with `ShowUpdate` or found by `CheckForUpdateAsync`). |
 | `VersionText` | `string` | `"v15.0.0"` | get, set | The text at the right end; the version of the program ("v1.2.3") until it is set, an empty text shows none. |
 
@@ -1195,6 +1196,7 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | `ShowTime` | `bool` | `false` | get, set | Whether a gray line under the bar says how much time has passed and - when the percentage is known and the task has been running for a moment - how much is left, as an estimate ("0:12 elapsed · about 0:35 left"). Off by default. |
 | `State` | `ProgressState` | `Running` | get | Whether the task is still running or has ended with `Succeed` or `Fail`. |
 | `Status` | `string` | `""` | get, set | The text above the bar ("Downloading ..."); the window grows or shrinks to it. Can be set from any thread. |
+| `TaskbarProgress` | `bool` | `true` | get, set | Whether the progress is also shown on the program's button in the taskbar (of this window's owner, or of the program's window): running, indeterminate, red after `Fail`. It is taken away when the window closes. On by default. |
 
 | Event | Handler | Description |
 |---|---|---|
@@ -1293,14 +1295,18 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `TabRenamingEventArgs` | class | Controls | Data for `TabRenaming`. |
 | `TabRightClickEventArgs` | class | Controls | Data for `TabRightClick`. |
 | `UIColumn` (obsolete) | class | Controls | The old name of `PropertyColumn`: `UIColumn.Percent(...)`, `Absolute` and `Auto` still work (and give a `PropertyColumn`); code that declares a variable of the type `UIColumn` has to use `PropertyColumn`. It is removed once the projects that use it have been changed. |
+| `AboutInfo` | class | Forms | What the "About" window says. Name, version and copyright are those of the program unless set; license and link are the program's to give. Show it with `Show`, or give it to a `VersionPanel` (`About`): then a click on the version opens it. |
 | `AppUpdater` | class | Forms | Self-contained "check for update" flow for apps hosting their releases on GitHub. Provides all the UI itself (prompt, progress, failure message) and only needs the repo coordinates and a couple of HttpClients to talk to ErikwnkCore.Updater - the consuming app never touches that library directly. |
+| `DialogService` | class | Forms | The real dialogs: the message box, the input box and the toast of the library. |
 | `FormOptions` | class | Forms | Everything that can be set for an `AppForm`. Start from one of the factory methods and change single properties from there, rather than writing `new FormOptions { ... }`: the presets keep related properties together (a dialog has no maximize button AND cannot be maximized by dragging, and closes with Escape). `CreateStandard` is a resizable window, `CreateDialog` a fixed-size one with only the close button, `CreateSettings` a dialog with the version of the program; the `CreatePrimary...` ones have the frame in the accent. `UIStyles.Forms` makes the window itself from such options. |
 | `FormSizeOption` | struct | Forms | The size of a window or dialog: one of the three `FormSize` values or an own `Size`, one parameter for both - `size: FormSize.Small` or `size: new Size(500, 300)` (both convert by themselves). An own size is for 96 dpi like the ready-made ones. For a dialog whose height follows its content (input box, progress dialog, options window) the width is the one that is given, and the height is the least height: the content decides when it needs more. |
+| `IDialogService` | interface | Forms | What `UIStyles.Dialogs` can show: implemented by `DialogService` and, for tests, `RecordingDialogService`. |
 | `InfoPopupSection` | class | Forms | One block of content for `InfoPopupForm`: a header, a text, or both. A part left null or empty is not shown. |
 | `InputBox` | static class | Forms | The themed replacement for the input box of Visual Basic - call `Show`. It is shown as a dialog and returns what the user typed. |
 | `MessageBox` | static class | Forms | ErikwnkWFUI's themed replacement for `MessageBox` - call `Show`. |
 | `PopupFormBase` | abstract class | Forms | What `InfoPopupForm` and `ToastForm` have in common: a borderless window that is never in the taskbar, never takes the activation, has smoothly rounded corners and a thin line around it (and, as Windows 11 would give a window it rounds itself, no shadow), is see-through by a `PopupTransparency` and moves with the window it belongs to. |
 | `ProgressBox` | static class | Forms | Shows a progress dialog while a task runs - call `Run`. It is shown as a dialog and closes by itself when the task is done. |
+| `RecordingDialogService` | class | Forms | A stand-in for tests (`UIStyles.Dialogs.Service = new RecordingDialogService();`): opens nothing, notes what would have been shown in `Shown` and answers with what was set. |
 | `StyledFormOptions` (obsolete) | class | Forms | The old name of `FormOptions`: its factory methods still work (and give a `FormOptions`); code that declares a variable of the type `StyledFormOptions` has to use `FormOptions`. |
 | `Toaster` | class | Forms | The settings of a toast kept as properties, to show toasts with them again and again (like `InfoPopupForm` keeps its settings): created with `UIStyles.Toasts.CreateStandard` or `CreatePrimary`, changed at any time, used by every toast it shows from then on. A toast that is already up is not changed. It holds no window of its own, so it needs no disposing; the toasts it shows are `ToastForm`s with all their rules (one at a time, waiting for the window). |
 | `UpdatePrompt` | static class | Forms | The windows of an update: the question "a new version is available" and, after "Update now", the progress of the download. Both are modal and have to be shown from the thread of the application's windows (the UI thread). |
@@ -1451,6 +1457,20 @@ A themed `DataGridView` for data bound via `DataSource` - the control to reach f
 | `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
 | `CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
 
+### UIStyles.Dialogs
+
+The questions and messages a program asks most often, in one call each. They go through `UIStyles.Dialogs.Service`, which a test can replace (with a `RecordingDialogService`), so that no window opens.
+
+| Method | Description |
+|---|---|
+| `AskYesNoCancel(string question, string title = null, IWin32Window owner = null)` | A question with Yes, No and Cancel. Enter answers No. |
+| `Confirm(string question, string title = null, IWin32Window owner = null)` | A question with Yes and No; true for Yes. Enter and Escape answer No. |
+| `Error(string message, string title = null, IWin32Window owner = null, string details = null)` | An error with an OK button; `details` (an exception, say) is behind a button. |
+| `Info(string message, string title = null, IWin32Window owner = null)` | A message with an OK button. |
+| `Input(string prompt, string title = null, string text = "", IWin32Window owner = null)` | Asks for a text; null when it was cancelled. |
+| `Notify(string message, IWin32Window owner = null)` | News that needs no answer: a toast over a window of the program that is on the screen, a message box when there is none. |
+| `Warning(string message, string title = null, IWin32Window owner = null)` | A warning with an OK button. |
+
 ### UIStyles.Errors
 
 What happens to an exception nobody has caught.
@@ -1498,6 +1518,8 @@ Windows with the title bar of the library, ready to use: `UIStyles.Forms.CreateS
 | `CreateSettingsPrimary(string title = "", ContentAlignment titleTextAlign = MiddleLeft, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A settings window with the title bar in a very dark shade of the accent. |
 | `CreateSettingsStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleLeft, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A dialog like `UIStyles.Forms.CreateDialogStandard` with the version of the program (the entry assembly) in a strip at the bottom. |
 | `CreateStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A resizable window with minimize, maximize and close. |
+| `CreateTextPrimary(string text, string title = null, MessageBoxButtons buttons = OK, String[] buttonTexts = null)` | The same with the accent in the title bar. |
+| `CreateTextStandard(string text, string title = null, MessageBoxButtons buttons = OK, String[] buttonTexts = null, UIColorSet colors = null)` | The window of `MessageBox.ShowText`: a text to read, left-aligned, the window fitted to it. |
 | `CreateUpdateAvailablePrimary(string currentVersion, string latestVersion, string title = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there, with the title bar in a very dark shade of the accent. |
 | `CreateUpdateAvailableStandard(string currentVersion, string latestVersion, string title = null, UIColorSet colors = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there (`UpdateAvailableForm`): the two versions and the buttons "Later" and "Update now". Show it with `ShowDialog`; `UpdateChosen` says whether "Update now" was clicked. `UpdatePrompt.ShowUpdateAvailableAsync` does all of it, with the download that follows. |
 | `DragToMove(Control control, bool allowSnapAndMaximize = false)` | Lets the user move a window by pressing `control` and dragging, the way a title bar does: for a window whose title bar is hidden or has none (a small tool window, a mini player). Controls on top of `control` take their own clicks, so pass every label or panel that should move the window too. Disposing the result stops it. |

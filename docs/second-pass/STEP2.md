@@ -62,6 +62,8 @@ Gebaut am 2026-12-23: Hinweistext (`EmptyText`), Spalten merken (`RememberColumn
 
 ## Forms (Dialoge)
 
+Gebaut am 2026-12-23: Fortschritt in der Taskleiste und die Wünsche aus SECOND-PASS.md (Dialogdienst, Toast oder Box, Textdialog, formatierte Release-Notes, "Über"-Fenster). Countdown-MessageBox und InputBox mit mehreren Feldern nicht.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Fortschritt auch in der Taskleiste (ProgressForm). | klein | ja |

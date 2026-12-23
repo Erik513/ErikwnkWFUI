@@ -295,6 +295,22 @@ The safe button has the focus first and answers Enter from anywhere in the windo
 scrolls; the window gets wider when help, details and the buttons do not fit side by side. Ctrl+C copies the text of the box in the form the box of
 Windows uses. A `&` in an own button text makes the next letter its access key (`&&` is a letter). The texts follow a change of the language while
 the box is open; a title or button text that was given stays as it is.
+## Dialogs in one call, text dialog, About
+
+```csharp
+if (UIStyles.Dialogs.Confirm("Delete it?", owner: this))        // Yes / No; Enter answers No
+    UIStyles.Dialogs.Notify("Deleted", this);                   // a toast over the window, a box when none is visible
+UIStyles.Dialogs.Error("Could not save.", details: ex.ToString());   // also Info, Warning, AskYesNoCancel, Input
+
+UIStyles.Dialogs.Service = new RecordingDialogService { ConfirmAnswer = true };   // in a test: no window opens, Shown lists them
+
+MessageBox.ShowText(helpText, "How to get a client id", this);  // a longer text: left-aligned, the window fitted to it
+versionPanel.About = new AboutInfo { License = "MIT License", Link = "https://github.com/..." };   // a click on the version
+```
+
+A `ProgressForm` also shows its progress on the program's button in the taskbar (`TaskbarProgress = false` switches it off). The release notes of
+the update window are shown formatted (headings, lists, bold, code, links).
+
 ## Panels
 
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual

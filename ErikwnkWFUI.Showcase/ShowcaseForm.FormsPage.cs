@@ -12,6 +12,26 @@ namespace ErikwnkWFUI.Showcase
     // settings below.
     public partial class ShowcaseForm
     {
+        // MessageBox.ShowText and the one-call dialogs of UIStyles.Dialogs.
+        private void AddDialogShortcutRows(PropertyTable table)
+        {
+            table.AddSection("Text dialog and UIStyles.Dialogs");
+
+            var text = UIStyles.Buttons.CreateStandard("ShowText", size: new Size(140, 32));
+            text.Click += (sender, e) => ErikwnkWFUI.Forms.MessageBox.ShowText(
+                "To connect the program you need a client id.\n\n1. Open the developer page and sign in.\n2. Create an app and give it any name.\n3. Copy the client id and paste it into the field of the program.\n\nThe id stays on this computer.",
+                "How to get a client id", this);
+            table.AddRow("MessageBox.ShowText (fits the text)", text);
+
+            var confirm = UIStyles.Buttons.CreateStandard("Confirm", size: new Size(140, 32));
+            confirm.Click += (sender, e) =>
+            {
+                if (UIStyles.Dialogs.Confirm("Delete the entry?", owner: this))
+                    UIStyles.Dialogs.Notify("Deleted", this);
+            };
+            table.AddRow("Dialogs.Confirm, then Notify (toast)", confirm);
+        }
+
         private MultiPanel CreateFormsPage()
         {
             MultiPanel pages = UIStyles.MultiPanels.CreateStandard();
@@ -42,7 +62,11 @@ namespace ErikwnkWFUI.Showcase
 
                 ("Message box (MessageBox)",
                  "The themed replacement for the message box of Windows: MessageBox.Show(message, title, buttons, icon, owner, size) returns the button that was clicked (or the safe one when the window is closed: No, Cancel, Abort or OK). The sample is made with UIStyles.Forms.CreateMessageStandard / CreateMessagePrimary, which also take details (a Details button), the default button, own button texts and playSound; CheckBoxText, ShowHelpButton and HelpClicked are set on the form (MessageBox.ShowWithCheckBox is the one-line way for a check box). Ctrl+C copies the text of the box. The rows below set what the sample shows; the line Result says what came back.",
-                 AddMessageBoxSection)
+                 table =>
+                 {
+                     AddMessageBoxSection(table);
+                     AddDialogShortcutRows(table);
+                 })
             };
 
             bool[] built = new bool[forms.Length];

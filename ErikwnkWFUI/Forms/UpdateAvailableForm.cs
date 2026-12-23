@@ -27,7 +27,7 @@ namespace ErikwnkWFUI.Forms
         private Control _promptContent;
         private Control _buttonPanel;
         private TableLayoutPanel _mainLayout;
-        private TextBox _notesBox;
+        private ReleaseNotesBox _notesBox;
         private Button _notesButton;
         private Button _skipButton;
         private Button _updateButton;
@@ -99,7 +99,7 @@ namespace ErikwnkWFUI.Forms
             set
             {
                 _releaseNotes = value == null ? "" : value.Trim();
-                _notesBox.Text = ReleaseNotesText.ToPlainText(_releaseNotes).Replace("\n", "\r\n");
+                _notesBox.SetMarkdown(_releaseNotes);
                 _notesButton.Visible = _releaseNotes.Length > 0;
 
                 if (_releaseNotes.Length == 0)
@@ -165,15 +165,9 @@ namespace ErikwnkWFUI.Forms
             _promptContent = CreatePromptContent();
             contentHost.Controls.Add(_promptContent);
 
-            _notesBox = UIStyles.TextBoxes.CreateStandard("");
-            _notesBox.Multiline = true;
-            _notesBox.ReadOnly = true;
-            _notesBox.Dock = DockStyle.Fill;
-
             // The frame is a panel around the box (the box has none): a frame that the system paints as part of the box is overpainted
-            // by its scroll bar, and the bar is shown only when the text does not fit (see UpdateNotesScrollBars).
-            _notesBox.BorderStyle = BorderStyle.None;
-            _notesBox.ScrollBars = ScrollBars.None;
+            // by its scroll bar. The bar is shown only when the text does not fit.
+            _notesBox = new ReleaseNotesBox { Dock = DockStyle.Fill };
             _notesBox.Enter += (sender, e) => SetNotesFocused(true);
             _notesBox.Leave += (sender, e) => SetNotesFocused(false);
             _notesFrame = new Panel { Dock = DockStyle.Fill, Padding = new Padding(1) };
@@ -247,7 +241,6 @@ namespace ErikwnkWFUI.Forms
 
             _mainLayout.RowStyles[1].Height = notesHeight;
             _notesHost.Visible = _notesExpanded;
-            UpdateNotesScrollBars();
             Size = new Size(width, baseSize.Height + notesHeight);
             MinimumSize = Size;
             MaximumSize = Size;
@@ -268,31 +261,6 @@ namespace ErikwnkWFUI.Forms
             _notesFrame.BackColor = _notesFocused
                 ? InputField.GetFrameColor(_notesBox, null, true)
                 : UIColors.GetOutlineColor(InputField.GetPageColor(_notesFrame));
-        }
-
-        // The scroll bar is there only when the text does not fit: it takes room from the text, and a bar that is always there has nothing to
-        // scroll. (Changing ScrollBars makes a new window, so it is done only when it must change; with the bar the lines are wrapped narrower, so
-        // a text that does not fit with it does not fit without it, and one that fits with it fits without.)
-        private void UpdateNotesScrollBars()
-        {
-            if (_notesBox == null || !_notesBox.IsHandleCreated || !_notesExpanded)
-                return;
-
-            _mainLayout.PerformLayout();
-
-            int lines = _notesBox.GetLineFromCharIndex(_notesBox.TextLength) + 1;
-            bool doesNotFit = lines * _notesBox.Font.Height > _notesBox.ClientSize.Height;
-            ScrollBars wanted = doesNotFit ? ScrollBars.Vertical : ScrollBars.None;
-
-            if (_notesBox.ScrollBars != wanted)
-                _notesBox.ScrollBars = wanted;
-        }
-
-        /// <inheritdoc/>
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            UpdateNotesScrollBars();
         }
 
         private int GetNotesHeight()

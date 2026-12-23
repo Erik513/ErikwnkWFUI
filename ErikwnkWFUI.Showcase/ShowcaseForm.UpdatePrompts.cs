@@ -85,7 +85,7 @@ namespace ErikwnkWFUI.Showcase
                 button.FindForm(),
                 colors: colors,
                 size: ParseSizeChoice(_updateSize),
-                releaseNotes: _updateNotes.Checked ? "- Faster start of the program\n- Fixed a crash when the list is empty\n- New: radio buttons and group boxes" : null,
+                releaseNotes: _updateNotes.Checked ? "## New in this version\n- **Faster** start of the program\n- Fixed a crash when the list is empty\n- New: radio buttons and group boxes\n\nSee [the changes](https://github.com/Erik513)." : null,
                 allowSkip: _updateSkip.Checked,
                 cancelable: _updateCancelable.Checked).Result;
 
