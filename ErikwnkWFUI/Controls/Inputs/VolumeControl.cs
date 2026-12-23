@@ -62,6 +62,7 @@ namespace ErikwnkWFUI.Controls
             Size = new Size(Dpi.Scale(this, Width96), Dpi.Scale(this, Height96));
 
             _slider = new TrackBar { Maximum = 1.0, Value = 1.0, ShowValuePopup = true, FormatValue = TrackBar.FormatPercent };
+            _slider.HoverHeld = IsMouseOver;
             _slider.DragStarted += (sender, e) => _volumeBeforeDrag = _volume;
             _slider.ValueChanged += OnSliderChanged;
             _slider.KeyDown += OnSliderKeyDown;
@@ -211,6 +212,8 @@ namespace ErikwnkWFUI.Controls
             _buttonHeight = size;
             ((SymbolButton)_button).TakeNoFocus();
             _button.Click += OnButtonClick;
+            _button.MouseEnter += OnHoverPart;
+            _button.MouseLeave += OnHoverPart;
             _button.MouseWheel += OnWheelOverPart;
             Controls.Add(_button);
 
@@ -222,6 +225,31 @@ namespace ErikwnkWFUI.Controls
 
             // The tooltip and the name belong to the new button as well.
             UpdateParts();
+        }
+
+        // The button, the slider and the gap between them are one control: the slider's popup is shown while the mouse is on any of them.
+        private bool IsMouseOver()
+        {
+            return Visible && IsHandleCreated && ClientRectangle.Contains(PointToClient(_slider.CursorPosition()));
+        }
+
+        private void OnHoverPart(object sender, EventArgs e)
+        {
+            _slider.HoverFromOutside();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _slider.HoverFromOutside();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _slider.HoverFromOutside();
         }
 
         private string GetSymbol()
@@ -260,6 +288,8 @@ namespace ErikwnkWFUI.Controls
 
             if (_percent != null)
                 _percent.Text = TrackBar.FormatPercent(EffectiveVolume);
+
+            _slider.RefreshHoverPopup();
         }
 
         // The wheel over the button (or the gap beside it) turns the volume like the wheel over the slider.
@@ -310,6 +340,9 @@ namespace ErikwnkWFUI.Controls
             // The button takes no focus, so the slider gets it: the key M (named in the tooltip) and the arrow keys work right after the click.
             if (_slider.CanFocus)
                 _slider.Focus();
+
+            // (The focus going there takes the popup away; the mouse is still on the control.)
+            _slider.RefreshHoverPopup();
         }
 
         private void OnSliderKeyDown(object sender, KeyEventArgs e)

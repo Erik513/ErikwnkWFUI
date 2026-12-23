@@ -132,6 +132,11 @@ namespace ErikwnkWFUI.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+
+            // (The mouse may only have moved on to another part of the control the slider belongs to.)
+            if (IsHoverHeld)
+                return;
+
             _hover = false;
             Invalidate();
             _valuePopup.MouseLeave(IsDragging);
