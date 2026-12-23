@@ -117,6 +117,8 @@ when the movement has ended. Never stretch content while it moves.
 - [ ] Replaceable dialog service for tests, with `Info` / `Warning` / `Error` / `AskYesNoCancel` (ReleaseUpdaterGui).
 - [ ] Toast when a window is visible, else a box; Yes / No with a default title (WViewer).
 - [ ] A text dialog that fits its text (ViewerForTelegram, ReleaseUpdaterGui).
+- [ ] A small "About" window (name, version, "© 2026 Erik Wink", license, link to GitHub), optionally opened by a click on the version number of the
+  `VersionPanel`; the strip itself looks as before (the user, 2026-12-23).
 
 ### Colors and theme (with whichever control needs it first)
 
