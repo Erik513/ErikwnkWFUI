@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] Windows can be docked to half a screen (Win+Arrow, drag to an edge), and Windows 11 offers its snap layouts over the maximize button; it acts by itself. Worth a try where a program sets `MaximumSize` or handles
+  `WM_NCCALCSIZE` itself.
 - [ ] `window.UseSizeFor("name", firstSize)` / `UseSizeFor(null)`: a size of its own per view. SmartRoutine can drop `PageSizeStore` and `ExecutionForm.PageSize.cs` (sizes saved
   there so far are lost once).
 - [ ] `window.BusyReason = () => running ? "..." : null;` - one text for both places: closing asks "Close anyway?", and the updater does not update but shows the reason.

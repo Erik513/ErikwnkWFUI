@@ -40,7 +40,8 @@ when the movement has ended. Never stretch content while it moves.
 - [x] Keep the layout still while an edge is dragged (DealOrNoDeal): `HideContentWhileResizing` (2026-12-22).
 - [x] One `BusyReason` for closing and for updating (ReleaseUpdaterGui): `AppForm.BusyReason` (2026-12-23).
 - [x] A remembered size per name that changes while the window lives (SmartRoutine): `AppForm.UseSizeFor` (2026-12-23).
-- [ ] Snapping to half the screen (Win+Arrow, drag to the edge), perhaps the snap layouts of Windows 11.
+- [x] Snapping to half the screen (Win+Arrow, drag to the edge), 2026-12-23. To check by hand.
+- [x] The snap layouts of Windows 11 (the fly-out over the maximize button), 2026-12-23. To check by hand.
 - Only on request: maximize button choosing work area or full screen.
 
 ### Panels

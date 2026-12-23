@@ -135,10 +135,10 @@ public class AppFormEdgeCaseTests : IDisposable
             Assert.False(BarButton(form, field).TabStop);
         }
 
-        // A click with the mouse: the system sends the button the press and the release.
+        // A click with the mouse on the maximize button: the window answers for that spot (snap layouts), so the system tells the window.
         Button maximize = BarButton(form, "_maximizeButton");
-        SendMessage(maximize.Handle, 0x0201, (IntPtr)1, (IntPtr)((5 << 16) | 5));
-        SendMessage(maximize.Handle, 0x0202, IntPtr.Zero, (IntPtr)((5 << 16) | 5));
+        SendMessage(form.Handle, 0x00A1, (IntPtr)9, IntPtr.Zero);
+        SendMessage(form.Handle, 0x00A2, (IntPtr)9, IntPtr.Zero);
         TestPictures.Pump(100);
 
         Assert.Equal(FormWindowState.Maximized, form.WindowState);

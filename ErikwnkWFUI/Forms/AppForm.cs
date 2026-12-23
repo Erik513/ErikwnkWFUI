@@ -161,6 +161,7 @@ namespace ErikwnkWFUI.Forms
             _canMinimize = options.ShowMinimizeButton;
             _canMaximize = options.ShowMaximizeButton;
             _isFixedSize = !options.Resizable;
+            _canSnap = options.Borderless && options.Resizable && options.ShowMaximizeButton && options.AllowWindowSnapAndMaximize;
             _menuColors = options.ColorSource;
             RememberBoundsKey = options.RememberBoundsKey;
             RestorePlaceAfterMonitorChange = options.RestorePlaceAfterMonitorChange;
@@ -187,6 +188,7 @@ namespace ErikwnkWFUI.Forms
                 options.BarSource ?? (() => UIColors.BackgroundBlack),
                 options.ColorSource);
             _titleBar.CloseButtonEnabled = _closeEnabled;
+            _titleBar.SystemMaximizeButton = _canSnap;
 
             _contentPanel = new Panel
             {
@@ -467,11 +469,18 @@ namespace ErikwnkWFUI.Forms
                 return;
 
             HandleMonitorMessage(ref m);
+
+            if (HandleSnapMessage(ref m) || HandleMaximizeButtonMessage(ref m))
+                return;
+
             base.WndProc(ref m);
 
             if (m.Msg == WmGetMinMaxInfo && FormBorderStyle == FormBorderStyle.None && MaximumSize.IsEmpty)
                 FitMaximizedToWorkArea(m.LParam);
 
+            AnswerMaximizeHitTest(ref m);
+
+            // (After it: the edge of the window stays an edge to resize, over the button too.)
             if (_resizeHandler != null)
                 _resizeHandler.TryHandleMessage(ref m);
         }

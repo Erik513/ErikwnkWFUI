@@ -664,7 +664,26 @@ namespace ErikwnkWFUI.Controls
 
         private void OnTitleBarResize(object sender, EventArgs e)
         {
+            // (Here, not only when the window says it was resized: that comes after its content has been laid out, and the symbol would change a
+            // moment after the rest of the bar.)
+            if (_parentForm != null)
+                UpdateMaximizeButton(_parentForm.WindowState == FormWindowState.Maximized);
+
             UpdateLayout();
+            PaintNow();
+        }
+
+        // Maximizing a window with much in it takes a moment to lay out: the bar does not wait for it, or the old picture stands in it meanwhile.
+        private void PaintNow()
+        {
+            if (!IsHandleCreated || !Visible)
+                return;
+
+            Invalidate(true);
+            Update();
+
+            foreach (Control child in Controls)
+                child.Update();
         }
 
         private void OnTitleBarParentChanged(object sender, EventArgs e)

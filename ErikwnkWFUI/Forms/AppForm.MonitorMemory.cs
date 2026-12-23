@@ -241,6 +241,7 @@ namespace ErikwnkWFUI.Forms
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            EnableSnapping();
 
             if (RestorePlaceAfterMonitorChange)
                 StartMonitorMemory();

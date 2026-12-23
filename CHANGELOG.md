@@ -26,6 +26,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: docking to half a screen (2026-12-23)
+
+- A resizable `AppForm` with a maximize button (and `AllowWindowSnapAndMaximize`) can be docked like a normal window: Win+Arrow, dragging to an edge
+  or a corner. It still has no frame and square corners.
+- On Windows 11, hovering over its maximize button opens the system's menu of window arrangements (snap layouts).
+- The title bar paints at once when the window is maximized or restored, not only after the content has been laid out.
+
 ### Second pass: a size per view (2026-12-23)
 
 - `AppForm.UseSizeFor(name, firstSize)`: the window has a size of its own for a view (a web page, a preview), remembered between runs, and gets its
