@@ -819,6 +819,14 @@ namespace ErikwnkWFUI.Showcase
                 return box;
             });
             AddNumericUpDownRow(table, "CreateOptional (empty = any; Shift: steps of ten)", () => UIStyles.NumericUpDowns.CreateOptional("any", 0, 1000));
+            AddNumericUpDownRow(table, "CreateStepper (compact: - number +)", () =>
+            {
+                ErikwnkWFUI.Controls.NumericUpDown box = UIStyles.NumericUpDowns.CreateStepper(-10, 10, 0.5m, 0.5m);
+                box.DecimalPlaces = 1;
+                box.Suffix = " s";
+
+                return box;
+            });
         }
 
         // Enabled on the left, disabled on the right.

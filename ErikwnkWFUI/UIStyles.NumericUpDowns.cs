@@ -54,6 +54,25 @@ namespace ErikwnkWFUI
                 return UINumericUpDownFactory.CreateOptional(emptyText, minimum, maximum, increment, colors);
             }
 
+            /// <summary>
+            /// The compact form: "-" at the left, the number, "+" at the right, for a small value that is stepped more often than typed.
+            /// Set <c>Suffix</c> and <c>DecimalPlaces</c> on the result for a unit.
+            /// </summary>
+            /// <param name="minimum">The least value.</param>
+            /// <param name="maximum">The greatest value.</param>
+            /// <param name="increment">How much a button or the wheel changes the value.</param>
+            /// <param name="value">The value it starts with.</param>
+            /// <param name="colors">A color set for the frame and the two buttons instead of the neutral gray.</param>
+            public static Controls.NumericUpDown CreateStepper(
+                decimal minimum = 0,
+                decimal maximum = 100,
+                decimal increment = 1,
+                decimal value = 0,
+                UIColorSet colors = null)
+            {
+                return UINumericUpDownFactory.CreateStepper(minimum, maximum, increment, value, colors);
+            }
+
             /// <summary>Like <see cref="CreateStandard"/> but with the arrow fields in the current accent.</summary>
             public static System.Windows.Forms.NumericUpDown CreatePrimary(
                 decimal minimum = 0,

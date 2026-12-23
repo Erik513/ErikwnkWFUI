@@ -140,6 +140,8 @@ large file makes it wait a moment) and removed when the program ends.
 `UIStyles.NumericUpDowns.CreateOptional("any", 0, 100)` is a field that may stay without a number: it starts empty with the hint, and
 `box.NullableValue` is null until a number is there (`NullableValueChanged` tells). Every number field steps ten times as far while Shift is held.
 
+`UIStyles.NumericUpDowns.CreateStepper(min, max, increment, value)` is the compact form for a small value that is stepped more often than typed: "-" at the left, the number, "+" at the right. Everything else (limits, `Suffix`, the wheel, a held button) works as in the usual field.
+
 ## Combo boxes
 
 `UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.

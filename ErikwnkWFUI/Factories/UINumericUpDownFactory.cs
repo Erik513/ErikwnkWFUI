@@ -43,6 +43,15 @@ namespace ErikwnkWFUI.Factories
             return numericUpDown;
         }
 
+        public static Controls.NumericUpDown CreateStepper(decimal minimum, decimal maximum, decimal increment, decimal value, UIColorSet colors)
+        {
+            Controls.NumericUpDown numericUpDown = Create(minimum, maximum, increment, value);
+            numericUpDown.Colors = colors;
+            numericUpDown.ButtonsAtSides = true;
+
+            return numericUpDown;
+        }
+
         // The border is the standard control's FixedSingle one, which the control paints over in the library's frame
         // (see Controls.NumericUpDown); the colors of the field are the one background of the input fields (dimmed when
         // disabled) and the text color, both followed live.

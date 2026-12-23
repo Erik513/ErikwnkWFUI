@@ -17,6 +17,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            PlaceBetweenSides();
 
             if (_clickWatcher == null)
                 _clickWatcher = new FocusReleaseWatcher(this, () => ReleaseFocusOnOutsideClick);
@@ -36,6 +37,12 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
+            if (disposing)
+            {
+                _repeat?.Dispose();
+                _repeat = null;
+            }
+
             if (disposing && _clickWatcher != null)
             {
                 _clickWatcher.Dispose();

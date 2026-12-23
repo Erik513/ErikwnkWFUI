@@ -29,6 +29,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 ### Second pass: NumericUpDown (2026-12-23)
 
 - Added: `UIStyles.NumericUpDowns.CreateOptional(...)` / `AllowEmpty`, `NullableValue`, `NullableValueChanged` and `EmptyText` - a field that may stay without a number ("any").
+- Added: `UIStyles.NumericUpDowns.CreateStepper(...)` / `ButtonsAtSides` - the compact form "-", number, "+".
 - **Changed:** Shift with an arrow (mouse or key) or the wheel steps ten times as far; before, Shift with the wheel or a key did nothing.
 
 ### Second pass: ListView (2026-12-23)

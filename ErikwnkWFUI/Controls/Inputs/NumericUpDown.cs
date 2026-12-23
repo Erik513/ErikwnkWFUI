@@ -198,10 +198,15 @@ namespace ErikwnkWFUI.Controls
             using (SolidBrush back = new SolidBrush(BackColor))
             {
                 foreach (Control child in Controls)
-                    ring.Exclude(child.Bounds);
+                {
+                    if (!_buttonsAtSides || child != _buttons)
+                        ring.Exclude(child.Bounds);
+                }
 
                 e.Graphics.FillRegion(back, ring);
             }
+
+            PaintSides(e.Graphics);
         }
 
         /// <inheritdoc/>
@@ -209,6 +214,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnEnabledChanged(e);
 
+            _repeat?.Stop();
             _hotField = -1;
             _pressedField = -1;
 
@@ -270,6 +276,8 @@ namespace ErikwnkWFUI.Controls
 
                 if (_edit.Top != _shiftedTop)
                     _edit.Top = _shiftedTop;
+
+                PlaceBetweenSides();
             }
             finally
             {
