@@ -135,6 +135,11 @@ The user drags an entry, or the selection with it, into the Explorer or another 
 an entry, the third, optional, under which name it arrives: for that a copy is made in the temporary folder when the drag starts (a very
 large file makes it wait a moment) and removed when the program ends.
 
+## Number fields
+
+`UIStyles.NumericUpDowns.CreateOptional("any", 0, 100)` is a field that may stay without a number: it starts empty with the hint, and
+`box.NullableValue` is null until a number is there (`NullableValueChanged` tells). Every number field steps ten times as far while Shift is held.
+
 ## Combo boxes
 
 `UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.

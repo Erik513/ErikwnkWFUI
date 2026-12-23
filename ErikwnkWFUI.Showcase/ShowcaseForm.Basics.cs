@@ -818,6 +818,7 @@ namespace ErikwnkWFUI.Showcase
 
                 return box;
             });
+            AddNumericUpDownRow(table, "CreateOptional (empty = any; Shift: steps of ten)", () => UIStyles.NumericUpDowns.CreateOptional("any", 0, 1000));
         }
 
         // Enabled on the left, disabled on the right.

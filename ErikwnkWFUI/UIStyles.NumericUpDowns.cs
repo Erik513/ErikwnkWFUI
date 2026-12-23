@@ -35,6 +35,25 @@ namespace ErikwnkWFUI
                     colors);
             }
 
+            /// <summary>
+            /// A field that may stay without a number: it starts empty, shows <paramref name="emptyText"/> ("any") and is read with
+            /// <c>NullableValue</c> (null while empty). An empty field takes its number from the user's typing; an arrow brings the minimum.
+            /// </summary>
+            /// <param name="emptyText">The hint in the empty field.</param>
+            /// <param name="minimum">The least value.</param>
+            /// <param name="maximum">The greatest value.</param>
+            /// <param name="increment">How much an arrow or the wheel changes the value.</param>
+            /// <param name="colors">A color set for the frame and the arrow fields instead of the neutral gray.</param>
+            public static Controls.NumericUpDown CreateOptional(
+                string emptyText = "",
+                decimal minimum = 0,
+                decimal maximum = 100,
+                decimal increment = 1,
+                UIColorSet colors = null)
+            {
+                return UINumericUpDownFactory.CreateOptional(emptyText, minimum, maximum, increment, colors);
+            }
+
             /// <summary>Like <see cref="CreateStandard"/> but with the arrow fields in the current accent.</summary>
             public static System.Windows.Forms.NumericUpDown CreatePrimary(
                 decimal minimum = 0,

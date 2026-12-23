@@ -38,6 +38,25 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void UpdateEditText()
         {
+            if (_isEmpty)
+            {
+                if (Text.Length > 0)
+                {
+                    ChangingText = true;
+
+                    try
+                    {
+                        Text = "";
+                    }
+                    finally
+                    {
+                        ChangingText = false;
+                    }
+                }
+
+                return;
+            }
+
             base.UpdateEditText();
 
             if (_prefix.Length == 0 && _suffix.Length == 0)
@@ -75,8 +94,14 @@ namespace ErikwnkWFUI.Controls
             try
             {
                 TakeOffAffixes();
+
+                if (BecomesEmpty())
+                    return;
+
                 base.ValidateEditText();
                 PutOnAffixes();
+                // (A number typed into an empty field may be the one it had: the standard control says nothing then.)
+                ReportValue(base.Value);
             }
             finally
             {
@@ -87,16 +112,22 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         public override void UpButton()
         {
+            if (FillsEmptyField())
+                return;
+
             TakeOffAffixes();
-            base.UpButton();
+            Step(() => base.UpButton());
             PutOnAffixes();
         }
 
         /// <inheritdoc/>
         public override void DownButton()
         {
+            if (FillsEmptyField())
+                return;
+
             TakeOffAffixes();
-            base.DownButton();
+            Step(() => base.DownButton());
             PutOnAffixes();
         }
 

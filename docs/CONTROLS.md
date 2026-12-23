@@ -407,12 +407,19 @@ Made by `UIStyles.NumericUpDowns` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `AllowEmpty` | `bool` | `false` | get, set | Whether the field may be left without a number, for "any" or "automatic": read and set it with `NullableValue`. An arrow on an empty field brings back the number it had. Off by default. |
 | `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arrow fields: their fill at rest, hovered, pressed and disabled, and the arrow on each. Left null, the neutral look of the theme: the gray set of the library on a dark theme, pale gray fields with a dark arrow on a light one; `UIStyles.NumericUpDowns.CreatePrimary` makes one in the accent color. |
+| `EmptyText` | `string` | `""` | get, set | A hint in an empty field that has not the focus ("any"). It is not a value. Empty by default. |
 | `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none. |
+| `NullableValue` | `decimal?` | - | get, set | The number, or null while the field is empty (see `AllowEmpty`). `Value` keeps the last number while the field is empty. |
 | `Prefix` | `string` | `""` | get, set | Text shown before the number in the field (for example "$ "); the `Value` stays the plain number. Empty by default. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
 | `Suffix` | `string` | `""` | get, set | Text shown after the number in the field (for example " %" or " px"); the `Value` stays the plain number. Empty by default. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `NullableValueChanged` | `EventHandler` | Raised when `NullableValue` has become another one, also when the field was emptied. |
 
 
 ## Panel
@@ -1662,6 +1669,7 @@ A themed `NumericUpDown`: `UIStyles.NumericUpDowns.CreateStandard` (neutral gray
 
 | Method | Description |
 |---|---|
+| `CreateOptional(string emptyText = "", decimal minimum = 0, decimal maximum = 100, decimal increment = 1, UIColorSet colors = null)` | A field that may stay without a number: it starts empty, shows `emptyText` ("any") and is read with `NullableValue` (null while empty). An empty field takes its number from the user's typing; an arrow brings the minimum. |
 | `CreatePrimary(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0)` | Like `UIStyles.NumericUpDowns.CreateStandard` but with the arrow fields in the current accent. |
 | `CreateStandard(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0, UIColorSet colors = null)` | A themed numeric up/down with neutral gray arrow fields, or with those of a color set. |
 

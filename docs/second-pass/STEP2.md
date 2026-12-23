@@ -119,6 +119,8 @@ Behoben am 2026-12-23: Sortieren zerstörte die Gruppen; im virtuellen Modus st�
 
 ## NumericUpDown
 
+Gebaut am 2026-12-23: leeres Feld (CreateOptional, NullableValue), Umschalt = 10er-Schritte.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Leerer Zustand (kein Wert), z. B. für "beliebig". | mittel | ja |
