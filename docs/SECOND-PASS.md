@@ -85,7 +85,7 @@ when the movement has ended. Never stretch content while it moves.
 
 ### Panels
 
-- [ ] A block of controls centered in the middle (DealOrNoDeal).
+- [x] A block of controls centered in the middle (DealOrNoDeal). Built 2026-12-23: `UIStyles.Panels.CreateCentered` / `CreateCenteredRow`.
 
 ### PropertyTable
 

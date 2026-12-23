@@ -28,6 +28,23 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A block of controls in the middle of the panel, one under the other, whatever size the panel has; the controls keep their
+            /// size, their <c>Margin</c> is the room between them. The panel fills its parent and shows what is behind it.
+            /// </summary>
+            /// <param name="controls">The controls, from top to bottom.</param>
+            public static Controls.CenteredPanel CreateCentered(params Control[] controls)
+            {
+                return UIPanelFactory.CreateCentered(false, controls);
+            }
+
+            /// <summary>Like <see cref="CreateCentered"/> with the controls side by side, from left to right.</summary>
+            /// <param name="controls">The controls, from left to right.</param>
+            public static Controls.CenteredPanel CreateCenteredRow(params Control[] controls)
+            {
+                return UIPanelFactory.CreateCentered(true, controls);
+            }
+
+            /// <summary>
             /// A card: a panel in the elevated background with smoothly rounded corners and a thin line around it, for a group of
             /// controls on a page; it shows what is behind it in its corners. With a color set it is in the basic color of the set and
             /// its line has the hover color of the set. It does not dock. Cast the result to

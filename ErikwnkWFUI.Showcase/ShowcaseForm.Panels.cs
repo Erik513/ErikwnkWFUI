@@ -79,6 +79,28 @@ namespace ErikwnkWFUI.Showcase
             transparent.Controls.Add(CreatePanelCaption("What is behind it shows", transparent));
             table.AddRow("CreateTransparent", transparent);
 
+            table.AddSection("Centered and split");
+
+            // (A label of the library has a fixed size; AutoSize lets it be as wide as its text.)
+            // A block that stays in the middle of its panel (the frame shows where the panel ends).
+            Panel middle = CreateFramedDemo(UIStyles.Panels.CreateMedium(), 300, 90);
+            Label hint = UIStyles.Labels.CreateStandard("No game is running");
+            hint.AutoSize = true;
+            middle.Controls.Add(UIStyles.Panels.CreateCentered(
+                hint,
+                UIStyles.Buttons.CreatePrimary("Start a game")));
+            table.AddRow("CreateCentered", 100, middle);
+
+            Panel middleRow = CreateFramedDemo(UIStyles.Panels.CreateMedium(), 300, 50);
+            middleRow.Controls.Add(UIStyles.Panels.CreateCenteredRow(
+                UIStyles.Buttons.CreateStandard("Back"),
+                UIStyles.Buttons.CreatePrimary("Next")));
+            table.AddRow("CreateCenteredRow", 60, middleRow);
+
+            table.AddRow("SplitContainers.CreateStandard (drag the divider)", 100, CreateSplitDemo(UIStyles.SplitContainers.CreateStandard(), Orientation.Vertical));
+            table.AddRow("SplitContainers.CreatePrimary", 100, CreateSplitDemo(UIStyles.SplitContainers.CreatePrimary(), Orientation.Vertical));
+            table.AddRow("CreateStandard(Horizontal, colors: Yellow)", 130, CreateSplitDemo(UIStyles.SplitContainers.CreateStandard(Orientation.Horizontal, colors: yellow), Orientation.Horizontal));
+
             table.AddSection("Cards");
 
             // A card: rounded corners that show the page behind them and a thin line.
@@ -200,6 +222,31 @@ namespace ErikwnkWFUI.Showcase
                 new UpdateCheckResult(new Version(9, 9, 9), "", null),
                 new Version(1, 0, 0));
             table.AddRow("CreateStandard (ShowUpdate)", updateAvailable);
+        }
+
+        private static Panel CreateFramedDemo(Panel panel, int width, int height)
+        {
+            panel.BorderStyle = BorderStyle.FixedSingle;
+            panel.Dock = DockStyle.None;
+            panel.Size = new Size(width, height);
+            panel.MinimumSize = panel.Size;
+            panel.MaximumSize = panel.Size;
+
+            return panel;
+        }
+
+        private static Control CreateSplitDemo(ErikwnkWFUI.Controls.SplitContainer view, Orientation orientation)
+        {
+            view.Dock = DockStyle.None;
+            view.Size = new Size(380, orientation == Orientation.Vertical ? 90 : 120);
+            view.MinimumSize = view.Size;
+            view.MaximumSize = view.Size;
+            view.SplitterDistance = orientation == Orientation.Vertical ? 140 : 55;
+
+            view.Panel1.Controls.Add(CreatePanelCaption("Panel1", view));
+            view.Panel2.Controls.Add(CreatePanelCaption("Panel2", view));
+
+            return view;
         }
 
         // Not asked at all: the demo update is made up (no download address, no release page).

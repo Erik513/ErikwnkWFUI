@@ -13,6 +13,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | Control | Namespace | Factory class |
 |---|---|---|
 | [CardPanel](#cardpanel) | Controls | `UIStyles.Panels` |
+| [CenteredPanel](#centeredpanel) | Controls | `UIStyles.Panels` |
 | [CheckBox](#checkbox) | Controls | `UIStyles.CheckBoxes` |
 | [ComboBox](#combobox) | Controls | `UIStyles.ComboBoxes` |
 | [ContextMenuStrip](#contextmenustrip) | Controls | `UIStyles.ContextMenuStrips` |
@@ -38,6 +39,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
+| [SplitContainer](#splitcontainer) | Controls | `UIStyles.SplitContainers` |
 | [StatusLabel](#statuslabel) | Controls | `UIStyles.Labels` |
 | [SymbolButton](#symbolbutton) | Controls | - |
 | [TabControl](#tabcontrol) | Controls | `UIStyles.TabControls` |
@@ -74,6 +76,15 @@ Made by `UIStyles.Panels` (see the end of this file).
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the thin line around the card; follows the theme (and, on a color, is moved until it is seen against it) until it is set, `Empty` gives that back. |
 | `BorderStyle` | `BorderStyle` | `FixedSingle` | get, set | Whether the thin line around the card is drawn: `FixedSingle` (the default; `Fixed3D` looks the same) or `None`. It hides the `BorderStyle` of the standard panel, which would have the system draw a rectangular frame over the rounded corners (the panel's own is always none; do not set it through a `Panel` variable). |
 | `CornerRadius` | `int` | `0` | get, set | The radius of the rounded corners at 96 dpi (scaled with the screen), 0 for square ones. Until it is set, the card has the corners of `UIStyles.Corners` (or its own, `SetCorners`): square by default. |
+
+
+## CenteredPanel
+
+`ErikwnkWFUI.Controls.CenteredPanel` - based on `Panel`
+
+A panel that keeps its controls as one block in its middle, one under the other or side by side, whatever size it has; made by `UIStyles.Panels.CreateCentered` and `CreateCenteredRow`. The controls keep their own size; their `Margin` is the room between them. A hidden control takes no room. Where the panel is too small for the block, it scrolls.
+
+Made by `UIStyles.Panels` (see the end of this file).
 
 
 ## CheckBox
@@ -409,6 +420,7 @@ Made by `UIStyles.NumericUpDowns` (see the end of this file).
 |---|---|---|---|---|
 | `AllowEmpty` | `bool` | `false` | get, set | Whether the field may be left without a number, for "any" or "automatic": read and set it with `NullableValue`. An arrow on an empty field brings back the number it had. Off by default. |
 | `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
+| `ButtonsAtSides` | `bool` | `false` | get, set | Whether the field has a "-" at its left and a "+" at its right instead of the two arrows at one side. Off by default. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arrow fields: their fill at rest, hovered, pressed and disabled, and the arrow on each. Left null, the neutral look of the theme: the gray set of the library on a dark theme, pale gray fields with a dark arrow on a light one; `UIStyles.NumericUpDowns.CreatePrimary` makes one in the accent color. |
 | `EmptyText` | `string` | `""` | get, set | A hint in an empty field that has not the focus ("any"). It is not a value. Empty by default. |
 | `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none. |
@@ -706,6 +718,19 @@ Made by `UIStyles.Spinners` (see the end of this file).
 | `Thickness` | `int` | `0` | get, set | Stroke width in pixels. 0 (the default) scales it to the size of the control (an eighth, at least 2 px). |
 | `UseStatusGradient` | `bool` | `false` | get, set | True = the arc color tells the state of the load: a solid color blended red (0) over yellow to green (100) by `Value`. Ignored when `ArcColor` is set. As `UseStatusGradient`. |
 | `Value` | `int` | `0` | get, set | The load, as a percentage from 0 to 100 (a value outside is limited to it; 0 by default). It colors the arc with `UseStatusGradient`, is written in the centre with `ShowPercentage`, is the length of the arc with `IsIndeterminate` off and then also the value for a screen reader. |
+
+
+## SplitContainer
+
+`ErikwnkWFUI.Controls.SplitContainer` - based on `SplitContainer`
+
+The standard `SplitContainer` with a divider of the library: a thin line with a grip, in the color of the set while the mouse is on it, that moves with the mouse while it is dragged. With `RememberKey` its place is kept from one start of the program to the next. Made by `UIStyles.SplitContainers`.
+
+Made by `UIStyles.SplitContainers` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `RememberKey` | `string` | `null` | get, set | A name under which the place of the divider is kept (one per view). It is put back when the view is shown, and written when the user has moved it. With `FixedPanel` the size of that part is kept, else the share of each. Null (the default) keeps nothing. |
 
 
 ## StatusLabel
@@ -1672,6 +1697,7 @@ A themed `NumericUpDown`: `UIStyles.NumericUpDowns.CreateStandard` (neutral gray
 | `CreateOptional(string emptyText = "", decimal minimum = 0, decimal maximum = 100, decimal increment = 1, UIColorSet colors = null)` | A field that may stay without a number: it starts empty, shows `emptyText` ("any") and is read with `NullableValue` (null while empty). An empty field takes its number from the user's typing; an arrow brings the minimum. |
 | `CreatePrimary(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0)` | Like `UIStyles.NumericUpDowns.CreateStandard` but with the arrow fields in the current accent. |
 | `CreateStandard(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0, UIColorSet colors = null)` | A themed numeric up/down with neutral gray arrow fields, or with those of a color set. |
+| `CreateStepper(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0, UIColorSet colors = null)` | The compact form: "-" at the left, the number, "+" at the right, for a small value that is stepped more often than typed. Set `Suffix` and `DecimalPlaces` on the result for a unit. |
 
 ### UIStyles.Panels
 
@@ -1681,6 +1707,8 @@ Plain `Panel`s pre-filled with one of the theme's background shades - handy as c
 |---|---|
 | `CreateCardPrimary()` | The card (see `UIStyles.Panels.CreateCardStandard`) in the very dark shade of the accent of `UIStyles.Panels.CreatePrimary`, with a line one step lighter (`UIColors.PrimaryDark`). Follows a change of the theme and of the accent. |
 | `CreateCardStandard(UIColorSet colors = null)` | A card: a panel in the elevated background with smoothly rounded corners and a thin line around it, for a group of controls on a page; it shows what is behind it in its corners. With a color set it is in the basic color of the set and its line has the hover color of the set. It does not dock. Cast the result to `ErikwnkWFUI.Controls.CardPanel` for `CornerRadius`, `BorderStyle` (None or FixedSingle) and `BorderColor`; the card keeps the controls inside away from the corners with a padding of its own. |
+| `CreateCentered(Control[] controls)` | A block of controls in the middle of the panel, one under the other, whatever size the panel has; the controls keep their size, their `Margin` is the room between them. The panel fills its parent and shows what is behind it. |
+| `CreateCenteredRow(Control[] controls)` | Like `UIStyles.Panels.CreateCentered` with the controls side by side, from left to right. |
 | `CreateDark()` | A panel in the darkest background of the theme (`UIColors.BackgroundDark`, the page behind the other surfaces). Fills its parent; follows a change of the theme. |
 | `CreateElevated()` | A panel one step lighter than the medium one (`UIColors.BackgroundMediumElevated`, raised against a medium surface). Fills its parent; follows a change of the theme. |
 | `CreateMedium()` | A panel in the medium background of the theme (`UIColors.BackgroundMedium`, the usual surface of a window). Fills its parent; follows a change of the theme. |
@@ -1763,6 +1791,15 @@ A rotating `Spinner` for "loading ..." states. Plain variants are neutral gray, 
 | `CreateProgressStatus(int size = 40, int thickness = 0)` | Shows a percentage in the centre; the arc is a solid color blended red (0) → yellow → green (100) by that value. |
 | `CreateStandard(int size = 24, int thickness = 0, UIColorSet colors = null)` | A neutral-gray spinner, or one in the color of a color set; set `ArcColor` for any other color. |
 | `CreateStatus(int size = 24, int thickness = 0)` | The arc is a solid color blended red (0) → yellow → green (100) by `Value` (starts at 0 - raise it as the load advances); no number in the centre. |
+
+### UIStyles.SplitContainers
+
+Two areas with a divider the user can drag, for a list beside its details and the like. The parts are `Panel1` and `Panel2` as in the standard `SplitContainer`; set `FixedPanel` for a part that keeps its size while the window grows.
+
+| Method | Description |
+|---|---|
+| `CreatePrimary(Orientation orientation = Vertical, string rememberKey = null)` | Like `UIStyles.SplitContainers.CreateStandard` with the divider in the current accent under the mouse. |
+| `CreateStandard(Orientation orientation = Vertical, string rememberKey = null, UIColorSet colors = null)` | A divided view that fills its parent, with a neutral divider. |
 
 ### UIStyles.Symbols
 

@@ -18,6 +18,20 @@ namespace ErikwnkWFUI.Factories
             return CreatePanel(() => colors.Basic, DockStyle.Fill);
         }
 
+        public static CenteredPanel CreateCentered(bool sideBySide, Control[] controls)
+        {
+            var panel = new CenteredPanel(sideBySide)
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent
+            };
+
+            if (controls != null)
+                panel.Controls.AddRange(controls);
+
+            return panel;
+        }
+
         // A card: the elevated surface, rounded, with a thin line; it does not dock (it is placed where it is wanted).
         // With a color set the card is in its basic color and has the hover color of the set as its line.
         public static Panel CreateCardStandard(UIColorSet colors = null)

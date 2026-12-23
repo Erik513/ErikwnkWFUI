@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: Panels (2026-12-23)
+
+- Added: `UIStyles.Panels.CreateCentered(...)` / `CreateCenteredRow(...)` - a block of controls that stays in the middle of the panel; it scrolls where the panel is too small.
+- Added: `UIStyles.SplitContainers.CreateStandard` / `CreatePrimary` - two areas with a divider that moves with the mouse; `rememberKey` keeps its place over restarts.
+
 ### Second pass: NumericUpDown (2026-12-23)
 
 - Added: `UIStyles.NumericUpDowns.CreateOptional(...)` / `AllowEmpty`, `NullableValue`, `NullableValueChanged` and `EmptyText` - a field that may stay without a number ("any").

@@ -378,6 +378,22 @@ UIStyles.InfoPopups.TakeOver(myToolTip);      // a ToolTip the program made itse
 
 ## Panels
 
+A block of controls in the middle of a page, one under the other or side by side:
+
+```csharp
+page.Controls.Add(UIStyles.Panels.CreateCentered(title, startButton));
+page.Controls.Add(UIStyles.Panels.CreateCenteredRow(backButton, nextButton));
+```
+
+Two areas with a divider the user can drag, kept over restarts when it has a name:
+
+```csharp
+var view = UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split");
+view.FixedPanel = FixedPanel.Panel1;   // the list keeps its width when the window grows
+view.Panel1.Controls.Add(list);
+view.Panel2.Controls.Add(details);
+```
+
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual
 background), `CreatePrimary` (a very dark shade of the accent), `CreateStandard(colors)`,
 `CreateDark`, `CreateMedium`, `CreateElevated`, `CreateTransparent`, and cards

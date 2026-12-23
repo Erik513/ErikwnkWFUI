@@ -134,6 +134,8 @@ Gebaut am 2026-12-23: leeres Feld (CreateOptional, NullableValue), Umschalt = 10
 | Geteilte Ansicht mit ziehbarem Trenner (`SplitContainer` im Look, steht schon unter "später"). | mittel | ja |
 | Aufklappbare Karte (Überschrift anklicken). | mittel |  |
 
+Gebaut am 2026-12-23: geteilte Ansicht (`UIStyles.SplitContainers`, Stelle wird mit `rememberKey` behalten) und mittiger Block (`CreateCentered`, `CreateCenteredRow`); aufklappbare Karte nicht.
+
 ## ProgressBars
 
 | Vorschlag | Aufwand | Empfohlen |

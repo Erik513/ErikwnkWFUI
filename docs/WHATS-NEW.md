@@ -31,6 +31,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **GroupBox:** `ShowCheckBox` puts a check box in the title that locks the contents (`Checked`, `CheckedChanged`).
 - **Number fields:** `UIStyles.NumericUpDowns.CreateOptional("any", min, max)` with `NullableValue` instead of a check box or a magic number for "none". Shift steps by ten.
 - **Number fields, compact:** `UIStyles.NumericUpDowns.CreateStepper(min, max, increment, value)` shows "-", the number and "+" - instead of own pairs of buttons around a label.
+- **Panels:** `UIStyles.Panels.CreateCentered(a, b)` / `CreateCenteredRow(a, b)` instead of a table of three rows and columns to center something.
+- **Divided view:** `UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split")` instead of the standard `SplitContainer` or fixed columns; the user can drag the divider and it stays there.
 - **ListView:** `EmptyText`. **Files out of lists:** `UIStyles.FileDrag.Enable(list, item => path, item => cleanName)` (ListView, ListBox, DataGridView) instead of own drag code with a temporary copy.
 - **ListBox / TitledListBox:** `EmptyText`; `ShowCheckBoxes` (with `CheckedItems`, `ItemCheckedChanged`) instead of a `CheckedListBox`; `ItemPopup = item => new[] { new InfoPopupSection(title, text) }` instead of own hover code.
 - **Status label:** `UIStyles.Labels.CreateStatus()`, then `status.Add(myValue, "Connected", UIStyles.Colors.Sets.Green)` and `status.State = myValue` - instead of an own colored label or dot.
