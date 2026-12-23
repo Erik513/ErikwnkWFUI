@@ -1857,6 +1857,7 @@ Ready-made symbols as text characters - plus, trash can, arrows, gear, lock and 
 | Method | Description |
 |---|---|
 | `GetFontName(string symbol)` | The name of the font a symbol has to be drawn in. Most are drawn in `UIStyles.Fonts.Icon`; the ones that come from the Windows icon font (`Delete`, `Print`, `Filter`, `Lightning` ... - every symbol whose character is in the private-use range) need "Segoe MDL2 Assets", which Windows 10 and 11 have; `Copy` uses "Segoe Fluent Icons" where Windows has it (Windows 11). Without the icon font the usual font is returned, so nothing throws - but those symbols then show as boxes. `UIStyles.Buttons.CreateSymbol` picks the right one by itself; use this when you draw a symbol yourself. |
+| `ToImage(string symbol, int size = 16, Color? color = null)` | A symbol as a picture, one color on transparent: for where WinForms wants an `Image` (a menu item, an image list, own drawing). The picture is the caller's to dispose. `item.Image = UIStyles.Symbols.ToImage(UIStyles.Symbols.Warning, 16, Color.Orange);` |
 
 ### UIStyles.TabControls
 

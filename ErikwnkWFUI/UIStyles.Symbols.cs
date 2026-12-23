@@ -1,4 +1,7 @@
-﻿using ErikwnkWFUI.Styles;
+﻿using System;
+using System.Drawing;
+using ErikwnkWFUI.Helpers;
+using ErikwnkWFUI.Styles;
 
 namespace ErikwnkWFUI
 {
@@ -94,6 +97,25 @@ namespace ErikwnkWFUI
                 return isIconFontSymbol && _isIconFontInstalled
                     ? IconFontName
                     : UIFonts.Icon.FontFamily.Name;
+            }
+
+            /// <summary>
+            /// A symbol as a picture, one color on transparent: for where WinForms wants an <see cref="Image"/> (a menu item, an image
+            /// list, own drawing). The picture is the caller's to dispose.
+            /// <code>item.Image = UIStyles.Symbols.ToImage(UIStyles.Symbols.Warning, 16, Color.Orange);</code>
+            /// </summary>
+            /// <param name="symbol">One of the symbols here, or a character of your own.</param>
+            /// <param name="size">Width and height in pixels (16 for a menu at 96 dpi); the symbol fills it.</param>
+            /// <param name="color">The color; left out, the text color of the theme as it is now.</param>
+            public static Bitmap ToImage(string symbol, int size = 16, Color? color = null)
+            {
+                if (string.IsNullOrEmpty(symbol))
+                    throw new ArgumentException("A symbol is needed.", nameof(symbol));
+
+                if (size < 1)
+                    throw new ArgumentOutOfRangeException(nameof(size));
+
+                return SymbolPicture.Create(symbol, new Size(size, size), color ?? UIColors.TextPrimary);
             }
 
             // The arrows of the chevrons fill the whole character cell and look too

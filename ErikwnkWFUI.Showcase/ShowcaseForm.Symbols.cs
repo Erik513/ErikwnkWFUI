@@ -37,6 +37,25 @@ namespace ErikwnkWFUI.Showcase
 
             List<string> listed = new List<string>();
 
+            // Symbols as pictures, for where a picture is wanted.
+            FlowLayoutPanel pictures = UIStyles.FlowLayoutPanels.CreateTransparent();
+            pictures.FlowDirection = FlowDirection.LeftToRight;
+
+            foreach ((string symbol, int size, Color? color) in new (string, int, Color?)[]
+            {
+                (UIStyles.Symbols.Folder, 16, null),
+                (UIStyles.Symbols.Warning, 24, Color.Orange),
+                (UIStyles.Symbols.Check, 32, Color.MediumSeaGreen)
+            })
+            {
+                PictureBox picture = new PictureBox { SizeMode = PictureBoxSizeMode.CenterImage, Size = new Size(40, 36) };
+                picture.Image = UIStyles.Symbols.ToImage(symbol, size, color);
+                picture.Disposed += delegate { picture.Image.Dispose(); };
+                pictures.Controls.Add(picture);
+            }
+
+            table.AddRow("ToImage(symbol, 16 | 24 | 32, color)", 52, pictures);
+
             foreach ((string title, string[] names) in SymbolGroups)
             {
                 listed.AddRange(names);

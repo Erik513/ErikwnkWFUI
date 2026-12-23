@@ -37,6 +37,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **Settings tables:** the texts of the left column can now be selected and copied, without any change in the program.
 - **Radio buttons:** `UIStyles.RadioButtons.CreateGroupStandard(texts)` or `CreateGroupStandard<MyEnum>()` with `SelectedValue` - instead of creating, placing and connecting the buttons one by one and translating indexes into values.
 - **Loading:** `using (UIStyles.Spinners.ShowOverlay(list, "Loading...")) { await ...; }` covers and locks a control, a page or the window - instead of own overlay panels and switching `Enabled` by hand.
+- **Symbols as pictures:** `UIStyles.Symbols.ToImage(symbol, 16, color)` - instead of own icon files or drawing a character into a bitmap.
 - **Divided view:** `UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split")` instead of the standard `SplitContainer` or fixed columns; the user can drag the divider and it stays there.
 - **ListView:** `EmptyText`. **Files out of lists:** `UIStyles.FileDrag.Enable(list, item => path, item => cleanName)` (ListView, ListBox, DataGridView) instead of own drag code with a temporary copy.
 - **ListBox / TitledListBox:** `EmptyText`; `ShowCheckBoxes` (with `CheckedItems`, `ItemCheckedChanged`) instead of a `CheckedListBox`; `ItemPopup = item => new[] { new InfoPopupSection(title, text) }` instead of own hover code.

@@ -578,6 +578,9 @@ Several symbols side by side on one button: `UIStyles.Buttons.CreateSymbols(new[
 
 ## Symbol buttons
 
+Where WinForms wants a picture (a menu item, an image list, own drawing), `UIStyles.Symbols.ToImage(symbol, size, color)` gives a symbol
+as a bitmap: one color on transparent, without a color the text color of the theme at that moment. Dispose it when you are done with it.
+
 A button that shows a symbol instead of a caption always comes from
 `UIStyles.Buttons.CreateSymbol`, in one of two ways.
 

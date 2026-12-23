@@ -180,6 +180,8 @@ Gebaut am 2026-12-23: `UIStyles.Spinners.ShowOverlay`.
 |---|---|---|
 | `UIStyles.Symbols.ToImage(symbol, Größe, Farbe)`: ein Symbol als Bild, für Menüs, Listen-Symbole und eigene Zeichnungen. | klein | ja |
 
+Gebaut am 2026-12-23.
+
 ## TabControl
 
 | Vorschlag | Aufwand | Empfohlen |
