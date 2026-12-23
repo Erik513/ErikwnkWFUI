@@ -90,6 +90,13 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("Enabled = false", 260, PropertyColumn.Absolute(disabledListView, demoWidth));
             PinToDemoWidth(disabledListView, demoWidth);
 
+            // What the standard list has, in the library's look: a picture per row, a column on the right, colors of a single
+            // cell and grid lines.
+            var richListView = UIStyles.ListViews.CreateStandard();
+            PopulateRichListViewDemo(richListView);
+            table.AddRow("Pictures, TextAlign, cell color, GridLines", 170, PropertyColumn.Absolute(richListView, demoWidth));
+            PinToDemoWidth(richListView, demoWidth);
+
             table.AddSection("Size");
 
             // A list as big as its columns and its rows (here 5), no scroll bars.
@@ -173,6 +180,36 @@ namespace ErikwnkWFUI.Showcase
             {
                 control.HandleCreated += (sender, e) => control.BeginInvoke(new MethodInvoker(LockCurrentSize));
             }
+        }
+
+        private static void PopulateRichListViewDemo(System.Windows.Forms.ListView listView)
+        {
+            var images = new ImageList { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit };
+
+            foreach (Color color in new[] { Color.MediumSeaGreen, Color.Orange })
+            {
+                var dot = new Bitmap(16, 16);
+
+                using (Graphics g = Graphics.FromImage(dot))
+                using (var brush = new SolidBrush(color))
+                    g.FillEllipse(brush, 3, 3, 10, 10);
+
+                images.Images.Add(dot);
+            }
+
+            listView.SmallImageList = images;
+            listView.Disposed += (sender, e) => images.Dispose();
+            listView.GridLines = true;
+            listView.Height = 140;
+            listView.Columns.Add("File", 180);
+            listView.Columns.Add("Size", 90, HorizontalAlignment.Right);
+
+            listView.Items.Add(new ListViewItem(new[] { "notes.txt", "4 KB" }, 0));
+            listView.Items.Add(new ListViewItem(new[] { "video.mp4", "1,250 KB" }, 1));
+
+            var large = new ListViewItem(new[] { "backup.zip", "98,000 KB" }, 1) { UseItemStyleForSubItems = false };
+            large.SubItems[1].ForeColor = Color.Tomato;
+            listView.Items.Add(large);
         }
 
         private static void PopulateListViewDemo(System.Windows.Forms.ListView listView)
