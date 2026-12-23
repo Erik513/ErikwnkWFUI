@@ -111,6 +111,20 @@ The text moves smoothly on the beat of the display, back and forth stands still 
 keeps the room of the label), and not at
 all where Windows has the animations switched off.
 
+## List boxes
+
+`UIStyles.ListBoxes` and `UIStyles.TitledListBoxes` make lists with icons, numbers and reordering by dragging. Beyond that:
+
+```csharp
+list.EmptyText = "No entries";                 // while there are no items
+list.ShowCheckBoxes = true;                    // click the box, or Space
+var chosen = list.CheckedItems;                // also: IsChecked, SetChecked, SetAllChecked, ItemCheckedChanged
+list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()) };   // about the item under the mouse
+```
+
+A check mark belongs to its item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects.
+A screen reader is not told about the check marks.
+
 ## Combo boxes
 
 `UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.

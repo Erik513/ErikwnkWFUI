@@ -216,12 +216,14 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 | `AllowReorder` | `bool` | `true` | get, set | Whether items can be dragged to reorder them (drag handle on the right of each item) - also controls `AllowDrop`. Not with `MultiColumn`, `Sorted` or a `DataSource`. |
 | `BackColor` | `Color` | `#232323` | get, set | The color behind and below the items (the items have `ItemBackColor`); follows the theme until it is set. |
 | `BorderColor` | `Color` | `#373737` | get, set | The color of the frame (`BorderStyle``FixedSingle`, the default). Left alone it is a quiet gray line, just seen against the surface the list stands on, in every variant, also for a list made with a color set or `CreatePrimary`; set it for a frame in another color (`UIStyles.Colors.Sets.Green.Hover`, say). `BorderStyle = None` takes the frame away. |
+| `CheckedItems` | `IReadOnlyList<object>` | - | get | The checked items that are in the list, in the order of the list. |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default. |
 | `DisabledBackColor` | `Color` | `#191919` | get, set | Background color for an item where `IsItemDisabled` returns true. (The selected item of a list that is disabled as a whole shows the selection color dimmed.) |
 | `DisabledForeColor` | `Color` | `#6E6E6E` | get, set | Text color for an item where `IsItemDisabled` returns true, and for every item of a list that is disabled as a whole. Left alone it is worked out from the background the text is on (light or dark, blended toward it); set to `Empty` to have it worked out again. |
 | `DisplayTextProvider` | `Func<object, string>` | - | get, set | Computes each item's display text from the item itself, e.g. `o => ((Track)o).Title`. Takes priority over `DisplayMember`; without it the text is what the standard list box makes of an item (`DisplayMember`, `FormatString`, or `item.ToString()`). |
 | `DragHandleColor` | `Color` | `#8C8C8C` | get, set | Color of the drag-handle glyph shown on the right of each item when `AllowReorder` is true. Left alone each item has the handle in a quiet version of its own text color (so it reads on a selected item in any color too); set to a color to have that one on every item, `Empty` to have it worked out again. |
 | `DragIndicatorColor` | `Color` | `#5A5A5A` | get, set | Color of the horizontal line shown at the drop position while dragging an item to reorder it. Defaults to a fixed, neutral gray (`BorderLight`), matching this control's own `SelectedBackColor` - set this explicitly (e.g. to `Primary`) for an accent-colored indicator instead. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the list while it has no items ("No entries"). Empty (the default) shows none. |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the items (see `ItemForeColor`), as in the standard list box. |
 | `HoverBackColor` | `Color` | `#333333` | get, set | Background color of the item currently under the mouse (not shown while the list is disabled or an item is being dragged). Left alone it is the row's own color a little way toward the text color - a step lighter on the dark theme, darker on the light one, so it shows on both (this reads the color of an even row); set to a color to have that one on every row, `Empty` to have it worked out again. |
 | `IconProvider` | `Func<object, Image>` | - | get, set | Optional per-item icon, drawn to the left of the display text. |
@@ -229,18 +231,24 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 | `ItemBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected/hovered/disabled) item. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected/disabled) item. The same as `ForeColor`. |
 | `ItemHeight` | `int` | `35` | get, set | Row height in pixels. Replaces the inherited `ItemHeight` (so the internal default stays in sync, and a height of 0 is not accepted). |
+| `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set | What a popup says about the item under the mouse: `list.ItemPopup = item => new[] { new InfoPopupSection("Title", "Text") };`. It is asked when the popup shows; null or an empty answer shows none. Null (the default) shows no popups. |
 | `SelectedBackColor` | `Color` | `#5A5A5A` | get, set | The color of the selection. The selected item shows it as a see-through tint over its row (a gray is stronger than a color, as in `SelectionOverlayColor`, but a little stronger still), the text stays the text of the item. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent. `UIStyles.ListBoxes.CreatePrimary` (or `CreateStandard` with a color set) sets it to the accent (the color of the set), the same split as `SelectionBackColor` and `SelectionOverlayColor`. |
 | `SelectedForeColor` | `Color` | `#F0F0F0` | get, set | Text color of the selected item. Left alone it is the text color of the other items (the selection is only a tint over the row); set to a color to have another one on the selected item, `Empty` to have the item color again. |
+| `ShowCheckBoxes` | `bool` | `false` | get, set | A check box in front of each item, clicked with the mouse or toggled with Space (every selected item in a multiple selection). The mark belongs to the item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects. Off by default. |
 | `ShowEnumeration` | `bool` | `false` | get, set | Prefixes each item with its 1-based position ("1.", "2.", ...). |
 
 | Event | Handler | Description |
 |---|---|---|
+| `ItemCheckedChanged` | `EventHandler<ItemCheckedEventArgs>` | Raised when an item is checked or unchecked, by the user or by the program. |
 | `ItemsReordered` | `EventHandler` | Raised after a drag-to-reorder moves an item to a new position (see `AllowReorder`). |
 
 | Method | Description |
 |---|---|
 | `ClearSelected()` | Clears the selection (every selected item) and repaints; does nothing when nothing is selected. Hides (does not override) the inherited `ClearSelected`. |
+| `IsChecked(int index)` | Whether the item at this place is checked. |
 | `MoveItem(int fromIndex, int toIndex)` | Moves an item to a new index without user drag interaction - does not raise `ItemsReordered`. An index that is not there, or the same one twice, changes nothing. Not for a sorted list (it puts every item in its own place) or one with a `DataSource` (its items cannot be moved): that is an `InvalidOperationException`, before anything is touched. |
+| `SetAllChecked(bool value)` | Checks every item, or takes every mark away (also of items that are not in the list any more). |
+| `SetChecked(int index, bool value)` | Checks or unchecks the item at this place. |
 
 
 ## ListView
@@ -834,6 +842,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 |---|---|---|---|---|
 | `AllowReorder` | `bool` | `false` | get, set |  |
 | `BorderColor` | `Color` | `#373737` | get, set | The color of the frame around the title and the list: the one of `InnerListBox` (the neutral gray border color in every variant; set it for another color). |
+| `CheckedItems` | `IReadOnlyList<object>` | - | get |  |
 | `ColumnWidth` | `int` | `0` | get, set |  |
 | `ContextMenuStrip` | `ContextMenuStrip` | - | get, set | The context menu of the list (a right click on an item or on the room below the items). |
 | `DataSource` | `object` | - | get, set |  |
@@ -844,6 +853,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `DisplayTextProvider` | `Func<object, string>` | - | get, set |  |
 | `DragHandleColor` | `Color` | `#8C8C8C` | get, set |  |
 | `DragIndicatorColor` | `Color` | `#5A5A5A` | get, set |  |
+| `EmptyText` | `string` | `""` | get, set |  |
 | `Font` | `Font` | - | get, set | The font of the items (as on the list box; the title has `HeaderFont`). |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the items (as on the list box; the title has `HeaderForeColor`). |
 | `FormatString` | `string` | `""` | get, set |  |
@@ -861,6 +871,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `ItemBackColor` | `Color` | `#232323` | get, set |  |
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set |  |
 | `ItemHeight` | `int` | `35` | get, set |  |
+| `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set |  |
 | `Items` | `ObjectCollection` | - | get |  |
 | `MultiColumn` | `bool` | `false` | get, set |  |
 | `ScrollAlwaysVisible` | `bool` | `false` | get, set |  |
@@ -873,6 +884,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `SelectedValue` | `object` | - | get, set |  |
 | `SelectionMode` | `SelectionMode` | `One` | get, set |  |
 | `ShowBorder` | `bool` | `true` | get, set | Whether a frame is drawn around the title and the list (true by default). False leaves it without one, the title bar and the list reach the edge of the control. |
+| `ShowCheckBoxes` | `bool` | `false` | get, set |  |
 | `ShowEnumeration` | `bool` | `false` | get, set |  |
 | `Sorted` | `bool` | `false` | get, set |  |
 | `Title` | `string` | `""` | get, set | The title in the bar above the list; the bar is not shown while it is empty. |
@@ -884,6 +896,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `DataSourceChanged` | `EventHandler` | Raised when the data source changes. |
 | `DisplayMemberChanged` | `EventHandler` | Raised when the display member changes. |
 | `DrawItem` | `DrawItemEventHandler` | Raised after an item is painted, to paint on top of it (see `ListBox`). |
+| `ItemCheckedChanged` | `EventHandler<ItemCheckedEventArgs>` |  |
 | `ItemsReordered` | `EventHandler` | Raised after a drag-to-reorder moves an item (see `ItemsReordered`). |
 | `SelectedIndexChanged` | `EventHandler` | Raised when the selected item changes (the same event of the list inside, with this control as the sender). |
 | `SelectedValueChanged` | `EventHandler` | Raised when the selected value changes. |
@@ -902,8 +915,11 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `GetItemText(object item)` |  |
 | `GetSelected(int index)` |  |
 | `IndexFromPoint(Point point)` | The index of the item at `point`, or `NoMatches`. The point is in the coordinates of this control, as the mouse events of it are (`list.IndexFromPoint(e.Location)` in `MouseMove` finds the row under the mouse); `InnerListBox` has its own `IndexFromPoint` in the coordinates of the list. |
+| `IsChecked(int index)` |  |
 | `MoveItem(int fromIndex, int toIndex)` |  |
 | `Select()` | Selects the list (it is the one that takes the keys). |
+| `SetAllChecked(bool value)` |  |
+| `SetChecked(int index, bool value)` |  |
 | `SetSelected(int index, bool value)` |  |
 
 
@@ -1314,6 +1330,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `UITesting` | static class | ErikwnkWFUI | Helpers for looking at windows and controls without showing them: for a test that wants a picture, a check by an assistant, a screenshot for a document. Nothing is shown on the screen, nothing takes the focus and no message loop runs (so the `Shown` event of a window, which is posted, and what it starts do not run). |
 | `CheckGroup` | class | Controls | "Select all": one check box above several others. It is checked when all of them are, unchecked when none is, and shows the dash (`Indeterminate`) when only some are. A click on it checks all, or unchecks all when all are checked already. The boxes do not have to share a parent: `new CheckGroup(all, bold, italic, underline);` |
 | `ComboBoxItemEventArgs` | class | Controls | The entry of a `ComboBox` the user removes by a right click (see `AllowRemoveItems`). |
+| `ItemCheckedEventArgs` | class | Controls | What happened to the check box of an item of a `ListBox`. |
 | `LabelScroll` | class | Controls | How the text of a `ScrollingLabel` moves when it is too long for the label, all in one value to hand to `UIStyles.Labels` (or to `Scroll`): `LabelScroll.Endless()`, `LabelScroll.BackAndForth(LabelScrollSpeed.Fast)`. It cannot be changed; one value can serve any number of labels. |
 | `PropertyColumn` | class | Controls | Pairs a `Control` (or a null placeholder) with a `TableLayoutPanel` column width, for `PropertyTable`'s multi-column row overloads. Build one with `Auto`, `Absolute`, or `Percent` rather than constructing it directly. |
 | `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` or `RemoveRow` the row is gone and the handle does nothing any more. |

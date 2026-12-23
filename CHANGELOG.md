@@ -26,6 +26,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: ListBox (2026-12-23)
+
+- Added: `EmptyText`, the text of a list without items.
+- Added: `ShowCheckBoxes` with `IsChecked`, `SetChecked`, `SetAllChecked`, `CheckedItems` and `ItemCheckedChanged` - instead of a `CheckedListBox`.
+- Added: `ItemPopup`, a popup about the item under the mouse.
+- All of it is on `TitledListBox` too.
+
 ### Second pass: Labels (2026-12-23)
 
 - Added: `UIStyles.Labels.CreateStatus()` - a `StatusLabel`: a colored dot and a text. The program adds its own states (`Add(value, text, color)`, gray without a color) and sets `State`, from any thread.

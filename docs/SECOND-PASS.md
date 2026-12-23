@@ -103,7 +103,7 @@ when the movement has ended. Never stretch content while it moves.
 
 ### ListBox
 
-- [ ] A popup per item on hover (SmartRoutine).
+- [x] A popup per item on hover (SmartRoutine): `ItemPopup` (2026-12-23).
 
 ### ListView, DataGridView
 

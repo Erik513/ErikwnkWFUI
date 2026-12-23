@@ -39,6 +39,8 @@ namespace ErikwnkWFUI.Controls
             {
                 _outsideClickDeselectFilter?.Stop();
                 _bufferContext.Dispose();
+
+                _popup?.Dispose();
             }
 
             base.Dispose(disposing);

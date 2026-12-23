@@ -553,6 +553,7 @@ namespace ErikwnkWFUI.Controls
         // the drop line take its hover color - read again each time, so the primary set follows the accent.
         internal void FollowColors(Func<UIColorSet> colors)
         {
+            _colors = colors;
             _selectedBackColor.SetDefault(() => colors().Hover);
             _dragIndicatorColor.SetDefault(() => colors().Hover);
             Invalidate();
@@ -654,6 +655,9 @@ namespace ErikwnkWFUI.Controls
             // The items move under a mouse that stands still: the hover goes with the item that is there now.
             if ((m.Msg == WM_MOUSEWHEEL || m.Msg == WM_VSCROLL) && IsHandleCreated)
                 UpdateHoverIndex(PointToClient(Cursor.Position));
+
+            PaintEmptyList(ref m);
+            AfterItemsMessage(m.Msg);
         }
 
         private void EraseBelowItems(IntPtr hdc)
@@ -698,7 +702,8 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
-            _pendingToggleDeselectIndex = index != -1 && index == SelectedIndex ? index : -1;
+            // (A click on the check box checks; it does not take the selection away.)
+            _pendingToggleDeselectIndex = index != -1 && index == SelectedIndex && !IsOverCheckBox(index, new Point(x, y)) ? index : -1;
         }
 
         /// <inheritdoc/>
@@ -709,6 +714,11 @@ namespace ErikwnkWFUI.Controls
             int index = _pressedKnown ? _pressedIndex : IndexFromPoint(e.Location);
             Rectangle itemRectangle = _pressedKnown ? _pressedRectangle : (index != -1 ? GetItemRectangle(index) : Rectangle.Empty);
             _pressedKnown = false;
+
+            HideItemPopup();
+
+            if (e.Button == MouseButtons.Left && CanToggle(index) && IsOverCheckBox(index, e.Location))
+                SetChecked(index, !IsChecked(index));
 
             if (e.Button == MouseButtons.Left && TryPrepareDrag(index, itemRectangle, e.Location))
             {
@@ -762,6 +772,7 @@ namespace ErikwnkWFUI.Controls
             _hoverIndex = -1;
 
             InvalidateItem(oldHoverIndex);
+            HideItemPopup();
 
             base.OnMouseLeave(e);
         }
@@ -791,6 +802,7 @@ namespace ErikwnkWFUI.Controls
 
             InvalidateItem(oldHoverIndex);
             InvalidateItem(_hoverIndex);
+            ShowItemPopup(index);
         }
 
         private int GetDragIndicatorYPosition()

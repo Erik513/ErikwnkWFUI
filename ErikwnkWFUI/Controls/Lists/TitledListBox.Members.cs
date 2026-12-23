@@ -477,6 +477,58 @@ namespace ErikwnkWFUI.Controls
             set { _listBox.DeselectOnOutsideClick = value; }
         }
 
+        /// <inheritdoc cref="ListBox.EmptyText"/>
+        public string EmptyText
+        {
+            get { return _listBox.EmptyText; }
+            set { _listBox.EmptyText = value; }
+        }
+
+        /// <inheritdoc cref="ListBox.ShowCheckBoxes"/>
+        public bool ShowCheckBoxes
+        {
+            get { return _listBox.ShowCheckBoxes; }
+            set { _listBox.ShowCheckBoxes = value; }
+        }
+
+        /// <inheritdoc cref="ListBox.CheckedItems"/>
+        public System.Collections.Generic.IReadOnlyList<object> CheckedItems
+        {
+            get { return _listBox.CheckedItems; }
+        }
+
+        /// <inheritdoc cref="ListBox.IsChecked(int)"/>
+        public bool IsChecked(int index)
+        {
+            return _listBox.IsChecked(index);
+        }
+
+        /// <inheritdoc cref="ListBox.SetChecked(int, bool)"/>
+        public void SetChecked(int index, bool value)
+        {
+            _listBox.SetChecked(index, value);
+        }
+
+        /// <inheritdoc cref="ListBox.SetAllChecked(bool)"/>
+        public void SetAllChecked(bool value)
+        {
+            _listBox.SetAllChecked(value);
+        }
+
+        /// <inheritdoc cref="ListBox.ItemCheckedChanged"/>
+        public event System.EventHandler<ItemCheckedEventArgs> ItemCheckedChanged
+        {
+            add { _listBox.ItemCheckedChanged += value; }
+            remove { _listBox.ItemCheckedChanged -= value; }
+        }
+
+        /// <inheritdoc cref="ListBox.ItemPopup"/>
+        public System.Func<object, ErikwnkWFUI.Forms.InfoPopupSection[]> ItemPopup
+        {
+            get { return _listBox.ItemPopup; }
+            set { _listBox.ItemPopup = value; }
+        }
+
         /// <inheritdoc cref="ListBox.ClearSelected()"/>
         public void ClearSelected()
         {

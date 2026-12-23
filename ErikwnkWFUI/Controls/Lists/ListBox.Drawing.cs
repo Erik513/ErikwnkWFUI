@@ -60,7 +60,7 @@ namespace ErikwnkWFUI.Controls
                 DrawDragHandle(graphics, dragRect, GetDragHandleColor(textColor, backColor));
             }
 
-            DrawItemContent(graphics, rect, item, e.Index, textColor, dragRect);
+            DrawItemContent(graphics, rect, item, e.Index, textColor, backColor, dragRect);
 
             // In a multiple selection the item that has the focus can be one that is not selected: the keyboard
             // needs to see where it is (a single selection shows it by the selection itself).
@@ -94,11 +94,17 @@ namespace ErikwnkWFUI.Controls
             object item,
             int index,
             Color textColor,
+            Color backColor,
             Rectangle dragRect)
         {
             int textLeft = rect.X + Px(8);
             int textRightMargin = Px(12);
             int reservedDragWidth = CanReorder ? dragRect.Width : 0;
+
+            if (_showCheckBoxes)
+            {
+                textLeft = DrawCheckBox(graphics, rect, item, textLeft, backColor);
+            }
 
             if (_showEnumeration)
             {

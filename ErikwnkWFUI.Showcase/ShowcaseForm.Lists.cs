@@ -42,6 +42,20 @@ namespace ErikwnkWFUI.Showcase
             FillListBoxDemo(yellow);
             table.AddRow("CreateStandard(colors: Yellow)", 200, yellow);
 
+            table.AddSection("Check boxes, popups, empty list");
+
+            ErikwnkWFUI.Controls.ListBox checks = UIStyles.ListBoxes.CreatePrimary();
+            checks.ShowCheckBoxes = true;
+            checks.Items.AddRange(new object[] { "Milk", "Bread", "Coffee", "Apples (not available)" });
+            checks.IsItemDisabled = item => ((string)item).EndsWith("(not available)", StringComparison.Ordinal);
+            checks.SetChecked(0, true);
+            checks.ItemPopup = item => new[] { new InfoPopupSection((string)item, "A popup about the item under the mouse.") };
+            table.AddRow("ShowCheckBoxes, ItemPopup (hover)", 150, checks);
+
+            ErikwnkWFUI.Controls.ListBox empty = UIStyles.ListBoxes.CreateStandard();
+            empty.EmptyText = "No entries";
+            table.AddRow("EmptyText", 90, empty);
+
             table.AddSection("List boxes with a title");
 
             TitledListBox titled = UIStyles.TitledListBoxes.CreateStandard("Sample list", allowReorder: true, showEnumeration: true);

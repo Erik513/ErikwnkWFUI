@@ -97,6 +97,8 @@ Gebaut am 2026-12-23: CreateLink; Tooltip der Bibliothek bei abgeschnittenem Tex
 
 ## ListBox
 
+Gebaut am 2026-12-23: EmptyText, ShowCheckBoxes, ItemPopup (auch auf TitledListBox).
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Hinweistext in der leeren Liste ("Keine Einträge"). | klein | ja |
