@@ -176,6 +176,12 @@ namespace ErikwnkWFUI.Forms
             _borderColor = options.BorderColor ?? Color.Empty;
             ThemeWatcher.FollowBackColor(this, ResolveBorderColor);
 
+            // (The corners: Windows 11 would round a window with a frame by itself, which the styles for docking give it.)
+            if (options.Corners.HasValue)
+                this.SetCorners(options.Corners);
+            else
+                CornerSettings.FollowWindow(this);
+
             _titleBar = new TitleBarControl(
                 options.Icon,
                 options.Title,

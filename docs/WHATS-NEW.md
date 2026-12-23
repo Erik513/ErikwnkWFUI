@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] Rounded windows: `UIStyles.Corners = UICorners.Slight` or `Round` once at the start (default square); `FormOptions.Corners` for one
+  window. The controls follow later.
 - [ ] Disabled buttons keep their picture and alignment; it acts by itself. A workaround of a program (an own paint handler, the image set again)
   can go.
 - [ ] Windows can be docked to half a screen (Win+Arrow, drag to an edge), and Windows 11 offers its snap layouts over the maximize button; it acts by itself. Worth a try where a program sets `MaximumSize` or handles

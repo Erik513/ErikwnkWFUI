@@ -107,6 +107,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddSection("FormOptions: behavior");
             table.AddRow("CloseOnEscape", _formEscape);
             table.AddRow("VersionText (own text)", _formVersion);
+            table.AddRow("UIStyles.Corners (all windows)", CreateCornerButtons());
             table.AddRow("RememberBoundsKey", _formRemember);
             table.AddRow("HideContentWhileResizing", _formHideContent);
             table.AddRow("AddTitleBarButton (window.AddTitleBarButton)", _formTitleButtons);
@@ -449,6 +450,22 @@ namespace ErikwnkWFUI.Showcase
                 _sampleForm.Close();
 
             _sampleForm = null;
+        }
+
+        // The corners of every window of the program (Windows 11); the controls follow as they are reached in the second pass.
+        private static Control CreateCornerButtons()
+        {
+            System.Windows.Forms.FlowLayoutPanel row = new System.Windows.Forms.FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), BackColor = Color.Transparent };
+
+            foreach (UICorners corners in new[] { UICorners.Square, UICorners.Slight, UICorners.Round })
+            {
+                Button button = UIStyles.Buttons.CreateStandard(corners + " (" + (int)corners + " px)", "", new Size(130, 30));
+                button.Margin = new Padding(0, 0, 8, 0);
+                button.Click += (sender, e) => UIStyles.Corners = corners;
+                row.Controls.Add(button);
+            }
+
+            return row;
         }
     }
 }

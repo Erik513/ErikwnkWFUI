@@ -201,7 +201,7 @@ namespace ErikwnkWFUI.Styles
         }
 
         /// <summary>
-        /// Raised after the colors have changed (<see cref="ApplyTheme"/>, <see cref="SetAccent"/>): every control of
+        /// Raised after the colors have changed (<see cref="ApplyTheme"/>, <see cref="SetAccent"/>) and when <see cref="UIStyles.Corners"/> changes: every control of
         /// the library follows the change by itself, the ones that exist as well as the ones made later. Only a color
         /// that was set on a control by hand stays as it was set.
         /// </summary>

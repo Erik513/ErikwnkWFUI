@@ -21,6 +21,9 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Whether the window can be resized by dragging its edges - only meaningful when <see cref="Borderless"/> is true.</summary>
         public bool Resizable { get; set; } = true;
 
+        /// <summary>The corners of this window; null (the default) follows <see cref="UIStyles.Corners"/>. Windows 10 shows square corners.</summary>
+        public UICorners? Corners { get; set; }
+
         /// <summary>The title of the window: in the title bar, the taskbar and Alt-Tab.</summary>
         public string Title { get; set; } = "";
 

@@ -1253,6 +1253,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | Type | Kind | Namespace | Description |
 |---|---|---|---|
 | `AppCurrencyFormatter` | static class | ErikwnkWFUI | Formats amounts for a chosen currency - deliberately independent of AppLanguage/AppLocalization. Someone reading German text doesn't necessarily want US number formatting just because they picked Dollar, and vice versa, so this only controls the currency symbol and its own number format, not the rest of the UI. |
+| `CornerSettings` | static class | ErikwnkWFUI | Corners of its own for a single control or window. |
 | `Debouncer` | class | ErikwnkWFUI | Runs an action once, a while after the last call of `Schedule`: saving after a number box has settled, searching after the typing has stopped. On the windows' thread. Made by `UIStyles.Debounce`; dispose it with the window that uses it. |
 | `UIStyles` | static class | ErikwnkWFUI | The single entry point for ErikwnkWFUI's control factories and styling - start here rather than the individual classes under `Factories`/`Styles` (most of which are internal). Each nested class below (`UIStyles.Buttons`, `UIStyles.Labels`, ...) mirrors one control type with a set of `Create*` factory methods that return a pre-themed, ready-to-add WinForms control. See `UIStyles.Colors` for how to customize the color scheme (accent color and/or full light/dark theme) and `UIStyles.Language`/`UIStyles.SetLanguage` for switching the language of built-in dialog text. |
 | `UITesting` | static class | ErikwnkWFUI | Helpers for looking at windows and controls without showing them: for a test that wants a picture, a check by an assistant, a screenshot for a document. Nothing is shown on the screen, nothing takes the focus and no message loop runs (so the `Shown` event of a window, which is posted, and what it starts do not run). |
@@ -1297,6 +1298,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | Enumeration | Values | Description |
 |---|---|---|
 | `AppCurrency` | `Euro`, `Dollar` | The currencies `AppCurrencyFormatter` writes amounts in. |
+| `UICorners` | `Square`, `Slight`, `Round` | How round the corners of controls and windows are. |
 | `CellBorderLines` | `All`, `OuterOnly`, `InnerOnly` | Which lines of a table with `CellBorderStyle.Single` are shown (`CellBorderLines`). |
 | `CopyConfirmationStyle` | `Toast`, `ToolTip`, `None` | How `ListView` confirms a Ctrl+C/Ctrl+Shift+C copy. |
 | `DropDownDirection` | `Down`, `Up`, `Auto` | Where the list of a `ComboBox` opens. |

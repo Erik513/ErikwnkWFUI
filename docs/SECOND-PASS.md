@@ -27,6 +27,13 @@ Report after each step and wait for the user's word.
 
 The whole-project analysis (report only) after about every fifth control and at the end.
 
+## Rounded corners (decided 2026-12-23, for every control)
+
+Three levels: square (0 px, the default, as before), 4 px, 8 px. A program picks one once; every single control (and window) can be set
+differently, so some stay square while the rest are round. Considered with each control when it is reached.
+
+- [x] The setting (`UIStyles.Corners`, `SetCorners`, `FormOptions.Corners`) and the windows, 2026-12-23. To check by hand.
+
 ## Checks for every control
 
 - [ ] No flicker while resized (slowly, fast), hovered, scrolled, typed into, enabled / disabled.
@@ -49,6 +56,10 @@ The user's way in LyricsSync, to take over: while a box grows or shrinks, the co
 when the movement has ended. Never stretch content while it moves.
 
 ## Wishes per control
+
+### TabControl
+
+- [ ] Round the frame of the page together with what lies in it (the panel inside stays square otherwise).
 
 ### AppForm, title bar (done 2026-12-23)
 

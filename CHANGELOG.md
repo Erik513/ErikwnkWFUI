@@ -26,6 +26,12 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: rounded corners, the windows (2026-12-23)
+
+- `UIStyles.Corners` (`UICorners.Square` by default, `Slight` 4 px, `Round` 8 px) for the whole program, `control.SetCorners(...)` and
+  `FormOptions.Corners` for a single control or window. Windows of the library are rounded by Windows 11 (square while maximized, and on
+  Windows 10); the controls follow one by one. A rounded window has the shadow of Windows instead of the rectangular one.
+
 ### Second pass: buttons (2026-12-23)
 
 - A disabled button keeps its `Image` (grayed) and the place of its text (`TextAlign`, `TextImageRelation`); before, the picture vanished and the

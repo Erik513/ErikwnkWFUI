@@ -16,8 +16,6 @@ namespace ErikwnkWFUI.Forms
         private const int WmNcCalcSize = 0x0083;
         private const int WmNcActivate = 0x0086;
         private const uint SwpFrameChanged = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020;
-        private const int DwmWindowCornerPreference = 33;
-        private const int DwmDoNotRound = 1;
 
         // Whether this window can be docked: borderless, resizable and with a maximize button.
         private readonly bool _canSnap;
@@ -38,17 +36,10 @@ namespace ErikwnkWFUI.Forms
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
         private void EnableSnapping()
         {
             if (!_canSnap)
                 return;
-
-            // (Windows 11 rounds the corners of a window with a frame; this one keeps the corners it had. Older systems refuse the call.)
-            int corners = DwmDoNotRound;
-            DwmSetWindowAttribute(Handle, DwmWindowCornerPreference, ref corners, sizeof(int));
 
             SetWindowLong(Handle, GwlStyle, GetWindowLong(Handle, GwlStyle) | WsThickFrame | WsMaximizeBox);
             SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SwpFrameChanged);

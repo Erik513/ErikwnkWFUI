@@ -463,6 +463,7 @@ await updater.CheckOnStartupAsync(window);             // silent check, update b
 
 | What | How |
 |---|---|
+| Rounded corners | `UIStyles.Corners = UICorners.Round` for the whole program, `control.SetCorners(...)` / `FormOptions.Corners` for one (windows on Windows 11; controls as they learn it) |
 | "Save the changes?" with three answers | `MessageBox.AskSaveChanges(window)` (`saveText:`, `discardText:` for own texts) |
 | Run on the thread of a control | `control.InvokeIfRequired(...)`, `control.BeginInvokeIfRequired(...)` (`ErikwnkWFUI.Helpers`) |
 | Text or links dropped on a control | `TextDragDropHelper.EnableTextDragDrop(control, dropped, acceptLinks: true)` |
