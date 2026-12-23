@@ -199,25 +199,31 @@ namespace ErikwnkWFUI.Controls
                 return hitTest.Item.Index;
             }
 
-            if (location.Y <= Items[0].Bounds.Top)
-            {
-                return 0;
-            }
-
-            if (location.Y >= Items[Items.Count - 1].Bounds.Bottom)
-            {
-                return Items.Count - 1;
-            }
+            // Above all rows the first one, below all of them the last. (Rows in a closed group are not anywhere.)
+            int first = -1;
+            int last = -1;
+            int below = -1;
 
             for (var index = 0; index < Items.Count; index++)
             {
-                if (location.Y < Items[index].Bounds.Bottom)
+                if (!TryGetRowBounds(index, out Rectangle row))
+                    continue;
+
+                if (first < 0)
                 {
-                    return index;
+                    first = index;
+
+                    if (location.Y <= row.Top)
+                        return index;
                 }
+
+                if (below < 0 && location.Y < row.Bottom)
+                    below = index;
+
+                last = index;
             }
 
-            return Items.Count - 1;
+            return below >= 0 ? below : last;
         }
 
         private void ApplyRowRangeSelection(int anchorIndex, int currentIndex)

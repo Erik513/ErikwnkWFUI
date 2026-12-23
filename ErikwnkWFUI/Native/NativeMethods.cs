@@ -50,6 +50,7 @@ namespace ErikwnkWFUI.Native
         public const int LVM_SETEXTENDEDLISTVIEWSTYLE = LVM_FIRST + 54;
         public const int LVM_GETHEADER = LVM_FIRST + 31;
         public const int LVS_EX_GRIDLINES = 0x00000001;
+        public const int LVM_GETITEMRECT = LVM_FIRST + 14;
         public const int LVM_DELETEITEM = LVM_FIRST + 8;
         public const int LVM_DELETEALLITEMS = LVM_FIRST + 9;
         public const int LVM_DELETECOLUMN = LVM_FIRST + 28;

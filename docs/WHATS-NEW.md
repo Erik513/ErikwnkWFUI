@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] `ListView`: group headers are readable on the dark theme; it acts by itself.
 - [ ] **Look changes:** group boxes, cards, popups and toasts are square by default now. For the old rounded look set `UIStyles.Corners = UICorners.Round;` once at the start (windows are rounded then too).
 - [ ] `PropertyTable`: single rows can be removed (`RemoveRow`) and inserted (`MoveRow(table.AddRow(...), before)`); code that rebuilds the whole table for one row can be simplified.
 - [ ] `MessageBox` / `InputBox`: `owner` can be a UserControl; `FindForm()` calls made only for that can go.

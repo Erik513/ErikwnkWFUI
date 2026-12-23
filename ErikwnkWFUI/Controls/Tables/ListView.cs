@@ -24,8 +24,8 @@ namespace ErikwnkWFUI.Controls
 
     /// <summary>
     /// A dark-themed, multi-column ListView (Details view only: the other views - list, small and
-    /// large icons, tiles - draw nothing, and <c>CheckBoxes</c> shows no boxes; group headers keep
-    /// the system's color). Row selection -
+    /// large icons, tiles - draw nothing, and <c>CheckBoxes</c> shows no boxes; group headers are
+    /// drawn in the text color of the rows, except where one has a footer, subtitle, link or picture: then the system draws them). Row selection -
     /// click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll -
     /// is entirely native, left to
     /// <see cref="System.Windows.Forms.ListView.MultiSelect"/> and
@@ -304,6 +304,9 @@ namespace ErikwnkWFUI.Controls
         {
             // The standard control draws GridLines itself, over the rows and in a light color of the system that no theme
             // changes: the native list is not told about them, and the cells draw them in the color of the lines.
+            if (m.Msg == ReflectedNotify && TryDrawGroupHeader(ref m))
+                return;
+
             if (m.Msg == LVM_SETEXTENDEDLISTVIEWSTYLE)
                 m.LParam = new System.IntPtr(m.LParam.ToInt64() & ~(long)LVS_EX_GRIDLINES);
 

@@ -145,6 +145,32 @@ public class ListViewCellTextTests
         Assert.True(picture.GetPixel(50, row.Bottom + row.Height - 1).GetBrightness() < 0.5f);
     }
 
+#if !NET48
+    // A closed group hides its rows: with such a list shown, the program stood still while painting.
+    [Fact]
+    public void RowsInAClosedGroup_AreNoProblem()
+    {
+        Application.EnableVisualStyles();
+        using Form form = new Form { ClientSize = new Size(500, 200) };
+        WfuiListView list = new WfuiListView { Size = new Size(480, 150) };
+        list.Columns.Add("A", 200);
+        ListViewGroup open = new ListViewGroup("open");
+        ListViewGroup closed = new ListViewGroup("closed");
+        list.Groups.AddRange(new[] { open, closed });
+        list.Items.Add(new ListViewItem("a", open));
+        list.Items.Add(new ListViewItem("b", closed));
+        form.Controls.Add(list);
+        _ = list.Handle;
+        closed.CollapsedState = ListViewGroupCollapsedState.Collapsed;
+
+        list.InvokePrivate<int>("GetRowsBottom");
+        Assert.Equal(0, list.InvokePrivate<int>("GetNearestRowIndex", new Point(10, 1000)));
+
+        list.ShowGroups = false;
+        Assert.True(list.InvokePrivate<int>("GetRowsBottom") > 0);
+    }
+#endif
+
     [Fact]
     public void TheTextOfACell_StartsSixPixelsFromTheLeft_AndEndsThreeBeforeTheRight()
     {

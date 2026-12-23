@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ErikwnkWFUI.Native;
 using ErikwnkWFUI.Styles;
+using static ErikwnkWFUI.Native.NativeMethods;
 
 namespace ErikwnkWFUI.Controls
 {
@@ -336,6 +338,23 @@ namespace ErikwnkWFUI.Controls
                 // as thin lines over an empty area. Painted over with the plain background.
                 int below = GetRowsBottom();
 
+                // Between the headers and rows of groups a disabled list stays white: filled as well.
+                if (IsGrouped)
+                {
+                    using (var plain = new SolidBrush(Dimmed(BackColor)))
+                    {
+                        int from = _headerHeight;
+
+                        foreach (Point part in GetGroupedParts())
+                        {
+                            if (part.X > from)
+                                graphics.FillRectangle(plain, 0, from, Math.Min(rightEdge, ClientSize.Width), part.X - from);
+
+                            from = Math.Max(from, part.Y);
+                        }
+                    }
+                }
+
                 if (below < ClientSize.Height)
                 {
                     using (var plain = new SolidBrush(Dimmed(BackColor)))
@@ -360,10 +379,40 @@ namespace ErikwnkWFUI.Controls
         // beyond the bottom of the list when the rows fill it (or go on below it).
         private int GetRowsBottom()
         {
-            if (Items.Count == 0)
+            if (IsGrouped)
+            {
+                int bottom = _headerHeight;
+
+                foreach (Point part in GetGroupedParts())
+                    bottom = Math.Max(bottom, part.Y);
+
+                return bottom;
+            }
+
+            if (Items.Count == 0 || !TryGetRowBounds(Items.Count - 1, out Rectangle last))
                 return _headerHeight;
 
-            return Math.Max(_headerHeight, Items[Items.Count - 1].Bounds.Bottom);
+            return Math.Max(_headerHeight, last.Bottom);
+        }
+
+        // Where a row is; false for one that is not shown (in a closed group), for which Items[i].Bounds throws.
+        private bool TryGetRowBounds(int index, out Rectangle bounds)
+        {
+#if !NET48
+            // (The native list still answers with a place for a row in a closed group.)
+            if (ShowGroups && Items[index].Group?.CollapsedState == ListViewGroupCollapsedState.Collapsed)
+            {
+                bounds = Rectangle.Empty;
+
+                return false;
+            }
+#endif
+
+            NativeRect rect = new NativeRect();
+            bool shown = IsHandleCreated && SendMessage(Handle, LVM_GETITEMRECT, (IntPtr)index, ref rect) != IntPtr.Zero;
+            bounds = shown ? Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom) : Rectangle.Empty;
+
+            return shown;
         }
 
         // The columns' combined width: where the content ends and the trailing background begins. Read from Columns each
