@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `ContextMenuStrip`: the box of a checked item is drawn in the colors of the menu, not in the light blue of the system.
+
 - `ListView`: the background of a row (`ListViewItem.BackColor`) and the colors and font of single cells (`UseItemStyleForSubItems = false`) are shown.
 - `ListView`: `GridLines` are drawn in the color of the lines (`BorderColor`) instead of the light color of the system, under the rows that are there.
 
