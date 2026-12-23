@@ -30,23 +30,20 @@ ComboBox `Simple` zeichnet ihren Rahmen weiter wie das System (dokumentiert), re
 - ListView deaktiviert: helle Fläche unter den Zeilen; weißes Stück rechts im Spaltenkopf; Gruppenüberschriften fehlten.
 - ComboBox: Stil `Simple` und deaktiviertes `DropDown`.
 
-## Zu entscheiden
+## Entschieden und umgesetzt (2026-12-23)
 
-| Control | Frage |
+| Control | Ergebnis |
 |---|---|
-| Forms | X/Escape bei `AbortRetryIgnore` antwortet mit `Abort`. Lieber `Ignore` oder nicht schließbar? |
-| Forms | Besitzer auch als `IWin32Window` (UserControl) zulassen? |
-| TrackBar | Senkrechte Ausrichtung? Teilstriche? Ein Ereignis nur für Änderungen durch den Benutzer? |
-| ToggleSwitch | Eigene Beschriftung? Dritter Zustand? |
-| PropertyTable | Einzelne Zeile entfernen/einfügen? |
-| DataGridView | Dunkle Scrollbalken wie in der ListBox? |
-| ListView | Gruppenüberschriften lesbar in Theme-Farbe zeichnen? |
-| ComboBox | Stil `Simple` selbst zeichnen (Rahmen)? |
+| ListView | Gruppenüberschriften in der Textfarbe; eine zugeklappte Gruppe ließ das Programm hängen, behoben |
+| MessageBox | "Abbrechen/Wiederholen/Ignorieren" nur noch über die Knöpfe; Besitzer auch ein Control |
+| PropertyTable | `RemoveRow`, `MoveRow` |
+| TrackBar | Nichts zu tun: `ValueChanged` meldet schon nur Änderungen durch den Benutzer (Fehler in der Prüfung) |
+| DataGridView | Nichts zu tun: Scrollbalken sind schon dunkel (Fehler der ersten Aufnahme) |
+| ComboBox `Simple`, ToggleSwitch, TrackBar senkrecht/Teilstriche | Bewusst so gelassen |
 
-## Runde Ecken: eigene Rundungen, die der Einstellung noch nicht folgen
+## Runde Ecken
 
-InfoPopupForm, ToastForm, GroupBox sind immer rund; CardPanel und MultiPanel haben einen eigenen `CornerRadius`. Frage: Soll `UIStyles.Corners` für
-sie der Vorgabewert werden, auch wenn sie dann standardmäßig eckig sind?
+InfoPopup, Toast, GroupBox und die Karten folgen jetzt `UIStyles.Corners`; standardmäßig sind sie eckig.
 
 ## Nichts gefunden
 
