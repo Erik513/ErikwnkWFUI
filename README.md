@@ -317,6 +317,14 @@ A window can ask for a second click instead of a box: the first click leaves the
 window.CloseConfirmation = CloseConfirmation.ClickTwice;   // with BusyReason set, the note says the reason
 ```
 
+A group box can carry a check box in its title that locks its contents or frees them:
+
+```csharp
+group.ShowCheckBox = true;
+group.Checked = false;                       // the contents are greyed out
+group.CheckedChanged += (s, e) => Save();    // click, Space or the title's access key
+```
+
 ## Panels
 
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual

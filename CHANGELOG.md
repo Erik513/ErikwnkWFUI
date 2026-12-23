@@ -26,6 +26,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: GroupBoxes (2026-12-23)
+
+- New: `GroupBox.ShowCheckBox` / `Checked` / `CheckedChanged`: a check box in the title locks or frees the contents.
+
 ### Second pass: dialogs (2026-12-23)
 
 - New: `UIStyles.Dialogs` (`Info`, `Warning`, `Error`, `Confirm`, `AskYesNoCancel`, `Notify`, `Input`) over `IDialogService`, replaceable by `RecordingDialogService` in tests.

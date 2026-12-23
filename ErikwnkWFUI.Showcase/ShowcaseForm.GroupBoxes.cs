@@ -44,6 +44,14 @@ namespace ErikwnkWFUI.Showcase
                 PropertyColumn.Percent(Filled(UIStyles.GroupBoxes.CreateStandard("Options", UIStyles.Colors.Sets.Yellow)), 50f),
                 PropertyColumn.Percent(Filled(UIStyles.GroupBoxes.CreateStandard("Disabled", UIStyles.Colors.Sets.Yellow), false), 50f));
 
+            // With ShowCheckBox the title's check box locks the contents or frees them.
+            var proxy = (ErikwnkWFUI.Controls.GroupBox)Filled(UIStyles.GroupBoxes.CreateStandard("Use a proxy"));
+            proxy.ShowCheckBox = true;
+            var backup = (ErikwnkWFUI.Controls.GroupBox)Filled(UIStyles.GroupBoxes.CreatePrimary("Back up daily"));
+            backup.ShowCheckBox = true;
+            backup.Checked = false;
+            table.AddRow("ShowCheckBox", GroupBoxHeight + 10, PropertyColumn.Percent(proxy, 50f), PropertyColumn.Percent(backup, 50f));
+
             // BorderColor and TitleColor by hand (Color.Empty gives the theme's back).
             System.Windows.Forms.GroupBox colored = Filled(UIStyles.GroupBoxes.CreateStandard("BorderColor, TitleColor"));
             ((ErikwnkWFUI.Controls.GroupBox)colored).BorderColor = Color.OrangeRed;

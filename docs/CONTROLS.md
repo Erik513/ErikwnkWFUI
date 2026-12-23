@@ -181,8 +181,14 @@ The surface is the one of the parent; children and layout are those of the stand
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the frame: the quiet line of the theme (moved until it is seen against the surface) until it is set; `Empty` gives that back. A `Colors` set colors the frame as long as this is not set by hand. |
+| `Checked` | `bool` | `true` | get, set | Whether the check box in the title is checked, and with it the contents are usable (`ShowCheckBox`). |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the frame: the `Hover` color of the set, moved just far enough to be seen against the surface. Null (the default) is the quiet line of the theme; `UIStyles.GroupBoxes.CreatePrimary` makes one that follows the accent. Not written by the designer (a set is code). |
+| `ShowCheckBox` | `bool` | `false` | get, set | A check box before the title that locks the contents of the group or frees them (`Checked`): a click on it or on the title, Space while it has the focus, or the title's access key. A control that was disabled before stays disabled. |
 | `TitleColor` | `Color` | `#686868` | get, set | The color of the title: the primary text color of the theme until it is set (moved lighter or darker only where the surface the box stands on would leave it unread); `Empty` gives that back. (`ForeColor` is not used: it is inherited from the parent and so cannot tell a color chosen for the title from the one of the form.) A disabled box shows it faded. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `CheckedChanged` | `EventHandler` | Raised when `Checked` changes. |
 
 
 ## LanguageComboBox

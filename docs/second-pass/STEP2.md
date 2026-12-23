@@ -72,6 +72,8 @@ Gebaut am 2026-12-23: Fortschritt in der Taskleiste und die Wünsche aus SECOND-
 
 ## GroupBoxes
 
+Gebaut am 2026-12-23: Häkchen im Titel (ShowCheckBox).
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Häkchen im Titel, das den ganzen Inhalt sperrt oder freigibt. | klein | ja |
