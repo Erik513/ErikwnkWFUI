@@ -244,7 +244,9 @@ Gebaut am 2026-12-23: der Knopf (`ToastButton`); Fortschritts-Toast und Animatio
 |---|---|---|
 | Den Knopf mit der Maus ziehen, wie beim Schalter von Windows 11. | klein | ja |
 | Wahlweise "An / Aus" neben dem Schalter (übersetzt). | klein |  |
-| Bei eckiger Einstellung auch ein eckiger Schalter. | klein |  |
+| Bei eckiger Einstellung auch ein eckiger Schalter. | klein | ja |
+
+Gebaut am 2026-12-23: Ziehen, Form nach `UIStyles.Corners` (standardmäßig eckig); "An / Aus" nicht.
 
 ## TrackBar (mit VolumeControl)
 

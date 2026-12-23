@@ -504,6 +504,19 @@ namespace ErikwnkWFUI.Showcase
                 UIStyles.ToggleSwitches.CreateStandard(false, "On", "Off", Color.MediumPurple),
                 purpleDisabled);
 
+            // The shape follows UIStyles.Corners; here it is set for single switches.
+            foreach (UICorners corners in new[] { UICorners.Slight, UICorners.Round })
+            {
+                ToggleSwitch on = UIStyles.ToggleSwitches.CreatePrimary(true, "On", "Off");
+                ToggleSwitch off = UIStyles.ToggleSwitches.CreatePrimary(false, "On", "Off");
+                ToggleSwitch disabled = UIStyles.ToggleSwitches.CreatePrimary(true, "On", "Off");
+                disabled.Enabled = false;
+                on.SetCorners(corners);
+                off.SetCorners(corners);
+                disabled.SetCorners(corners);
+                AddUniformRow(table, "SetCorners(" + corners + ")", on, off, disabled);
+            }
+
             // Another size: small (35 x 20) and large (55 x 30).
             ToggleSwitch smallDisabled = UIStyles.ToggleSwitches.CreatePrimary(true, "On", "Off", new Size(35, 20));
             smallDisabled.Enabled = false;

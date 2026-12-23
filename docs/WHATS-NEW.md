@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- **ToggleSwitches:** the knob can be pulled with the mouse; the shape follows `UIStyles.Corners` - **square by default now** (`SetCorners(UICorners.Round)` looks as before).
 - **Flow panels:** `panel.SetSpacing(8)` replaces the `Margin` on every control; `FlowLayoutPanels.CreateDark()`.
 - **Tables (layout):** `table.SetColumns(TableSize.Percent(100), TableSize.Pixels(200), TableSize.Auto)`, `SetRows(...)` and `table.Add(control, column, row, columnSpan: 2)` replace the `ColumnStyles.Clear()` / `Add` lines.
 - **Toasts:** `button: new ToastButton("Undo", () => ...)` puts a button into a toast - "Undo" after deleting, "Open" after saving.

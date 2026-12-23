@@ -40,6 +40,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: a middle click closes a tab (`CloseTabOnMiddleClick`).
 - Changed: both are on by default on the editable tab control.
 - Added: `SortTabs()`, and "Sort tabs by name" in the right-click menu with `AllowUserToSortTabs` (`TabsSorted`).
+- Added: the knob of a `ToggleSwitch` can be pulled to the other end with the mouse.
+- Changed: a `ToggleSwitch` follows `UIStyles.Corners` - **square by default now**; `Round` is the pill it was before.
 - Added: `SetSpacing(pixels)` on any `FlowLayoutPanel` and `UIStyles.FlowLayoutPanels.CreateDark()`.
 - Added: `SetColumns` / `SetRows` (with `TableSize`) and `Add(control, column, row, columnSpan, rowSpan)` on any `TableLayoutPanel`.
 - Added: a button in a toast (`new ToastButton("Undo", ...)`, the last parameter of the `Show...` methods); a toast with one stays at least six seconds.

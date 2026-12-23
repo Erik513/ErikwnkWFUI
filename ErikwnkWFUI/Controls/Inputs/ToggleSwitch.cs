@@ -165,7 +165,8 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnPaint(e);
 
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            // (Square edges stay sharp without the smoothing of the round ones.)
+            e.Graphics.SmoothingMode = this.GetCorners() == UICorners.Square ? SmoothingMode.None : SmoothingMode.AntiAlias;
 
             Rectangle toggleRectangle = GetToggleRectangle();
             Rectangle knobRectangle = GetKnobRectangle(toggleRectangle);
@@ -281,9 +282,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DrawBackground(Graphics graphics, Rectangle rectangle)
         {
-            GraphicsPath path = RoundedRectangle.CreatePath(
-                rectangle,
-                rectangle.Height / 2);
+            GraphicsPath path = RoundedRectangle.CreatePath(rectangle, GetTrackRadius(rectangle));
 
             SolidBrush brush = new SolidBrush(GetBackgroundColor());
 
@@ -300,9 +299,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DrawBorder(Graphics graphics, Rectangle rectangle)
         {
-            GraphicsPath path = RoundedRectangle.CreatePath(
-                rectangle,
-                rectangle.Height / 2);
+            GraphicsPath path = RoundedRectangle.CreatePath(rectangle, GetTrackRadius(rectangle));
 
             Pen pen = new Pen(GetBorderColor(), Math.Max(1, Px(BorderThickness)));
 
@@ -323,7 +320,8 @@ namespace ErikwnkWFUI.Controls
 
             try
             {
-                graphics.FillEllipse(brush, rectangle);
+                using (GraphicsPath path = CreateKnobPath(rectangle))
+                    graphics.FillPath(brush, path);
             }
             finally
             {
@@ -342,7 +340,8 @@ namespace ErikwnkWFUI.Controls
 
             try
             {
-                graphics.DrawEllipse(pen, rectangle);
+                using (GraphicsPath path = CreateKnobPath(rectangle))
+                    graphics.DrawPath(pen, path);
             }
             finally
             {
