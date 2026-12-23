@@ -486,6 +486,8 @@ list.ContextMenuStrip = menu;
   symbol), a place in the window (`ToastPosition`, below the middle by default),
   transparency, duration and delay. A click closes it, and it stays while the mouse
   is on it. A button (`ToastButton`, "Undo" say) runs an action of the program.
+  While something is loaded, `UIStyles.Toasts.ShowLoading(window, text, title)` shows a toast with a turning ring
+  (the ring alone, a low line or a large one) until it is closed (`Done`, `Failed`, `using`).
   `UIStyles.Toasts.CreateStandard` keeps all these settings as
   properties for repeated use.
 - **`UIStyles.InfoPopups`** - a popup with blocks of a header and a text, as a

@@ -10,6 +10,33 @@ namespace ErikwnkWFUI
         /// <summary>A small message that closes itself, shown in a window (below the middle by default). It belongs to that window (moves with it, never takes the focus) and is shown only while the window is in front; a toast that cannot be shown waits for it. See <see cref="ToastForm"/>.</summary>
         public static class Toasts
         {
+            /// <summary>
+            /// A toast with a turning ring while something is loaded; it stays until the returned <see cref="LoadingToast"/> is closed:
+            /// <c>using (var loading = UIStyles.Toasts.ShowLoading(this, "Loading...")) { await LoadAsync(); loading.Done("Loaded"); }</c>.
+            /// Without <paramref name="text"/> it is only the ring, with a text a low line, with a <paramref name="title"/> as large as a toast.
+            /// It has a place of its own (bottom right), appears only when the work takes longer than the <paramref name="delay"/> and waits for
+            /// its window to be in front. The ring stands still while the thread of the window itself is busy.
+            /// </summary>
+            /// <param name="owner">The window it belongs to.</param>
+            /// <param name="text">What is being done; none for the ring alone.</param>
+            /// <param name="title">A title above the text.</param>
+            /// <param name="colors">A color set for it; the neutral gray when left out.</param>
+            /// <param name="position">Where in the window.</param>
+            /// <param name="delay">How long the work has to take before it is shown.</param>
+            public static LoadingToast ShowLoading(
+                Form owner,
+                string text = null,
+                string title = null,
+                UIColorSet colors = null,
+                ToastPosition position = ToastPosition.BottomRight,
+                PopupDelay delay = PopupDelay.Short)
+            {
+                if (owner == null)
+                    throw new System.ArgumentNullException(nameof(owner));
+
+                return new LoadingToast(owner, text, title, colors, position, delay);
+            }
+
             /// <summary>Creates the settings of a toast as properties, to show toasts with them again and again (<see cref="Toaster.Show(string, Form)"/>); in the neutral gray unless <paramref name="colors"/> says otherwise.</summary>
             /// <param name="colors">A color set for the background instead of the neutral gray: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="System.Drawing.Color"/>.</param>
             /// <param name="transparency">How see-through the toasts are; medium by default.</param>

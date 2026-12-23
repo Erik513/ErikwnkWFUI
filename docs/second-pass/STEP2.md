@@ -250,6 +250,8 @@ Gebaut am 2026-12-23: `ShowItemCount`, `AddHeaderButton`; Einklappen nicht.
 
 Gebaut am 2026-12-23: der Knopf (`ToastButton`); Fortschritts-Toast und Animation nicht.
 
+Gebaut am 2026-12-24 (eigener Punkt): Lade-Toast (`ShowLoading`) - Ring allein, kompakt, groß. Ein Ring, der sich auch bei beschäftigter Oberfläche dreht (eigener Thread), wurde nicht gebaut.
+
 ## ToggleSwitches
 
 | Vorschlag | Aufwand | Empfohlen |

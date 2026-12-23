@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-24 (Thursday)
 
+- **Loading toasts:** `using (var loading = UIStyles.Toasts.ShowLoading(this, "Loading...")) { await LoadAsync(); loading.Done("Loaded"); }` - own "please wait" labels and boxes can go.
 - **Sliders:** `trackBar.Step = 5` makes fixed steps. The thumb follows `UIStyles.Corners` - **square by default now**, also in `SeekBar` and `VolumeControl` (`bar.Slider.SetCorners(UICorners.Round)` looks as before).
 - **VolumeControl:** hovering the mute button shows the slider's popup too; the symbol shows quiet, medium and loud (`Symbols.VolumeLow`, `VolumeMedium`).
 

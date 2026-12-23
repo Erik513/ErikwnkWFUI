@@ -75,7 +75,7 @@ namespace ErikwnkWFUI.Forms
 
         // The part of the window the toast is placed in: its inside (without the title bar and
         // the frame), as far as the screen shows it.
-        private static Rectangle GetClientArea(Form owner)
+        internal static Rectangle GetClientArea(Form owner)
         {
             Rectangle client = owner.RectangleToScreen(owner.ClientRectangle);
             Rectangle visible = Rectangle.Intersect(client, Screen.FromControl(owner).WorkingArea);
