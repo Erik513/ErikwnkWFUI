@@ -33,6 +33,21 @@ namespace ErikwnkWFUI.Factories
             return Create(text, () => UIColors.TextMuted, ColorSetSource.Of(colors), UIFonts.Small, ContentAlignment.MiddleLeft, true, scroll);
         }
 
+        // A link: as big as its text, so that only the text is clickable.
+        public static ScrollingLabel CreateLink(string text, Action action, UIColorSet colors)
+        {
+            if (action == null)
+                throw new ArgumentNullException(nameof(action));
+
+            Func<UIColorSet> linkColors = colors == null ? () => UIColors.PrimarySet : ColorSetSource.Of(colors);
+            ScrollingLabel label = Standard(text, linkColors, null);
+            label.Anchor = AnchorStyles.Left;
+            label.AutoSize = true;
+            label.MakeLink(action);
+
+            return label;
+        }
+
         public static ScrollingLabel CreateInfoSymbol(Func<string> title, Func<string> text, string symbol, UIColorSet colors, bool primary)
         {
             if (title == null)

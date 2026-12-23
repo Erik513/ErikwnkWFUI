@@ -36,6 +36,33 @@ namespace ErikwnkWFUI
                 return UILabelFactory.CreateInfoSymbol(title, text, symbol, null, true);
             }
 
+            /// <summary>
+            /// A link to a web page or a mail address: in the accent color, underlined under the mouse, followed with a click or with
+            /// Tab and Enter. It opens as with <see cref="Shell.OpenUrl"/> (http, https and mailto only). It is as big as its text.
+            /// </summary>
+            /// <param name="text">The text of the link.</param>
+            /// <param name="url">The address to open.</param>
+            /// <param name="colors">A color set for the text instead of the accent.</param>
+            public static ScrollingLabel CreateLink(string text, string url, UIColorSet colors = null)
+            {
+                if (string.IsNullOrWhiteSpace(url))
+                    throw new ArgumentException("A link needs an address.", nameof(url));
+
+                ScrollingLabel label = null;
+                label = UILabelFactory.CreateLink(text, () => Shell.OpenUrl(url, label.FindForm()), colors);
+
+                return label;
+            }
+
+            /// <summary>Like <see cref="CreateLink(string, string, UIColorSet)"/> with an action of your own instead of an address: a link that shows a page of the program, for example.</summary>
+            /// <param name="text">The text of the link.</param>
+            /// <param name="action">What a click does.</param>
+            /// <param name="colors">A color set for the text instead of the accent.</param>
+            public static ScrollingLabel CreateLink(string text, Action action, UIColorSet colors = null)
+            {
+                return UILabelFactory.CreateLink(text, action, colors);
+            }
+
             /// <summary>Body text in the neutral gray.</summary>
             /// <param name="text">The text of the label.</param>
             /// <param name="colors">

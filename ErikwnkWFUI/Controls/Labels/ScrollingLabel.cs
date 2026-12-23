@@ -154,17 +154,23 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnPaint(PaintEventArgs e)
         {
+            // A text that is cut is painted here: the standard label would bring the tooltip of Windows for it,
+            // and the library has its own (see UpdateFullTextToolTip). It only knows that a text is cut when it paints it.
+            bool moving = _maxOffset > 0 || _cycle > 0;
+            bool cut = Enabled && !moving && IsTextCut();
+
+            if (cut || (Enabled && !moving && IsLink))
+            {
+                PaintStandingText(e.Graphics);
+
+                return;
+            }
+
             if (!Enabled)
             {
                 // The background is already painted (the label's own, or the page's behind a
                 // transparent one); what is left is the text, as the standard label would lay it out - inside the border, if it has one.
-                Rectangle textArea = new Rectangle(
-                    Padding.Left,
-                    Padding.Top,
-                    ClientSize.Width - Padding.Horizontal,
-                    ClientSize.Height - Padding.Vertical);
-
-                TextRenderer.DrawText(e.Graphics, Text, Font, textArea, GetTextColor(), GetTextFormatFlags());
+                TextRenderer.DrawText(e.Graphics, Text, Font, GetTextArea(), GetTextColor(), GetDrawFlags());
 
                 return;
             }
@@ -177,6 +183,51 @@ namespace ErikwnkWFUI.Controls
             }
 
             base.OnPaint(e);
+        }
+
+        // The same question the standard label asks before it shows its own tooltip.
+        internal bool IsTextCut()
+        {
+            if (!AutoEllipsis || AutoSize)
+                return false;
+
+            Size wanted = GetPreferredSize(ClientSize);
+
+            return ClientSize.Width < wanted.Width || ClientSize.Height < wanted.Height;
+        }
+
+        // The text that stands still, painted as the standard label does it, with its image; a link is underlined
+        // while the mouse or the keyboard is on it.
+        private void PaintStandingText(Graphics graphics)
+        {
+            if (Image != null)
+                DrawImage(graphics, Image, ClientRectangle, RtlTranslateAlignment(ImageAlign));
+
+            if (!IsLinkUnderlined)
+            {
+                TextRenderer.DrawText(graphics, Text, Font, GetTextArea(), GetTextColor(), GetDrawFlags());
+
+                return;
+            }
+
+            using (Font underlined = new Font(Font, Font.Style | FontStyle.Underline))
+                TextRenderer.DrawText(graphics, Text, underlined, GetTextArea(), GetTextColor(), GetDrawFlags());
+        }
+
+        private Rectangle GetTextArea()
+        {
+            return new Rectangle(Padding.Left, Padding.Top, ClientSize.Width - Padding.Horizontal, ClientSize.Height - Padding.Vertical);
+        }
+
+        // Like the standard label, a label that ends in an ellipsis wraps before it: a tall one shows several lines.
+        private TextFormatFlags GetDrawFlags()
+        {
+            TextFormatFlags flags = GetTextFormatFlags();
+
+            if ((flags & TextFormatFlags.EndEllipsis) != 0)
+                flags |= TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
+
+            return flags;
         }
 
         // ---- how the disabled text is laid out ----

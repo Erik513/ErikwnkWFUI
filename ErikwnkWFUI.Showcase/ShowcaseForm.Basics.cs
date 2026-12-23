@@ -851,6 +851,14 @@ namespace ErikwnkWFUI.Showcase
             AddLabelRow(table, "CreateMuted", "Muted / de-emphasized text", text => UIStyles.Labels.CreateMuted(text));
             AddLabelRow(table, "CreateMuted(colors: Yellow)", "Muted text in a color set (dimmed)", text => UIStyles.Labels.CreateMuted(text, UIStyles.Colors.Sets.Yellow));
 
+            table.AddSection("Link");
+
+            AddLabelRow(table, "CreateLink (click, or Tab and Enter)", "A web page", text => UIStyles.Labels.CreateLink(text, "https://github.com/Erik513/ErikwnkWFUI"));
+
+            table.AddSection("Cut text");
+
+            AddLabelRow(table, "CreateStandard, too long (hover)", "A text that is too long for the label ends in an ellipsis, and the whole of it shows in the tooltip of the library.", text => UIStyles.Labels.CreateStandard(text));
+
             table.AddSection("Animated");
 
             // A text that is too long for its label moves instead of ending in an ellipsis: back and forth with a

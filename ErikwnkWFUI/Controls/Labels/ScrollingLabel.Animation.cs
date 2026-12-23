@@ -177,8 +177,14 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnMouseEnter(EventArgs e)
         {
+            // (AutoEllipsis can be changed without the label being told.)
+            UpdateFullTextToolTip();
+
             base.OnMouseEnter(e);
             _hovered = true;
+
+            if (IsLink)
+                Invalidate();
         }
 
         /// <inheritdoc/>
@@ -186,6 +192,9 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnMouseLeave(e);
             _hovered = false;
+
+            if (IsLink)
+                Invalidate();
         }
 
         /// <inheritdoc/>

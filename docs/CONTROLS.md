@@ -604,7 +604,7 @@ The defaults below are those of `UIStyles.Labels.CreateStandard()`: the type has
 | `ScrollPauseOnHover` | `bool` | `false` | get, set | Whether the moving text stands still while the mouse is on the label, so that it can be read. Off by default. |
 | `ScrollSeparator` | `LabelScrollSeparator` | `Dot` | get, set | The sign between the end of the text and its next appearance in the endless mode: a dot (the default), a bar, a diamond or none. |
 | `ScrollSpeed` | `LabelScrollSpeed` | `Medium` | get, set | How fast the moving text moves: slowly, at a medium speed (the default) or fast. |
-| `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text moves because it is too long for the label (on by default). A text that fits has none, and neither has one that does not move (a standard label with `AutoEllipsis` has a tooltip of its own). |
+| `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text is too long for it: it ends in an ellipsis or moves (on by default). A text that fits has none. It is the tooltip of the library. |
 
 
 ## SeekBar
@@ -1568,6 +1568,8 @@ Themed `Label`s: `UIStyles.Labels.CreateStandard` (body text, gray) and `UIStyle
 |---|---|
 | `CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)` | Like `UIStyles.Labels.CreateInfoSymbolStandard` with the symbol in the current accent. Both show their popup also while the window is not in front. |
 | `CreateInfoSymbolStandard(Func<string> title, Func<string> text, string symbol = null, UIColorSet colors = null)` | A small symbol that explains something: hovering shows a popup with `title` and `text`, which hides when the mouse leaves. Both are asked each time the popup is shown, so they follow the language. With `symbol: UIStyles.Symbols.Warning` and `colors: UIStyles.Colors.Sets.Orange` it is a warning. |
+| `CreateLink(string text, string url, UIColorSet colors = null)` | A link to a web page or a mail address: in the accent color, underlined under the mouse, followed with a click or with Tab and Enter. It opens as with `UIStyles.Shell.OpenUrl` (http, https and mailto only). It is as big as its text. |
+| `CreateLink(string text, Action action, UIColorSet colors = null)` | Like `UIStyles.Labels.CreateLink` with an action of your own instead of an address: a link that shows a page of the program, for example. |
 | `CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | De-emphasized text: smaller and dimmer than the standard one. With a color set the text takes its main color, dimmed toward the page behind it, so it stays quiet. |
 | `CreatePrimary(string text = "", LabelScroll scroll = null)` | Like `UIStyles.Labels.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | Body text in the neutral gray. |

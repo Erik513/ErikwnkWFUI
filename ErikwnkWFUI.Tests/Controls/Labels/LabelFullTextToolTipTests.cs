@@ -8,7 +8,7 @@ using static ErikwnkWFUI.Native.NativeMethods;
 
 namespace ErikwnkWFUI.Tests.Controls.Labels;
 
-/// <summary>The tooltip with the whole text of a label whose text moves because it does not fit.</summary>
+/// <summary>The tooltip with the whole text of a label whose text does not fit.</summary>
 [Collection(AccentColorTestCollection.Name)]
 public class LabelFullTextToolTipTests : IDisposable
 {
@@ -78,8 +78,8 @@ public class LabelFullTextToolTipTests : IDisposable
         Assert.Equal("", Shown(Create("Short", LabelScroll.BackAndForth())));
         Assert.Equal("", Shown(Create("Short", LabelScroll.Endless())));
 
-        // Not moving: a standard label with an ellipsis has a tooltip of its own.
-        Assert.Equal("", Shown(Create(LongText, LabelScroll.None)));
+        // Not moving and cut off with an ellipsis: the same tooltip as for a moving one.
+        Assert.Equal(LongText, Shown(Create(LongText, LabelScroll.None)));
     }
 
     [Fact]

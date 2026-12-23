@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: Labels (2026-12-23)
+
+- Added: `UIStyles.Labels.CreateLink(text, url)` and `CreateLink(text, action)` - a link in the accent color, followed with a click or with Tab and Enter.
+- **Changed:** a label whose text ends in an ellipsis shows the tooltip of the library instead of the one of Windows (so `ReplaceToolTips` reaches it too); `ShowFullTextToolTip = false` switches it off.
+
 ### Second pass: InfoPopupForm (2026-12-23)
 
 - New: `UIStyles.InfoPopups.ReplaceToolTips` and `TakeOver(toolTip)`: info popups in place of tooltips (off by default).

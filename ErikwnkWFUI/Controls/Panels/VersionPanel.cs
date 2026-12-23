@@ -106,6 +106,7 @@ namespace ErikwnkWFUI.Controls
             AboutShown().Show(FindForm());
         }
 
+        /// <summary>An empty strip; set the version and the button.</summary>
         public VersionPanel()
         {
             // The text is painted at the right end: a change of the width has to paint the whole strip again (it invalidated the new part at the

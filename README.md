@@ -94,6 +94,9 @@ var ticker = UIStyles.Labels.CreateStandard(text,
 var banner = UIStyles.Labels.CreatePrimary("", scroll: LabelScroll.Endless(new[] { "News", "Sale", "Closed on Monday" }));
 ```
 
+`CreateLink("Web page", "https://...")` is a link (or `CreateLink(text, () => ...)` for an action of your own): accent color, underlined under
+the mouse, reached with Tab and followed with Enter. A text that ends in an ellipsis shows the whole of it in a tooltip.
+
 The text moves smoothly on the beat of the display, back and forth stands still when the text fits (endless keeps going, a short text
 keeps the room of the label), and not at
 all where Windows has the animations switched off.
