@@ -181,7 +181,9 @@ namespace ErikwnkWFUI.Controls
                 ? metrics.GlyphColumnWidth + TextRenderer.MeasureText(text, font).Width + 4
                 : metrics.BoxSize + metrics.BoxLeftMargin * 2;
 
-            int height = System.Math.Max(metrics.BoxSize + 8, font.Height + 8);
+            // (A text of several lines needs their height.)
+            int textHeight = hasText && text.IndexOf('\n') >= 0 ? TextRenderer.MeasureText(text, font).Height : font.Height;
+            int height = System.Math.Max(metrics.BoxSize + 8, textHeight + 8);
 
             return new Size(width, height);
         }

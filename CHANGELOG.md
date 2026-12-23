@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `CheckBox`, `RadioButton`: a text of several lines gets their height and is centered; before, it was cut.
+
 - `CheckBox`, `RadioButton`: a text set later (another language) is no longer cut; the size follows it until a size is set.
 
 ### Second pass: mouse wheel in the PropertyTable (2026-12-23)

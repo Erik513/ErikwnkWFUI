@@ -66,7 +66,17 @@ namespace ErikwnkWFUI.Controls
                 ? new Rectangle(metrics.BoxLeftMargin, 0, box.Width - glyphColumn, box.Height)
                 : new Rectangle(glyphColumn, 0, box.Width - glyphColumn, box.Height);
 
-            TextRenderer.DrawText(g, box.Text, box.Font, textArea, GetTextColor(box, parentBackColor, ownColor), GetTextFlags(box, showKeyboardCues));
+            TextFormatFlags flags = GetTextFlags(box, showKeyboardCues);
+
+            // (Windows centers one line only: several are centered here, as a block.)
+            if (box.Text.IndexOf('\n') >= 0)
+            {
+                int height = TextRenderer.MeasureText(box.Text, box.Font).Height;
+                textArea = new Rectangle(textArea.X, Math.Max(0, (box.Height - height) / 2), textArea.Width, height);
+                flags &= ~TextFormatFlags.VerticalCenter;
+            }
+
+            TextRenderer.DrawText(g, box.Text, box.Font, textArea, GetTextColor(box, parentBackColor, ownColor), flags);
         }
 
         /// <summary>

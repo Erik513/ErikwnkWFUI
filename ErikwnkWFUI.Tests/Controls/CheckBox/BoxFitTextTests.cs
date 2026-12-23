@@ -30,6 +30,31 @@ public class BoxFitTextTests
 
     [Theory]
     [MemberData(nameof(Boxes))]
+    public void SeveralLines_GetTheirHeight_AndAreDrawnInTheMiddle(Func<ButtonBase> make)
+    {
+        using ButtonBase box = make();
+        int oneLine = box.Height;
+
+        box.Text = "First line\nSecond line\nThird line";
+
+        Assert.True(box.Height >= oneLine + 2 * box.Font.Height - 4, $"{box.Height} px for three lines");
+
+        using Form form = new Form { ClientSize = new Size(300, 200) };
+        form.Controls.Add(box);
+        using Bitmap picture = new Bitmap(box.Width, box.Height);
+        box.DrawToBitmap(picture, new Rectangle(Point.Empty, box.Size));
+        Color page = picture.GetPixel(picture.Width - 1, 0);
+        List<int> inked = Enumerable.Range(0, picture.Height)
+            .Where(y => Enumerable.Range(24, picture.Width - 24).Any(x => picture.GetPixel(x, y).ToArgb() != page.ToArgb()))
+            .ToList();
+
+        // Three lines, about as far from the top as from the bottom.
+        Assert.True(inked.Last() - inked.First() > 2 * box.Font.Height - 6);
+        Assert.InRange(inked.First() - (picture.Height - 1 - inked.Last()), -5, 5);
+    }
+
+    [Theory]
+    [MemberData(nameof(Boxes))]
     public void ASizeThatWasSet_Stays(Func<ButtonBase> make)
     {
         using ButtonBase box = make();
