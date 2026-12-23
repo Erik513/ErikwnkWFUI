@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `MessageBox`: with "Abort, Retry, Ignore" the window can only be left with its buttons (no close button, Alt+F4 or Escape), as the box of Windows; before, closing answered "Abort".
+
 - `ComboBox`: the text field of a disabled box in the `Simple` style has the colors of the box; it was white.
 
 - `ContextMenuStrip`: the box of a checked item is drawn in the colors of the menu, not in the light blue of the system.

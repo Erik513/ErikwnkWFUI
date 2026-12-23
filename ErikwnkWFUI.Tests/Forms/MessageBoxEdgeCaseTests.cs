@@ -103,7 +103,6 @@ public class MessageBoxEdgeCaseTests : IDisposable
     [InlineData(MessageBoxButtons.YesNo, DialogResult.No, DialogResult.No)]
     [InlineData(MessageBoxButtons.YesNoCancel, DialogResult.Cancel, DialogResult.Cancel)]
     [InlineData(MessageBoxButtons.RetryCancel, DialogResult.Cancel, DialogResult.Cancel)]
-    [InlineData(MessageBoxButtons.AbortRetryIgnore, DialogResult.Abort, DialogResult.Abort)]
     public void EnterAndEscape_AreBothTheSafeButton_OfEverySet(MessageBoxButtons set, DialogResult enter, DialogResult escape)
     {
         MessageBoxForm form = _host.Show(UIStyles.Forms.CreateMessageStandard("x", buttons: set));

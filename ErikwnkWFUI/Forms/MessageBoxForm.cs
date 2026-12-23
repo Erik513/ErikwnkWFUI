@@ -105,6 +105,10 @@ namespace ErikwnkWFUI.Forms
             BuildLayout();
             LayoutContent();
 
+            // As the box of Windows: "Abort, Retry, Ignore" has no way out but its three buttons (no close button, Alt+F4 or Escape).
+            if (buttons == MessageBoxButtons.AbortRetryIgnore)
+                CloseEnabled = false;
+
             FocusDefaultButton();
             UIStrings.LanguageChanged += OnLanguageChanged;
         }
@@ -250,10 +254,13 @@ namespace ErikwnkWFUI.Forms
 
             // The safe one: the button that cancels (No, Cancel, Abort, the only OK) has the focus and answers Enter from anywhere in the window,
             // from the check box and the details too - Enter must never be a Yes that nobody chose.
-            if (CancelButton is Button cancelButton)
+            // (A box without such a button, "Abort, Retry, Ignore", has its first one, as the box of Windows does.)
+            Button safe = CancelButton as Button ?? (_dialogButtons.Count > 0 ? _dialogButtons[0] : null);
+
+            if (safe != null)
             {
-                ActiveControl = cancelButton;
-                AcceptButton = cancelButton;
+                ActiveControl = safe;
+                AcceptButton = safe;
             }
         }
 

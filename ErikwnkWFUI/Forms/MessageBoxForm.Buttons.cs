@@ -197,7 +197,7 @@ namespace ErikwnkWFUI.Forms
                 AcceptButton = button;
 
             // Escape closes a box that has only OK too (as the box of Windows does).
-            if (result == DialogResult.Cancel || result == DialogResult.No || result == DialogResult.Abort || (result == DialogResult.OK && _buttons == MessageBoxButtons.OK))
+            if (result == DialogResult.Cancel || result == DialogResult.No || (result == DialogResult.OK && _buttons == MessageBoxButtons.OK))
                 CancelButton = button;
         }
 

@@ -44,6 +44,9 @@ public class MessageBoxSetsTextsAndOptionsTests : IDisposable
         Assert.Equal(DialogResult.Cancel, form.DialogResult);
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
+
     [Fact]
     public void AbortRetryIgnore_HasThreeButtons_AbortIsRed_AndClosingIsAbort()
     {
@@ -51,7 +54,12 @@ public class MessageBoxSetsTextsAndOptionsTests : IDisposable
 
         Assert.Equal(new[] { DialogResult.Abort, DialogResult.Retry, DialogResult.Ignore }, Buttons(form).Select(b => b.DialogResult).ToArray());
         Assert.Same(Buttons(form)[0], form.AcceptButton);
-        Assert.Same(Buttons(form)[0], form.CancelButton);
+
+        // No way out but the buttons, as in the box of Windows. Close() of the program still closes, with Abort.
+        Assert.Null(form.CancelButton);
+        Assert.False(form.CloseEnabled);
+        SendMessage(form.Handle, 0x0112 /* WM_SYSCOMMAND */, (IntPtr)0xF060 /* SC_CLOSE: Alt+F4, the taskbar */, IntPtr.Zero);
+        Assert.True(form.Visible);
 
         form.Close();
         Assert.Equal(DialogResult.Abort, form.DialogResult);
