@@ -27,6 +27,7 @@
   "LockableTextBox": { "factory": "TextBoxes" },
   "PasswordTextBox": { "factory": "TextBoxes" },
   "PathTextBox": { "factory": "TextBoxes" },
+  "SearchTextBox": { "factory": "TextBoxes" },
   "ReadOnlyDataGridView": { "factory": "DataGridViews" },
   "ReadOnlyTabControl": { "factory": "TabControls" },
   "UpdateAvailableForm": { "factory": "Forms" },

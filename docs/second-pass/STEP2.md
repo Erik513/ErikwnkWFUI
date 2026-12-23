@@ -201,6 +201,8 @@ Gebaut am 2026-12-23: Ziehen und Mittelklick, dazu der Seitenwechsel in einem St
 | Eingabe prüfen: nur Zahlen bzw. eigene Regel, mit der vorhandenen Fehleranzeige. | mittel |  |
 | Zeichenzähler bei `MaxLength`. | klein |  |
 
+Gebaut am 2026-12-23: Löschen-Knopf und Suchfeld, dazu `SelectAllOnClick` und `CreateBorderless(colors:)`. Prüfen und Zeichenzähler: für später.
+
 ## ToastForm
 
 | Vorschlag | Aufwand | Empfohlen |

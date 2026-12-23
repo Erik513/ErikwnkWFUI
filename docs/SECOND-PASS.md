@@ -97,8 +97,8 @@ when the movement has ended. Never stretch content while it moves.
 
 ### TextBox
 
-- [ ] `CreateBorderless(colors:)`.
-- [ ] `SelectAllOnClick` for a read-only field that is there to be copied (ViewerForTelegram).
+- [x] `CreateBorderless(colors:)`. (2026-12-23)
+- [x] `SelectAllOnClick` for a read-only field that is there to be copied (ViewerForTelegram).
 - [ ] Drag a text out of a box, swap two boxes (WViewer).
 
 ### ListBox

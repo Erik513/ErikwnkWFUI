@@ -160,11 +160,16 @@ the box is left. `ItemRemoving` can keep an entry (`e.Cancel = true`). Also: `Au
 ## Text boxes
 
 `UIStyles.TextBoxes` makes the standard `TextBox`, with a quiet frame of the library: `CreateStandard` (the frame has the text color while the box has the
-focus), `CreatePrimary` (the accent), `CreateStandard(colors: ...)` (a color set or a single color) and `CreateBorderless` (no frame). The fill and the
+focus), `CreatePrimary` (the accent), `CreateStandard(colors: ...)` (a color set or a single color) and `CreateBorderless` (no frame; `colors:` colors its text). The fill and the
 text follow the theme; a box that is `ReadOnly` has a slightly dimmed fill (less than a disabled one). A placeholder is passed to the factory
 (`CreateStandard("", "Search")`); it is painted over the box and never is its `Text`, so a `PasswordChar` does not mask it and no `TextChanged`
 comes for it (the `PlaceholderText` of .NET 5 and later is the same placeholder). A text that is wider than the box is the tooltip of the box
 (`ToolTipWhenCut` of the `TextField`, on by default).
+
+- `CreateSearch(placeholder)` is the box of a search (`SearchTextBox`): a magnifier and an x. `SearchRequested` comes once the user stops
+  typing for a moment (`SearchDelay`), at once with Enter or the magnifier; Escape empties the box.
+- `ShowClearButton = true` gives any box of the library the x that empties it, `SelectAllOnClick = true` marks the whole text with a click
+  (for a read-only field that is there to be copied from).
 
 Two boxes have a button inside the frame, at the right end:
 

@@ -34,6 +34,10 @@ namespace ErikwnkWFUI.Controls
         private const int NoButton = 0;
         private const int MainButton = 1;
         private const int ExtraButton = 2;
+        // The x that empties the box: left of the others, there only while there is something to empty.
+        private const int ClearButton = 3;
+        private const string ClearGlyph = "\u2715";
+        private bool _showClearButton;
 
         private int _hotButton;
         private int _pressedButton;
@@ -121,13 +125,13 @@ namespace ErikwnkWFUI.Controls
 
         private bool HasButtons
         {
-            get { return _innerGlyph != null || _extraGlyph != null; }
+            get { return _innerGlyph != null || _extraGlyph != null || _showClearButton; }
         }
 
         /// <summary>The width that the buttons take, 0 without one.</summary>
         internal int InnerWidth
         {
-            get { return (_innerGlyph == null ? 0 : ButtonWidth) + (_extraGlyph == null ? 0 : ButtonWidth); }
+            get { return (_innerGlyph == null ? 0 : ButtonWidth) + (_extraGlyph == null ? 0 : ButtonWidth) + (_showClearButton ? ButtonWidth : 0); }
         }
 
         private int ButtonWidth
@@ -157,7 +161,44 @@ namespace ErikwnkWFUI.Controls
             return new Rectangle(client.Right - fromRight - width, client.Top, width, height);
         }
 
-        // The room of both buttons together.
+        // Where the x is: left of the other buttons.
+        internal Rectangle ClearBounds
+        {
+            get
+            {
+                int others = (_innerGlyph == null ? 0 : ButtonWidth) + (_extraGlyph == null ? 0 : ButtonWidth);
+
+                return GetButtonBounds(_showClearButton ? ButtonWidth : 0, others);
+            }
+        }
+
+        // The x is there: asked for, something to empty, and a box that may be written in.
+        internal bool IsClearButtonVisible
+        {
+            get { return _showClearButton && !ReadOnly && IsHandleCreated && TextLength > 0; }
+        }
+
+        /// <summary>
+        /// Shows a small x at the right end of the box that empties it. It is there only while the box has a text and is not read-only;
+        /// its room is kept all the time, so that nothing moves while typing.
+        /// </summary>
+        [System.ComponentModel.Category("Behavior")]
+        [System.ComponentModel.DefaultValue(false)]
+        public bool ShowClearButton
+        {
+            get { return _showClearButton; }
+            set
+            {
+                if (_showClearButton == value)
+                    return;
+
+                _showClearButton = value;
+                ApplyInnerMargin();
+                Invalidate();
+            }
+        }
+
+        // The room of the buttons together.
         private Rectangle ButtonsBounds
         {
             get { return GetButtonBounds(InnerWidth, 0); }
@@ -204,7 +245,10 @@ namespace ErikwnkWFUI.Controls
             if (_innerGlyph != null && InnerBounds.Contains(point))
                 return MainButton;
 
-            return _extraGlyph != null && ExtraBounds.Contains(point) ? ExtraButton : NoButton;
+            if (_extraGlyph != null && ExtraBounds.Contains(point))
+                return ExtraButton;
+
+            return IsClearButtonVisible && ClearBounds.Contains(point) ? ClearButton : NoButton;
         }
 
         // The mouse over the button: the press and the release are the button's, nothing else sees them.
@@ -237,8 +281,13 @@ namespace ErikwnkWFUI.Controls
 
                 if (inside && pressed == MainButton)
                     OnInnerClick();
-                else if (inside)
+                else if (inside && pressed == ExtraButton)
                     OnExtraClick();
+                else if (inside && !ReadOnly)
+                {
+                    Clear();
+                    Focus();
+                }
 
                 return true;
             }
@@ -360,6 +409,9 @@ namespace ErikwnkWFUI.Controls
 
             if (_extraGlyph != null)
                 PaintButton(graphics, offset, ExtraBounds, _extraGlyph, _extraActive, ExtraButton);
+
+            if (IsClearButtonVisible)
+                PaintButton(graphics, offset, ClearBounds, ClearGlyph, false, ClearButton);
         }
 
         private void PaintButton(Graphics graphics, Point offset, Rectangle bounds, string symbol, bool active, int button)

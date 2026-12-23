@@ -28,11 +28,46 @@ namespace ErikwnkWFUI.Factories
             return textBox;
         }
 
+        // A box without a frame has nothing but its text to carry a color set.
         public static TextBox CreateBorderless(
             string text = "",
-            string placeholder = "")
+            string placeholder = "",
+            UIColorSet colors = null)
         {
-            return Create<TextField>(text, placeholder, BorderStyle.None);
+            TextField textBox = Create<TextField>(text, placeholder, BorderStyle.None);
+
+            if (colors != null)
+                ColorText(textBox, colors);
+
+            return textBox;
+        }
+
+        private static void ColorText(TextField textBox, UIColorSet colors)
+        {
+            textBox.Colors = colors;
+
+            System.Drawing.Color given = UIColors.EnsureContrast(colors.Basic, textBox.BackColor, 4.5);
+            textBox.ForeColor = given;
+
+            // (Another theme has another background: readable on that one too, unless a color was set since.)
+            Controls.ThemeWatcher.Attach(textBox, () =>
+            {
+                bool untouched = textBox.ForeColor == given || textBox.ForeColor == UIColors.TextPrimary;
+
+                if (untouched)
+                {
+                    given = UIColors.EnsureContrast(colors.Basic, Controls.InputField.Background, 4.5);
+                    textBox.ForeColor = given;
+                }
+            });
+        }
+
+        public static SearchTextBox CreateSearch(string placeholder = "", UIColorSet colors = null)
+        {
+            SearchTextBox textBox = Create<SearchTextBox>("", placeholder, BorderStyle.FixedSingle);
+            textBox.Colors = colors;
+
+            return textBox;
         }
 
         // Without a frame, and with the color of the page it stands on instead of the field color.

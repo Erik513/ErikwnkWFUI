@@ -38,6 +38,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | [ReadOnlyDataGridView](#readonlydatagridview) | Controls | `UIStyles.DataGridViews` |
 | [ReadOnlyTabControl](#readonlytabcontrol) | Controls | `UIStyles.TabControls` |
 | [ScrollingLabel](#scrollinglabel) | Controls | `UIStyles.Labels` |
+| [SearchTextBox](#searchtextbox) | Controls | `UIStyles.TextBoxes` |
 | [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
@@ -674,6 +675,27 @@ The defaults below are those of `UIStyles.Labels.CreateStandard()`: the type has
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text is too long for it: it ends in an ellipsis or moves (on by default). A text that fits has none. It is the tooltip of the library. |
 
 
+## SearchTextBox
+
+`ErikwnkWFUI.Controls.SearchTextBox` - based on `TextField`
+
+The box of a search: a magnifier and an x at its right end, and `SearchRequested` once the user stops typing for a moment - not for every letter. Enter and the magnifier search at once, Escape empties the box. Made by `UIStyles.TextBoxes.CreateSearch`.
+
+Made by `UIStyles.TextBoxes` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `SearchDelay` | `int` | `300` | get, set | How long the user has to stop typing before the search starts, in milliseconds (300). |
+
+| Event | Handler | Description |
+|---|---|---|
+| `SearchRequested` | `EventHandler` | Time to search: the user paused after typing (and the text is another than the last time), emptied the box, pressed Enter or clicked the magnifier. The text to search for is `Text`. |
+
+| Method | Description |
+|---|---|
+| `SearchNow()` | Searches now for what is in the box. |
+
+
 ## SeekBar
 
 `ErikwnkWFUI.Controls.SeekBar` - based on `Panel`
@@ -884,6 +906,8 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 | `Placeholder` | `string` | `""` | get, set | A hint that is shown in the muted color while the box is empty and has not the focus (as the placeholder of a web page); it is painted over the box and never is its `Text`. Empty (the default) is none. |
 | `PlaceholderText` | `string` | `""` | get, set | The `PlaceholderText` of the standard box (.NET 5 and later) is the `Placeholder` of this one: code that sets it gets the hint of the library (in the colors of the theme, where a text would stand) instead of the system's, which is drawn in a gray of its own. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
+| `SelectAllOnClick` | `bool` | `false` | get, set | A click in the box selects the whole text (a drag still selects what is dragged over) - for a box that is there to be copied from, a read-only link say. Off by default. |
+| `ShowClearButton` | `bool` | `false` | get, set | Shows a small x at the right end of the box that empties it. It is there only while the box has a text and is not read-only; its room is kept all the time, so that nothing moves while typing. |
 | `ThemedContextMenu` | `bool` | `true` | get, set | Whether a right click shows the menu of the library (Undo, Cut, Copy, Paste, Select all - in the theme, in the language of the application) instead of the plain one of Windows. On by default. A read-only box has Copy and Select all only; a box for a password never offers Cut or Copy. A `ContextMenuStrip` of your own always wins. |
 | `ToolTipWhenCut` | `bool` | `true` | get, set | Whether the whole text is shown as a tooltip while the mouse is over the box and the text is wider than the box (true by default). Not while the box hides what is typed (a password that is not shown), and not for a multi-line box, which shows its text. |
 
@@ -1895,13 +1919,14 @@ Themed `TextBox`es.
 
 | Method | Description |
 |---|---|
-| `CreateBorderless(string text = "", string placeholder = "")` | A text box without a frame (the fill and the text follow the theme as on `UIStyles.TextBoxes.CreateStandard`). |
+| `CreateBorderless(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box without a frame (the fill and the text follow the theme as on `UIStyles.TextBoxes.CreateStandard`). |
 | `CreateBorderstyleNone(string text = "", string placeholder = "")` | The old name of `UIStyles.TextBoxes.CreateBorderless`; it is removed once the projects that use it have been changed. |
 | `CreateLockable(string text = "", string placeholder = "", bool locked = true, UIColorSet colors = null, bool password = false)` | A text box that is locked (read-only) until the user unlocks it with the pencil in the box: the pencil starts the editing (the box is unlocked, has the focus and has its text selected), the check mark or the Enter key accepts the text and locks it again, the Escape key gives the old text back; F2 or Enter on the locked box start the editing too. `IsLocked`, `LockedChanged`, `EditAccepted` and `EditCancelled` tell the application what happens. |
 | `CreateLockableMultiline(string text = "", string placeholder = "", int lines = 3, bool locked = true, UIColorSet colors = null)` | A `UIStyles.TextBoxes.CreateLockable` of several lines, for a description or a note: a vertical scroll bar, lines that wrap, Enter for a new line, Ctrl+Enter for the check mark. The pencil and the check mark stay at the top right corner, however high the box is. In a `PropertyTable` row it keeps its lines (a box that is multi-line is left as it is there). |
 | `CreatePassword(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box for a password: what is typed is hidden, and an eye in the box (or the keys Alt+F8) shows it with a click and hides it again with the next one (the tooltip with the whole text of a box that is too narrow only appears while the password is shown). |
 | `CreatePath(string path = "", string placeholder = "", bool folder = false, string filter = "", UIColorSet colors = null)` | A text box for the path of a file or a folder: the folder symbol in it (or F4) opens the dialog of Windows, which starts where the path points to. |
 | `CreatePrimary(string text = "", string placeholder = "")` | Same, but the frame has the theme accent while the box has the focus (the other parameters as there). |
+| `CreateSearch(string placeholder = "", UIColorSet colors = null)` | The box of a search: a magnifier and an x at its right end; `SearchRequested` comes once the user stops typing for a moment, at once with Enter or the magnifier. |
 | `CreateStandard(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box with a quiet frame that has the text color while the box has the focus, or the color of a color set. |
 | `CreateTransparent(string text = "", string placeholder = "")` | A text box without a frame and without a fill of its own: it has the color of the surface it stands on (a cell of a `PropertyTable`, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there. |
 

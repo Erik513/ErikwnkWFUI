@@ -26,6 +26,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: TextBoxes (2026-12-23)
+
+- Added: `TextField.ShowClearButton` - an x in the box that empties it.
+- Added: `UIStyles.TextBoxes.CreateSearch` (`SearchTextBox`) with `SearchRequested` after a pause in typing.
+- Added: `TextField.SelectAllOnClick`.
+- Added: `colors:` for `CreateBorderless`.
+
 ### Second pass: TabControl (2026-12-23)
 
 - Added: tabs can be dragged to another place (`AllowUserToReorderTabs`, `TabMoved`, `MoveTab`).

@@ -56,11 +56,24 @@ namespace ErikwnkWFUI
             /// <summary>A text box without a frame (the fill and the text follow the theme as on <see cref="CreateStandard"/>).</summary>
             public static TextBox CreateBorderless(
                 string text = "",
-                string placeholder = "")
+                string placeholder = "",
+                UIColorSet colors = null)
             {
                 return UITextBoxFactory.CreateBorderless(
                     text,
-                    placeholder);
+                    placeholder,
+                    colors);
+            }
+
+            /// <summary>
+            /// The box of a search: a magnifier and an x at its right end; <see cref="SearchTextBox.SearchRequested"/> comes once the
+            /// user stops typing for a moment, at once with Enter or the magnifier.
+            /// </summary>
+            /// <param name="placeholder">The hint in the empty box.</param>
+            /// <param name="colors">A color set for the frame with the focus; left out, the neutral look.</param>
+            public static SearchTextBox CreateSearch(string placeholder = "", UIColorSet colors = null)
+            {
+                return UITextBoxFactory.CreateSearch(placeholder, colors);
             }
 
             /// <summary>

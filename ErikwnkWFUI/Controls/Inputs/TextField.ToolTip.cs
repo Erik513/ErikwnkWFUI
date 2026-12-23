@@ -1,4 +1,5 @@
 ﻿using System;
+using ErikwnkWFUI.Localization;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -85,7 +86,13 @@ namespace ErikwnkWFUI.Controls
         // What the button under the mouse says.
         private string HotToolTip
         {
-            get { return _hotButton == ExtraButton ? _extraToolTip : _innerToolTip; }
+            get
+            {
+                if (_hotButton == ClearButton)
+                    return UIStrings.Get("TextField.Clear");
+
+                return _hotButton == ExtraButton ? _extraToolTip : _innerToolTip;
+            }
         }
 
         // What the tooltips say now, as the mouse would see them (for the tests): the button in the box, or the cut text, or nothing.

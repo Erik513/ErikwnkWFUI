@@ -651,6 +651,22 @@ namespace ErikwnkWFUI.Showcase
 
             // Without a frame the box blends into the surface behind it (the table shows every box like this).
             AddSingleRow(table, "CreateBorderless", UIStyles.TextBoxes.CreateBorderless("Borderless text", ""));
+            AddSingleRow(table, "CreateBorderless(colors: Yellow)", UIStyles.TextBoxes.CreateBorderless("Borderless text", "", UIStyles.Colors.Sets.Yellow));
+
+            var clearable = (ErikwnkWFUI.Controls.TextField)UIStyles.TextBoxes.CreateStandard("Click the x to empty me");
+            clearable.ShowClearButton = true;
+            AddSingleRow(table, "ShowClearButton = true", Framed(clearable));
+
+            var search = UIStyles.TextBoxes.CreateSearch("Search...");
+            System.Windows.Forms.Label searched = UIStyles.Labels.CreateMuted("Nothing searched yet");
+            search.SearchRequested += (sender, e) => searched.Text = "Searched for: \"" + search.Text + "\"";
+            AddSingleRow(table, "CreateSearch", Framed(search));
+            table.AddRow("SearchRequested", searched);
+
+            var link = (ErikwnkWFUI.Controls.TextField)UIStyles.TextBoxes.CreateStandard("https://example.org/a-link-to-copy");
+            link.ReadOnly = true;
+            link.SelectAllOnClick = true;
+            AddSingleRow(table, "ReadOnly, SelectAllOnClick", Framed(link));
         }
         private void AddComboBoxesSection(PropertyTable table)
         {

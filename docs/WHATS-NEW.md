@@ -39,6 +39,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 - **Loading:** `using (UIStyles.Spinners.ShowOverlay(list, "Loading...")) { await ...; }` covers and locks a control, a page or the window - instead of own overlay panels and switching `Enabled` by hand.
 - **Symbols as pictures:** `UIStyles.Symbols.ToImage(symbol, 16, color)` - instead of own icon files or drawing a character into a bitmap.
 - **Tabs:** they can be dragged into another order (`TabMoved` to save it, `MoveTab` to restore it) and closed with a middle click - both on by default, so check where the order or the number of tabs matters. `SortTabs()` / `AllowUserToSortTabs` sorts them by name.
+- **Search box and clear button:** `UIStyles.TextBoxes.CreateSearch(...)` with `SearchRequested` - instead of an own timer, magnifier and clear button around a text box; `ShowClearButton` on any box.
+- **Read-only fields to copy from:** `SelectAllOnClick`.
 - **Divided view:** `UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split")` instead of the standard `SplitContainer` or fixed columns; the user can drag the divider and it stays there.
 - **ListView:** `EmptyText`. **Files out of lists:** `UIStyles.FileDrag.Enable(list, item => path, item => cleanName)` (ListView, ListBox, DataGridView) instead of own drag code with a temporary copy.
 - **ListBox / TitledListBox:** `EmptyText`; `ShowCheckBoxes` (with `CheckedItems`, `ItemCheckedChanged`) instead of a `CheckedListBox`; `ItemPopup = item => new[] { new InfoPopupSection(title, text) }` instead of own hover code.
