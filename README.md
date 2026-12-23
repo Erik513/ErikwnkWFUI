@@ -123,12 +123,15 @@ var password = UIStyles.TextBoxes.CreatePassword(placeholder: "Password", colors
 
 ## Check boxes, radio buttons and group boxes
 
-`UIStyles.CheckBoxes` and `UIStyles.RadioButtons` make a box that the library draws itself (a rounded box with a check mark, a round one with a dot),
+`UIStyles.CheckBoxes` and `UIStyles.RadioButtons` make a box that the library draws itself (a box with a check mark, a round one with a dot),
 with the look of a button for hovered, pressed, keyboard focus and disabled: `CreateStandard` is gray when it is checked, `CreatePrimary` follows the
 accent, `colors:` takes a color set or a single color, and `CreateStandardCompact` / `CreatePrimaryCompact` make just the box (25 x 25 at 96 dpi, for table
 cells). Both boxes are as large as each other, so they line up in one column. A check box also has a third state (`ThreeState`, `CheckState.Indeterminate`).
 They keep what is not looks from the standard controls: `Checked`, `AutoCheck`, the events, the keyboard and the mnemonic.
 
+- "Select all": `new CheckGroup(all, bold, italic, underline)` puts one box above several others. It is checked when all of them are and shows the
+  dash when only some are; a click on it checks all, or unchecks all. `CheckedBoxes` and `SelectionChanged` tell the choice.
+- The corners of the box follow `UIStyles.Corners` and `SetCorners` (square by default; `Slight` is the gently rounded look).
 - `CheckAlign` puts the box on the right edge with one of the right-hand values (`MiddleRight` ...), the label staying on the left; the box is always
   centered vertically. The other properties that only change how the standard control draws (`TextAlign`, `Appearance`, `Image`, `FlatStyle` ...) are ignored.
 - `ForeColor` colors the label when you set it (it is then the color as you chose it, dimmed when the box is disabled; `Color.Empty` gives the color of the library back). Without one the label has the color of the theme, moved lighter or darker where the page behind it would leave it unread. The box and its mark keep the colors of the set (`colors:`).

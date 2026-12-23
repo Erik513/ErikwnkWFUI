@@ -419,6 +419,12 @@ namespace ErikwnkWFUI.Showcase
                 CreateUndetermined(UIStyles.CheckBoxes.CreatePrimary("Undetermined", true), enabled: true),
                 CreateUndetermined(UIStyles.CheckBoxes.CreateStandard("Disabled", true), enabled: false));
 
+            var group = CreateCheckGroup();
+            AddUniformRow(table, "CheckGroup (select all)", group.All, group.First, group.Second);
+
+            // Corners of their own; without SetCorners a box follows UIStyles.Corners.
+            AddUniformRow(table, "SetCorners", CreateCornered(UICorners.Square), CreateCornered(UICorners.Slight), CreateCornered(UICorners.Round));
+
             // CheckAlign: the box at the right edge, the label at the left, as in many lists of settings (any of the three right-hand values does it).
             AddUniformRow(
                 table,
@@ -426,6 +432,26 @@ namespace ErikwnkWFUI.Showcase
                 CreateBoxOnTheRight(UIStyles.CheckBoxes.CreateStandard("Checked", true), enabled: true),
                 CreateBoxOnTheRight(UIStyles.CheckBoxes.CreateStandard("Unchecked", false), enabled: true),
                 CreateBoxOnTheRight(UIStyles.CheckBoxes.CreateStandard("Disabled", true), enabled: false));
+        }
+
+        // A CheckGroup: the box above follows the two below, a click on it sets both.
+        private static (System.Windows.Forms.CheckBox All, System.Windows.Forms.CheckBox First, System.Windows.Forms.CheckBox Second) CreateCheckGroup()
+        {
+            var all = UIStyles.CheckBoxes.CreateStandard("Select all", false);
+            var first = UIStyles.CheckBoxes.CreateStandard("Bold", true);
+            var second = UIStyles.CheckBoxes.CreateStandard("Italic", false);
+            var group = new CheckGroup(all, first, second);
+            all.Disposed += (sender, e) => group.Dispose();
+
+            return (all, first, second);
+        }
+
+        private static System.Windows.Forms.CheckBox CreateCornered(UICorners corners)
+        {
+            var box = UIStyles.CheckBoxes.CreateStandard(corners.ToString(), true);
+            box.SetCorners(corners);
+
+            return box;
         }
 
         private static System.Windows.Forms.CheckBox CreateBoxOnTheRight(System.Windows.Forms.CheckBox box, bool enabled)

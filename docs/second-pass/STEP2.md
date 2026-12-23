@@ -22,6 +22,8 @@ Gebaut am 2026-12-23: Beschäftigt-Zustand (`RunBusy`), Button mit Menü (`Attac
 
 ## CheckBoxes
 
+Gebaut am 2026-12-23: "Alle auswählen" (`CheckGroup`), Ecken folgen der Einstellung. Die Beschreibungszeile nicht.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | "Alle auswählen": Eine übergeordnete CheckBox steuert eine Gruppe und zeigt den dritten Zustand (Gegenstück zur RadioGroup). | klein | ja |

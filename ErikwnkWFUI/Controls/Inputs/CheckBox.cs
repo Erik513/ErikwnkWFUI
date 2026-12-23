@@ -355,7 +355,7 @@ namespace ErikwnkWFUI.Controls
 
             Color borderColor = GetBorderColor(parentBackColor);
 
-            using (GraphicsPath boxPath = RoundedRectangle.CreatePath(boxRect, metrics.Scale(3)))
+            using (GraphicsPath boxPath = RoundedRectangle.CreatePath(boxRect, CheckGlyph.GetRadius(this.GetCorners(), metrics)))
             {
                 if (isFilled)
                 {

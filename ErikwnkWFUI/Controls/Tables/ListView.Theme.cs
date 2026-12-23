@@ -539,7 +539,8 @@ namespace ErikwnkWFUI.Controls
                     outline,
                     fill,
                     UIColors.GetBestTextColor(fill),
-                    DeviceDpi);
+                    DeviceDpi,
+                    this.GetCorners());
             }
 
             if (HasImageRoom(e.ColumnIndex))

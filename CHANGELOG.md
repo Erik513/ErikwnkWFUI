@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: CheckBoxes (2026-12-23)
+
+- New: `CheckGroup` - "select all": one check box above several others.
+- **Changed look:** the box of a check box (also in a `ListView`) follows `UIStyles.Corners` / `SetCorners`, so it is square by default. `UICorners.Slight` gives the look it had.
+
 ### Second pass: Buttons (2026-12-23)
 
 - New: `button.RunBusy(work)` / `IsBusy()` - a turning spinner while work runs, the button cannot be clicked meanwhile.
