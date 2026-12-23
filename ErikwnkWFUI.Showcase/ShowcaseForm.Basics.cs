@@ -690,6 +690,28 @@ namespace ErikwnkWFUI.Showcase
             wideList.SelectedIndex = 0;
 
             AddComboBoxesInARow(table, "WheelChangesSelection = false; AutoDropDownWidth + ShowClippedTooltip", noWheel, wideList);
+
+            // A pale text while nothing is chosen, search as you type (type "ber"), a right click on an entry of the open list removes it.
+            Controls.ComboBox hinted = UIStyles.ComboBoxes.CreateStandard();
+            hinted.Placeholder = "Placeholder";
+            hinted.Items.AddRange(CityNames());
+
+            Controls.ComboBox search = UIStyles.ComboBoxes.CreateStandard();
+            search.Placeholder = "Search (type \"ber\")";
+            search.Items.AddRange(CityNames());
+            search.SearchAsYouType = true;
+
+            Controls.ComboBox removable = UIStyles.ComboBoxes.CreateStandard(ComboBoxStyle.DropDown);
+            removable.AllowRemoveItems = true;
+            removable.Placeholder = "Right-click an entry";
+            removable.Items.AddRange(CityNames());
+
+            AddComboBoxesInARow(table, "Placeholder; SearchAsYouType; AllowRemoveItems", hinted, search, removable);
+        }
+
+        private static object[] CityNames()
+        {
+            return new object[] { "Berlin", "Bern", "Hamburg", "Hannover", "Uber", "Vienna" };
         }
 
         // Boxes side by side in one row.

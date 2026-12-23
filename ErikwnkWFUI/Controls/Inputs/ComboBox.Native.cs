@@ -17,6 +17,7 @@ namespace ErikwnkWFUI.Controls
             base.OnHandleCreated(e);
 
             StartWatchingClicks();
+            AttachEditPainter();
 
             // Even flat, Windows paints a themed focus and hover border in the system's accent
             // around the box; it comes from the visual-styles engine and ignores every color
@@ -50,6 +51,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnHandleDestroyed(EventArgs e)
         {
             _listFrame.ReleaseHandle();
+            _editPainter?.ReleaseHandle();
             EndListOpening();
             StopWatchingClicks();
             base.OnHandleDestroyed(e);
@@ -71,6 +73,9 @@ namespace ErikwnkWFUI.Controls
                 // (Before the system: it places the list, and the box says where.)
                 if (m.Msg == WM_WINDOWPOSCHANGING)
                     _owner.PlaceList(m.LParam, Handle);
+
+                if (_owner.HandleRightClick(Handle, ref m))
+                    return;
 
                 base.WndProc(ref m);
 

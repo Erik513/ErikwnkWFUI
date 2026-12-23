@@ -32,6 +32,8 @@ Gebaut am 2026-12-23: "Alle auswählen" (`CheckGroup`), Ecken folgen der Einstel
 
 ## ComboBoxes
 
+Gebaut am 2026-12-23: Platzhaltertext, Suche beim Tippen und (eigene Notiz) Entfernen per Rechtsklick; freie Eingabe gab es schon. Offen: die runden Ecken, zusammen mit TextBox und NumericUpDown.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Platzhaltertext, solange nichts gewählt ist (das Original kann das bei `DropDownList` nicht). | klein | ja |

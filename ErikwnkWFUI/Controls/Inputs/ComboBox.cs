@@ -130,6 +130,9 @@ namespace ErikwnkWFUI.Controls
                 _bufferContext.Dispose();
                 _clippedToolTip?.Dispose();
                 DisposeClickWatcher();
+                CloseSearch();
+                _search?.Dispose();
+                _removeMenu?.Dispose();
             }
 
             base.Dispose(disposing);
@@ -184,6 +187,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnDropDown(EventArgs e)
         {
             HideClippedToolTip();
+            CloseSearch();
             ApplyAutoDropDownWidth();
             BeginListOpening();
             base.OnDropDown(e);
@@ -221,6 +225,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
+            EndTyping();
             Invalidate();
         }
 
@@ -238,6 +243,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnSelectedIndexChanged(EventArgs e)
         {
+            RememberChoice();
             base.OnSelectedIndexChanged(e);
             Invalidate();
         }
@@ -246,6 +252,9 @@ namespace ErikwnkWFUI.Controls
         protected override void OnDropDownStyleChanged(EventArgs e)
         {
             base.OnDropDownStyleChanged(e);
+            if (IsHandleCreated)
+                AttachEditPainter();
+
             Invalidate();
         }
 

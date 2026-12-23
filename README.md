@@ -98,6 +98,21 @@ The text moves smoothly on the beat of the display, back and forth stands still 
 keeps the room of the label), and not at
 all where Windows has the animations switched off.
 
+## Combo boxes
+
+`UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.
+
+```csharp
+box.Placeholder = "Please choose ...";   // pale, while nothing is chosen - also in a drop-down list
+box.SearchAsYouType = true;              // typing shows the entries that contain the text anywhere
+box.AllowRemoveItems = true;             // a right click on an entry of the open list offers "Remove"
+box.ItemRemoved += (s, e) => Save(box.Items);
+```
+
+With `SearchAsYouType` a drop-down list gets a text field to type in but still takes only its entries: anything else goes back to the last choice when
+the box is left. `ItemRemoving` can keep an entry (`e.Cancel = true`). Also: `AutoDropDownWidth`, `ShowClippedTooltip`, `WheelChangesSelection`,
+`DropDownDirection`.
+
 ## Text boxes
 
 `UIStyles.TextBoxes` makes the standard `TextBox`, with a quiet frame of the library: `CreateStandard` (the frame has the text color while the box has the
