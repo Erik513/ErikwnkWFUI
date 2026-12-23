@@ -60,6 +60,21 @@ namespace ErikwnkWFUI.Controls
         private Form _parentForm;
 
         /// <summary>Whether the close button can be used; false shows it greyed out.</summary>
+        // The first of two clicks on the close button was made: it stays red (AppForm.CloseConfirmation).
+        internal bool CloseButtonArmed
+        {
+            set
+            {
+                ((ErikwnkWFUI.Factories.CaptionButton)_closeButton).Armed = value;
+                _closeButton.Invalidate();
+            }
+        }
+
+        internal bool IsCloseButton(IntPtr window)
+        {
+            return _closeButton.IsHandleCreated && _closeButton.Handle == window;
+        }
+
         internal bool CloseButtonEnabled
         {
             get { return _closeButton.Enabled; }
@@ -720,7 +735,9 @@ namespace ErikwnkWFUI.Controls
 
         private void OnCloseButtonClick(object sender, EventArgs e)
         {
-            if (_parentForm != null)
+            if (_parentForm is ErikwnkWFUI.Forms.AppForm window)
+                window.CloseByUser();
+            else if (_parentForm != null)
                 _parentForm.Close();
         }
     }

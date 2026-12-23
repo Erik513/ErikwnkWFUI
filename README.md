@@ -311,6 +311,12 @@ versionPanel.About = new AboutInfo { License = "MIT License", Link = "https://gi
 A `ProgressForm` also shows its progress on the program's button in the taskbar (`TaskbarProgress = false` switches it off). The release notes of
 the update window are shown formatted (headings, lists, bold, code, links).
 
+A window can ask for a second click instead of a box: the first click leaves the close button red with a note, the second one closes.
+
+```csharp
+window.CloseConfirmation = CloseConfirmation.ClickTwice;   // with BusyReason set, the note says the reason
+```
+
 ## Panels
 
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual

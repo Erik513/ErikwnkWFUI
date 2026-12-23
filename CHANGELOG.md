@@ -31,6 +31,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - New: `UIStyles.Dialogs` (`Info`, `Warning`, `Error`, `Confirm`, `AskYesNoCancel`, `Notify`, `Input`) over `IDialogService`, replaceable by `RecordingDialogService` in tests.
 - New: `MessageBox.ShowText` / `Forms.CreateTextStandard` (a window fitted to a longer text).
 - New: `AboutInfo` and `VersionPanel.About` (a click on the version opens an "About" window).
+- New: `AppForm.CloseConfirmation = ClickTwice`: the close button stays red until it is clicked again.
 - New: `ProgressForm` shows its progress in the taskbar (`TaskbarProgress`, on by default).
 - **Changed look:** the release notes of the update window are formatted.
 

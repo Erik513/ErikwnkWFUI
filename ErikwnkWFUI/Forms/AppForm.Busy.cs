@@ -26,7 +26,7 @@ namespace ErikwnkWFUI.Forms
         /// <inheritdoc/>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing)
+            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && !_closeConfirmed)
             {
                 string reason = CurrentBusyReason();
 

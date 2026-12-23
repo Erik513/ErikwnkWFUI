@@ -388,7 +388,7 @@ namespace ErikwnkWFUI.Forms
 
             if (keyData == Keys.Escape && _closeOnEscape && _closeEnabled && CancelButton == null)
             {
-                Close();
+                CloseByUser();
 
                 return true;
             }
@@ -399,6 +399,9 @@ namespace ErikwnkWFUI.Forms
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
+            if (disposing)
+                DisarmClose();
+
             // The bar that is not in the window (native frame) is not disposed with the controls.
             if (disposing && _titleBar != null && _titleBar.Parent == null)
                 _titleBar.Dispose();
@@ -473,6 +476,13 @@ namespace ErikwnkWFUI.Forms
             // closing is not enabled. A close of the program (Close()) and a plain WM_CLOSE (End task) are not this command and go through.
             if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && !_closeEnabled)
                 return;
+
+            if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && CloseConfirmation == CloseConfirmation.ClickTwice)
+            {
+                CloseByUser();
+
+                return;
+            }
 
             HandleMonitorMessage(ref m);
 
