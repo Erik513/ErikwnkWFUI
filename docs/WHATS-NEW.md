@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] `CheckBox` / `RadioButton`: the size follows a text set later; it acts by itself. Own widths set again after a language switch can go.
 - [ ] `PropertyTable`: the mouse wheel scrolls the table, an editor takes it only with the focus; it acts by itself. Own workarounds
   (ViewerForTelegram: combo boxes without the wheel) can go.
 - [ ] Rounded windows: `UIStyles.Corners = UICorners.Slight` or `Round` once at the start (default square); `FormOptions.Corners` for one

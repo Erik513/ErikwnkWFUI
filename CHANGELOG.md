@@ -26,6 +26,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: fixes from step 1 (2026-12-23)
+
+- `CheckBox`, `RadioButton`: a text set later (another language) is no longer cut; the size follows it until a size is set.
+
 ### Second pass: mouse wheel in the PropertyTable (2026-12-23)
 
 - The wheel scrolls the table also over an editor (combo box, number box, list, long text); an editor takes it only while it has the focus.
