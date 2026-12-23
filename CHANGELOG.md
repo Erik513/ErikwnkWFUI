@@ -26,6 +26,10 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: ContextMenuStrip (2026-12-23)
+
+- New: `ContextMenuStrip.Add(text, symbol, action)` (and `Add(text, action)`): one line per entry, the symbol in the color of the text.
+
 ### Second pass: ComboBoxes (2026-12-23)
 
 - New: `ComboBox.Placeholder`, `SearchAsYouType` and `AllowRemoveItems` (right click on an entry, events `ItemRemoving` / `ItemRemoved`).

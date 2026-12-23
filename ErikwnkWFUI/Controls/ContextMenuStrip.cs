@@ -24,7 +24,7 @@ namespace ErikwnkWFUI.Controls
     /// <c>Renderer</c> or <c>RenderMode</c> itself gets its own look and the library's is gone.
     /// <c>RightToLeft</c> is not supported.
     /// </remarks>
-    public class ContextMenuStrip : System.Windows.Forms.ContextMenuStrip
+    public partial class ContextMenuStrip : System.Windows.Forms.ContextMenuStrip
     {
         private readonly ThemeColor _selectionBackColor;
         private readonly ThemeColor _borderColor = new ThemeColor(() => UIColors.GetOutlineColor(UIColors.BackgroundMediumElevated));
@@ -200,8 +200,17 @@ namespace ErikwnkWFUI.Controls
             // For a checked item the standard renderer puts its light blue box behind the picture, too.
             protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
             {
+                SymbolMenuItem symbol = e.Item as SymbolMenuItem;
+
                 if (!(e.Item is ToolStripMenuItem item) || item.CheckState == CheckState.Unchecked || e.Image == null)
                 {
+                    // (A symbol takes the color of the text of its entry.)
+                    if (symbol != null && !e.ImageRectangle.IsEmpty)
+                    {
+                        e.Graphics.DrawImage(symbol.Paint(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                        return;
+                    }
+
                     base.OnRenderItemImage(e);
                     return;
                 }
@@ -210,7 +219,9 @@ namespace ErikwnkWFUI.Controls
                 if (!(item.Owner is ToolStripDropDownMenu dropDown && dropDown.ShowCheckMargin))
                     DrawCheckBox(e);
 
-                if (item.Enabled)
+                if (symbol != null)
+                    e.Graphics.DrawImage(symbol.Paint(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                else if (item.Enabled)
                     e.Graphics.DrawImage(e.Image, e.ImageRectangle);
                 else
                     ControlPaint.DrawImageDisabled(e.Graphics, e.Image, e.ImageRectangle.X, e.ImageRectangle.Y, Color.Transparent);

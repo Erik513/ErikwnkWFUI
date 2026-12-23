@@ -780,8 +780,6 @@ namespace ErikwnkWFUI.Showcase
         // text items.
         private ErikwnkWFUI.Controls.ContextMenuStrip BuildDemoContextMenu(ErikwnkWFUI.Controls.ContextMenuStrip menu)
         {
-            var openItem = new ToolStripMenuItem("Open", UIStyles.Icons.Folder);
-            var saveItem = new ToolStripMenuItem("Save", UIStyles.Icons.Document);
             var detailsItem = new ToolStripMenuItem("Show details") { CheckOnClick = true, Checked = true };
             var disabledItem = new ToolStripMenuItem("Disabled item") { Enabled = false };
 
@@ -789,8 +787,10 @@ namespace ErikwnkWFUI.Showcase
             moreItem.DropDownItems.Add(new ToolStripMenuItem("Sub item 1"));
             moreItem.DropDownItems.Add(new ToolStripMenuItem("Sub item 2"));
 
-            menu.Items.Add(openItem);
-            menu.Items.Add(saveItem);
+            // One line per entry: text, symbol (in the color of the text) and action.
+            menu.Add("Open", UIStyles.Symbols.FolderOpen, () => { });
+            menu.Add("Save", UIStyles.Symbols.Save, () => { });
+            menu.Add("Delete", UIStyles.Symbols.Delete, () => { });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(detailsItem);
             menu.Items.Add(disabledItem);

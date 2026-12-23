@@ -325,6 +325,18 @@ var version = UIStyles.VersionPanels.CreateStandard();
 await version.CheckForUpdateAsync(appUpdater, TimeSpan.FromSeconds(5));
 ```
 
+## Context menus
+
+`UIStyles.ContextMenuStrips.CreateStandard()` / `CreatePrimary()` make a `ContextMenuStrip` in the theme; everything of the standard one works as before.
+An entry with a symbol and an action is one line, the symbol in the color of the entry's text:
+
+```csharp
+var menu = UIStyles.ContextMenuStrips.CreateStandard();
+menu.Add("Edit", UIStyles.Symbols.Edit, Edit);
+menu.Add("Delete", UIStyles.Symbols.Delete, Delete);
+list.ContextMenuStrip = menu;
+```
+
 ## Popups
 
 - **`UIStyles.Toasts`** (`ToastForm.ShowToast(message, window)`) - a small message

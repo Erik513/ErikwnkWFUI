@@ -43,6 +43,8 @@ Gebaut am 2026-12-23: Platzhaltertext, Suche beim Tippen und (eigene Notiz) Entf
 
 ## ContextMenuStrip
 
+Gebaut am 2026-12-23: die Kurzschreibweise (`menu.Add(Text, Symbol, Aktion)`). Rote Einträge nicht.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Kurzschreibweise für Einträge: `menu.Add("Löschen", UIStyles.Symbols.Delete, Delete)` mit Symbol in Theme-Farbe. | klein | ja |

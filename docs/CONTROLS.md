@@ -134,6 +134,11 @@ Made by `UIStyles.ContextMenuStrips` (see the end of this file).
 | `Colors` | `UIColorSet` | - | get, set | The colors of the menu: the hovered item takes the set's hover color and text, an item whose submenu is open the pressed ones; the frame is not part of it (see `BorderColor`). Left null, the neutral gray; `UIStyles.ContextMenuStrips.CreatePrimary` makes one in the accent color. A `SelectionBackColor` set explicitly wins over the set's hover color. |
 | `SelectionBackColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected menu item. Defaults to the hover color of `Colors`, or without a set to a fixed, neutral gray (`BorderLight`); set this explicitly to use any color. The menus of the grids, the list view and the tab control set it to follow their own highlight color. |
 
+| Method | Description |
+|---|---|
+| `Add(string text, Action onClick)` | Adds an entry that runs `onClick` when clicked. |
+| `Add(string text, string symbol, Action onClick)` | Adds an entry with a symbol of `UIStyles.Symbols` as its picture, drawn in the color of the entry's text (so it follows the theme, the hover and the disabled look). `onClick` may be null, for an entry that only holds a submenu. |
+
 
 ## DataGridView
 
