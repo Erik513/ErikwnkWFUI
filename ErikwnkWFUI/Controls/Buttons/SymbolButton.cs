@@ -223,6 +223,8 @@ namespace ErikwnkWFUI.Controls
 
             if (Focused && ShowFocusCues && FocusRectangleWanted)
                 ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -3, -3), ForeColor, fill);
+
+            ButtonDecorations.Paint(this, g);
         }
 
         // How bright a pixel of the white-on-black symbol has to be to count as ink.

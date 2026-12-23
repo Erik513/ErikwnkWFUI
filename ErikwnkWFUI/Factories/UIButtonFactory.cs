@@ -223,6 +223,9 @@ namespace ErikwnkWFUI.Factories
             int inset = button.FlatAppearance.BorderSize + 1;
             Rectangle inner = Rectangle.Inflate(button.ClientRectangle, -inset, -inset);
 
+            // (Room on the right that is not the same on the left: the arrow of a button with a menu.)
+            inner.Width -= Math.Max(0, button.Padding.Right - button.Padding.Left);
+
             using (SolidBrush brush = new SolidBrush(button.Enabled ? GetShownFill(button) : button.BackColor))
                 graphics.FillRectangle(brush, inner);
 
@@ -528,6 +531,7 @@ namespace ErikwnkWFUI.Factories
                 TrackPointer(button);
 
             button.Paint += OnButtonPaint;
+            ButtonDecorations.Hook(button);
 
             return button;
         }
@@ -668,12 +672,16 @@ namespace ErikwnkWFUI.Factories
             // The cut text is covered with the fill of the state the button is in first, or the two texts would lie on each other. A ring of
             // one pixel inside the border is left alone.
             int inset = button.FlatAppearance.BorderSize + 1;
-            Rectangle cover = new Rectangle((button.ClientSize.Width - width) / 2, inset, width, button.ClientSize.Height - 2 * inset);
+            // (Centered between the paddings, as the framework does.)
+            Rectangle area = button.ClientRectangle;
+            area.X += (button.Padding.Left - button.Padding.Right) / 2;
+
+            Rectangle cover = new Rectangle(area.X + (area.Width - width) / 2, inset, width, area.Height - 2 * inset);
 
             using (SolidBrush brush = new SolidBrush(GetShownFill(button)))
                 graphics.FillRectangle(brush, cover);
 
-            TextRenderer.DrawText(graphics, button.Text, button.Font, button.ClientRectangle, button.ForeColor, flags);
+            TextRenderer.DrawText(graphics, button.Text, button.Font, area, button.ForeColor, flags);
         }
 
         private static void AddToolTip(Button button, string tooltip)

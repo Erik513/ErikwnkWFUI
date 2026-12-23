@@ -9,6 +9,8 @@ Geprüft: öffentliche Schnittstelle durchsucht und wenige riskante Fälle der L
 
 ## Buttons
 
+Gebaut am 2026-12-23: Beschäftigt-Zustand (`RunBusy`), Button mit Menü (`AttachMenu`), runde Ecken. Offen: deine Notizen und die übrigen Vorschläge.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Beschäftigt-Zustand: Der Button zeigt einen Spinner und sperrt sich, solange eine Aufgabe läuft (z. B. `button.RunBusy(async () => ...)`). | mittel | ja |

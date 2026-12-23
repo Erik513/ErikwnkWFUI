@@ -107,7 +107,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddSection("FormOptions: behavior");
             table.AddRow("CloseOnEscape", _formEscape);
             table.AddRow("VersionText (own text)", _formVersion);
-            table.AddRow("UIStyles.Corners (windows, boxes, cards, popups)", CreateCornerButtons());
+            table.AddRow("UIStyles.Corners (windows, buttons, boxes, cards, popups)", CreateCornerButtons());
             table.AddRow("RememberBoundsKey", _formRemember);
             table.AddRow("HideContentWhileResizing", _formHideContent);
             table.AddRow("AddTitleBarButton (window.AddTitleBarButton)", _formTitleButtons);

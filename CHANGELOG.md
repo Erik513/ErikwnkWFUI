@@ -26,6 +26,12 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: Buttons (2026-12-23)
+
+- New: `button.RunBusy(work)` / `IsBusy()` - a turning spinner while work runs, the button cannot be clicked meanwhile.
+- New: `button.AttachMenu(menu)` - a button that opens a menu below itself, shown by a small arrow.
+- New: buttons follow `UIStyles.Corners` and `SetCorners` (square by default; the buttons of a title bar stay square).
+
 ### Second pass: fixes from step 1 (2026-12-23)
 
 - **ListView:** sorting by a click on a header keeps every row in its group (all groups were lost).

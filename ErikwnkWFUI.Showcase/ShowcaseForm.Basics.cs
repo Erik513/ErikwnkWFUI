@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using ErikwnkCore.Updater;
 using ErikwnkWFUI.Controls;
@@ -110,6 +111,20 @@ namespace ErikwnkWFUI.Showcase
                 UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Delete, "Delete", colors: UIStyles.Colors.Sets.Red, flat: true),
                 UIStyles.Buttons.CreateToggleSymbolStandard(UIStyles.Symbols.Volume, UIStyles.Symbols.Mute, () => "Mute", () => "Unmute", true, flat: true));
 
+            // What any button can do besides being clicked: busy while work runs, and a menu below it.
+            Button save = UIStyles.Buttons.CreatePrimary("Save", size: textButtonSize);
+            save.Click += async (sender, e) => await save.RunBusy(() => Task.Delay(2500));
+            Button export = UIStyles.Buttons.CreateStandard("Export", size: textButtonSize);
+            var exportMenu = UIStyles.ContextMenuStrips.CreateStandard();
+            exportMenu.Items.Add("As text");
+            exportMenu.Items.Add("As table");
+            export.AttachMenu(exportMenu);
+            export.Disposed += (sender, e) => exportMenu.Dispose();
+            AddTwoColumnRow(table, "RunBusy, AttachMenu (click)", CreateButtonLine(save, export), new Panel { Size = Size.Empty });
+
+            // Corners of their own; without SetCorners a button follows UIStyles.Corners.
+            AddTwoColumnRow(table, "SetCorners: Square, Slight, Round", CreateCornerButtons(enabled: true), CreateCornerButtons(enabled: false), rowHeight: 46);
+
             // Any color, ready-made or your own: fill, hover, pressed, disabled
             // and the text on each come from the color set.
             (string Name, UIColorSet Set)[] sets =
@@ -183,6 +198,41 @@ namespace ErikwnkWFUI.Showcase
                 84,
                 PropertyColumn.Percent(CreateSetButtons(custom, enabled: true), TwoColumnPercent),
                 PropertyColumn.Percent(CreateSetButtons(custom, enabled: false), TwoColumnPercent));
+        }
+
+        private static Control CreateButtonLine(params Button[] buttons)
+        {
+            FlowLayoutPanel flow = UIStyles.FlowLayoutPanels.CreateTransparent();
+            flow.FlowDirection = FlowDirection.LeftToRight;
+            flow.WrapContents = false;
+            flow.Height = 36;
+
+            foreach (Button button in buttons)
+            {
+                button.Margin = new Padding(0, 0, 8, 0);
+                flow.Controls.Add(button);
+            }
+
+            return flow;
+        }
+
+        private static Control CreateCornerButtons(bool enabled)
+        {
+            Size size = new Size(80, 32);
+            Button[] buttons =
+            {
+                UIStyles.Buttons.CreateStandard("Square", size: size),
+                UIStyles.Buttons.CreatePrimary("Slight", size: size),
+                UIStyles.Buttons.CreateStandard("Round", size: size)
+            };
+            buttons[0].SetCorners(UICorners.Square);
+            buttons[1].SetCorners(UICorners.Slight);
+            buttons[2].SetCorners(UICorners.Round);
+
+            foreach (Button button in buttons)
+                button.Enabled = enabled;
+
+            return CreateButtonLine(buttons);
         }
 
         private static Control CreateSwitchingButtons(bool enabled)

@@ -396,6 +396,19 @@ dark.CheckedChanged += (s, e) => UIStyles.Colors.ApplyTheme(dark.Checked ? UIThe
 Everything that moves runs on one beat of the display (as the moving text of a label) and stands still where
 Windows has the animations switched off or while the control is disabled; it starts again when they are switched on.
 
+## Busy buttons, menu buttons, corners
+
+```csharp
+save.Click += async (s, e) => await save.RunBusy(SaveAsync);   // a spinner turns, the button cannot be clicked until it is done
+
+export.AttachMenu(menu);                                       // a small arrow; a click (F4, Alt+Down) opens the menu below
+
+UIStyles.Corners = UICorners.Slight;                           // all of the library, or one control:
+save.SetCorners(UICorners.Round);
+```
+
+`IsBusy()` says whether work is running; a second `RunBusy` meanwhile does nothing. A failure of the work reaches the caller, and the button is usable again.
+
 ## Symbol buttons
 
 A button that shows a symbol instead of a caption always comes from

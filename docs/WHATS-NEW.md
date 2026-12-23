@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- **Buttons:** `button.RunBusy(async () => ...)` shows a spinner while work runs; `button.AttachMenu(menu)` makes a menu button; buttons follow `UIStyles.Corners`.
 - [ ] **ListView:** sorting keeps the groups; in `VirtualMode` header clicks and Ctrl+C no longer crash (sorting is the program's job there).
 - [ ] `ListView`: group headers are readable on the dark theme; it acts by itself.
 - [ ] **Look changes:** group boxes, cards, popups and toasts are square by default now. For the old rounded look set `UIStyles.Corners = UICorners.Round;` once at the start (windows are rounded then too).
