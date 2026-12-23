@@ -64,7 +64,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 
 `ErikwnkWFUI.Controls.CardPanel` - based on `Panel`
 
-A card: a panel with smoothly rounded corners and a thin line around it, for a group of controls on a page (`UIStyles.Panels.CreateCardStandard`). It paints what is behind it in its corners, so it works on any page color.
+A card: a panel with a thin line around it and, where the program wants them (`UIStyles.Corners`), smoothly rounded corners, for a group of controls on a page (`UIStyles.Panels.CreateCardStandard`). It paints what is behind it in its corners, so it works on any page color.
 
 Made by `UIStyles.Panels` (see the end of this file).
 
@@ -72,7 +72,7 @@ Made by `UIStyles.Panels` (see the end of this file).
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the thin line around the card; follows the theme (and, on a color, is moved until it is seen against it) until it is set, `Empty` gives that back. |
 | `BorderStyle` | `BorderStyle` | `FixedSingle` | get, set | Whether the thin line around the card is drawn: `FixedSingle` (the default; `Fixed3D` looks the same) or `None`. It hides the `BorderStyle` of the standard panel, which would have the system draw a rectangular frame over the rounded corners (the panel's own is always none; do not set it through a `Panel` variable). |
-| `CornerRadius` | `int` | `8` | get, set | The radius of the rounded corners at 96 dpi (scaled with the screen); 8 by default, 0 gives square corners. |
+| `CornerRadius` | `int` | `0` | get, set | The radius of the rounded corners at 96 dpi (scaled with the screen), 0 for square ones. Until it is set, the card has the corners of `UIStyles.Corners` (or its own, `SetCorners`): square by default. |
 
 
 ## CheckBox
@@ -227,7 +227,7 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 
 `ErikwnkWFUI.Controls.ListView` - based on `ListView`
 
-A dark-themed, multi-column ListView (Details view only: the other views - list, small and large icons, tiles - draw nothing, and `CheckBoxes` shows no boxes; group headers keep the system's color). Row selection - click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll - is entirely native, left to `MultiSelect` and `SelectedItems`. Only the visuals (row/header colors, fonts, the selection overlay) are this control's own. Hovering a cell whose text is wider than its column shows the full text in a tooltip. A click somewhere else in the application clears the selection - except on a button, a tool bar or a menu, which give commands that work on the selection. Ctrl+C copies every selected row as tab-separated columns; Ctrl+Shift+C does the same with a leading row of column names. Both also put an HTML table on the clipboard alongside the plain text, so apps that understand it (Word, Outlook, browsers, Excel, ...) paste an actual table instead of raw tabs. The right-click menu shows "Copy selection"/"Copy all", each with a submenu for the plain action or "As table". Every copy is confirmed with a `ToastForm`.
+A dark-themed, multi-column ListView (Details view only: the other views - list, small and large icons, tiles - draw nothing, and `CheckBoxes` shows no boxes; group headers are drawn in the text color of the rows, except where one has a footer, subtitle, link or picture: then the system draws them). Row selection - click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll - is entirely native, left to `MultiSelect` and `SelectedItems`. Only the visuals (row/header colors, fonts, the selection overlay) are this control's own. Hovering a cell whose text is wider than its column shows the full text in a tooltip. A click somewhere else in the application clears the selection - except on a button, a tool bar or a menu, which give commands that work on the selection. Ctrl+C copies every selected row as tab-separated columns; Ctrl+Shift+C does the same with a leading row of column names. Both also put an HTML table on the clipboard alongside the plain text, so apps that understand it (Word, Outlook, browsers, Excel, ...) paste an actual table instead of raw tabs. The right-click menu shows "Copy selection"/"Copy all", each with a submenu for the plain action or "As table". Every copy is confirmed with a `ToastForm`.
 
 Made by `UIStyles.ListViews` (see the end of this file).
 
@@ -471,6 +471,8 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 | `AddSection(Func<string> title)` | A section whose title follows the language: `title` is asked now and again each time the language changes (`UIStyles.LanguageChanged`) - for a program's own texts. |
 | `AddSection(string title)` | Adds a full-width section header row; the handle can hide or disable it. |
 | `ClearRows()` | Removes every row and section, leaving an empty table. The editor controls added via `AddRow` are only detached - `Dispose` is NOT called on them, so they keep whatever state they had (text, selection, checked state, ...) and can be re-added afterward via a fresh AddRow; if a caller genuinely wants the old controls gone for good, dispose them explicitly first. Do not call it from the event of an editor that is in use (a combo box that has just been chosen from, on a language switch): taking the control out of the table while its drop-down is still open leaves it empty and dead. For a language switch give the labels as functions (`AddRow`) - the table follows the language by itself. Everything the table built itself (labels, cells) is disposed, and the `PropertyRow` handles of the old rows do nothing any more. |
+| `MoveRow(PropertyRow row, PropertyRow before)` | Moves a row or section in front of another one, or to the end. To insert a row between others, add it and move it: `table.MoveRow(table.AddRow("Name", box), otherRow);` |
+| `RemoveRow(PropertyRow row)` | Removes one row or section; the rows below move up. As with `ClearRows` the editors of the row are only detached (not disposed), so they can be added again. Do not call it from the event of an editor of that row that is in use. |
 
 
 ## RadioButton
@@ -1259,7 +1261,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `UITesting` | static class | ErikwnkWFUI | Helpers for looking at windows and controls without showing them: for a test that wants a picture, a check by an assistant, a screenshot for a document. Nothing is shown on the screen, nothing takes the focus and no message loop runs (so the `Shown` event of a window, which is posted, and what it starts do not run). |
 | `LabelScroll` | class | Controls | How the text of a `ScrollingLabel` moves when it is too long for the label, all in one value to hand to `UIStyles.Labels` (or to `Scroll`): `LabelScroll.Endless()`, `LabelScroll.BackAndForth(LabelScrollSpeed.Fast)`. It cannot be changed; one value can serve any number of labels. |
 | `PropertyColumn` | class | Controls | Pairs a `Control` (or a null placeholder) with a `TableLayoutPanel` column width, for `PropertyTable`'s multi-column row overloads. Build one with `Auto`, `Absolute`, or `Percent` rather than constructing it directly. |
-| `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` the row is gone and the handle does nothing any more. |
+| `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` or `RemoveRow` the row is gone and the handle does nothing any more. |
 | `RadioGroup` | class | Controls | One choice among several radio buttons that do not have to share a parent: the standard grouping works only for buttons in the same container, which is awkward in a table layout or when a choice is spread over several panels. Put the buttons into a group; selecting one clears the others, and `SelectionChanged` tells the new choice once. |
 | `TabAddingEventArgs` | class | Controls | Data for `TabAdding`. |
 | `TabClosingEventArgs` | class | Controls | Data for `TabClosing`. |
