@@ -388,7 +388,7 @@ namespace ErikwnkWFUI.Forms
         /// <param name="title">The title of the window ("Input" or "Eingabe" when none is given).</param>
         /// <param name="text">The text the box starts with (selected).</param>
         /// <param name="password">Whether what is typed is hidden (with an eye to show it).</param>
-        /// <param name="owner">The window it stands over (null: the middle of the screen).</param>
+        /// <param name="owner">The window it stands over, or a control in it (null: the middle of the screen).</param>
         /// <param name="hint">A short note in small gray letters under the prompt (null: none).</param>
         /// <param name="placeholder">A hint in the empty box that has not the focus.</param>
         /// <param name="maxLength">The most characters the box takes; 0 is no limit.</param>
@@ -400,7 +400,7 @@ namespace ErikwnkWFUI.Forms
             string title = null,
             string text = "",
             bool password = false,
-            Form owner = null,
+            IWin32Window owner = null,
             string hint = null,
             string placeholder = "",
             int maxLength = 0,
