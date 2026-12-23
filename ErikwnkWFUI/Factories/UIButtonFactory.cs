@@ -156,6 +156,18 @@ namespace ErikwnkWFUI.Factories
             return button;
         }
 
+        // Several symbols side by side; without a size the button is as wide as they need.
+        public static Button CreateSymbols(string[] symbols, string tooltip, Size? size, Func<UIColorSet> colors, bool flat)
+        {
+            SymbolButton button = (SymbolButton)CreateSymbol(symbols[0], tooltip, size, colors, flat);
+            button.ShowSymbols(symbols);
+
+            if (size == null)
+                button.Width = Math.Max(button.Height, button.GetSymbolsWidth());
+
+            return button;
+        }
+
         private static void TrackSymbolState(Button button, SymbolState state, string symbol)
         {
             SymbolStates.Add(button, state);

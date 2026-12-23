@@ -110,6 +110,22 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A button with several symbols side by side, each in its own font, evenly spaced: <c>CreateSymbols(new[] { Symbols.Copy, Symbols.Delete },
+            /// "Copy and delete")</c>. It is one button with one click. Without a size it is 30 high and as wide as the symbols need;
+            /// colors and flat as in <c>CreateSymbol</c>.
+            /// </summary>
+            public static Button CreateSymbols(string[] symbols, string tooltip = "", Size? size = null, UIColorSet colors = null, bool flat = false)
+            {
+                if (symbols == null)
+                    throw new ArgumentNullException(nameof(symbols));
+
+                if (symbols.Length == 0 || Array.Exists(symbols, string.IsNullOrEmpty))
+                    throw new ArgumentException("At least one symbol, none of them empty.", nameof(symbols));
+
+                return UIButtonFactory.CreateSymbols(symbols, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors, flat);
+            }
+
+            /// <summary>
             /// Makes a symbol button from a ready-made design - the simplest way. The
             /// <paramref name="preset"/> already says which symbol the button carries and in
             /// which colors; you only add what the button is for (the tooltip) and, if the

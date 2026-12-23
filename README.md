@@ -407,6 +407,8 @@ UIStyles.Corners = UICorners.Slight;                           // all of the lib
 save.SetCorners(UICorners.Round);
 ```
 
+Several symbols side by side on one button: `UIStyles.Buttons.CreateSymbols(new[] { Symbols.Copy, Symbols.Delete }, "Copy and delete")`.
+
 `IsBusy()` says whether work is running; a second `RunBusy` meanwhile does nothing. A failure of the work reaches the caller, and the button is usable again.
 
 ## Symbol buttons

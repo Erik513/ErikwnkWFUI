@@ -122,6 +122,13 @@ namespace ErikwnkWFUI.Showcase
             export.Disposed += (sender, e) => exportMenu.Dispose();
             AddTwoColumnRow(table, "RunBusy, AttachMenu (click)", CreateButtonLine(save, export), new Panel { Size = Size.Empty });
 
+            AddTwoColumnRow(table, "CreateSymbols (several on one button)",
+                CreateButtonLine(
+                    UIStyles.Buttons.CreateSymbols(new[] { UIStyles.Symbols.Play, UIStyles.Symbols.Pause }, "Play or pause"),
+                    UIStyles.Buttons.CreateSymbols(new[] { UIStyles.Symbols.Copy, UIStyles.Symbols.Delete }, "Copy and delete", colors: UIStyles.Colors.Sets.Blue),
+                    UIStyles.Buttons.CreateSymbols(new[] { UIStyles.Symbols.File, UIStyles.Symbols.Add, UIStyles.Symbols.Edit }, "Three", flat: true)),
+                new Panel { Size = Size.Empty });
+
             // Corners of their own; without SetCorners a button follows UIStyles.Corners.
             AddTwoColumnRow(table, "SetCorners: Square, Slight, Round", CreateCornerButtons(enabled: true), CreateCornerButtons(enabled: false), rowHeight: 46);
 

@@ -29,6 +29,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 ### Second pass: Buttons (2026-12-23)
 
 - New: `button.RunBusy(work)` / `IsBusy()` - a turning spinner while work runs, the button cannot be clicked meanwhile.
+- New: `Buttons.CreateSymbols(symbols)` - several symbols side by side on one button, each in its own font.
 - New: `button.AttachMenu(menu)` - a button that opens a menu below itself, shown by a small arrow.
 - New: buttons follow `UIStyles.Corners` and `SetCorners` (square by default; the buttons of a title bar stay square).
 

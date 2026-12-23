@@ -40,6 +40,132 @@ namespace ErikwnkWFUI.Controls
         private bool _isInkShiftKnown;
 
         /// <summary>A button without colors or a symbol of its own; the factories give it both.</summary>
+        // Several symbols side by side (CreateSymbols); null for one symbol, which is the Text. Laid out once per size.
+        private string[] _parts;
+        private Glyph[] _glyphs;
+        private Size _glyphsFor;
+
+        private const float PointsPerPixel = 13f / 30f;
+        private const int PartGap96 = 4;
+        private const int PartsPadding96 = 8;
+
+        private sealed class Glyph : IDisposable
+        {
+            public string Symbol;
+            public Font Font;
+            public Rectangle Ink;
+            public Size Canvas;
+
+            public void Dispose()
+            {
+                Font.Dispose();
+            }
+        }
+
+        // The symbols are the text as well (a screen reader and the program see them); another text takes their place.
+        internal void ShowSymbols(string[] symbols)
+        {
+            _parts = (string[])symbols.Clone();
+            DropGlyphs();
+            Text = string.Concat(_parts);
+            Invalidate();
+        }
+
+        // How wide the button has to be for all of them.
+        internal int GetSymbolsWidth()
+        {
+            Glyph[] glyphs = GetGlyphs();
+
+            return SumOfWidths(glyphs) + Dpi.Scale(PartsPadding96 * 2, DeviceDpi);
+        }
+
+        private int SumOfWidths(Glyph[] glyphs)
+        {
+            int width = Dpi.Scale(PartGap96, DeviceDpi) * (glyphs.Length - 1);
+
+            foreach (Glyph glyph in glyphs)
+                width += glyph.Ink.Width;
+
+            return width;
+        }
+
+        // Each symbol in the font it needs, measured by what is visible of it: so they stand evenly, whatever room their fonts leave around them.
+        private Glyph[] GetGlyphs()
+        {
+            if (_glyphs != null && _glyphsFor.Height == Height)
+                return _glyphs;
+
+            DropGlyphs();
+
+            float height96 = Height * 96f / DeviceDpi;
+            _glyphs = new Glyph[_parts.Length];
+            _glyphsFor = Size;
+
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                string symbol = _parts[i];
+                Font font = new Font(UIStyles.Symbols.GetFontName(symbol), Math.Max(1f, height96 * PointsPerPixel * UIStyles.Symbols.GetSizeFactor(symbol)));
+                int side = Math.Max(8, font.Height * 2);
+                Size canvas = new Size(side * Math.Max(1, symbol.Length), side);
+                Rectangle ink;
+
+                if (DrawnSymbols.IsDrawn(symbol))
+                {
+                    // (A drawn symbol centers itself in its room.)
+                    int room = (int)Math.Round(font.SizeInPoints * DeviceDpi / 72f);
+                    canvas = new Size(room, room);
+                    ink = new Rectangle(Point.Empty, canvas);
+                }
+                else
+                {
+                    ink = MeasureInk(symbol, font, canvas);
+                }
+
+                _glyphs[i] = new Glyph { Symbol = symbol, Font = font, Ink = ink, Canvas = canvas };
+            }
+
+            return _glyphs;
+        }
+
+        private void DropGlyphs()
+        {
+            if (_glyphs == null)
+                return;
+
+            foreach (Glyph glyph in _glyphs)
+                glyph?.Dispose();
+
+            _glyphs = null;
+        }
+
+        private void DrawSymbols(Graphics g)
+        {
+            Glyph[] glyphs = GetGlyphs();
+            int gap = Dpi.Scale(PartGap96, DeviceDpi);
+            int left = (Width - SumOfWidths(glyphs)) / 2;
+
+            foreach (Glyph glyph in glyphs)
+            {
+                int top = (Height - glyph.Ink.Height) / 2;
+                Rectangle canvas = new Rectangle(left - glyph.Ink.X, top - glyph.Ink.Y, glyph.Canvas.Width, glyph.Canvas.Height);
+
+                if (DrawnSymbols.IsDrawn(glyph.Symbol))
+                    DrawnSymbols.Draw(g, canvas, ForeColor, glyph.Font.SizeInPoints / DrawnSymbols.DesignPoints * DeviceDpi / 96f);
+                else
+                    TextRenderer.DrawText(g, glyph.Symbol, glyph.Font, canvas, ForeColor, SymbolFlags);
+
+                left += glyph.Ink.Width + gap;
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                DropGlyphs();
+
+            base.Dispose(disposing);
+        }
+
         public SymbolButton()
         {
             // Every paint covers the whole button with an opaque fill, so
@@ -160,6 +286,13 @@ namespace ErikwnkWFUI.Controls
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
+
+            if (_parts != null && Text != string.Concat(_parts))
+            {
+                _parts = null;
+                DropGlyphs();
+            }
+
             _isInkShiftKnown = false;
             Invalidate();
         }
@@ -208,7 +341,11 @@ namespace ErikwnkWFUI.Controls
                 }
             }
 
-            if (DrawnSymbols.IsDrawn(Text))
+            if (_parts != null)
+            {
+                DrawSymbols(g);
+            }
+            else if (DrawnSymbols.IsDrawn(Text))
             {
                 DrawnSymbols.Draw(g, ClientRectangle, ForeColor, Font.SizeInPoints / DrawnSymbols.DesignPoints * DeviceDpi / 96f);
             }
@@ -249,18 +386,37 @@ namespace ErikwnkWFUI.Controls
             if (Width <= 0 || Height <= 0)
                 return _inkShift;
 
-            using (Bitmap bitmap = new Bitmap(Width, Height, PixelFormat.Format32bppArgb))
+            Rectangle ink = MeasureInk(Text, Font, Size);
+
+            if (!ink.IsEmpty)
+            {
+                // Twice the offset of the center, to keep the half pixel.
+                int shiftX = ink.Left + ink.Right - Width;
+                int shiftY = ink.Top + ink.Bottom - Height;
+
+                _inkShift = new Point(
+                    (int)System.Math.Round(shiftX / 2.0, MidpointRounding.AwayFromZero),
+                    (int)System.Math.Round(shiftY / 2.0, MidpointRounding.AwayFromZero));
+            }
+
+            return _inkShift;
+        }
+
+        // The pixels the text covers when it is drawn into the middle of a canvas of this size.
+        private static Rectangle MeasureInk(string text, Font font, Size canvas)
+        {
+            using (Bitmap bitmap = new Bitmap(canvas.Width, canvas.Height, PixelFormat.Format32bppArgb))
             {
                 using (Graphics g = Graphics.FromImage(bitmap))
                 {
                     g.Clear(Color.Black);
-                    TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height), Color.White, SymbolFlags);
+                    TextRenderer.DrawText(g, text, font, new Rectangle(Point.Empty, canvas), Color.White, SymbolFlags);
                 }
 
                 // The pixels are read in one piece (GetPixel one by one is slow, and this runs again whenever the
                 // text, the font or the size changes).
-                BitmapData data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-                byte[] pixels = new byte[data.Stride * Height];
+                BitmapData data = bitmap.LockBits(new Rectangle(Point.Empty, canvas), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                byte[] pixels = new byte[data.Stride * canvas.Height];
 
                 try
                 {
@@ -273,11 +429,11 @@ namespace ErikwnkWFUI.Controls
 
                 int minX = int.MaxValue, maxX = -1, minY = int.MaxValue, maxY = -1;
 
-                for (int y = 0; y < Height; y++)
+                for (int y = 0; y < canvas.Height; y++)
                 {
                     int row = y * data.Stride;
 
-                    for (int x = 0; x < Width; x++)
+                    for (int x = 0; x < canvas.Width; x++)
                     {
                         int at = row + x * 4; // blue, green, red, alpha
 
@@ -293,19 +449,8 @@ namespace ErikwnkWFUI.Controls
                     }
                 }
 
-                if (maxX >= 0)
-                {
-                    // Twice the offset of the center, to keep the half pixel.
-                    int shiftX = (minX + maxX + 1) - Width;
-                    int shiftY = (minY + maxY + 1) - Height;
-
-                    _inkShift = new Point(
-                        (int)System.Math.Round(shiftX / 2.0, MidpointRounding.AwayFromZero),
-                        (int)System.Math.Round(shiftY / 2.0, MidpointRounding.AwayFromZero));
-                }
+                return maxX < 0 ? Rectangle.Empty : Rectangle.FromLTRB(minX, minY, maxX + 1, maxY + 1);
             }
-
-            return _inkShift;
         }
     }
 }
