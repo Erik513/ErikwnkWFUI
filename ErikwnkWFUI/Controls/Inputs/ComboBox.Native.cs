@@ -151,7 +151,7 @@ namespace ErikwnkWFUI.Controls
 
             // The text field of a disabled box asks for its colors as a "static" control, which
             // the system answers with white; it gets the box's colors with muted text instead.
-            if (m.Msg == WM_CTLCOLORSTATIC && OwnsEditableFramePainting)
+            if (m.Msg == WM_CTLCOLORSTATIC && DropDownStyle != ComboBoxStyle.DropDownList)
             {
                 m.Msg = WM_CTLCOLOREDIT;
                 base.WndProc(ref m);

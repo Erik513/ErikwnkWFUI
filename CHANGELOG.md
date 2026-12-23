@@ -28,6 +28,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `ComboBox`: the text field of a disabled box in the `Simple` style has the colors of the box; it was white.
+
 - `ContextMenuStrip`: the box of a checked item is drawn in the colors of the menu, not in the light blue of the system.
 
 - `ListView`: the background of a row (`ListViewItem.BackColor`) and the colors and font of single cells (`UseItemStyleForSubItems = false`) are shown.
