@@ -393,7 +393,7 @@ list.ContextMenuStrip = menu;
   is on it. `UIStyles.Toasts.CreateStandard` keeps all these settings as
   properties for repeated use.
 - **`UIStyles.InfoPopups`** - a popup with blocks of a header and a text, as a
-  replacement for the standard tooltip. `popup.AttachTo(control, "Text")` makes it
+  replacement for the standard tooltip (it also shows when Tab brings the focus to the control). `popup.AttachTo(control, "Text")` makes it
   the tooltip of a control (one popup can serve many); or set the content with
   `SetContent` and show it where you want (`ShowNextTo`, `ShowAtMouse`,
   `ShowCenteredAbove`). Transparency, how long it stays and the delay before it

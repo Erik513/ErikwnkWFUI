@@ -23,7 +23,7 @@ namespace ErikwnkWFUI.Forms
     /// (<see cref="ShowCenteredAbove"/>) or at the mouse after the <see cref="Delay"/>
     /// (<see cref="ShowAtMouseDelayed(Control, Point, InfoPopupSection[])"/>). Content without any text shows nothing. As the
     /// tooltip of controls, attach it (<see cref="AttachTo(Control, string)"/>): it then shows
-    /// and hides itself as the mouse comes and goes.
+    /// and hides itself as the mouse comes and goes, and also shows next to the control when the keyboard brings the focus to it.
     /// </para>
     /// <para>
     /// Look: the size follows the content, and the text wraps at a maximum width. With
@@ -137,6 +137,7 @@ namespace ErikwnkWFUI.Forms
         private Timer _showDelayTimer;
 
         private Control _pendingAnchor;
+        private bool _pendingNextTo;
 
         private Point _pendingMouseScreenPosition;
 
@@ -380,6 +381,12 @@ namespace ErikwnkWFUI.Forms
         // The content is asked for when the popup shows, not when the show is asked for.
         private void ShowAtMouseDelayed(Control anchor, Point mouseScreenPosition, Func<InfoPopupSection[]> content)
         {
+            ShowDelayed(anchor, mouseScreenPosition, content, nextTo: false);
+        }
+
+        // At the mouse, or next to the control (a popup the keyboard asked for).
+        private void ShowDelayed(Control anchor, Point mouseScreenPosition, Func<InfoPopupSection[]> content, bool nextTo)
+        {
             if (IsDisposed || anchor == null || anchor.IsDisposed)
                 return;
 
@@ -387,7 +394,11 @@ namespace ErikwnkWFUI.Forms
             {
                 CancelPendingShow();
                 SetContent(content());
-                ShowAtMouse(anchor, mouseScreenPosition);
+
+                if (nextTo)
+                    ShowNextTo(anchor);
+                else
+                    ShowAtMouse(anchor, mouseScreenPosition);
 
                 return;
             }
@@ -395,6 +406,7 @@ namespace ErikwnkWFUI.Forms
             _pendingAnchor = anchor;
             _pendingMouseScreenPosition = mouseScreenPosition;
             _pendingContent = content;
+            _pendingNextTo = nextTo;
 
             _showDelayTimer.Stop();
             _showDelayTimer.Start();
@@ -423,7 +435,11 @@ namespace ErikwnkWFUI.Forms
                 return;
 
             SetContent(content());
-            ShowAtMouse(anchor, _pendingMouseScreenPosition);
+
+            if (_pendingNextTo)
+                ShowNextTo(anchor);
+            else
+                ShowAtMouse(anchor, _pendingMouseScreenPosition);
         }
 
 

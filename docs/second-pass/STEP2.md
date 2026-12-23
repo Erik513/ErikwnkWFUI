@@ -80,6 +80,8 @@ Gebaut am 2026-12-23: Häkchen im Titel (ShowCheckBox).
 
 ## InfoPopupForm
 
+Gebaut am 2026-12-23: Anzeige auch beim Tastaturfokus.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Auch beim Tastaturfokus erscheinen, nicht nur mit der Maus. | klein | ja |
