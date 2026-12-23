@@ -26,6 +26,11 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: DataGridView (2026-12-23)
+
+- New: `EmptyText` of a `DataGridView`.
+- New: `RememberColumnsKey` of `DataGridView` and `ListView` (widths, order, sorting; `RestoreColumns()`, `SaveColumns()`).
+
 ### Second pass: ContextMenuStrip (2026-12-23)
 
 - New: `ContextMenuStrip.Add(text, symbol, action)` (and `Add(text, action)`): one line per entry, the symbol in the color of the text.

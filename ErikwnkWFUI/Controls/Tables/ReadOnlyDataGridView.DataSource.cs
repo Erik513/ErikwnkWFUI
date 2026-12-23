@@ -32,6 +32,10 @@ namespace ErikwnkWFUI.Controls
             // column's numbers live-correct after every one of them.
             RenumberEnumeration();
 
+            // (A grid that got its columns from the data only now.)
+            if (!_columnsRestored)
+                RestoreColumnsLater();
+
             if (_isApplyingInternalDataChange)
             {
                 // This Reset was caused by ApplyBatchedDataSourceChange

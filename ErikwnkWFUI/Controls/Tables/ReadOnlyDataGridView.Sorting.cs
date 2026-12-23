@@ -87,7 +87,14 @@ namespace ErikwnkWFUI.Controls
         private void CycleSort(int columnIndex)
         {
             SortCycle.Advance(columnIndex, ref _sortedColumnIndex, ref _sortOrder);
+            _pendingSort = null;
+            ApplySort(columnIndex);
+        }
 
+
+        // Orders the rows as _sortOrder says (None: as they came) and shows it in the header.
+        private void ApplySort(int columnIndex)
+        {
             foreach (DataGridViewColumn column in Columns)
             {
                 column.HeaderCell.SortGlyphDirection = SortOrder.None;

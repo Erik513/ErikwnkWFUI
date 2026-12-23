@@ -303,11 +303,28 @@ namespace ErikwnkWFUI.Showcase
             NarrowLengthColumn(accentGrid);
             table.AddRow("accentSelection: true (click a row)", 180, accentGrid);
 
+            // An empty grid with its text, and one whose columns are kept: resize, move or sort them and start the program again.
+            var emptyGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(new System.ComponentModel.BindingList<DemoTrackNone>());
+            emptyGrid.EmptyText = "No entries";
+            emptyGrid.Dock = DockStyle.Fill;
+
+            var keptGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks());
+            keptGrid.RememberColumnsKey = "showcase-grid";
+            keptGrid.Dock = DockStyle.Fill;
+
+            table.AddRow("EmptyText; RememberColumnsKey", 180, PropertyColumn.Percent(emptyGrid, 50), PropertyColumn.Percent(keptGrid, 50));
+
             table.AddRow(
                 "CreateReadOnlyStandard(colors: Yellow)",
                 180,
                 PropertyColumn.Percent(yellowGrid, 50),
                 PropertyColumn.Percent(disabledYellowGrid, 50));
+        }
+
+        private sealed class DemoTrackNone
+        {
+            public string Title { get; set; }
+            public string Artist { get; set; }
         }
 
         // "Length" only ever holds a short "m:ss" string - narrowed so the

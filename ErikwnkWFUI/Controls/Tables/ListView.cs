@@ -278,6 +278,8 @@ namespace ErikwnkWFUI.Controls
 
             ApplyHeaderSizingStyle();
 
+            RestoreColumnsLater();
+
             // A display list now knows how high its header and rows really are.
             UpdateFixedSize();
 
@@ -290,6 +292,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnHandleDestroyed(EventArgs e)
         {
+            if (!RecreatingHandle)
+                SaveColumns();
+
             _headerInputSubclass?.ReleaseHandle();
             _headerInputSubclass = null;
             _outsideClickDeselectFilter.Stop();

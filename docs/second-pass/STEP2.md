@@ -52,6 +52,8 @@ Gebaut am 2026-12-23: die Kurzschreibweise (`menu.Add(Text, Symbol, Aktion)`). R
 
 ## DataGridView
 
+Gebaut am 2026-12-23: Hinweistext (`EmptyText`), Spalten merken (`RememberColumnsKey`, auch ListView). Filtern nicht.
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Hinweistext in der leeren Tabelle. | klein | ja |

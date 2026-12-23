@@ -79,9 +79,19 @@ namespace ErikwnkWFUI.Helpers
         /// <summary>The places of a window for each constellation of monitors (see <see cref="WindowHomeMemory"/>), as saved; empty when there are none.</summary>
         public static string LoadPlaces(string key)
         {
+            return LoadText(key, ".places.txt");
+        }
+
+        public static void SavePlaces(string key, string text)
+        {
+            SaveText(key, ".places.txt", text);
+        }
+
+        public static string LoadText(string key, string extension)
+        {
             try
             {
-                string path = GetPath(GetDirectory(), key, ".places.txt");
+                string path = GetPath(GetDirectory(), key, extension);
 
                 return File.Exists(path) ? File.ReadAllText(path) : "";
             }
@@ -91,17 +101,17 @@ namespace ErikwnkWFUI.Helpers
             }
         }
 
-        public static void SavePlaces(string key, string text)
+        public static void SaveText(string key, string extension, string text)
         {
             try
             {
                 string folder = GetDirectory();
                 System.IO.Directory.CreateDirectory(folder);
-                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key, ".places.txt"), text);
+                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key, extension), text);
             }
             catch (Exception)
             {
-                // Nothing to remember it in: the places live as long as the program.
+                // Nothing to remember it in: what is kept lives as long as the program.
             }
         }
 

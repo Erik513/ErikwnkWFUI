@@ -207,7 +207,7 @@ namespace ErikwnkWFUI.Controls
                     // (A symbol takes the color of the text of its entry.)
                     if (symbol != null && !e.ImageRectangle.IsEmpty)
                     {
-                        e.Graphics.DrawImage(symbol.Paint(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                        e.Graphics.DrawImage(symbol.GetPainted(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
                         return;
                     }
 
@@ -220,7 +220,7 @@ namespace ErikwnkWFUI.Controls
                     DrawCheckBox(e);
 
                 if (symbol != null)
-                    e.Graphics.DrawImage(symbol.Paint(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                    e.Graphics.DrawImage(symbol.GetPainted(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
                 else if (item.Enabled)
                     e.Graphics.DrawImage(e.Image, e.ImageRectangle);
                 else

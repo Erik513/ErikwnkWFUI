@@ -93,7 +93,13 @@ namespace ErikwnkWFUI.Controls
             }
 
             SortCycle.Advance(columnIndex, ref _sortedColumnIndex, ref _sortOrder);
+            _pendingSort = null;
+            ApplySort(columnIndex);
+        }
 
+        // Orders the items as _sortOrder says (None: as they came) and shows it in the header.
+        private void ApplySort(int columnIndex)
+        {
             if (_sortOrder == SortOrder.None)
             {
                 _sortedColumnIndex = -1;

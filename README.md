@@ -166,6 +166,18 @@ size.SelectionChanged += (s, e) => Apply(size.SelectedButton.Text);
 set: `CreateStandard("Options", colors)`), `CreatePrimary` a frame in the accent. `BorderColor` and `TitleColor` set the colors by hand (`Color.Empty` gives the
 theme's back). The surface is the one of the parent, and the children are added and laid out as in a standard group box.
 
+## Tables
+
+`UIStyles.DataGridViews` and `UIStyles.ListViews` make the grid and the list. Two things they add to the standard ones:
+
+```csharp
+grid.EmptyText = "No entries";           // in the middle of a grid without rows
+grid.RememberColumnsKey = "orders";      // widths, order and sorting come back at the next start (also list.RememberColumnsKey)
+```
+
+Set the key before the table is shown, one per table. The columns are saved when the window closes, to
+`%AppData%\ErikwnkWFUI\<program>\`. Rows that arrive later (loaded in the background) are sorted by calling `RestoreColumns()` after filling.
+
 ## Property table
 
 `UIStyles.PropertyTables` makes a table of "label: editor" rows, grouped into sections - the usual shape of a settings page: `CreateStandard`

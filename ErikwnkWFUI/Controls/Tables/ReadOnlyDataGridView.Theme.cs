@@ -151,6 +151,9 @@ namespace ErikwnkWFUI.Controls
         {
             DismissCellToolTip();
             base.OnRowsRemoved(e);
+
+            if (_emptyText.Length > 0)
+                Invalidate();
         }
 
         /// <inheritdoc/>
@@ -348,6 +351,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
+            DrawEmptyText(e.Graphics);
 
             Control horizontal = null;
             Control vertical = null;

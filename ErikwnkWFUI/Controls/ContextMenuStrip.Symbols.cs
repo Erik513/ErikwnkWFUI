@@ -58,7 +58,7 @@ namespace ErikwnkWFUI.Controls
                 return _picture;
             }
 
-            public Bitmap Paint(Size size, Color color)
+            public Bitmap GetPainted(Size size, Color color)
             {
                 if (_painted == null || _painted.Size != size || _paintedColor != color)
                 {

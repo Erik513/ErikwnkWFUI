@@ -263,6 +263,7 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `HeaderForeColor` | `Color` | `#8C8C8C` | get, set | Text color of the column header row. |
 | `MaximumSize` | `Size` | - | get, set |  |
 | `MinimumColumnWidth` | `int` | `40` | get, set | No column can be resized narrower than this. |
+| `RememberColumnsKey` | `string` | `null` | get, set | A name under which the widths, the order and the sorting of the columns are kept from one start of the program to the next (one per list). Set it before the list is shown; items that arrive later are sorted by `RestoreColumns`. Null (the default) keeps nothing. |
 | `RowBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected) row. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `RowForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected) row. |
 | `RowHeight` | `int` | `0` | get, set | Forces every row to this exact height in pixels. Unset (0) lets rows size themselves from `Font` as usual. Implemented via the classic Win32 trick of assigning a 1px-wide, N-tall `SmallImageList` - the native ListView derives its row height from the small image list's height when one is set, since there's no direct row-height API either. Don't also assign a real `SmallImageList` for per-item icons while this is set; the two would fight over the same slot. |
@@ -277,6 +278,8 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `IsColumnReorderable(int columnIndex)` | Whether the user can drag this column to another place (see `AllowColumnReordering` and `SetColumnReorderable`). |
 | `IsColumnResizable(int columnIndex)` | Whether the user can resize this column with the mouse (see `AllowColumnResizing` and `SetColumnResizable`). |
 | `IsColumnSortable(int columnIndex)` | Whether a click on the header of this column sorts the list by it (see `SortingEnabled` and `SetColumnSortable`). |
+| `RestoreColumns()` | Arranges and sorts the columns as they were saved (see `RememberColumnsKey`). |
+| `SaveColumns()` | Saves the columns now; the list does it by itself when it is closed. |
 | `SetColumnReorderable(int columnIndex, bool reorderable)` | Per-column override, independent of `AllowColumnReordering` - pins a column in place (e.g. a leading "Time" column) while the rest can still be dragged into a new order. |
 | `SetColumnResizable(int columnIndex, bool resizable)` | Per-column override, independent of `MinimumColumnWidth` - locks a column at its current width (e.g. a narrow status column) while others stay resizable. |
 | `SetColumnSortable(int columnIndex, bool sortable)` | Configurable per column, independent of `SortingEnabled` - a column can be excluded from sorting (e.g. one showing icons or actions rather than comparable data) while the rest stay sortable. |
@@ -523,9 +526,11 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 | `ColumnReorderIndicatorColor` | `Color` | `#5A5A5A` | get, set | Color of the vertical line the header shows while a column is being dragged to reorder it. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent - same pattern as `SelectionBackColor` and ListView's own ColumnReorderIndicatorColor. |
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected item in this grid's own right-click context menu. Defaults to a fixed neutral gray, matching `ContextMenuStrip`'s own CreateStandard default; the factories' CreatePrimary variants set this to `Primary` instead, same pattern as `BorderColor`. |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default; a grid whose cell is being edited keeps its selection. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the grid while it has no rows ("No entries"). Empty (the default) shows none. |
 | `HeaderBackColor` | `Color` | `#191919` | get, set | Background color of the column header row. |
 | `HeaderForeColor` | `Color` | `#8C8C8C` | get, set | Text color of the column header row. |
 | `MinimumColumnWidth` | `int` | `40` | get, set | No column can be resized narrower than this - mirrors `MinimumColumnWidth`. Whichever of this or the column's own native `MinimumWidth` is larger actually applies. |
+| `RememberColumnsKey` | `string` | `null` | get, set | A name under which the widths, the order and the sorting of the columns are kept from one start of the program to the next (one per table). Set it before the grid is shown; rows that arrive later are sorted by `RestoreColumns`. Null (the default) keeps nothing. |
 | `RowBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected) row. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `RowForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected) row. |
 | `SelectionBackColor` | `Color` | `#5A5A5A` | get, set | Background color of a selected cell/row. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent - `CreatePrimary`/ `CreateReadOnlyPrimary` set this to `Primary` explicitly instead, same pattern as ListView's SelectionOverlayColor. |
@@ -537,6 +542,8 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 |---|---|
 | `IsColumnReorderable(int columnIndex)` | Whether the user can drag this column to another place (see `AllowColumnReordering` and `SetColumnReorderable`). |
 | `IsColumnResizable(int columnIndex)` | Mirrors `IsColumnResizable` - see `AllowColumnResizing`/`SetColumnResizable`. |
+| `RestoreColumns()` | Arranges and sorts the columns as they were saved (see `RememberColumnsKey`). |
+| `SaveColumns()` | Saves the columns now; the grid does it by itself when it is closed. |
 | `SetColumnReorderable(int columnIndex, bool reorderable)` | Configurable per column, independent of `AllowColumnReordering`: a column can be pinned in place (e.g. `DataGridView`'s own delete-row column, always pinned rightmost) while the rest can still be freely dragged into a new order. |
 | `SetColumnResizable(int columnIndex, bool resizable)` | Configurable per column, independent of `AllowColumnResizing`: a column can be locked at its current width entirely (e.g. `DataGridView`'s own delete-row column) while the rest can still be freely resized. Mirrors `SetColumnResizable`. |
 | `SetSortComparer(DataGridViewColumn column, IComparer comparer)` | Registers a custom comparer for a specific column, used by column-header sorting (see `SortingEnabled`/ `CycleSort`) instead of the default comparison (`IComparable`, falling back to case-insensitive string comparison) - useful for a column whose cell values don't sort correctly as plain strings/IComparables on their own, e.g. dates stored in a non-lexicographic text format, or numbers stored as strings. The comparer receives the two cells' raw `Value` objects and is expected to compare them in plain ascending order - this control still applies ascending/descending itself, the same way it already does for the default comparison, so a registered comparer never needs to know which direction is currently active. Pass `null` as `comparer` to remove one and revert that column to the default. Set any time after the column exists; not tied to binding order the way `SortingEnabled` is. |

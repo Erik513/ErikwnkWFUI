@@ -23,11 +23,15 @@ namespace ErikwnkWFUI.Controls
                 _outsideClickDeselectFilter = new OutsideClickFilter(IsOutsideClickThatDeselects, DeselectAll, leftButtonOnly: true);
 
             _outsideClickDeselectFilter.Start();
+            RestoreColumnsLater();
         }
 
         /// <inheritdoc/>
         protected override void OnHandleDestroyed(EventArgs e)
         {
+            if (!RecreatingHandle)
+                SaveColumns();
+
             if (_outsideClickDeselectFilter != null)
                 _outsideClickDeselectFilter.Stop();
 
