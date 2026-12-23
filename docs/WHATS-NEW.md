@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-23 (Wednesday)
 
+- [ ] `PropertyTable`: the mouse wheel scrolls the table, an editor takes it only with the focus; it acts by itself. Own workarounds
+  (ViewerForTelegram: combo boxes without the wheel) can go.
 - [ ] Rounded windows: `UIStyles.Corners = UICorners.Slight` or `Round` once at the start (default square); `FormOptions.Corners` for one
   window. The controls follow later.
 - [ ] Disabled buttons keep their picture and alignment; it acts by itself. A workaround of a program (an own paint handler, the image set again)

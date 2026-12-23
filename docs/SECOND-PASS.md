@@ -60,6 +60,7 @@ when the movement has ended. Never stretch content while it moves.
 ### TabControl
 
 - [ ] Round the frame of the page together with what lies in it (the panel inside stays square otherwise).
+- [ ] Switching tabs: while the page is being built, the area is one flat color with only a scrollbar showing; the page should appear in one piece.
 
 ### AppForm, title bar (done 2026-12-23)
 
@@ -84,6 +85,8 @@ when the movement has ended. Never stretch content while it moves.
 
 ### PropertyTable
 
+- [x] 2026-12-23: the mouse wheel over a combo box in a row changes its entry instead of scrolling the table (ViewerForTelegram switches it off itself). Check the
+  other editors too (`NumericUpDown`, `TrackBar`).
 - [ ] Long labels wrap or end in an ellipsis with a tool tip (WViewer).
 - [ ] Settings sidebar: appearance section, scrolling table, close button, version bar (WViewer).
 - [ ] `ClearRows` may leave an editor whose drop-down is open (test on the real screen).
