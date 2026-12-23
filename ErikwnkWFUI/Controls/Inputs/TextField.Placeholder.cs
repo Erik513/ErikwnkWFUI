@@ -73,6 +73,7 @@ namespace ErikwnkWFUI.Controls
 
             if (!byShield)
                 PaintInnerButton(graphics, Point.Empty);
+
         }
 
         // A single line that is longer than the box is drawn by the system right up to the frame (the margin at the right keeps the caret and

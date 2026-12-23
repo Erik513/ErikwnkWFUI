@@ -32,6 +32,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `UIStyles.TextBoxes.CreateSearch` (`SearchTextBox`) with `SearchRequested` after a pause in typing.
 - Added: `TextField.SelectAllOnClick`.
 - Added: `colors:` for `CreateBorderless`.
+- Changed: text boxes, combo boxes and number fields follow `UIStyles.Corners` / `SetCorners` (square by default).
 
 ### Second pass: TabControl (2026-12-23)
 

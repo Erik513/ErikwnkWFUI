@@ -171,6 +171,8 @@ comes for it (the `PlaceholderText` of .NET 5 and later is the same placeholder)
 - `ShowClearButton = true` gives any box of the library the x that empties it, `SelectAllOnClick = true` marks the whole text with a click
   (for a read-only field that is there to be copied from).
 
+The frames of text boxes, combo boxes and number fields follow `UIStyles.Corners` (and `SetCorners` for a single one), like the buttons.
+
 Two boxes have a button inside the frame, at the right end:
 
 - `CreateLockable` is locked (read-only) until the pencil is used - it unlocks the box, gives it the focus and selects the text; the check mark or the

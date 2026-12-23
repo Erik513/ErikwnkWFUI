@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Styles;
 
 namespace ErikwnkWFUI.Controls
@@ -135,6 +136,8 @@ namespace ErikwnkWFUI.Controls
                 float half = borderWidth / 2f;
                 g.DrawRectangle(pen, half, half, bounds.Width - borderWidth, bounds.Height - borderWidth);
             }
+
+            FieldCorners.Paint(g, bounds.Size, FieldCorners.Radius(this), InputField.GetPageColor(this), BackColor, border, borderWidth);
 
             // The layout uses the widest border, whatever the state: the text and the arrow must
             // not move when the border gets thicker on hover.

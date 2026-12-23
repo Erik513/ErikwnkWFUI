@@ -427,6 +427,8 @@ namespace ErikwnkWFUI.Controls
                     {
                         using (Pen pen = new Pen(_color()))
                             g.DrawRectangle(pen, 0, 0, width - 1, height - 1);
+
+                        FieldCorners.Paint(g, new Size(width, height), FieldCorners.Radius(_control), GetPageColor(_control), _control.BackColor, _color(), 1f);
                     }
                 }
             }

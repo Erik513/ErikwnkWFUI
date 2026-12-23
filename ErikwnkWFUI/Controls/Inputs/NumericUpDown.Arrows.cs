@@ -124,6 +124,9 @@ namespace ErikwnkWFUI.Controls
 
             PaintField(g, up, colors, 0, true);
             PaintField(g, down, colors, 1, false);
+
+            if (_buttons != null && _buttons.IsHandleCreated)
+                PaintCorners(g, _buttons);
         }
 
         // The frame of the focus: the color of the set where it is seen against the field and against the fill it

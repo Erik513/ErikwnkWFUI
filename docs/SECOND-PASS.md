@@ -37,6 +37,7 @@ Three levels: square (0 px, the default, as before), 4 px, 8 px. A program picks
 differently, so some stay square while the rest are round. Considered with each control when it is reached.
 
 - [x] The setting (`UIStyles.Corners`, `SetCorners`, `FormOptions.Corners`) and the windows, 2026-12-23. To check by hand.
+- [x] Text boxes, combo boxes and number fields, 2026-12-23. To check by hand.
 
 ## Checks for every control
 

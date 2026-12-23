@@ -98,6 +98,8 @@ namespace ErikwnkWFUI.Controls
                 base.OnTextBoxResize(source, e);
             else if (!_placing)
                 PlaceBetweenSides();
+
+            ShapeTextField();
         }
 
         // The standard control places its parts when it is laid out and when its font changes; the text field is placed again after it.
@@ -106,6 +108,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnLayout(e);
             PlaceBetweenSides();
+            ShapeTextField();
         }
 
         /// <inheritdoc/>

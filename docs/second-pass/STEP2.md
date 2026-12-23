@@ -202,6 +202,7 @@ Gebaut am 2026-12-23: Ziehen und Mittelklick, dazu der Seitenwechsel in einem St
 | Zeichenzähler bei `MaxLength`. | klein |  |
 
 Gebaut am 2026-12-23: Löschen-Knopf und Suchfeld, dazu `SelectAllOnClick` und `CreateBorderless(colors:)`. Prüfen und Zeichenzähler: für später.
+Runde Ecken für TextBox, ComboBox und NumericUpDown: gebaut am 2026-12-23.
 
 ## ToastForm
 

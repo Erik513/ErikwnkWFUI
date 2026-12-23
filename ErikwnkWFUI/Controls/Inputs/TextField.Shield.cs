@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ErikwnkWFUI.Helpers;
 
 namespace ErikwnkWFUI.Controls
 {
@@ -38,10 +39,23 @@ namespace ErikwnkWFUI.Controls
             _shield.Fit();
         }
 
+        // The corners the window above the box was fitted to.
+        private int _shieldRadius;
+
+        // The rounded corners of the frame, as far as they reach into the client area.
+        private void PaintCorners(Graphics graphics)
+        {
+            if (BorderStyle == BorderStyle.FixedSingle)
+                FieldCorners.PaintPart(graphics, this, this, BackColor, GetFrameColorNow());
+        }
+
         /// <inheritdoc/>
         protected override void OnInvalidated(InvalidateEventArgs e)
         {
             base.OnInvalidated(e);
+
+            if (_shield != null && _shieldRadius != FieldCorners.Radius(this))
+                _shield.Fit();
 
             // (The state of the button - hot, pressed, switched on - and the colors change with an Invalidate of the box.)
             if (_shield != null)
@@ -107,6 +121,19 @@ namespace ErikwnkWFUI.Controls
                 if (_owner.ShowsPlaceholder)
                     region.Union(_owner.GetPlaceholderArea());
 
+                _owner._shieldRadius = FieldCorners.Radius(_owner);
+
+                if (_owner._shieldRadius > 0 && _owner.BorderStyle == BorderStyle.FixedSingle && _owner.IsHandleCreated)
+                {
+                    Point offset = FieldCorners.OffsetIn(_owner, _owner);
+
+                    using (Region band = FieldCorners.GetBand(_owner.Size, _owner._shieldRadius))
+                    {
+                        band.Translate(-offset.X, -offset.Y);
+                        region.Union(band);
+                    }
+                }
+
                 Region = region;
                 Invalidate();
             }
@@ -142,6 +169,7 @@ namespace ErikwnkWFUI.Controls
                 _owner.PaintInnerButton(e.Graphics, Point.Empty);
 
                 PaintLines(e.Graphics);
+                _owner.PaintCorners(e.Graphics);
             }
 
             private void PaintLines(Graphics graphics)

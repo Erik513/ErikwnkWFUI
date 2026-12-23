@@ -100,7 +100,7 @@ namespace ErikwnkWFUI.Controls
             // The border of BorderStyle.FixedSingle (the factory's) is part of the window outside its client area, in the
             // system's gray: the library paints its own frame over it - a quiet outline, with the focus the color of the
             // set.
-            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, () => InputField.GetFrameColor(this, Colors, ContainsFocus, _borderColor, _focusBorderColor));
+            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, GetFrameColorNow);
 
             // The colors are read while painting: a change of the theme only needs a repaint.
             ThemeWatcher.Attach(this, RepaintAll);
@@ -207,6 +207,19 @@ namespace ErikwnkWFUI.Controls
             }
 
             PaintSides(e.Graphics);
+            PaintCorners(e.Graphics, this);
+        }
+
+        private Color GetFrameColorNow()
+        {
+            return InputField.GetFrameColor(this, Colors, ContainsFocus, _borderColor, _focusBorderColor);
+        }
+
+        // The rounded corners of the frame, as far as they reach into the control or into the window of the arrows.
+        private void PaintCorners(Graphics graphics, Control part)
+        {
+            if (BorderStyle == BorderStyle.FixedSingle)
+                Helpers.FieldCorners.PaintPart(graphics, this, part, BackColor, GetFrameColorNow());
         }
 
         /// <inheritdoc/>
