@@ -22,7 +22,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow(
                 "CreateStandard",
                 140,
-                CreateTabControlDemo(UIStyles.TabControls.CreateStandard(), 3, "Right-click a tab to add, rename or close tabs (double-click renames)"));
+                CreateTabControlDemo(UIStyles.TabControls.CreateStandard(), 3, "Right-click: add, rename, close. Double-click renames, drag moves a tab, middle click closes it"));
 
             var equal = UIStyles.TabControls.CreateStandard();
             CreateTabControlDemo(equal, 3, "The tabs share the width");

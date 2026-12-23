@@ -213,6 +213,12 @@ size.SelectionChanged += (s, e) => Apply(size.SelectedButton.Text);
 set: `CreateStandard("Options", colors)`), `CreatePrimary` a frame in the accent. `BorderColor` and `TitleColor` set the colors by hand (`Color.Empty` gives the
 theme's back). The surface is the one of the parent, and the children are added and laid out as in a standard group box.
 
+## Tabs
+
+`UIStyles.TabControls` makes the tab control: `CreateStandard` / `CreatePrimary` let the user add, rename, move and close tabs,
+`CreateReadOnly...` only switch between them. A double-click renames a tab, dragging moves it (`AllowUserToReorderTabs`, the event
+`TabMoved`, `MoveTab` to restore a saved order) and a middle click closes it (`CloseTabOnMiddleClick`; `TabClosing` can refuse).
+
 ## Tables
 
 `UIStyles.DataGridViews` and `UIStyles.ListViews` make the grid and the list. Two things they add to the standard ones:

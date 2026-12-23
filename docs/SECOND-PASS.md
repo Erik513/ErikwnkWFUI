@@ -64,7 +64,7 @@ when the movement has ended. Never stretch content while it moves.
 ### TabControl
 
 - [ ] Round the frame of the page together with what lies in it (the panel inside stays square otherwise).
-- [ ] Switching tabs: while the page is being built, the area is one flat color with only a scrollbar showing; the page should appear in one piece.
+- [x] Switching tabs: while the page is being built, the area is one flat color with only a scrollbar showing; the page should appear in one piece. (2026-12-23; to be checked on the screen.)
 
 ### AppForm, title bar (done 2026-12-23)
 

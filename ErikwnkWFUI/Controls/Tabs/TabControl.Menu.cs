@@ -171,10 +171,15 @@ namespace ErikwnkWFUI.Controls
         // leaves the selection where it was.
         private void CloseTabFromMenu()
         {
-            if (!CanCloseTab(_menuTargetIndex))
+            CloseTabByUser(_menuTargetIndex);
+        }
+
+        // From the menu or the middle button.
+        private void CloseTabByUser(int index)
+        {
+            if (!CanCloseTab(index))
                 return;
 
-            int index = _menuTargetIndex;
             TabPage page = TabPages[index];
             TabClosingEventArgs args = new TabClosingEventArgs(page);
             TabClosing?.Invoke(this, args);

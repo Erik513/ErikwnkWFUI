@@ -440,6 +440,16 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
+            // The user chose another tab: its page comes up in one piece.
+            if (IsSelectionChange(ref m))
+            {
+                Message change = m;
+                ShowInOnePiece(() => base.WndProc(ref change));
+                m = change;
+
+                return;
+            }
+
             base.WndProc(ref m);
 
             // The scroll arrows are a child window the native control creates

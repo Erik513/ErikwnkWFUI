@@ -26,6 +26,13 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 - New: `FormOptions.HideContentWhileResizing` / `AppForm.HideContentWhileResizing`: the content of the window is hidden while an edge is dragged and laid out once when the mouse is let go, so a window full of controls follows the mouse smoothly. Off by default.
 
+### Second pass: TabControl (2026-12-23)
+
+- Added: tabs can be dragged to another place (`AllowUserToReorderTabs`, `TabMoved`, `MoveTab`).
+- Added: a middle click closes a tab (`CloseTabOnMiddleClick`).
+- Changed: both are on by default on the editable tab control.
+- Fixed: a page that the user switches to comes up in one piece, not as an empty area with a scroll bar first.
+
 ### Second pass: Symbols (2026-12-23)
 
 - Added: `UIStyles.Symbols.ToImage(symbol, size, color)` - a symbol as a bitmap.

@@ -101,6 +101,7 @@ namespace ErikwnkWFUI.Native
         public const int SWP_FRAMECHANGED = 0x0020;
         public const uint RDW_INVALIDATE = 0x0001;
         public const uint RDW_ERASE = 0x0004;
+        public const uint RDW_ALLCHILDREN = 0x0080;
         public const uint RDW_UPDATENOW = 0x0100;
         public const uint RDW_FRAME = 0x0400;
         public const int PRF_NONCLIENT = 0x0002;
@@ -184,6 +185,9 @@ namespace ErikwnkWFUI.Native
 
         [DllImport("user32.dll")]
         public static extern bool InvalidateRect(IntPtr hWnd, IntPtr rect, bool erase);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        public static extern IntPtr DefWindowProc(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
 
         [DllImport("user32.dll")]
         public static extern bool RedrawWindow(IntPtr hWnd, IntPtr updateRect, IntPtr updateRegion, uint flags);

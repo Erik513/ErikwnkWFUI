@@ -817,6 +817,8 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `AllowUserToAddTabs` | `bool` | `true` | get, set | Lets the user add tabs from the right-click menu. On by default. |
 | `AllowUserToCloseTabs` | `bool` | `true` | get, set | Lets the user close tabs from the right-click menu - never the last one. On by default. |
 | `AllowUserToRenameTabs` | `bool` | `true` | get, set | Lets the user rename tabs - from the right-click menu and, see `RenameTabOnDoubleClick`, by double-clicking. On by default. |
+| `AllowUserToReorderTabs` | `bool` | `true` | get, set | Lets the user drag a tab to another place among the others. On by default. Not with more than one row of tabs, where the native control moves the rows about by itself. |
+| `CloseTabOnMiddleClick` | `bool` | `true` | get, set | Whether a click with the middle button closes the tab, as in a browser. On by default; only where the user may close it (`AllowUserToCloseTabs`, `SetTabClosable`, never the last one), and `TabClosing` is asked. |
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Selection color of the built-in right-click menu. Defaults to a neutral gray (`BorderLight`); the Primary factory sets it to the accent, same as on `ContextMenuSelectionColor`. |
 | `IsRenamingTab` | `bool` | `false` | get | Whether a tab's name is being edited right now. |
 | `MaxTabNameLength` | `int` | `40` | get, set | The most characters a tab name can have when the user types it - the rename box stops accepting more, and a pasted text is cut to fit. 40 by default; must be at least 1. Names that are already longer are left as they are until they are edited. |
@@ -828,7 +830,8 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | Event | Handler | Description |
 |---|---|---|
 | `TabAdding` | `EventHandler<TabAddingEventArgs>` | Raised before a tab is added from the context menu. Cancel it, or replace `TabPage` to add a different page. |
-| `TabClosing` | `EventHandler<TabClosingEventArgs>` | Raised before a tab is closed from the context menu. Cancel it to keep the tab. |
+| `TabClosing` | `EventHandler<TabClosingEventArgs>` | Raised before the user closes a tab (context menu or middle button). Cancel it to keep the tab. |
+| `TabMoved` | `EventHandler<TabMovedEventArgs>` | Raised after the user dragged a tab to another place (once, when the button is let go). |
 | `TabRenameStarting` | `EventHandler<TabRenameStartingEventArgs>` | Raised when a rename is about to start - and also when the control only checks whether one would be allowed, to enable or disable the menu entry. Cancel it to keep that tab's name from being edited. |
 | `TabRenamed` | `EventHandler<TabRenamedEventArgs>` | Raised after a tab got its new name. |
 | `TabRenaming` | `EventHandler<TabRenamingEventArgs>` | Raised before a typed name is applied to a tab. Cancel it to keep the old name, or change `NewName`. |
@@ -838,6 +841,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `BeginRenameTab(int index)` | Turns the name of a tab into a text box: type the new name, Enter or leaving the box applies it, Escape drops it. The tab is selected first. Returns whether the edit started - it does not without `AllowUserToRenameTabs`, for a tab that was locked with `SetTabRenamable` or vetoed through `TabRenameStarting`. |
 | `IsTabClosable(TabPage tabPage)` | Whether `SetTabClosable` allows closing this tab. Says nothing about the control-wide switch or the last-tab rule. |
 | `IsTabRenamable(TabPage tabPage)` | Whether `SetTabRenamable` allows renaming this tab. Says nothing about the control-wide switch or `TabRenameStarting`. |
+| `MoveTab(TabPage tabPage, int newIndex)` | Puts a page at another index, to restore a saved order for example. The selection stays on its page; no event is raised. |
 | `SetTabClosable(TabPage tabPage, bool closable)` | Allows or forbids the user to close one tab, on top of `AllowUserToCloseTabs` (which forbids it for all). A tab is closable until this says otherwise - though never the last one left. |
 | `SetTabRenamable(TabPage tabPage, bool renamable)` | Allows or forbids the user to rename one tab, on top of `AllowUserToRenameTabs` (which forbids it for all). A tab is renamable until this says otherwise. |
 
@@ -1413,6 +1417,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `RadioGroup` | class | Controls | One choice among several radio buttons that do not have to share a parent: the standard grouping works only for buttons in the same container, which is awkward in a table layout or when a choice is spread over several panels. Put the buttons into a group; selecting one clears the others, and `SelectionChanged` tells the new choice once. |
 | `TabAddingEventArgs` | class | Controls | Data for `TabAdding`. |
 | `TabClosingEventArgs` | class | Controls | Data for `TabClosing`. |
+| `TabMovedEventArgs` | class | Controls | The data of `TabMoved`. |
 | `TabRenameStartingEventArgs` | class | Controls | Data for `TabRenameStarting`. |
 | `TabRenamedEventArgs` | class | Controls | Data for `TabRenamed`. |
 | `TabRenamingEventArgs` | class | Controls | Data for `TabRenaming`. |

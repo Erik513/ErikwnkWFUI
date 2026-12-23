@@ -190,6 +190,8 @@ Gebaut am 2026-12-23.
 | Mittelklick schließt den Reiter. | klein | ja |
 | Zahl-Abzeichen oder Punkt "geändert" am Reiter. | klein |  |
 
+Gebaut am 2026-12-23: Ziehen und Mittelklick, dazu der Seitenwechsel in einem Stück (Wunschliste). Abzeichen am Reiter: für später.
+
 ## TextBoxes
 
 | Vorschlag | Aufwand | Empfohlen |
