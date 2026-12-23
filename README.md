@@ -603,3 +603,7 @@ project.) Pass the result to `FormOptions.Icon` or
 - [CHANGELOG.md](CHANGELOG.md) - what changed.
 - [docs/MIGRATION.md](docs/MIGRATION.md) - how to move a project to this version.
 - [docs/CONTROLS.md](docs/CONTROLS.md) - every control, property and default (made by `tools\Update-ControlTable.ps1`).
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 Erik Wink.

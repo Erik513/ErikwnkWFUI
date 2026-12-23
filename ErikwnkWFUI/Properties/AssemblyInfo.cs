@@ -7,9 +7,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("ErikwnkWFUI")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("Erik Wink")]
 [assembly: AssemblyProduct("ErikwnkWFUI")]
-[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCopyright("Copyright © 2026 Erik Wink")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
