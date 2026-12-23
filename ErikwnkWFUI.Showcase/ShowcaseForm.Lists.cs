@@ -73,6 +73,7 @@ namespace ErikwnkWFUI.Showcase
             // The number of the items behind the title, and buttons at the right of the title bar.
             TitledListBox withButtons = UIStyles.TitledListBoxes.CreateStandard("Files");
             withButtons.ShowItemCount = true;
+            withButtons.ShowCheckBoxes = true;
             withButtons.Items.AddRange(new object[] { "Report.docx", "Photo.png" });
             withButtons.AddHeaderButton(UIStyles.Symbols.Add, "Add", () => withButtons.Items.Add("New file " + (withButtons.Items.Count + 1)));
             withButtons.AddHeaderButton(UIStyles.Symbols.Delete, "Remove the selected one", () =>
@@ -80,7 +81,7 @@ namespace ErikwnkWFUI.Showcase
                 if (withButtons.SelectedIndex >= 0)
                     withButtons.Items.RemoveAt(withButtons.SelectedIndex);
             });
-            table.AddRow("ShowItemCount, AddHeaderButton", 160, withButtons);
+            table.AddRow("ShowItemCount, AddHeaderButton, ShowCheckBoxes", 160, withButtons);
         }
 
         private void AddListViewSection(PropertyTable table)
