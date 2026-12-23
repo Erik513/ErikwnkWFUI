@@ -23,6 +23,7 @@ namespace ErikwnkWFUI.Factories
             };
 
             FollowTheme(toolTip);
+            InfoToolTips.Watch(toolTip);
 
             return toolTip;
         }
@@ -74,6 +75,7 @@ namespace ErikwnkWFUI.Factories
 
             toolTip.ReviveOnFormActivate(owner);
             ToolTipWidth.Limit(toolTip, owner);
+            InfoToolTips.Watch(toolTip);
 
             return toolTip;
         }

@@ -1558,6 +1558,7 @@ A small, borderless popup with extra info next to a control or the mouse: blocks
 |---|---|
 | `CreatePrimary(Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | Like `UIStyles.InfoPopups.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(UIColorSet colors = null, Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | A popup in the neutral gray. |
+| `TakeOver(ToolTip toolTip)` | Shows the texts of this tooltip as info popups from now on, whatever `UIStyles.InfoPopups.ReplaceToolTips` says. |
 
 ### UIStyles.Labels
 

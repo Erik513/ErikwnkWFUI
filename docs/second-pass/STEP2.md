@@ -80,7 +80,7 @@ Gebaut am 2026-12-23: Häkchen im Titel (ShowCheckBox).
 
 ## InfoPopupForm
 
-Gebaut am 2026-12-23: Anzeige auch beim Tastaturfokus.
+Gebaut am 2026-12-23: Anzeige auch beim Tastaturfokus; auf Wunsch statt der Tooltips (ReplaceToolTips, TakeOver).
 
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|

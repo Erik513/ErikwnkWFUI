@@ -325,6 +325,13 @@ group.Checked = false;                       // the contents are greyed out
 group.CheckedChanged += (s, e) => Save();    // click, Space or the title's access key
 ```
 
+The info popup can stand in for the tooltips:
+
+```csharp
+UIStyles.InfoPopups.ReplaceToolTips = true;   // every tooltip the library shows (set at the start of the program)
+UIStyles.InfoPopups.TakeOver(myToolTip);      // a ToolTip the program made itself
+```
+
 ## Panels
 
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual

@@ -111,6 +111,13 @@ namespace ErikwnkWFUI.Showcase
             staying.AttachTo(stayButton, "stayWhileHovered", "The popup stays as long as the mouse is on the button, also past its short duration of 3 seconds.");
             table.AddRow("stayWhileHovered: true", stayButton);
 
+            table.AddSection("In place of the tooltips");
+
+            var replace = UIStyles.ToggleSwitches.CreateStandard(UIStyles.InfoPopups.ReplaceToolTips);
+            replace.CheckedChanged += (sender, e) => UIStyles.InfoPopups.ReplaceToolTips = replace.Checked;
+            table.AddRow("ReplaceToolTips (the whole Showcase)", replace);
+            table.AddRow("A symbol button to try", UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Save, "Writes the file to disk.", new Size(32, 32)));
+
             table.AddSection("Places");
 
             table.AddRow("ShowNextTo", CreateClickButton(UIStyles.InfoPopups.CreatePrimary(), "Show popup", 160,

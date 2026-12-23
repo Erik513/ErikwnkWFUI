@@ -28,6 +28,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: InfoPopupForm (2026-12-23)
 
+- New: `UIStyles.InfoPopups.ReplaceToolTips` and `TakeOver(toolTip)`: info popups in place of tooltips (off by default).
 - **Changed behavior:** an attached info popup also shows, next to the control, when the keyboard (Tab, arrows, access key) brings the focus to it.
 
 ### Second pass: GroupBoxes (2026-12-23)

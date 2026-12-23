@@ -9,6 +9,26 @@ namespace ErikwnkWFUI
         /// <summary>A small, borderless popup with extra info next to a control or the mouse: blocks of an optional header and an optional text. Set its content, then show it. Reuse one popup for many show calls.</summary>
         public static class InfoPopups
         {
+            /// <summary>
+            /// With true every tooltip the library shows (symbol buttons, switches, text fields, tabs, the title bar, <c>UIStyles.ToolTips</c>)
+            /// is an info popup instead. Off by default; set it at the start of the program. A tooltip the program made itself is taken over
+            /// with <see cref="TakeOver"/>. The tooltips of cut-off cells in lists and tables stay as they are.
+            /// </summary>
+            public static bool ReplaceToolTips
+            {
+                get { return Helpers.InfoToolTips.Everywhere; }
+                set { Helpers.InfoToolTips.Everywhere = value; }
+            }
+
+            /// <summary>Shows the texts of this tooltip as info popups from now on, whatever <see cref="ReplaceToolTips"/> says.</summary>
+            public static void TakeOver(System.Windows.Forms.ToolTip toolTip)
+            {
+                if (toolTip == null)
+                    throw new System.ArgumentNullException(nameof(toolTip));
+
+                Helpers.InfoToolTips.TakeOver(toolTip);
+            }
+
             /// <summary>A popup in the neutral gray.</summary>
             /// <param name="colors">
             /// A color set for the background and the text instead of the neutral gray: one of
