@@ -27,6 +27,9 @@ Report after each step and wait for the user's word.
 
 The whole-project analysis (report only) after about every fifth control and at the end.
 
+One branch per control (`second-pass/<control>`, from `Erikwnk`), one control at a time; when all steps are done it is merged back with a merge
+commit and deleted. Small fixes in between go on `Erikwnk` directly.
+
 ## Rounded corners (decided 2026-12-23, for every control)
 
 Three levels: square (0 px, the default, as before), 4 px, 8 px. A program picks one once; every single control (and window) can be set
