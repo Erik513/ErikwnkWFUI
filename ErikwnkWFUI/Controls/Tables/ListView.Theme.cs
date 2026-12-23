@@ -392,13 +392,20 @@ namespace ErikwnkWFUI.Controls
             {
                 e.Graphics.FillRectangle(background, e.Bounds);
                 e.Graphics.DrawRectangle(divider, e.Bounds.Left, e.Bounds.Top, e.Bounds.Width - 1, e.Bounds.Height - 1);
+                // A right-aligned header keeps as far from the right as a left-aligned one from the left, and in front of the sort triangle.
+                HorizontalAlignment alignment = e.Header.TextAlign;
+                int right = Px(HeaderTextRight96);
+
+                if (alignment == HorizontalAlignment.Right)
+                    right = e.Header.Index == _sortedColumnIndex && _sortOrder != SortOrder.None ? Px(HeaderSortGlyphRoom96) : Px(HeaderTextLeft96);
+
                 TextRenderer.DrawText(
                     e.Graphics,
                     e.Header.Text,
                     font,
-                    new Rectangle(e.Bounds.X + Px(HeaderTextLeft96), e.Bounds.Y, Math.Max(0, e.Bounds.Width - Px(HeaderTextLeft96 + HeaderTextRight96)), e.Bounds.Height),
+                    new Rectangle(e.Bounds.X + Px(HeaderTextLeft96), e.Bounds.Y, Math.Max(0, e.Bounds.Width - Px(HeaderTextLeft96) - right), e.Bounds.Height),
                     GetEffectiveColor(HeaderForeColor),
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    GetAlignmentFlags(alignment) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
 
             DrawSortGlyph(e);
@@ -482,7 +489,7 @@ namespace ErikwnkWFUI.Controls
                 e.Item.Font ?? Font,
                 GetCellTextRectangle(bounds, e.ColumnIndex),
                 GetEffectiveColor(e.Item.ForeColor),
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                GetAlignmentFlags(GetColumnAlignment(e.ColumnIndex)) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
         // Only the first cell of a list with CheckBoxes has the box.
@@ -506,7 +513,31 @@ namespace ErikwnkWFUI.Controls
                 ? GetCheckBoxRectangle(cell).Right + Px(CheckBoxGap96)
                 : cell.X + Px(CellTextLeft96);
 
-            return new Rectangle(left, cell.Y, Math.Max(0, cell.Right - Px(CellTextRight96) - left), cell.Height);
+            // (Right-aligned text keeps the room of the left side on the right.)
+            int right = GetColumnAlignment(columnIndex) == HorizontalAlignment.Right ? Px(CellTextLeft96) : Px(CellTextRight96);
+
+            return new Rectangle(left, cell.Y, Math.Max(0, cell.Right - right - left), cell.Height);
+        }
+
+        // ColumnHeader.TextAlign of the column (the standard control keeps the first column on the left).
+        private HorizontalAlignment GetColumnAlignment(int columnIndex)
+        {
+            return columnIndex >= 0 && columnIndex < Columns.Count ? Columns[columnIndex].TextAlign : HorizontalAlignment.Left;
+        }
+
+        private static TextFormatFlags GetAlignmentFlags(HorizontalAlignment alignment)
+        {
+            switch (alignment)
+            {
+                case HorizontalAlignment.Right:
+                    return TextFormatFlags.Right;
+
+                case HorizontalAlignment.Center:
+                    return TextFormatFlags.HorizontalCenter;
+
+                default:
+                    return TextFormatFlags.Left;
+            }
         }
 
         // A disabled list is darker (as a disabled text box is), worked out when painting like the gray of the text.

@@ -14,6 +14,42 @@ public class ListViewCellTextTests
     private static bool Truncated(WfuiListView list, string text, int column) =>
         list.InvokePrivate<bool>("IsTextTruncated", text, list.Font, list.Columns[column]);
 
+    [Theory]
+    [InlineData(HorizontalAlignment.Left)]
+    [InlineData(HorizontalAlignment.Center)]
+    [InlineData(HorizontalAlignment.Right)]
+    public void CellsAndHeader_FollowTheAlignmentOfTheColumn(HorizontalAlignment alignment)
+    {
+        using Form form = new Form { ClientSize = new Size(500, 200) };
+        WfuiListView list = new WfuiListView { Size = new Size(480, 150) };
+        list.Columns.Add("A", 100);
+        list.Columns.Add("B", 300, alignment);
+        list.Items.Add(new ListViewItem(new[] { "a", "99" }));
+        form.Controls.Add(list);
+        _ = list.Handle;
+        using Bitmap picture = new Bitmap(list.Width, list.Height);
+        list.DrawToBitmap(picture, new Rectangle(Point.Empty, list.Size));
+        Rectangle row = list.Items[0].Bounds;
+
+        // Where the ink of the cell and of the header of column B is, from its left edge at 100.
+        foreach (int y in new[] { row.Top, 1 })
+        {
+            Color page = picture.GetPixel(250 + (alignment == HorizontalAlignment.Center ? 60 : 0), y + 3);
+            List<int> inked = Enumerable.Range(103, 294)
+                .Where(x => Enumerable.Range(y + 3, row.Height - 6).Any(line => Math.Abs(picture.GetPixel(x, line).GetBrightness() - page.GetBrightness()) > 0.15f))
+                .ToList();
+            Assert.NotEmpty(inked);
+            int middle = (inked.First() + inked.Last()) / 2;
+
+            switch (alignment)
+            {
+                case HorizontalAlignment.Left: Assert.InRange(middle, 103, 130); break;
+                case HorizontalAlignment.Center: Assert.InRange(middle, 235, 265); break;
+                default: Assert.InRange(middle, 370, 397); break;
+            }
+        }
+    }
+
     [Fact]
     public void TheTextOfACell_StartsSixPixelsFromTheLeft_AndEndsThreeBeforeTheRight()
     {

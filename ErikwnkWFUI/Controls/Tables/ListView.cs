@@ -61,6 +61,7 @@ namespace ErikwnkWFUI.Controls
         // The measures at 96 dpi: they are scaled with the screen (see Px).
         private const int HeaderTextLeft96 = 7;
         private const int HeaderTextRight96 = 3;
+        private const int HeaderSortGlyphRoom96 = 20;
         private const int CellTextLeft96 = 6;
         private const int CellTextRight96 = 3;
         private const int CheckBoxSize96 = 16;
