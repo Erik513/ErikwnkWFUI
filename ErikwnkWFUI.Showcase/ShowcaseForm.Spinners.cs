@@ -85,6 +85,17 @@ namespace ErikwnkWFUI.Showcase
             determinateStatus.IsIndeterminate = false;
             AddSpinnerRow(table, "IsIndeterminate = false", determinate, determinateStatus, animate: true);
 
+            Spinner failed = UIStyles.Spinners.CreateProgressPrimary();
+            failed.IsIndeterminate = false;
+            failed.Value = 60;
+            failed.State = ProgressFillState.Error;
+            Spinner paused = UIStyles.Spinners.CreateProgressPrimary();
+            paused.IsIndeterminate = false;
+            paused.Animated = true;
+            paused.Value = 60;
+            paused.State = ProgressFillState.Paused;
+            AddSpinnerRow(table, "State = Error | Paused", failed, paused);
+
             Spinner right = UIStyles.Spinners.CreatePrimary(32);
             right.Text = "Loading data...";
             right.Width = 170;

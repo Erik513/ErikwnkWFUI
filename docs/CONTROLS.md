@@ -481,12 +481,14 @@ The defaults below are those of `UIStyles.ProgressBars.CreateStandard()`: the ty
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the fill glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `BackColor` | `Color` | `#232323` | get, set | The color of the track. By default the recessed surface of the theme (it follows a change of the theme). Set a color for another one. `Transparent` - which a `ProgressBar` cannot have itself - makes the bar look transparent: the track takes the color of the panel it lies on, also when that changes (and in both themes). `Empty` gives the default back. Independent of `BorderStyle`. |
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the border (see `BorderStyle`). By default the quiet line of the library for the panel the bar lies on (as the frame of a panel): the gray of the theme, moved only as far as the panel needs to keep it seen (1.5:1); it follows the panel and the theme. Set a color for another one, `Empty` gives the default back. |
 | `BorderStyle` | `BorderStyle` | `FixedSingle` | get, set | The thin border around the bar: `FixedSingle` (the default; `Fixed3D` looks the same) or `None`, where the bar has no frame of its own and its edge is the track. Only the border: the color of the track is `BackColor`, which can be transparent. |
 | `PercentageAlign` | `HorizontalAlignment` | `Right` | get, set | Where the percentage stands on the bar: left, centered or right (the default); see `TextAlign`. It keeps the room of its widest form ("100 %") when it is drawn apart from the text. |
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole `Text` while the mouse is on the bar and the text is cut with an ellipsis or moves (on by default); a text that is shown whole has none. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the value is written on the bar as a percentage ("42%" in English, "42 %" in German; off by default). With a `Text` the text stands on the left and the percentage on the right (see `TextAlign` and `PercentageAlign`). Not in the `Marquee` style, which has no value. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to `Normal` (the default) it is as before. A disabled one stays gray. |
 | `Text` | `string` | `""` | get, set | A text written on the bar (for a message about the state, like "Uploading ..."); empty by default. It is in the colors that can be read on the track and on the fill, on whatever fill level the bar has. |
 | `TextAlign` | `HorizontalAlignment` | `Left` | get, set | Where the `Text` stands on the bar: left (the default), centered or right. At the same place as the percentage (`PercentageAlign`) both are one text, "Upload – 42%"; at another place they are drawn apart, for instance the text left and the percentage right. |
 | `TextColor` | `Color` | `Empty` | get, set | The color of the `Text` and the percentage where they stand on the track. `Empty` (the default) is the one that reads best on the track (4.5:1); a disabled bar has the quiet text color of the library in any case. |
@@ -671,6 +673,7 @@ Made by `UIStyles.SlimProgressBars` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the fill glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `BackColor` | `Color` | `#464646` | get, set | The color of the track. By default the quiet line of the library for the panel the bar lies on (as the frame of a panel): the gray of the theme, moved only as far as the panel needs to keep the track seen (1.5:1) - the track has no border of its own here. It follows the panel and the theme. Set a color for another one, `Empty` gives the default back; a transparent color is the one of the panel. |
 | `ForeColor` | `Color` | `ControlText` | get, set | The color of the fill. The bars of `UIStyles.SlimProgressBars` have the main color of their color set (or the gray) until one is set; that color is moved only as far as needed to stand out from the track (3:1), a color set here is used as it is. `Empty` gives the default back. |
 | `MarqueeAnimationSpeed` | `int` | `100` | get, set | The time in milliseconds between two steps of the marquee (100 by default); 0 stops it. |
@@ -679,6 +682,7 @@ Made by `UIStyles.SlimProgressBars` (see the end of this file).
 | `PercentageAlign` | `HorizontalAlignment` | `Right` | get, set | Where the percentage stands in its line above or below the strip: right (the default), centered or left; see `TextAlign`. It keeps the room of its widest form ("100 %") when it is drawn apart from the text. |
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole `Text` while the mouse is on the bar and the text is cut with an ellipsis or moves (on by default); a text that is shown whole has none. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the value is written as a percentage ("42%" in English, "42 %" in German; off by default), at the `TextPosition`. Above and below the bar it stands on the right, with the `Text` on the left; at the sides both are one text: "Upload – 42%". Not in the `Marquee` style, which has no value. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to `Normal` (the default) it is as before. A disabled one stays gray. |
 | `Step` | `int` | `10` | get, set | How much `PerformStep` adds to `Value` (10 by default, as in the standard control). |
 | `Style` | `ProgressBarStyle` | `Continuous` | get, set | How the fill looks: `Continuous` (the default), `Blocks`, or `Marquee` - a block that runs through the bar again and again, for an action whose duration is not known (`Value` does not matter then). |
 | `TabStop` | `bool` | `false` | get, set | Whether the Tab key stops on the bar. By default not: a bar only shows something and cannot be used. |
@@ -706,6 +710,7 @@ Made by `UIStyles.Spinners` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the ring of a known load glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `ArcColor` | `Color` | `Empty` | get, set | An explicit color of the arc, overriding `Colors` and `UseStatusGradient` (not the disabled look). `Empty` (the default) uses those rules. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arc: its main color is the `Hover` color of the set (Green is the usual green, the primary set the accent). Null (the default) is the neutral gray; `UIStyles.Spinners.CreatePrimary` makes one that follows the accent. `ArcColor` and `UseStatusGradient` win over it. Not written by the designer (a set is code). |
 | `HideWhenStopped` | `bool` | `false` | get, set | True = the ring is not drawn while `IsSpinning` is false (the `Text` stays); false (the default) = the ring stands still where it is. |
@@ -713,6 +718,7 @@ Made by `UIStyles.Spinners` (see the end of this file).
 | `IsSpinning` | `bool` | `true` | get, set | Whether the arc turns (true by default). False stands it still where it is, e.g. while nothing is loading; with `HideWhenStopped` the ring is gone then. It also stands still while the control is disabled or while Windows has the animations switched off (the ring stays visible then). A known load (`IsIndeterminate` off) never turns. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the `Value` is written (bold, as a number) in the centre of the ring (off by default). The digits scale to the ring, with the size of "100" so that they do not change while the number counts up; in a ring too small for them (below about 30 px) they are left out. `UIStyles.Spinners.CreateProgress*` make a ring of 40 px. |
 | `Speed` | `SpinnerSpeed` | `Medium` | get, set | How fast the arc turns (a turn in about 1.2 seconds by default, the same on every computer). It has no effect on a known load. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the ring of a known load has; back to `Normal` (the default) it is as before. A disabled one stays gray. The turning arc is colored as well. |
 | `Text` | `string` | `""` | get, set | A text next to the ring (empty by default: only the ring). Make the control as wide as ring and text need - the ring is a circle as high as the control (with the text left or right of it) or as large as the room left by the text (above or below it), and a text that does not fit is cut with an ellipsis. A screen reader reads it as the name. |
 | `TextPosition` | `SpinnerTextPosition` | `Right` | get, set | Where the `Text` stands in relation to the ring (right of it by default). |
 | `Thickness` | `int` | `0` | get, set | Stroke width in pixels. 0 (the default) scales it to the size of the control (an eighth, at least 2 px). |
@@ -1418,6 +1424,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `LabelScrollPause` | `Short`, `Medium`, `Long` | How long the text of a `ScrollingLabel` rests at its start and at its end while it scrolls: 1, 2.2 or 4 seconds. |
 | `LabelScrollSeparator` | `Dot`, `Bar`, `Diamond`, `None` | The sign between the end of the text and its next appearance in the endless mode. |
 | `LabelScrollSpeed` | `Slow`, `Medium`, `Fast` | How fast the text of a `ScrollingLabel` moves while it scrolls: 25, 45 or 90 pixels per second. |
+| `ProgressFillState` | `Normal`, `Error`, `Paused` | What a progress bar or ring says about the task, besides how far it is. |
 | `SlimProgressBarTextPosition` | `Above`, `Below`, `Left`, `Right` | Where the text of a `SlimProgressBar` is placed in relation to the bar. |
 | `SpinnerSpeed` | `Slow`, `Medium`, `Fast` | How fast the arc of a `Spinner` turns: a turn in about 2, 1.2 or 0.7 seconds. |
 | `SpinnerTextPosition` | `Right`, `Left`, `Above`, `Below` | Where the text of a `Spinner` is placed in relation to the ring. |

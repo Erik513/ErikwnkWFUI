@@ -485,6 +485,14 @@ bar.Value = 42;
 var strip = UIStyles.SlimProgressBars.CreateStatus();   // under a text, as thin as it is
 ```
 
+Both bars and the ring can glide to a greater value (`Animated`, off by default) and can say that something is wrong or
+waits: `State = ProgressFillState.Error` fills red, `ProgressFillState.Paused` yellow, `ProgressFillState.Normal` gives the own color back.
+
+```csharp
+bar.Animated = true;
+bar.State = ProgressFillState.Paused;
+```
+
 `UIStyles.Spinners` are loading circles: `CreateStandard(size, thickness, colors)`, `CreatePrimary`, `CreateGreen` and
 `CreateStatus`, and the `CreateProgress*` versions (40 px by default) that also write the `Value` in the centre.
 The size and the stroke width are the first two parameters of every method. The arc turns while the load is unknown;

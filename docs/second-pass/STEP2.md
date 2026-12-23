@@ -144,6 +144,8 @@ Gebaut am 2026-12-23: geteilte Ansicht (`UIStyles.SplitContainers`, Stelle wird 
 | Zustände Fehler / Pause als Farbe auf Knopfdruck. | klein |  |
 | Kreisförmiger Fortschritt mit Prozent (zusammen mit dem Spinner). | mittel |  |
 
+Gebaut am 2026-12-23: `Animated` und `State` (Fehler/Pause) an beiden Balken und am Ring. Den Kreis mit Prozent gab es schon (`Spinners.CreateProgress…`).
+
 ## PropertyTable
 
 | Vorschlag | Aufwand | Empfohlen |

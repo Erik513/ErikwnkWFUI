@@ -67,6 +67,9 @@ namespace ErikwnkWFUI.Controls
         private int _marqueeAnimationSpeed = 100;
         private bool _useStatusGradient;
         private bool _showPercentage;
+        private readonly ValueGlide _glide;
+        private bool _animated;
+        private ProgressFillState _state;
         private HorizontalAlignment _textAlign = HorizontalAlignment.Left;
         private HorizontalAlignment _percentageAlign = HorizontalAlignment.Right;
         private SlimProgressBarTextPosition _textPosition = SlimProgressBarTextPosition.Above;
@@ -92,6 +95,7 @@ namespace ErikwnkWFUI.Controls
 
             _trackColor = new ThemeColor(() => UIColors.GetLineColor(GetSurface()));
             _fillColor = new ThemeColor(() => base.ForeColor);
+            _glide = new ValueGlide(this);
             _textScroller = new ProgressTextScroller(this);
             UIStrings.LanguageChanged += OnLanguageChanged;
             _fullTextToolTip = new FullTextToolTip(this);
@@ -229,6 +233,43 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <summary>
+        /// Whether the fill glides to a greater <c>Value</c> in a fifth of a second instead of jumping there (off by default). A smaller
+        /// value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written
+        /// says the real value from the first moment.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool Animated
+        {
+            get { return _animated; }
+            set
+            {
+                if (value == _animated)
+                    return;
+
+                _animated = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to
+        /// <see cref="ProgressFillState.Normal"/> (the default) it is as before. A disabled one stays gray.
+        /// </summary>
+        [DefaultValue(ProgressFillState.Normal)]
+        public ProgressFillState State
+        {
+            get { return _state; }
+            set
+            {
+                if (value == _state)
+                    return;
+
+                _state = value;
+                Invalidate();
+            }
+        }
+
         /// <inheritdoc/>
         protected override void OnEnabledChanged(EventArgs e)
         {
@@ -268,6 +309,9 @@ namespace ErikwnkWFUI.Controls
             // (A bar that is hidden gets no MouseLeave either.)
             _textScroller.RefreshHovered();
             _marquee.Update();
+
+            if (!Visible)
+                _glide.Reset();
         }
 
         /// <inheritdoc/>
@@ -298,7 +342,7 @@ namespace ErikwnkWFUI.Controls
                 g,
                 strip,
                 _style,
-                ProgressBarPainting.GetFraction(_minimum, _maximum, _value),
+                _glide.Show(ProgressBarPainting.GetFraction(_minimum, _maximum, _value), _animated && _style != ProgressBarStyle.Marquee),
                 fillColor,
                 _marquee.Offset);
 
@@ -318,6 +362,7 @@ namespace ErikwnkWFUI.Controls
             if (disposing)
             {
                 UIStrings.LanguageChanged -= OnLanguageChanged;
+                _glide.Dispose();
                 _marquee.Dispose();
                 _textScroller.Dispose();
                 _fullTextToolTip.Dispose();

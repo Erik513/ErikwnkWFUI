@@ -115,6 +115,9 @@ namespace ErikwnkWFUI.Controls
             if (!Enabled)
                 return UIColors.EnsureContrast(UIColors.DisabledGray, track, ProgressBarPainting.FillContrast);
 
+            if (_state != ProgressFillState.Normal)
+                return ProgressStateColors.Of(_state, track);
+
             if (_useStatusGradient)
                 return ProgressBarPainting.GetStatusFill(_value, _minimum, _maximum, track);
 

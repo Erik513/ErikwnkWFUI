@@ -95,6 +95,9 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnVisibleChanged(e);
             UpdateRunning();
+
+            if (!Visible)
+                _glide?.Reset();
         }
 
         /// <inheritdoc/>

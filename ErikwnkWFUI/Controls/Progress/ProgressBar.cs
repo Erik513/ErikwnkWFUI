@@ -38,6 +38,9 @@ namespace ErikwnkWFUI.Controls
         private readonly FullTextToolTip _fullTextToolTip;
         private BorderStyle _borderStyle = BorderStyle.FixedSingle;
         private bool _showPercentage;
+        private readonly ValueGlide _glide;
+        private bool _animated;
+        private ProgressFillState _state;
         private HorizontalAlignment _textAlign = HorizontalAlignment.Left;
         private HorizontalAlignment _percentageAlign = HorizontalAlignment.Right;
 
@@ -51,6 +54,7 @@ namespace ErikwnkWFUI.Controls
             // The native bar ignores ForeColor and BackColor while visual styles are on, so it is not used for painting at all.
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
+            _glide = new ValueGlide(this);
             _textScroller = new ProgressTextScroller(this);
             UIStrings.LanguageChanged += OnLanguageChanged;
             _fullTextToolTip = new FullTextToolTip(this);
@@ -148,6 +152,43 @@ namespace ErikwnkWFUI.Controls
                     return;
 
                 _borderStyle = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Whether the fill glides to a greater <c>Value</c> in a fifth of a second instead of jumping there (off by default). A smaller
+        /// value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written
+        /// says the real value from the first moment.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool Animated
+        {
+            get { return _animated; }
+            set
+            {
+                if (value == _animated)
+                    return;
+
+                _animated = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to
+        /// <see cref="ProgressFillState.Normal"/> (the default) it is as before. A disabled one stays gray.
+        /// </summary>
+        [DefaultValue(ProgressFillState.Normal)]
+        public ProgressFillState State
+        {
+            get { return _state; }
+            set
+            {
+                if (value == _state)
+                    return;
+
+                _state = value;
                 Invalidate();
             }
         }
@@ -356,13 +397,15 @@ namespace ErikwnkWFUI.Controls
 
             if (!Enabled)
                 fill = UIColors.DisabledGray;
+            else if (_state != ProgressFillState.Normal)
+                fill = ProgressStateColors.Of(_state, BackColor);
             else if (_useStatusGradient)
                 fill = ProgressBarPainting.GetStatusFill(Value, Minimum, Maximum, BackColor);
             else
                 fill = ForeColor;
 
             area.Inflate(-1, -1);
-            Rectangle covered = ProgressBarPainting.PaintFill(g, area, Style, ProgressBarPainting.GetFraction(Minimum, Maximum, Value), fill, _marquee.Offset);
+            Rectangle covered = ProgressBarPainting.PaintFill(g, area, Style, _glide.Show(ProgressBarPainting.GetFraction(Minimum, Maximum, Value), _animated && Style != ProgressBarStyle.Marquee), fill, _marquee.Offset);
 
             bool percentage = _showPercentage && Style != ProgressBarStyle.Marquee;
 
@@ -435,6 +478,9 @@ namespace ErikwnkWFUI.Controls
             // (A bar that is hidden gets no MouseLeave either.)
             _textScroller.RefreshHovered();
             _marquee.Update();
+
+            if (!Visible)
+                _glide.Reset();
         }
 
         /// <inheritdoc/>
@@ -453,6 +499,7 @@ namespace ErikwnkWFUI.Controls
             if (disposing)
             {
                 UIStrings.LanguageChanged -= OnLanguageChanged;
+                _glide.Dispose();
                 _marquee.Dispose();
                 _textScroller.Dispose();
                 _fullTextToolTip.Dispose();
