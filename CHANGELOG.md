@@ -28,6 +28,9 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 
 ### Second pass: fixes from step 1 (2026-12-23)
 
+- `ListView`: the background of a row (`ListViewItem.BackColor`) and the colors and font of single cells (`UseItemStyleForSubItems = false`) are shown.
+- `ListView`: `GridLines` are drawn in the color of the lines (`BorderColor`) instead of the light color of the system, under the rows that are there.
+
 - `ListView`: the pictures of `SmallImageList` (`ImageKey` / `ImageIndex`) are drawn in the first column; before, they were missing.
 
 - `ListView`: cells and headers follow `ColumnHeader.TextAlign`; before, everything stood on the left.

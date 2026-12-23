@@ -447,6 +447,16 @@ namespace ErikwnkWFUI.Controls
                 : e.Bounds;
 
             var baseBackColor = e.ItemIndex % 2 == 0 ? RowBackColor : UIColors.Darken(RowBackColor, 5);
+
+            // As the standard control: the colors and the font are those of the row, or of the cell itself where
+            // UseItemStyleForSubItems is off. A background nobody set reads as the one of the list: the row keeps its own then.
+            bool ownCellStyle = !e.Item.UseItemStyleForSubItems && e.ColumnIndex < e.Item.SubItems.Count;
+            Color cellBackColor = ownCellStyle ? e.SubItem.BackColor : e.Item.BackColor;
+            Color cellForeColor = ownCellStyle ? e.SubItem.ForeColor : e.Item.ForeColor;
+
+            if (cellBackColor != BackColor)
+                baseBackColor = cellBackColor;
+
             using (var background = new SolidBrush(Dimmed(baseBackColor)))
             {
                 e.Graphics.FillRectangle(background, bounds);
@@ -489,10 +499,26 @@ namespace ErikwnkWFUI.Controls
             TextRenderer.DrawText(
                 e.Graphics,
                 text,
-                e.Item.Font ?? Font,
+                GetCellFont(e.Item, e.ColumnIndex),
                 GetCellTextRectangle(bounds, e.ColumnIndex),
-                GetEffectiveColor(e.Item.ForeColor),
+                GetEffectiveColor(cellForeColor),
                 GetAlignmentFlags(GetColumnAlignment(e.ColumnIndex)) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            if (GridLines)
+            {
+                using (var line = new Pen(Dimmed(BorderColor)))
+                {
+                    e.Graphics.DrawLine(line, bounds.Right - 1, bounds.Top, bounds.Right - 1, bounds.Bottom - 1);
+                    e.Graphics.DrawLine(line, bounds.Left, bounds.Bottom - 1, bounds.Right - 1, bounds.Bottom - 1);
+                }
+            }
+        }
+
+        private Font GetCellFont(ListViewItem item, int columnIndex)
+        {
+            Font font = !item.UseItemStyleForSubItems && columnIndex < item.SubItems.Count ? item.SubItems[columnIndex].Font : item.Font;
+
+            return font ?? Font;
         }
 
         // Only the first cell of a list with CheckBoxes has the box.

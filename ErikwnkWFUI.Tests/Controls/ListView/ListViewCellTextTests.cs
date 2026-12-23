@@ -93,6 +93,58 @@ public class ListViewCellTextTests
         Assert.Equal(6, TextRectangle(list, new Rectangle(0, 0, 200, 20), 0).Left);
     }
 
+    private static Bitmap Draw(Form form, WfuiListView list)
+    {
+        form.Controls.Add(list);
+        _ = list.Handle;
+        Bitmap picture = new Bitmap(list.Width, list.Height);
+        list.DrawToBitmap(picture, new Rectangle(Point.Empty, list.Size));
+        return picture;
+    }
+
+    [Fact]
+    public void ACellOfItsOwnStyle_ShowsItsColors_AndSoDoesARow()
+    {
+        using Form form = new Form { ClientSize = new Size(500, 200) };
+        WfuiListView list = new WfuiListView { Size = new Size(480, 150) };
+        list.Columns.Add("A", 100);
+        list.Columns.Add("B", 100);
+        ListViewItem cell = new ListViewItem(new[] { "a", "b" }) { UseItemStyleForSubItems = false };
+        cell.SubItems[1].BackColor = Color.FromArgb(200, 10, 10);
+        ListViewItem row = new ListViewItem(new[] { "c", "d" }) { BackColor = Color.FromArgb(10, 120, 10) };
+        list.Items.Add(cell);
+        list.Items.Add(row);
+
+        using Bitmap picture = Draw(form, list);
+
+        Color At(int index, int x) => picture.GetPixel(x, list.Items[index].Bounds.Top + 3);
+        Assert.Equal(Color.FromArgb(200, 10, 10).ToArgb(), At(0, 180).ToArgb());
+        Assert.NotEqual(Color.FromArgb(200, 10, 10).ToArgb(), At(0, 80).ToArgb());
+        Assert.Equal(Color.FromArgb(10, 120, 10).ToArgb(), At(1, 80).ToArgb());
+        Assert.Equal(Color.FromArgb(10, 120, 10).ToArgb(), At(1, 180).ToArgb());
+    }
+
+    [Fact]
+    public void GridLines_AreDrawnInTheColorOfTheLines()
+    {
+        using Form form = new Form { ClientSize = new Size(500, 200) };
+        WfuiListView list = new WfuiListView { Size = new Size(480, 150), GridLines = true, BorderColor = Color.FromArgb(10, 200, 200) };
+        list.Columns.Add("A", 100);
+        list.Columns.Add("B", 100);
+        list.Items.Add(new ListViewItem(new[] { "a", "b" }));
+
+        using Bitmap picture = Draw(form, list);
+        Rectangle row = list.Items[0].Bounds;
+
+        Assert.True(list.GridLines);
+        Assert.Equal(Color.FromArgb(10, 200, 200).ToArgb(), picture.GetPixel(99, row.Top + 3).ToArgb());
+        Assert.Equal(Color.FromArgb(10, 200, 200).ToArgb(), picture.GetPixel(50, row.Bottom - 1).ToArgb());
+
+        // None of the system's light lines in the empty room below.
+        Assert.True(picture.GetPixel(99, row.Bottom + row.Height).GetBrightness() < 0.5f);
+        Assert.True(picture.GetPixel(50, row.Bottom + row.Height - 1).GetBrightness() < 0.5f);
+    }
+
     [Fact]
     public void TheTextOfACell_StartsSixPixelsFromTheLeft_AndEndsThreeBeforeTheRight()
     {

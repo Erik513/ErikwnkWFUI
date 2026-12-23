@@ -302,6 +302,11 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
+            // The standard control draws GridLines itself, over the rows and in a light color of the system that no theme
+            // changes: the native list is not told about them, and the cells draw them in the color of the lines.
+            if (m.Msg == LVM_SETEXTENDEDLISTVIEWSTYLE)
+                m.LParam = new System.IntPtr(m.LParam.ToInt64() & ~(long)LVS_EX_GRIDLINES);
+
             if (m.Msg == WM_VSCROLL || m.Msg == WM_HSCROLL || m.Msg == WM_MOUSEWHEEL)
             {
                 // LockWindowUpdate blocks any pixel of this window (and its
