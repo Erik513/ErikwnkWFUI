@@ -45,6 +45,17 @@ namespace ErikwnkWFUI.Controls
             UpdateToolTip(_innerHot);
         }
 
+        private const int LongestCutToolTip = 1000;
+
+        /// <inheritdoc/>
+        protected override void OnMultilineChanged(EventArgs e)
+        {
+            base.OnMultilineChanged(e);
+
+            // (A box that was given its text while it had one line has a tooltip of it, which a box of several lines does not.)
+            UpdateToolTip(_innerHot);
+        }
+
         // A box that hides what is typed shows nothing of it, not even in a tooltip.
         private bool HidesText
         {
@@ -77,7 +88,8 @@ namespace ErikwnkWFUI.Controls
                 _toolTip.SetToolTip(this, inner);
 
             // (The text of the box, whether it is cut or not at the moment: Popup decides. Not for a text that is never shown.)
-            string whole = _toolTipWhenCut && !Multiline && !HidesText && !HasError ? Text : string.Empty;
+            // Nor for a very long one: a tooltip of thousands of characters cannot be read, and Windows takes seconds to set it up.
+            string whole = _toolTipWhenCut && !Multiline && TextLength <= LongestCutToolTip && !HidesText && !HasError ? Text : string.Empty;   // (HidesText makes the handle: last)
 
             if (_cutToolTip != null && _cutToolTip.GetToolTip(this) != whole)
                 _cutToolTip.SetToolTip(this, whole);

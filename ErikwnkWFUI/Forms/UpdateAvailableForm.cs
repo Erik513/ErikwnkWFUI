@@ -209,9 +209,14 @@ namespace ErikwnkWFUI.Forms
         private const int ButtonRowHeight = 60;
 
         // The window writes the "v" itself: a version that comes with one (a tag such as "v1.3.0") is not shown with two.
+        private const int LongestVersion = 60;
+
         private static string WithoutV(string version)
         {
-            return (version ?? "").Trim().TrimStart('v', 'V');
+            string text = (version ?? "").Trim().TrimStart('v', 'V');
+
+            // (A version is short. Something else handed in here is cut: a label of thousands of characters takes seconds to lay out.)
+            return text.Length <= LongestVersion ? text : text.Substring(0, LongestVersion) + "…";
         }
 
         // The size of the window: the size that was asked for, higher by the room of the release notes when they are open, and wider when the

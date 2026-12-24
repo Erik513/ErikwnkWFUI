@@ -40,6 +40,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: a middle click closes a tab (`CloseTabOnMiddleClick`).
 - Changed: both are on by default on the editable tab control.
 - Added: `SortTabs()`, and "Sort tabs by name" in the right-click menu with `AllowUserToSortTabs` (`TabsSorted`).
+- Fixed: a text box given thousands of characters before it was made multiline took seconds to show (the details of a message box with it); so did the update window with an overlong version string.
 - Added: grids: `FitColumn(column, texts)` - as wide as header and longest text - and `AddSymbolColumn(symbol, tooltip, onClick, isEnabled)` - a symbol in every row that does something for it.
 - Added: `UIStyles.Toasts.ShowLoading(window, text, title)` - a toast with a turning ring while something is loaded (`Done`, `Failed`, `Close` or `using`); `size:` for the ring alone.
 - Changed: in a `VolumeControl` the slider's popup shows while the mouse is on any part of it, the mute button too.
