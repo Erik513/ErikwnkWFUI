@@ -20,7 +20,7 @@ namespace ErikwnkWFUI.Showcase
             AddSampleRow(table, "CreatePrimary", CreateSample(UIStyles.PropertyTables.CreatePrimary()));
             AddSampleRow(table, "CreateStandard(colors: Yellow)", CreateSample(UIStyles.PropertyTables.CreateStandard(UIStyles.Colors.Sets.Yellow)));
 
-            table.AddSection("Labels and rows: LabelWidth | long label | rowHeight | columns");
+            table.AddSection("Labels and rows: LabelWidth | long label | rowHeight | columns | SelectableLabels (select a label and copy it)");
 
             AddSampleRow(table, "LabelWidth = 220 (130 by default)", CreateWideLabelSample());
             AddSampleRow(table, "A long label wraps; what does not fit has a tooltip", CreateLongLabelSample());

@@ -9,7 +9,7 @@ namespace ErikwnkWFUI.Forms
 {
     /// <summary>
     /// A small, rounded, self-dismissing toast: an optional symbol, an optional title and a
-    /// message. Call the static <see cref="ShowToast(string, Form, UIColorSet, PopupTransparency, PopupDuration, PopupDelay, ToastIcon, string, ToastPosition, bool)"/>
+    /// message. Call the static <see cref="ShowToast(string, Form, UIColorSet, PopupTransparency, PopupDuration, PopupDelay, ToastIcon, string, ToastPosition, bool, ToastButton)"/>
     /// (or <c>UIStyles.Toasts</c>); a toast cannot be constructed directly. Only one toast shows
     /// at a time; a new one closes the one that is up.
     /// </summary>
@@ -125,6 +125,7 @@ namespace ErikwnkWFUI.Forms
         /// <param name="symbol">Any other symbol instead of <paramref name="icon"/>, one of <c>UIStyles.Symbols</c> (<c>UIStyles.Symbols.Copy</c>, say); null (the default) uses <paramref name="icon"/>.</param>
         /// <param name="position">Where the toast is shown in the window: below the middle (centered, in the lower part; the default), the middle, above the middle, or at the top or bottom, centered or in a corner; the corners and edges keep a fixed distance from the window's edge.</param>
         /// <param name="durationGrowsWithText">Whether a long text makes the toast stay longer than <paramref name="duration"/> (about 0.3 seconds a word, 8 seconds at most; the level is the least time). On by default; see <see cref="DurationGrowsWithText"/>.</param>
+        /// <param name="button">A button in the toast (<c>new ToastButton("Undo", ...)</c>); none by default.</param>
         public static void ShowToast(
             string message,
             Form owner,
@@ -152,6 +153,7 @@ namespace ErikwnkWFUI.Forms
         /// <param name="symbol">Any other symbol instead of <paramref name="icon"/>, one of <c>UIStyles.Symbols</c>; null (the default) uses <paramref name="icon"/>.</param>
         /// <param name="position">Where the toast is shown in the window: below the middle (centered, in the lower part; the default), the middle, above the middle, or at the top or bottom, centered or in a corner; the corners and edges keep a fixed distance from the window's edge.</param>
         /// <param name="durationGrowsWithText">Whether a long text makes the toast stay longer than <paramref name="duration"/> (about 0.3 seconds a word, 8 seconds at most; the level is the least time). On by default; see <see cref="DurationGrowsWithText"/>.</param>
+        /// <param name="button">A button in the toast (<c>new ToastButton("Undo", ...)</c>); none by default.</param>
         public static void ShowToast(
             InfoPopupSection content,
             Form owner,

@@ -47,6 +47,7 @@ namespace ErikwnkWFUI.Controls
             base.OnMouseDown(e);
         }
 
+        /// <inheritdoc/>
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
