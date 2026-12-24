@@ -41,6 +41,7 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Changed: both are on by default on the editable tab control.
 - Added: `SortTabs()`, and "Sort tabs by name" in the right-click menu with `AllowUserToSortTabs` (`TabsSorted`).
 - Fixed: a text box given thousands of characters before it was made multiline took seconds to show (the details of a message box with it); so did the update window with an overlong version string.
+- Fixed: a read-only grid no longer copies the symbols of its symbol columns; a toggle switch disabled or hidden while its knob is pulled no longer stays half way; a loading toast goes with a window that is hidden or disposed.
 - Added: grids: `FitColumn(column, texts)` - as wide as header and longest text - and `AddSymbolColumn(symbol, tooltip, onClick, isEnabled)` - a symbol in every row that does something for it.
 - Added: `UIStyles.Toasts.ShowLoading(window, text, title)` - a toast with a turning ring while something is loaded (`Done`, `Failed`, `Close` or `using`); `size:` for the ring alone.
 - Changed: in a `VolumeControl` the slider's popup shows while the mouse is on any part of it, the mute button too.

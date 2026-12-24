@@ -153,6 +153,11 @@ namespace ErikwnkWFUI.Controls
             base.OnEnabledChanged(e);
 
             _isPressed = false;
+
+            // (A knob that is being pulled goes back: no release counts on a disabled switch.)
+            if (_dragging)
+                GlideBack();
+
             _isHovered = Enabled && IsHandleCreated && ClientRectangle.Contains(PointToClient(Cursor.Position));
             Invalidate();
         }
@@ -167,6 +172,9 @@ namespace ErikwnkWFUI.Controls
             {
                 _isHovered = false;
                 _isPressed = false;
+
+                if (_dragging)
+                    GlideBack();
             }
         }
     }

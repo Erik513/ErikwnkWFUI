@@ -142,7 +142,9 @@ namespace ErikwnkWFUI.Forms
                 Running[_owner] = list;
                 _owner.Activated += OnOwnerChanged;
                 _owner.SizeChanged += OnOwnerChanged;
+                _owner.VisibleChanged += OnOwnerChanged;
                 _owner.FormClosed += OnOwnerClosed;
+                _owner.Disposed += OnOwnerDisposed;
             }
 
             list.Add(this);
@@ -190,7 +192,9 @@ namespace ErikwnkWFUI.Forms
                 Running.Remove(_owner);
                 _owner.Activated -= OnOwnerChanged;
                 _owner.SizeChanged -= OnOwnerChanged;
+                _owner.VisibleChanged -= OnOwnerChanged;
                 _owner.FormClosed -= OnOwnerClosed;
+                _owner.Disposed -= OnOwnerDisposed;
 
                 return;
             }
@@ -219,6 +223,14 @@ namespace ErikwnkWFUI.Forms
 
         private void Show()
         {
+            // (An owned window stays on the screen when its owner is only hidden: it goes with it here.)
+            if (!_owner.Visible)
+            {
+                _form?.Hide();
+
+                return;
+            }
+
             // A window that is not in front would be pulled up by a popup it owns: it waits until it is activated.
             if (!IsShown && !PopupSupport.CanShowOver(_owner))
                 return;
@@ -239,9 +251,20 @@ namespace ErikwnkWFUI.Forms
 
         private static void OnOwnerClosed(object sender, FormClosedEventArgs e)
         {
+            RemoveAll((Form)sender);
+        }
+
+        // (A window that was disposed without having been closed, or never shown.)
+        private static void OnOwnerDisposed(object sender, EventArgs e)
+        {
+            RemoveAll((Form)sender);
+        }
+
+        private static void RemoveAll(Form owner)
+        {
             List<LoadingToast> list;
 
-            if (!Running.TryGetValue((Form)sender, out list))
+            if (!Running.TryGetValue(owner, out list))
                 return;
 
             foreach (LoadingToast toast in list.ToArray())

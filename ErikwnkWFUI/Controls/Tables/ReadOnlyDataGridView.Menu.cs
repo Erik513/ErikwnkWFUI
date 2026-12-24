@@ -24,7 +24,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         public override DataObject GetClipboardContent()
         {
-            return ExcludingSelectedCells(cell => IsEnumerationColumn(cell.ColumnIndex), () =>
+            return ExcludingSelectedCells(cell => IsSystemColumn(cell.ColumnIndex), () =>
             {
                 DataObject content = base.GetClipboardContent();
                 ShowCopyConfirmation(SelectedCells.Count);

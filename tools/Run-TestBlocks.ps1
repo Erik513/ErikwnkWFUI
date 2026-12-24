@@ -37,7 +37,7 @@ $blocks = [ordered]@{
     'Rest'           = @('Localization', 'Infrastructure', 'Docs',
                          'Controls.ColorSetControlsTests', 'Controls.ColumnDragStateTests', 'Controls.ColumnFeatureSwitchTests',
                          'Controls.ColumnLayoutMathTests', 'Controls.FocusReleaseWatcherTests', 'Controls.NativePartsThemeTests',
-                         'Controls.EveryControlEdgeCaseTests', 'Controls.DataEdgeCaseTests', 'Controls.ResizeRepaintTests')
+                         'Controls.EveryControlEdgeCaseTests', 'Controls.DataEdgeCaseTests', 'Controls.ResizeRepaintTests', 'Controls.SecondPassBugTests')
 }
 
 if ($Only.Count -gt 0) {
