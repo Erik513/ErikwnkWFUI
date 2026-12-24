@@ -496,7 +496,7 @@ list.ContextMenuStrip = menu;
   transparency, duration and delay. A click closes it, and it stays while the mouse
   is on it. A button (`ToastButton`, "Undo" say) runs an action of the program.
   While something is loaded, `UIStyles.Toasts.ShowLoading(window, text, title)` shows a toast with a turning ring
-  (the ring alone, a low line or a large one) until it is closed (`Done`, `Failed`, `using`).
+  (the ring alone, a low line or a large one); what it returns, a `LoadingToast`, closes it (`Done`, `Failed`, `using`).
   `UIStyles.Toasts.CreateStandard` keeps all these settings as
   properties for repeated use.
 - **`UIStyles.InfoPopups`** - a popup with blocks of a header and a text, as a
@@ -549,7 +549,7 @@ load.Value = 73;
 ```
 
 While something is loading, a ring can lie over a control, a page or the whole window; the control is seen dimmed behind it and cannot be
-used until the block ends (a window keeps its title bar):
+used until the block ends (a window keeps its title bar). `ShowOverlay` returns a `LoadingOverlay`, whose `Text` can be changed:
 
 ```csharp
 using (var overlay = UIStyles.Spinners.ShowOverlay(list, "Loading..."))
@@ -673,7 +673,7 @@ await updater.CheckOnStartupAsync(window);             // silent check, update b
 
 `AskOnStartup = false` shows the button only; `LastResult` keeps what was found, for a button elsewhere
 (`window.AddUpdateButton(updater, updater.LastResult)`); a `VersionPanel` has `CheckOnStartupAsync(updater)`.
-`BeforeUpdate` can hold an update back.
+`BeforeUpdate` can hold an update back. The question shows the notes of the release, their Markdown (headings, lists, bold) formatted.
 
 ## Small helpers
 
