@@ -31,6 +31,7 @@ namespace ErikwnkWFUI.Controls
             if (_clickWatcher != null)
                 _clickWatcher.Stop();
 
+            UndoCentering();
             base.OnHandleDestroyed(e);
         }
 

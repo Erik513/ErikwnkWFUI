@@ -529,7 +529,8 @@ public class NumericUpDownTests : IDisposable
         box.UpDownAlign = LeftRightAlignment.Left;
         Application.DoEvents();
 
-        Assert.Equal(0, Buttons(box).Left);
+        // (With visual styles the standard control leaves one pixel to the edge.)
+        Assert.InRange(Buttons(box).Left, 0, 1);
         Assert.Equal(WfuiNumericUpDown.GetNeutralSet().Basic.ToArgb(), UpperField(box).ToArgb());
     }
 

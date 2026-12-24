@@ -572,19 +572,28 @@ public class ListBoxEdgeCaseTests : IDisposable
 
         Assert.True(listBox.Focused);
 
-        using Bitmap withFocus = new Bitmap(listBox.Width, listBox.Height);
-        listBox.DrawToBitmap(withFocus, new Rectangle(0, 0, listBox.Width, listBox.Height));
+        // The rows are drawn directly, with the state the screen paint gives them: the picture of the whole list (DrawToBitmap) is
+        // painted without the focus state when visual styles are on.
+        using Bitmap rows = new Bitmap(listBox.ClientSize.Width, 3 * ItemHeight);
 
-        // The focus item is the last one set (the third row, y 60 to 89 below the one pixel of the frame): its first line has a line of the
-        // focus rectangle, the row above has none.
-        const int frame = 1;
+        using (Graphics graphics = Graphics.FromImage(rows))
+        {
+            for (int row = 1; row <= 2; row++)
+            {
+                Rectangle bounds = new Rectangle(0, row * ItemHeight, rows.Width, ItemHeight);
+                DrawItemState state = row == 2 ? DrawItemState.Focus : DrawItemState.None;
+                listBox.InvokePrivate("OnDrawItem", new DrawItemEventArgs(graphics, listBox.Font, bounds, row, state));
+            }
+        }
+
+        // The row with the focus has a line of the focus rectangle in its first line, the row above has none.
         bool lineInFocusRow = false;
         bool lineInOtherRow = false;
 
         for (int x = 20; x < 150; x++)
         {
-            lineInFocusRow |= withFocus.GetPixel(x, frame + 2 * ItemHeight + 1).ToArgb() != withFocus.GetPixel(x, frame + 2 * ItemHeight + 4).ToArgb();
-            lineInOtherRow |= withFocus.GetPixel(x, frame + ItemHeight + 1).ToArgb() != withFocus.GetPixel(x, frame + ItemHeight + 4).ToArgb();
+            lineInFocusRow |= rows.GetPixel(x, 2 * ItemHeight + 1).ToArgb() != rows.GetPixel(x, 2 * ItemHeight + 4).ToArgb();
+            lineInOtherRow |= rows.GetPixel(x, ItemHeight + 1).ToArgb() != rows.GetPixel(x, ItemHeight + 4).ToArgb();
         }
 
         Assert.True(lineInFocusRow, "no focus rectangle on the item with the focus");

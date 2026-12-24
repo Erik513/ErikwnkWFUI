@@ -266,6 +266,28 @@ namespace ErikwnkWFUI.Controls
         // for 8 to 24 points: one pixel too high up to a line height of 16, centered from 18 to 25, then more and more
         // too low). The field is moved by that much. The standard control places it again whenever the size or the
         // font changes, which is why this follows the field's own location (and remembers what it moved it by).
+        // Takes the move back before the standard control places the field again (a new font, a new window as for another
+        // border style): a new place that happens to be the moved one would otherwise be taken for it and not be moved.
+        private void UndoCentering()
+        {
+            if (_edit == null || _appliedShift == 0 || _edit.Top != _shiftedTop)
+                return;
+
+            _centering = true;
+
+            try
+            {
+                _edit.Top -= _appliedShift;
+            }
+            finally
+            {
+                _centering = false;
+            }
+
+            _appliedShift = 0;
+            _shiftedTop = int.MinValue;
+        }
+
         private void CenterNumber()
         {
             if (_centering || _edit == null)
@@ -283,6 +305,10 @@ namespace ErikwnkWFUI.Controls
                 // The measures above are those of the factory's FixedSingle; the standard control places the field one
                 // pixel higher without a border and one lower with the 3D one.
                 shift += BorderStyle == BorderStyle.None ? 1 : BorderStyle == BorderStyle.Fixed3D ? -1 : 0;
+
+                // With visual styles (every program that turns them on) the field of a box with a border is placed higher still.
+                if (Application.RenderWithVisualStyles)
+                    shift += BorderStyle == BorderStyle.None ? 0 : BorderStyle == BorderStyle.Fixed3D ? 2 : 1;
 
                 _appliedShift = shift;
                 _shiftedTop = baseTop + shift;

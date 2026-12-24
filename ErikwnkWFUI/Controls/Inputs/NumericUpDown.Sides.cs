@@ -107,6 +107,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
+            CenterNumber();
             PlaceBetweenSides();
             ShapeTextField();
         }
@@ -114,7 +115,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnFontChanged(EventArgs e)
         {
+            UndoCentering();
             base.OnFontChanged(e);
+            CenterNumber();
             PlaceBetweenSides();
         }
 

@@ -312,6 +312,16 @@ namespace ErikwnkWFUI.Controls
             if (m.Msg == ReflectedNotify && TryDrawGroupHeader(ref m))
                 return;
 
+            // With visual styles the native list shows its scroll bars in the details view although Scrollable is off: a list with
+            // a fixed number of rows takes them away before its frame is measured.
+            if (m.Msg == WM_NCCALCSIZE && _fixedRowCount > 0)
+            {
+                int style = GetWindowLong(Handle, GWL_STYLE);
+
+                if ((style & (WS_HSCROLL | WS_VSCROLL)) != 0)
+                    SetWindowLong(Handle, GWL_STYLE, style & ~(WS_HSCROLL | WS_VSCROLL));
+            }
+
             if (m.Msg == LVM_SETEXTENDEDLISTVIEWSTYLE)
                 m.LParam = new System.IntPtr(m.LParam.ToInt64() & ~(long)LVS_EX_GRIDLINES);
 

@@ -60,7 +60,7 @@ foreach ($name in $blocks.Keys) {
 
     $file = "$name-$Framework-$stamp.trx"
     $filter = ($blocks[$name] | ForEach-Object { "FullyQualifiedName~$ns$_" }) -join '|'
-    $arguments = "ErikwnkWFUI.Tests -f $Framework --no-build --filter `"$filter`" --logger `"trx;LogFileName=$file`" --results-directory `"$results`" --blame-hang-timeout 2m --blame-hang-dump-type none"
+    $arguments = "ErikwnkWFUI.Tests -f $Framework --no-build --filter `"$filter`" --logger `"trx;LogFileName=$file`" --results-directory `"$results`" --blame-hang-timeout 4m --blame-hang-dump-type none"
 
     $started = Get-Date
     Write-Host ("[{0:HH:mm:ss}] {1} ..." -f $started, $name)

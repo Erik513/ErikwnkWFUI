@@ -22,6 +22,7 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-24 (Thursday)
 
+- **Fixed (seen with visual styles, so in every program):** numbers in number boxes sat 1-2 px high; a list with `FixedRowCount` showed scroll bars over its last row. Nothing to change.
 - **Fixed:** message boxes with very long `details` and text boxes with very long text no longer take seconds to show; nothing to change.
 - **Grids:** `FitColumn(column, "00:00:00")` replaces measured column widths, `AddSymbolColumn(symbol, tooltip, row => ..., isEnabled)` replaces own button columns (ReleaseUpdaterGui, ViewerForTelegram).
 - **Loading toasts:** `using (var loading = UIStyles.Toasts.ShowLoading(this, "Loading...")) { await LoadAsync(); loading.Done("Loaded"); }` - own "please wait" labels and boxes can go. `position: ToastPosition.Center`, `size:` for the ring alone.
