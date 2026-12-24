@@ -165,13 +165,14 @@ namespace ErikwnkWFUI.Helpers
 
     /// <summary>
     /// Keeps a popup at the same place relative to its owner window: when the window is moved
-    /// the popup goes with it.
+    /// the popup goes with it, and it is hidden as long as the window is.
     /// </summary>
     internal sealed class OwnerFollower
     {
         private Form _popup;
         private Form _owner;
         private Point _offset;
+        private bool _hidden;
 
         // Starts following <paramref name="owner"/> from where the popup is now; called again
         // after the popup was put somewhere else.
@@ -189,6 +190,7 @@ namespace ErikwnkWFUI.Helpers
                 Detach();
                 _owner = owner;
                 _owner.LocationChanged += OnOwnerLocationChanged;
+                _owner.VisibleChanged += OnOwnerVisibleChanged;
             }
 
             _popup = popup;
@@ -198,8 +200,12 @@ namespace ErikwnkWFUI.Helpers
         internal void Detach()
         {
             if (_owner != null)
+            {
                 _owner.LocationChanged -= OnOwnerLocationChanged;
+                _owner.VisibleChanged -= OnOwnerVisibleChanged;
+            }
 
+            _hidden = false;
             _owner = null;
             _popup = null;
         }
@@ -210,6 +216,28 @@ namespace ErikwnkWFUI.Helpers
                 return;
 
             _popup.Location = new Point(_owner.Left + _offset.X, _owner.Top + _offset.Y);
+        }
+
+        // An owned window stays on the screen when its owner is only hidden (a program that goes to the tray).
+        private void OnOwnerVisibleChanged(object sender, EventArgs e)
+        {
+            Form popup = _popup;
+
+            if (popup == null || popup.IsDisposed || _owner == null || _owner.IsDisposed)
+                return;
+
+            if (!_owner.Visible && popup.Visible)
+            {
+                popup.Hide();
+
+                // (A popup that detaches when it is hidden does not come back.)
+                _hidden = _popup != null;
+            }
+            else if (_owner.Visible && _hidden)
+            {
+                _hidden = false;
+                popup.Show();
+            }
         }
     }
 }

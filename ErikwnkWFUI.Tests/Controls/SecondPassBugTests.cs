@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Controls;
@@ -87,5 +87,62 @@ public class SecondPassBugTests : ToastTestBase
         host.Show();
         Application.DoEvents();
         Assert.True(toast.IsShown);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AToast_DoesNotStay_WhenItsWindowIsHiddenOrDisposed(bool dispose)
+    {
+        Form host = Host();
+        UIStyles.Toasts.ShowStandard("x", host);
+        Form toast = Current()!;
+        Assert.True(toast.Visible);
+
+        if (dispose)
+            host.Dispose();
+        else
+            host.Hide();
+
+        Application.DoEvents();
+        Assert.True(toast.IsDisposed || !toast.Visible);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnInfoPopup_DoesNotStay_WhenItsWindowIsHiddenOrDisposed(bool dispose)
+    {
+        Form host = Host();
+        var button = new System.Windows.Forms.Button();
+        host.Controls.Add(button);
+        using var popup = UIStyles.InfoPopups.CreateStandard();
+        popup.SetContent("x");
+        popup.ShowNextTo(button);
+        Application.DoEvents();
+        Assert.True(popup.Visible);
+
+        if (dispose)
+            host.Dispose();
+        else
+            host.Hide();
+
+        Application.DoEvents();
+        Assert.True(popup.IsDisposed || !popup.Visible);
+    }
+
+    [Fact]
+    public void AToast_ComesBack_WithItsHiddenWindow()
+    {
+        Form host = Host();
+        UIStyles.Toasts.ShowStandard("x", host);
+        Form toast = Current()!;
+
+        host.Hide();
+        host.Show();
+        Application.DoEvents();
+
+        Assert.False(toast.IsDisposed);
+        Assert.True(toast.Visible);
     }
 }
