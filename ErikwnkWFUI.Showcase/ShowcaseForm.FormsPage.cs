@@ -30,6 +30,30 @@ namespace ErikwnkWFUI.Showcase
                     UIStyles.Dialogs.Notify("Deleted", this);
             };
             table.AddRow("Dialogs.Confirm, then Notify (toast)", confirm);
+
+            AddDialogRow(table, "Dialogs.Info", () => UIStyles.Dialogs.Info("The file has been saved.", owner: this));
+            AddDialogRow(table, "Dialogs.Warning", () => UIStyles.Dialogs.Warning("The disk is almost full.", owner: this));
+            AddDialogRow(table, "Dialogs.Error (details)",
+                () => UIStyles.Dialogs.Error("The file could not be read.", owner: this, details: "System.IO.IOException: the file is in use."));
+            AddDialogRow(table, "Dialogs.AskYesNoCancel",
+                () => UIStyles.Dialogs.Notify("Answer: " + UIStyles.Dialogs.AskYesNoCancel("Save the changes?", owner: this), this));
+            AddDialogRow(table, "Dialogs.Input",
+                () => UIStyles.Dialogs.Notify("Typed: " + (UIStyles.Dialogs.Input("Name of the list", owner: this) ?? "(cancelled)"), this));
+            AddDialogRow(table, "Forms.CreateTextStandard", () => ShowTextSample(UIStyles.Forms.CreateTextStandard("A text to read.", "Standard")));
+            AddDialogRow(table, "Forms.CreateTextPrimary", () => ShowTextSample(UIStyles.Forms.CreateTextPrimary("A text to read.", "Primary")));
+        }
+
+        private static void AddDialogRow(PropertyTable table, string label, Action open)
+        {
+            var button = UIStyles.Buttons.CreateStandard("Open", size: new Size(140, 32));
+            button.Click += (sender, e) => open();
+            table.AddRow(label, button);
+        }
+
+        private void ShowTextSample(ErikwnkWFUI.Forms.MessageBoxForm form)
+        {
+            using (form)
+                form.ShowDialog(this);
         }
 
         private MultiPanel CreateFormsPage()

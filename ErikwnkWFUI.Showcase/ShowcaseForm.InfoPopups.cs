@@ -116,6 +116,13 @@ namespace ErikwnkWFUI.Showcase
             var replace = UIStyles.ToggleSwitches.CreateStandard(UIStyles.InfoPopups.ReplaceToolTips);
             replace.CheckedChanged += (sender, e) => UIStyles.InfoPopups.ReplaceToolTips = replace.Checked;
             table.AddRow("ReplaceToolTips (the whole Showcase)", replace);
+
+            var own = UIStyles.Buttons.CreateStandard("Rest on me", size: new Size(160, 32));
+            var toolTip = new ToolTip();
+            toolTip.SetToolTip(own, "A tooltip of the program, shown as an info popup.");
+            UIStyles.InfoPopups.TakeOver(toolTip);
+            own.Disposed += (sender, e) => toolTip.Dispose();
+            table.AddRow("TakeOver (a ToolTip of your own)", own);
             table.AddRow("A symbol button to try", UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Save, "Writes the file to disk.", new Size(32, 32)));
 
             table.AddSection("Places");

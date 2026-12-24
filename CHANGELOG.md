@@ -3,7 +3,7 @@
 All notable changes of ErikwnkWFUI. The old names that still work are marked `[Obsolete]`
 in the code; how to change a project to the new ones is in [docs/MIGRATION.md](docs/MIGRATION.md).
 
-## Unreleased - the cleanup of every control and the analysis of the whole project (October 2026)
+## 2.0.0 (not released yet) - the cleanup of every control and the analysis of the whole project
 
 Round one went through every control (naming, one factory pattern, the original behavior, light theme,
 tests, comments). Round two (`docs/ANALYSIS.md`) went through the whole project, unit by unit: bugs,

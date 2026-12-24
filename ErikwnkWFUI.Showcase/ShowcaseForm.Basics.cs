@@ -665,6 +665,7 @@ namespace ErikwnkWFUI.Showcase
             // Without a frame the box blends into the surface behind it (the table shows every box like this).
             AddSingleRow(table, "CreateBorderless", UIStyles.TextBoxes.CreateBorderless("Borderless text", ""));
             AddSingleRow(table, "CreateBorderless(colors: Yellow)", UIStyles.TextBoxes.CreateBorderless("Borderless text", "", UIStyles.Colors.Sets.Yellow));
+            AddSingleRow(table, "CreateTransparent", UIStyles.TextBoxes.CreateTransparent("Text on the surface behind it"));
 
             var clearable = (ErikwnkWFUI.Controls.TextField)UIStyles.TextBoxes.CreateStandard("Click the x to empty me");
             clearable.ShowClearButton = true;
@@ -872,6 +873,8 @@ namespace ErikwnkWFUI.Showcase
             AddTwoColumnRow(table, "CreateInfoSymbol: info, warning (hover)",
                 UIStyles.Labels.CreateInfoSymbolStandard(() => "What is this?", () => "A small symbol that explains something."),
                 UIStyles.Labels.CreateInfoSymbolStandard(() => "Careful", () => "Something does not work as expected.", UIStyles.Symbols.Warning, UIStyles.Colors.Sets.Orange));
+            AddSingleRow(table, "CreateInfoSymbolPrimary",
+                UIStyles.Labels.CreateInfoSymbolPrimary(() => "In the accent", () => "The same symbol in the accent color."));
 
             table.AddSection("Normal");
 

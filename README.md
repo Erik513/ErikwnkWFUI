@@ -7,13 +7,18 @@ system (accent color + light/dark base palette). Targets `net48` and
 
 ## Adding it to a project
 
-Reference `ErikwnkWFUI.dll` (built from `ErikwnkWFUI/ErikwnkWFUI.csproj`) the
-same way as any other library - project reference if you have the source
-checked out alongside your app, or copy the built DLL (see
-`ErikwnkWFUI/bin/<Debug|Release>/<net48|net8.0-windows>/ErikwnkWFUI.dll`)
-into your own project and add a plain assembly reference. IntelliSense
-tooltips come from `ErikwnkWFUI.xml`, built next to the DLL - keep the two
-together.
+The library builds on the non-UI library `ErikwnkCore`: its repository has to
+lie next to this one (`..\ErikwnkCore`), otherwise the build fails.
+
+With the source checked out alongside your app, add a project reference to
+`ErikwnkWFUI/ErikwnkWFUI.csproj`; everything it needs comes along. Without
+the source, copy the whole content of
+`ErikwnkWFUI/bin/<Debug|Release>/<net48|net8.0-windows>/` and add a plain
+assembly reference: `ErikwnkWFUI.dll` does not run without `ErikwnkCore.dll`,
+and on net48 it also needs the `System.*.dll` and `Microsoft.Bcl.*.dll` files
+built next to it. IntelliSense tooltips come from `ErikwnkWFUI.xml` - keep it
+next to the DLL. Both libraries are MIT licensed; keep the license notice with
+copies you pass on.
 
 ## Quick start
 
