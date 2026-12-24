@@ -54,6 +54,8 @@ Gebaut am 2026-12-23: die Kurzschreibweise (`menu.Add(Text, Symbol, Aktion)`). R
 
 Gebaut am 2026-12-23: Hinweistext (`EmptyText`), Spalten merken (`RememberColumnsKey`, auch ListView). Filtern nicht.
 
+Gebaut am 2026-12-24: `FitColumn` (Spaltenbreite) und `AddSymbolColumn` (Symbol-Knopf pro Zeile).
+
 | Vorschlag | Aufwand | Empfohlen |
 |---|---|---|
 | Hinweistext in der leeren Tabelle. | klein | ja |

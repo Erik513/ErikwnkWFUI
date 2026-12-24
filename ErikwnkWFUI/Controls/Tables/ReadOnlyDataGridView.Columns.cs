@@ -492,6 +492,8 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnColumnRemoved(e);
             _columnsInDisplayOrderCache = null;
+            _fits.Remove(e.Column);
+            _symbolActions.RemoveAll(action => action.Column == e.Column);
         }
 
 

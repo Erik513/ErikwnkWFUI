@@ -601,7 +601,7 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether the column is one of the library's own (the numbers, the delete button), which the user cannot select, sort or move.</summary>
         protected virtual bool IsSystemColumn(int columnIndex)
         {
-            return IsEnumerationColumn(columnIndex);
+            return IsEnumerationColumn(columnIndex) || GetSymbolAction(columnIndex) != null;
         }
 
 
@@ -812,6 +812,8 @@ namespace ErikwnkWFUI.Controls
             {
                 _enumerationColumn.DisplayIndex = 0;
             }
+
+            PinSymbolColumns();
 
             if (!SortingEnabled)
             {

@@ -239,6 +239,15 @@ grid.EmptyText = "No entries";           // in the middle of a grid without rows
 grid.RememberColumnsKey = "orders";      // widths, order and sorting come back at the next start (also list.RememberColumnsKey)
 ```
 
+A column as wide as its content, and a symbol in every row that does something for it (`grid` is the
+`ErikwnkWFUI.Controls.ReadOnlyDataGridView` or `DataGridView` the factory made):
+
+```csharp
+grid.FitColumn(timeColumn, "00:00:00", "Running");   // header and the longest text; no texts: the cells
+grid.AddSymbolColumn(UIStyles.Symbols.Folder, "Open folder", row => Open(row.DataBoundItem),
+    isEnabled: row => HasFolder(row.DataBoundItem));
+```
+
 Set the key before the table is shown, one per table. The columns are saved when the window closes, to
 `%AppData%\ErikwnkWFUI\<program>\`. Rows that arrive later (loaded in the background) are sorted by calling `RestoreColumns()` after filling.
 

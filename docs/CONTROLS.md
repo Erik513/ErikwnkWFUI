@@ -614,6 +614,8 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 
 | Method | Description |
 |---|---|
+| `AddSymbolColumn(string symbol, string tooltip, Action<DataGridViewRow> onClick, Func<DataGridViewRow, bool> isEnabled)` | Adds a narrow column at the right with a symbol in every row; a click on it (or Space / Enter) calls `onClick` with the row, whose `DataBoundItem` is the item of it. It is a column of the library's own: not sorted, moved, resized or pasted into. `grid.AddSymbolColumn(UIStyles.Symbols.Folder, "Open folder", row => Open(row.DataBoundItem));` |
+| `FitColumn(DataGridViewColumn column, String[] texts)` | Makes the column as wide as its header (with room for the sort arrow) and the widest of the `texts`, or of the cells it has when none are given. The width then stays (the user can still drag it); it is measured again when the font changes, not with new data. `grid.FitColumn(timeColumn, "00:00:00", "Running");` |
 | `IsColumnReorderable(int columnIndex)` | Whether the user can drag this column to another place (see `AllowColumnReordering` and `SetColumnReorderable`). |
 | `IsColumnResizable(int columnIndex)` | Mirrors `IsColumnResizable` - see `AllowColumnResizing`/`SetColumnResizable`. |
 | `RestoreColumns()` | Arranges and sorts the columns as they were saved (see `RememberColumnsKey`). |

@@ -408,6 +408,14 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
+            // On a symbol of a row, Space and Enter press it (Enter would otherwise go down a row).
+            if ((e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) && !e.Control && CurrentCell != null
+                && Press(CurrentCell.ColumnIndex, CurrentCell.RowIndex))
+            {
+                e.Handled = true;
+                return;
+            }
+
             base.OnKeyDown(e);
         }
 

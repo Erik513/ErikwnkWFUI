@@ -31,7 +31,7 @@ Later (the user, 2026-12-17: "we do that some other time"), from LyricsSync - de
 - Animations and transitions as a whole (section under LyricsSync): morph, rearranging boxes, full-screen zoom, slide / ease helper.
 - Compact stepper "< +0.5 s >"; themed `SplitContainer`; stat tile; accent color from a picture.
 
-From ReleaseUpdaterGui (2026-12-17), not built yet: a symbol button per grid row (`DataGridView.AddSymbolColumn`), a table from the clipboard or a CSV file (`ErikwnkCore` `TextTable`), a quiet `Shell.OpenFile` (only the reason back) and telling an empty clipboard from a held one (`Clipboard.TryGetText`). Not built, too special or a few lines in the program: a switch symbol with two actions, `WebAddress.TryNormalize`, `InputBoxForm.AddButton`, a column-mapping dialog, `.xlsx` / `.docx` tables.
+From ReleaseUpdaterGui (2026-12-17); a symbol per grid row is built (2026-12-24, `AddSymbolColumn`, see WHATS-NEW). Not built yet: a table from the clipboard or a CSV file (`ErikwnkCore` `TextTable`), a quiet `Shell.OpenFile` (only the reason back) and telling an empty clipboard from a held one (`Clipboard.TryGetText`). Not built, too special or a few lines in the program: a switch symbol with two actions, `WebAddress.TryNormalize`, `InputBoxForm.AddButton`, a column-mapping dialog, `.xlsx` / `.docx` tables.
 
 Second round of the library itself: content jitter when the left or top edge of an `AppForm` is dragged; resize / hover flicker check of every control; 7.5 DPI check; 8.3 remove the `[Obsolete]` aliases (see the memory notes).
 

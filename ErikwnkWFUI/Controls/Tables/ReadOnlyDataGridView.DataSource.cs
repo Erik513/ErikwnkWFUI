@@ -15,6 +15,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnDataBindingComplete(DataGridViewBindingCompleteEventArgs e)
         {
             base.OnDataBindingComplete(e);
+            RefitColumns(onlyWaiting: true);
 
             // Binding to a new DataSource replaces the row collection
             // entirely, which resets per-row visual state - reapplying

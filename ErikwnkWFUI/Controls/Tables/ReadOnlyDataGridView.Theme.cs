@@ -121,6 +121,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
         {
             base.OnCellFormatting(e);
+            FormatSymbolCell(e);
 
             if (_enumerationColumn == null || e.ColumnIndex != _enumerationColumn.Index || e.RowIndex < 0)
             {
@@ -246,6 +247,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnFontChanged(e);
             ApplyStyles();
+            RefitColumns(onlyWaiting: false);
         }
 
 

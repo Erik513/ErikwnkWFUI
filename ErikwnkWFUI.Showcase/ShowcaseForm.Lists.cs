@@ -356,6 +356,20 @@ namespace ErikwnkWFUI.Showcase
 
             table.AddRow("EmptyText; RememberColumnsKey", 180, PropertyColumn.Percent(emptyGrid, 50), PropertyColumn.Percent(keptGrid, 50));
 
+            // A symbol in every row that does something for it, and a column as wide as its longest text.
+            var symbolGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks());
+            symbolGrid.Dock = DockStyle.Fill;
+            symbolGrid.AddSymbolColumn(UIStyles.Symbols.Play, "Play", row => UIStyles.Toasts.ShowStandard("Play row " + (row.Index + 1), this));
+            symbolGrid.AddSymbolColumn(UIStyles.Symbols.Download, "Download (every second row)",
+                row => UIStyles.Toasts.ShowStandard("Download row " + (row.Index + 1), this), row => row.Index % 2 == 0);
+            symbolGrid.DataBindingComplete += (s, e) =>
+            {
+                if (symbolGrid.Columns["Length"] != null)
+                    symbolGrid.FitColumn(symbolGrid.Columns["Length"], "00:00");
+            };
+
+            table.AddRow("AddSymbolColumn; FitColumn(Length)", 180, symbolGrid);
+
             table.AddRow(
                 "CreateReadOnlyStandard(colors: Yellow)",
                 180,
