@@ -137,10 +137,10 @@ public class UpdatePromptEdgeTests : IDisposable
     public void TheNotes_AreTrimmed_AndTheirLineBreaksAreThoseOfAText()
     {
         UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
-        TextBox box = All(form).OfType<TextBox>().First();
+        RichTextBox box = All(form).OfType<RichTextBox>().First();
 
         form.ReleaseNotes = "  first\nsecond\r\nthird  \n";
-        Assert.Equal("first\r\nsecond\r\nthird", box.Text);
+        Assert.Equal("first\nsecond\nthird", box.Text);
         Assert.Equal("first\nsecond\r\nthird", form.ReleaseNotes);
 
         form.ReleaseNotes = null!;
@@ -200,7 +200,7 @@ public class UpdatePromptEdgeTests : IDisposable
     {
         using System.Net.Http.HttpClient client = new System.Net.Http.HttpClient();
         AppUpdater updater = new AppUpdater("owner", "repo", client, client);
-        typeof(AppUpdater).GetField("_updateApplied", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(updater, true);
+        updater.SetPrivateField("_updateApplied", true);
 
         // (No dialog is opened: the call would not come back from a modal window that nobody closes.)
         UpdateOutcome outcome = updater.ShowUpdatePromptAsync(new ErikwnkCore.Updater.UpdateCheckResult(new Version(2, 0, 0), "https://example.invalid/app.zip", null), new Version(1, 0, 0), null).Result;
@@ -265,7 +265,7 @@ public class UpdatePromptEdgeTests : IDisposable
     {
         UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
         form.ReleaseNotes = "text";
-        TextBox notes = All(form).OfType<TextBox>().First();
+        RichTextBox notes = All(form).OfType<RichTextBox>().First();
 
         Assert.Same(form.AcceptButton, form.ActiveControl);
         Assert.False(notes.Visible);
@@ -289,7 +289,7 @@ public class UpdatePromptEdgeTests : IDisposable
     public void TheNotesBox_HasNoFrameOfItsOwn_TheFrameIsThePanelAroundIt_AndItFollowsTheFocus()
     {
         UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
-        TextBox notes = All(form).OfType<TextBox>().First();
+        RichTextBox notes = All(form).OfType<RichTextBox>().First();
         Control frame = notes.Parent!;
 
         // (No frame of the box: the system's frame is painted in the area of the scroll bar, which overpaints it when the mouse is over the bar.)
@@ -313,7 +313,7 @@ public class UpdatePromptEdgeTests : IDisposable
         {
             UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
             form.ReleaseNotes = "text";
-            Control frame = All(form).OfType<TextBox>().First().Parent!;
+            Control frame = All(form).OfType<RichTextBox>().First().Parent!;
 
             // (The quiet outline is a mid gray that is seen on both pages: 3:1, worked out for the page behind it.)
             form.NotesExpanded = true;
@@ -338,33 +338,44 @@ public class UpdatePromptEdgeTests : IDisposable
             UIColors.ApplyTheme(UIThemes.Dark);
         }
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr window, int index);
+
+    // (The box shows its bar by itself: what counts is what its window says.)
+    private static bool HasScrollBar(RichTextBox box)
+    {
+        Application.DoEvents();
+
+        return (GetWindowLong(box.Handle, -16) & 0x00200000) != 0;
+    }
+
     [Fact]
     public void TheScrollBar_IsThereOnlyWhenTheTextDoesNotFit()
     {
         UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
-        TextBox notes = All(form).OfType<TextBox>().First();
+        RichTextBox notes = All(form).OfType<RichTextBox>().First();
 
         form.ReleaseNotes = Lines(2);
         form.NotesExpanded = true;
-        Assert.Equal(ScrollBars.None, notes.ScrollBars);
+        Assert.False(HasScrollBar(notes));
 
         form.ReleaseNotes = Lines(60);
-        Assert.Equal(ScrollBars.Vertical, notes.ScrollBars);
+        Assert.True(HasScrollBar(notes));
 
         form.ReleaseNotes = Lines(3);
-        Assert.Equal(ScrollBars.None, notes.ScrollBars);
+        Assert.False(HasScrollBar(notes));
     }
 
     [Fact]
     public void ALongLineThatWraps_AlsoNeedsTheScrollBar()
     {
         UpdateAvailableForm form = _host.Show(new UpdateAvailableForm("1", "2"));
-        TextBox notes = All(form).OfType<TextBox>().First();
+        RichTextBox notes = All(form).OfType<RichTextBox>().First();
 
         form.ReleaseNotes = string.Join(" ", Enumerable.Repeat("a long sentence that has to wrap", 40));
         form.NotesExpanded = true;
 
-        Assert.Equal(ScrollBars.Vertical, notes.ScrollBars);
+        Assert.True(HasScrollBar(notes));
     }
 
     // ---- an update that behaves strangely ----

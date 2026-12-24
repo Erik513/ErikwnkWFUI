@@ -64,6 +64,8 @@ namespace ErikwnkWFUI.Localization
 
         private static readonly Dictionary<string, string> English = new Dictionary<string, string>
         {
+            ["Errors.Unexpected"] = "An unexpected error occurred.\n\n{0}\n\nDetails: {1}",
+            ["TextBox.Browse"] = "Browse (F4)",
             ["TitleBar.Minimize"] = "Minimize",
             ["TitleBar.Maximize"] = "Maximize",
             ["TitleBar.Restore"] = "Restore",
@@ -71,6 +73,7 @@ namespace ErikwnkWFUI.Localization
 
             ["ProgressForm.Title"] = "Please wait",
             ["ProgressForm.Cancel"] = "Cancel",
+            ["Shell.OpenFailed"] = "Could not open {0}",
             ["ProgressForm.Close"] = "Close",
             ["ProgressForm.Elapsed"] = "{0} elapsed",
             ["ProgressForm.ElapsedLeft"] = "{0} elapsed \u00B7 about {1} left",
@@ -116,8 +119,11 @@ namespace ErikwnkWFUI.Localization
             ["Update.Downloading"] = "Downloading update...",
             ["Update.Ready"] = "Update completed successfully.",
             ["Update.ReadyClosing"] = "Update completed successfully - the program closes now.",
+            ["Busy.CloseAnyway"] = "Close anyway?",
+            ["Busy.UpdateLater"] = "The update can be installed when this is finished.",
 
             ["Update.DownloadFailedMessage"] = "The update download failed. Opening the release page instead.",
+            ["Update.FolderNotWritableMessage"] = "The program's folder cannot be written to, so the program cannot update itself. Opening the release page instead.",
             ["Update.AvailableTooltip"] = "A new version is available - click to update",
 
             ["MessageBox.Title"] = "Notice",
@@ -130,10 +136,15 @@ namespace ErikwnkWFUI.Localization
             ["MessageBox.Ignore"] = "Ignore",
             ["MessageBox.Help"] = "Help",
             ["MessageBox.Cancel"] = "Cancel",
+            ["MessageBox.Save"] = "Save",
+            ["MessageBox.Discard"] = "Don't save",
+            ["MessageBox.SaveChanges"] = "Do you want to save your changes?",
+            ["MessageBox.SaveChangesTitle"] = "Unsaved changes",
 
             ["TabControl.AddTab"] = "Add tab",
             ["TabControl.RenameTab"] = "Rename tab",
             ["TabControl.CloseTab"] = "Close tab",
+            ["TabControl.SortTabs"] = "Sort tabs by name",
             ["TabControl.NewTabTitle"] = "New tab",
             ["TabControl.LockedRenameAndClose"] = "This tab cannot be renamed or closed",
             ["TabControl.LockedRename"] = "This tab cannot be renamed",
@@ -158,6 +169,15 @@ namespace ErikwnkWFUI.Localization
             ["ListView.CopySelectionWithHeader"] = "Copy with header",
             ["ListView.CopyAllWithHeader"] = "Copy all with header",
             ["ListView.SelectAll"] = "Select all",
+            ["ComboBox.Remove"] = "Remove",
+            ["Close.ClickAgain"] = "Click again to close",
+            ["About.Title"] = "About {0}",
+            ["About.Website"] = "Website",
+            ["Notes.Copy"] = "Copy",
+            ["Dialogs.Info"] = "Information",
+            ["Dialogs.Warning"] = "Warning",
+            ["Dialogs.Error"] = "Error",
+            ["Dialogs.Confirm"] = "Please confirm",
             ["ListView.RowCopied"] = "Row copied",
             ["ListView.RowsCopied"] = "{0} rows copied",
             ["ListView.WithHeaderSuffix"] = " (with header)",
@@ -194,10 +214,19 @@ namespace ErikwnkWFUI.Localization
             ["DataGridView.ContextMenuDeleteRows"] = "Delete rows",
             ["DataGridView.ContextMenuInsertRowAbove"] = "Insert row above",
             ["DataGridView.ContextMenuInsertRowBelow"] = "Insert row below",
+            ["TextField.Clear"] = "Clear",
+            ["TextField.Search"] = "Search",
+            ["TextField.Undo"] = "Undo",
+            ["TextField.Cut"] = "Cut",
+            ["TextField.Copy"] = "Copy",
+            ["TextField.Paste"] = "Paste",
+            ["TextField.SelectAll"] = "Select all",
         };
 
         private static readonly Dictionary<string, string> German = new Dictionary<string, string>
         {
+            ["Errors.Unexpected"] = "Ein unerwarteter Fehler ist aufgetreten.\n\n{0}\n\nEinzelheiten: {1}",
+            ["TextBox.Browse"] = "Durchsuchen (F4)",
             ["TitleBar.Minimize"] = "Minimieren",
             ["TitleBar.Maximize"] = "Maximieren",
             ["TitleBar.Restore"] = "Wiederherstellen",
@@ -205,6 +234,7 @@ namespace ErikwnkWFUI.Localization
 
             ["ProgressForm.Title"] = "Bitte warten",
             ["ProgressForm.Cancel"] = "Abbrechen",
+            ["Shell.OpenFailed"] = "{0} konnte nicht ge\u00F6ffnet werden",
             ["ProgressForm.Close"] = "Schlie\u00DFen",
             ["ProgressForm.Elapsed"] = "{0} vergangen",
             ["ProgressForm.ElapsedLeft"] = "{0} vergangen \u00B7 noch ca. {1}",
@@ -250,8 +280,11 @@ namespace ErikwnkWFUI.Localization
             ["Update.Downloading"] = "Update wird heruntergeladen...",
             ["Update.Ready"] = "Update erfolgreich abgeschlossen.",
             ["Update.ReadyClosing"] = "Update erfolgreich abgeschlossen - das Programm wird jetzt beendet.",
+            ["Busy.CloseAnyway"] = "Trotzdem schließen?",
+            ["Busy.UpdateLater"] = "Das Update kann installiert werden, wenn das abgeschlossen ist.",
 
             ["Update.DownloadFailedMessage"] = "Der Update-Download ist fehlgeschlagen. Die Release-Seite wird stattdessen geöffnet.",
+            ["Update.FolderNotWritableMessage"] = "In den Ordner des Programms kann nicht geschrieben werden, deshalb kann es sich nicht selbst aktualisieren. Die Release-Seite wird stattdessen geöffnet.",
             ["Update.AvailableTooltip"] = "Eine neue Version ist verfügbar - zum Aktualisieren klicken",
 
             ["MessageBox.Title"] = "Hinweis",
@@ -264,10 +297,15 @@ namespace ErikwnkWFUI.Localization
             ["MessageBox.Ignore"] = "Ignorieren",
             ["MessageBox.Help"] = "Hilfe",
             ["MessageBox.Cancel"] = "Abbrechen",
+            ["MessageBox.Save"] = "Speichern",
+            ["MessageBox.Discard"] = "Nicht speichern",
+            ["MessageBox.SaveChanges"] = "Möchten Sie Ihre Änderungen speichern?",
+            ["MessageBox.SaveChangesTitle"] = "Nicht gespeicherte Änderungen",
 
             ["TabControl.AddTab"] = "Tab hinzufügen",
             ["TabControl.RenameTab"] = "Tab umbenennen",
             ["TabControl.CloseTab"] = "Tab schließen",
+            ["TabControl.SortTabs"] = "Tabs nach Namen sortieren",
             ["TabControl.NewTabTitle"] = "Neuer Tab",
             ["TabControl.LockedRenameAndClose"] = "Dieser Tab kann nicht umbenannt oder geschlossen werden",
             ["TabControl.LockedRename"] = "Dieser Tab kann nicht umbenannt werden",
@@ -292,6 +330,15 @@ namespace ErikwnkWFUI.Localization
             ["ListView.CopySelectionWithHeader"] = "Kopieren mit Kopfzeile",
             ["ListView.CopyAllWithHeader"] = "Alles kopieren mit Kopfzeile",
             ["ListView.SelectAll"] = "Alles auswählen",
+            ["ComboBox.Remove"] = "Entfernen",
+            ["Close.ClickAgain"] = "Zum Schließen nochmal klicken",
+            ["About.Title"] = "Über {0}",
+            ["About.Website"] = "Webseite",
+            ["Notes.Copy"] = "Kopieren",
+            ["Dialogs.Info"] = "Hinweis",
+            ["Dialogs.Warning"] = "Warnung",
+            ["Dialogs.Error"] = "Fehler",
+            ["Dialogs.Confirm"] = "Bitte bestätigen",
             ["ListView.RowCopied"] = "Zeile kopiert",
             ["ListView.RowsCopied"] = "{0} Zeilen kopiert",
             ["ListView.WithHeaderSuffix"] = " (mit Kopfzeile)",
@@ -328,6 +375,13 @@ namespace ErikwnkWFUI.Localization
             ["DataGridView.ContextMenuDeleteRows"] = "Zeilen löschen",
             ["DataGridView.ContextMenuInsertRowAbove"] = "Zeile oberhalb hinzufügen",
             ["DataGridView.ContextMenuInsertRowBelow"] = "Zeile unterhalb hinzufügen",
+            ["TextField.Clear"] = "Leeren",
+            ["TextField.Search"] = "Suchen",
+            ["TextField.Undo"] = "Rückgängig",
+            ["TextField.Cut"] = "Ausschneiden",
+            ["TextField.Copy"] = "Kopieren",
+            ["TextField.Paste"] = "Einfügen",
+            ["TextField.SelectAll"] = "Alles auswählen",
         };
 
         /// <summary>The text for the key in the current language; the key itself where there is none, an empty text for no key.</summary>

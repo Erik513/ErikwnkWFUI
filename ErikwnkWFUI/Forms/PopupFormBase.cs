@@ -79,10 +79,10 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Called when the opacity has changed: the colors that depend on it are to be set again.</summary>
         protected abstract void OnTransparencyChanged();
 
-        /// <summary>The radius of the rounded corners at 96 dpi (scaled with the screen).</summary>
+        /// <summary>The radius of the rounded corners at 96 dpi (scaled with the screen): that of <see cref="UIStyles.Corners"/>.</summary>
         protected virtual int CornerRadius96
         {
-            get { return 12; }
+            get { return (int)this.GetCorners(); }
         }
 
         /// <summary>The thin line around the popup: the text color of its background, faded most of the way into it.</summary>
@@ -220,6 +220,11 @@ namespace ErikwnkWFUI.Forms
         protected override void OnVisibleChanged(EventArgs e)
         {
             base.OnVisibleChanged(e);
+
+            // (An owner that is always on top: a toast or a popup is not behind it.)
+            if (Visible && PopupSupport.ShouldBeTopMost(this))
+                TopMost = true;
+
             UpdateLayer();
         }
 

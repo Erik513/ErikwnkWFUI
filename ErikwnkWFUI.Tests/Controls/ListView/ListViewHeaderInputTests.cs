@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiListView = ErikwnkWFUI.Controls.ListView;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListView;
 
@@ -13,10 +14,7 @@ namespace ErikwnkWFUI.Tests.Controls.ListView;
 /// </summary>
 public class ListViewHeaderInputTests : IDisposable
 {
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private const int LVM_GETHEADER = 0x101F;
+        private const int LVM_GETHEADER = 0x101F;
     private const int WM_MOUSEMOVE = 0x0200;
     private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_LBUTTONUP = 0x0202;

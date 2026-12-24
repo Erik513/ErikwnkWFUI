@@ -15,6 +15,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnDataBindingComplete(DataGridViewBindingCompleteEventArgs e)
         {
             base.OnDataBindingComplete(e);
+            RefitColumns(onlyWaiting: true);
 
             // Binding to a new DataSource replaces the row collection
             // entirely, which resets per-row visual state - reapplying
@@ -31,6 +32,10 @@ namespace ErikwnkWFUI.Controls
             // bookkeeping below the early-return guard) is what keeps this
             // column's numbers live-correct after every one of them.
             RenumberEnumeration();
+
+            // (A grid that got its columns from the data only now.)
+            if (!_columnsRestored)
+                RestoreColumnsLater();
 
             if (_isApplyingInternalDataChange)
             {

@@ -83,7 +83,7 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Raised before a tab is added from the context menu. Cancel it, or replace <see cref="TabAddingEventArgs.TabPage"/> to add a different page.</summary>
         public event EventHandler<TabAddingEventArgs> TabAdding;
 
-        /// <summary>Raised before a tab is closed from the context menu. Cancel it to keep the tab.</summary>
+        /// <summary>Raised before the user closes a tab (context menu or middle button). Cancel it to keep the tab.</summary>
         public event EventHandler<TabClosingEventArgs> TabClosing;
 
         /// <summary>Raised before a typed name is applied to a tab. Cancel it to keep the old name, or change <see cref="TabRenamingEventArgs.NewName"/>.</summary>
@@ -312,7 +312,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnControlAdded(e);
 
-            if (e.Control is TabPage)
+            if (e.Control is TabPage && !_isMovingPage)
             {
                 SyncLockSlots();
             }
@@ -323,7 +323,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnControlRemoved(e);
 
-            if (e.Control is TabPage removed)
+            if (e.Control is TabPage removed && !_isMovingPage)
             {
                 SyncLockSlots(removed);
             }
@@ -390,6 +390,7 @@ namespace ErikwnkWFUI.Controls
             }
 
             base.OnMouseDown(e);
+            RememberPress(e);
         }
     }
 }

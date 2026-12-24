@@ -18,10 +18,9 @@ namespace ErikwnkWFUI.Controls
     /// the mnemonic, <c>Padding</c> and docking. Because the library draws it itself, <c>FlatStyle</c> and <c>UseCompatibleTextRendering</c>
     /// are ignored. Radio buttons placed in a group box form a group of their own.
     /// </remarks>
-    public class GroupBox : System.Windows.Forms.GroupBox
+    public partial class GroupBox : System.Windows.Forms.GroupBox
     {
         // The measures at 96 dpi.
-        private const int CornerRadius96 = 4;
         private const int TitleInset96 = 10;
         private const int TitleGap96 = 4;
         private const double SetFrameContrast = 3.0;
@@ -201,7 +200,9 @@ namespace ErikwnkWFUI.Controls
 
             int inset = Dpi.Scale(TitleInset96, DeviceDpi);
             int gap = Dpi.Scale(TitleGap96, DeviceDpi);
-            int titleHeight = Font.Height;
+            int box = BoxSize;
+            int boxRoom = box == 0 ? 0 : box + Dpi.Scale(CheckGap96, DeviceDpi);
+            int titleHeight = Math.Max(Font.Height, box);
 
             // The frame starts half the title's height below the top, so the title sits on the upper edge.
             Rectangle frame = new Rectangle(0, titleHeight / 2, Width - 1, Height - 1 - titleHeight / 2);
@@ -209,23 +210,26 @@ namespace ErikwnkWFUI.Controls
 
             if (!string.IsNullOrEmpty(Text))
             {
-                int room = Math.Max(0, Width - inset * 2);
+                int room = Math.Max(0, Width - inset * 2 - boxRoom);
                 TextFormatFlags measure = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
                 titleWidth = Math.Min(room, TextRenderer.MeasureText(g, Text, Font, new Size(int.MaxValue, titleHeight), measure).Width);
             }
+
+            // The room of the title with its check box: the gap in the frame, and what a click toggles.
+            int headWidth = boxRoom > 0 && titleWidth == 0 ? box : boxRoom + titleWidth;
 
             if (frame.Width > 0 && frame.Height > 0)
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                using (GraphicsPath path = RoundedRectangle.CreatePath(frame, Dpi.Scale(CornerRadius96, DeviceDpi)))
+                using (GraphicsPath path = RoundedRectangle.CreatePath(frame, Dpi.Scale((int)this.GetCorners(), DeviceDpi)))
                 using (Pen pen = new Pen(GetFrameColor(surface), Math.Max(1f, Dpi.Scale(10, DeviceDpi) / 10f)))
                 {
                     // The gap for the title: the frame is drawn everywhere but behind the title.
                     GraphicsState state = g.Save();
 
-                    if (titleWidth > 0)
-                        g.ExcludeClip(new Rectangle(inset - gap, 0, titleWidth + gap * 2, titleHeight));
+                    if (headWidth > 0)
+                        g.ExcludeClip(new Rectangle(inset - gap, 0, headWidth + gap * 2, titleHeight));
 
                     g.DrawPath(pen, path);
                     g.Restore(state);
@@ -234,8 +238,14 @@ namespace ErikwnkWFUI.Controls
                 g.SmoothingMode = SmoothingMode.Default;
             }
 
+            if (boxRoom > 0)
+                PaintTitleCheckBox(g, surface, new Rectangle(inset, (titleHeight - box) / 2, box, box));
+
             if (titleWidth > 0)
-                TextRenderer.DrawText(g, Text, Font, new Rectangle(inset, 0, titleWidth, titleHeight), GetTitleColor(surface), GetTextFlags());
+                TextRenderer.DrawText(g, Text, Font, new Rectangle(inset + boxRoom, 0, titleWidth, titleHeight), GetTitleColor(surface), GetTextFlags());
+
+            if (boxRoom > 0 && Focused && ShowFocusCues)
+                ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(TitleArea, 2, 0), GetTitleColor(surface), surface);
         }
     }
 }

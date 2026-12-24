@@ -12,6 +12,50 @@ namespace ErikwnkWFUI.Showcase
     // settings below.
     public partial class ShowcaseForm
     {
+        // MessageBox.ShowText and the one-call dialogs of UIStyles.Dialogs.
+        private void AddDialogShortcutRows(PropertyTable table)
+        {
+            table.AddSection("Text dialog and UIStyles.Dialogs");
+
+            var text = UIStyles.Buttons.CreateStandard("ShowText", size: new Size(140, 32));
+            text.Click += (sender, e) => ErikwnkWFUI.Forms.MessageBox.ShowText(
+                "To connect the program you need a client id.\n\n1. Open the developer page and sign in.\n2. Create an app and give it any name.\n3. Copy the client id and paste it into the field of the program.\n\nThe id stays on this computer.",
+                "How to get a client id", this);
+            table.AddRow("MessageBox.ShowText (fits the text)", text);
+
+            var confirm = UIStyles.Buttons.CreateStandard("Confirm", size: new Size(140, 32));
+            confirm.Click += (sender, e) =>
+            {
+                if (UIStyles.Dialogs.Confirm("Delete the entry?", owner: this))
+                    UIStyles.Dialogs.Notify("Deleted", this);
+            };
+            table.AddRow("Dialogs.Confirm, then Notify (toast)", confirm);
+
+            AddDialogRow(table, "Dialogs.Info", () => UIStyles.Dialogs.Info("The file has been saved.", owner: this));
+            AddDialogRow(table, "Dialogs.Warning", () => UIStyles.Dialogs.Warning("The disk is almost full.", owner: this));
+            AddDialogRow(table, "Dialogs.Error (details)",
+                () => UIStyles.Dialogs.Error("The file could not be read.", owner: this, details: "System.IO.IOException: the file is in use."));
+            AddDialogRow(table, "Dialogs.AskYesNoCancel",
+                () => UIStyles.Dialogs.Notify("Answer: " + UIStyles.Dialogs.AskYesNoCancel("Save the changes?", owner: this), this));
+            AddDialogRow(table, "Dialogs.Input",
+                () => UIStyles.Dialogs.Notify("Typed: " + (UIStyles.Dialogs.Input("Name of the list", owner: this) ?? "(cancelled)"), this));
+            AddDialogRow(table, "Forms.CreateTextStandard", () => ShowTextSample(UIStyles.Forms.CreateTextStandard("A text to read.", "Standard")));
+            AddDialogRow(table, "Forms.CreateTextPrimary", () => ShowTextSample(UIStyles.Forms.CreateTextPrimary("A text to read.", "Primary")));
+        }
+
+        private static void AddDialogRow(PropertyTable table, string label, Action open)
+        {
+            var button = UIStyles.Buttons.CreateStandard("Open", size: new Size(140, 32));
+            button.Click += (sender, e) => open();
+            table.AddRow(label, button);
+        }
+
+        private void ShowTextSample(ErikwnkWFUI.Forms.MessageBoxForm form)
+        {
+            using (form)
+                form.ShowDialog(this);
+        }
+
         private MultiPanel CreateFormsPage()
         {
             MultiPanel pages = UIStyles.MultiPanels.CreateStandard();
@@ -42,7 +86,11 @@ namespace ErikwnkWFUI.Showcase
 
                 ("Message box (MessageBox)",
                  "The themed replacement for the message box of Windows: MessageBox.Show(message, title, buttons, icon, owner, size) returns the button that was clicked (or the safe one when the window is closed: No, Cancel, Abort or OK). The sample is made with UIStyles.Forms.CreateMessageStandard / CreateMessagePrimary, which also take details (a Details button), the default button, own button texts and playSound; CheckBoxText, ShowHelpButton and HelpClicked are set on the form (MessageBox.ShowWithCheckBox is the one-line way for a check box). Ctrl+C copies the text of the box. The rows below set what the sample shows; the line Result says what came back.",
-                 AddMessageBoxSection)
+                 table =>
+                 {
+                     AddMessageBoxSection(table);
+                     AddDialogShortcutRows(table);
+                 })
             };
 
             bool[] built = new bool[forms.Length];

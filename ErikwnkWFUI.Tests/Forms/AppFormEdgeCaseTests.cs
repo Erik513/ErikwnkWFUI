@@ -7,6 +7,7 @@ using ErikwnkWFUI.Forms;
 using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Tests.Infrastructure;
 using LibraryMenu = ErikwnkWFUI.Controls.ContextMenuStrip;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Forms;
 
@@ -120,10 +121,7 @@ public class AppFormEdgeCaseTests : IDisposable
         Assert.True(closed);
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [Fact]
+        [Fact]
     public void TheButtonsOfTheBar_NeverTakeTheFocus_SoNoThickFocusBorderStaysAfterAClick()
     {
         AppForm form = _host.Show(UIStyles.Forms.CreateStandard("Window"));
@@ -137,10 +135,10 @@ public class AppFormEdgeCaseTests : IDisposable
             Assert.False(BarButton(form, field).TabStop);
         }
 
-        // A click with the mouse: the system sends the button the press and the release.
+        // A click with the mouse on the maximize button: the window answers for that spot (snap layouts), so the system tells the window.
         Button maximize = BarButton(form, "_maximizeButton");
-        SendMessage(maximize.Handle, 0x0201, (IntPtr)1, (IntPtr)((5 << 16) | 5));
-        SendMessage(maximize.Handle, 0x0202, IntPtr.Zero, (IntPtr)((5 << 16) | 5));
+        SendMessage(form.Handle, 0x00A1, (IntPtr)9, IntPtr.Zero);
+        SendMessage(form.Handle, 0x00A2, (IntPtr)9, IntPtr.Zero);
         TestPictures.Pump(100);
 
         Assert.Equal(FormWindowState.Maximized, form.WindowState);
@@ -288,8 +286,7 @@ public class AppFormEdgeCaseTests : IDisposable
     [Fact]
     public void TheTitleBar_StopsListeningToTheLanguage_WhenTheFormIsDisposed()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-        int Listeners() => ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         AppForm form = _host.Show(UIStyles.Forms.CreateStandard("Window"));

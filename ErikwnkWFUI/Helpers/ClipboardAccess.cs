@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace ErikwnkWFUI.Helpers
@@ -71,6 +72,23 @@ namespace ErikwnkWFUI.Helpers
             catch (ExternalException)
             {
                 return false;
+            }
+        }
+
+        // Text of a certain kind (HTML of a copied table); a test puts its own in place.
+        internal static Func<TextDataFormat, string> ReadFormat = format =>
+            format == TextDataFormat.UnicodeText ? Current.GetText() : System.Windows.Forms.Clipboard.GetText(format);
+
+        /// <summary>The text of a kind; empty where there is none or another program holds the clipboard.</summary>
+        internal static string GetText(TextDataFormat format)
+        {
+            try
+            {
+                return ReadFormat(format) ?? string.Empty;
+            }
+            catch (ExternalException)
+            {
+                return string.Empty;
             }
         }
 

@@ -61,6 +61,10 @@ Read these, in this order (all in `C:\Users\Kosta\source\repos\ErikwnkWFUI`):
    warnings left (must be 0 about ErikwnkWFUI), what the user should look at on the screen, and the **library
    findings** (next section). Then wait for "commit".
 
+## Newer than the first migration (2026-11-03)
+
+Because of the first project the library got `LockableTextBox.CanUnlock`, `TextBoxes.CreateTransparent`, `OptionsForm.AddHeaderButton` and colored option controls, `UIStyles.Colors.IsLight/Follow/FollowBackColor/FollowForeColor`, and `RememberAppearance(autoSave)` (saves by itself; a program that keeps the language itself must not call it or pass `false`). Read the section "Answer of the library" in `MIGRATION-FEEDBACK.md` and `MIGRATION.md` for these before you write findings that are already solved.
+
 ## Report what the library should know (the feedback file)
 
 Everything that is wrong, missing or surprising **in the library** - a name that is hard to find, a property that

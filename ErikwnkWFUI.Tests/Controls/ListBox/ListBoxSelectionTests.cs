@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiListBox = ErikwnkWFUI.Controls.ListBox;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.ListBox;
 
@@ -126,10 +127,7 @@ public class ListBoxSelectionTests
 
     // ---- the real mouse messages: select, click again to deselect (end to end) ----
 
-    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private static void Click(WfuiListBox listBox, int index)
+        private static void Click(WfuiListBox listBox, int index)
     {
         // The middle of the row, left of the (absent) drag handle.
         int y = index * ItemHeight + ItemHeight / 2;

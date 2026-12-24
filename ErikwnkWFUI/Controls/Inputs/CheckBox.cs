@@ -92,7 +92,8 @@ namespace ErikwnkWFUI.Controls
             // bitmap of its own instead.
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
-                ControlStyles.UserPaint,
+                ControlStyles.UserPaint |
+                ControlStyles.ResizeRedraw,
                 true);
 
             // The size is the caller's (the factory sets it for the text and font, see ComputePreferredSize): the native
@@ -180,7 +181,9 @@ namespace ErikwnkWFUI.Controls
                 ? metrics.GlyphColumnWidth + TextRenderer.MeasureText(text, font).Width + 4
                 : metrics.BoxSize + metrics.BoxLeftMargin * 2;
 
-            int height = System.Math.Max(metrics.BoxSize + 8, font.Height + 8);
+            // (A text of several lines needs their height.)
+            int textHeight = hasText && text.IndexOf('\n') >= 0 ? TextRenderer.MeasureText(text, font).Height : font.Height;
+            int height = System.Math.Max(metrics.BoxSize + 8, textHeight + 8);
 
             return new Size(width, height);
         }
@@ -191,6 +194,47 @@ namespace ErikwnkWFUI.Controls
         public override Size GetPreferredSize(Size proposedSize)
         {
             return ComputePreferredSize(Text, Font, DeviceDpi);
+        }
+
+        // The size the library gave for the text (FitToText): as long as nobody else sets one, it follows the text and the font - a text in
+        // another language is not cut.
+        private Size _fittedSize;
+
+        internal void FitToText()
+        {
+            Size = ComputePreferredSize(Text, Font, DeviceDpi);
+            _fittedSize = Size;
+        }
+
+        private void RefitToText()
+        {
+            if (!AutoSize && !_fittedSize.IsEmpty && Size == _fittedSize)
+                FitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnTextChanged(System.EventArgs e)
+        {
+            base.OnTextChanged(e);
+            RefitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnFontChanged(System.EventArgs e)
+        {
+            base.OnFontChanged(e);
+            RefitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+        {
+            bool fitted = !_fittedSize.IsEmpty && Size == _fittedSize;
+            base.ScaleControl(factor, specified);
+
+            // (Scaling for the screen is not a size somebody chose.)
+            if (fitted)
+                _fittedSize = Size;
         }
 
         // Nothing is painted here: OnPaint erases to the parent's color itself. A
@@ -311,7 +355,7 @@ namespace ErikwnkWFUI.Controls
 
             Color borderColor = GetBorderColor(parentBackColor);
 
-            using (GraphicsPath boxPath = RoundedRectangle.CreatePath(boxRect, metrics.Scale(3)))
+            using (GraphicsPath boxPath = RoundedRectangle.CreatePath(boxRect, CheckGlyph.GetRadius(this.GetCorners(), metrics)))
             {
                 if (isFilled)
                 {

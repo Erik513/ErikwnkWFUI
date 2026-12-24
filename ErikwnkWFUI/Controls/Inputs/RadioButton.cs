@@ -38,7 +38,8 @@ namespace ErikwnkWFUI.Controls
             // As the CheckBox: no shared double buffer (OnPaint draws into a private bitmap), no native drawing.
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
-                ControlStyles.UserPaint,
+                ControlStyles.UserPaint |
+                ControlStyles.ResizeRedraw,
                 true);
 
             AutoSize = false;
@@ -121,6 +122,47 @@ namespace ErikwnkWFUI.Controls
         public override Size GetPreferredSize(Size proposedSize)
         {
             return ComputePreferredSize(Text, Font, DeviceDpi);
+        }
+
+        // The size the library gave for the text (FitToText): as long as nobody else sets one, it follows the text and the font - a text in
+        // another language is not cut.
+        private Size _fittedSize;
+
+        internal void FitToText()
+        {
+            Size = ComputePreferredSize(Text, Font, DeviceDpi);
+            _fittedSize = Size;
+        }
+
+        private void RefitToText()
+        {
+            if (!AutoSize && !_fittedSize.IsEmpty && Size == _fittedSize)
+                FitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnTextChanged(System.EventArgs e)
+        {
+            base.OnTextChanged(e);
+            RefitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnFontChanged(System.EventArgs e)
+        {
+            base.OnFontChanged(e);
+            RefitToText();
+        }
+
+        /// <inheritdoc/>
+        protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+        {
+            bool fitted = !_fittedSize.IsEmpty && Size == _fittedSize;
+            base.ScaleControl(factor, specified);
+
+            // (Scaling for the screen is not a size somebody chose.)
+            if (fitted)
+                _fittedSize = Size;
         }
 
         /// <inheritdoc/>

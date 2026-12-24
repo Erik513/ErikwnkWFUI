@@ -45,6 +45,18 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Mirrors <see cref="ListView.IsColumnResizable"/> - see <see cref="AllowColumnResizing"/>/<see cref="SetColumnResizable"/>.</summary>
         public bool IsColumnResizable(int columnIndex)
         {
+            // A column that was told not to be resized in the standard way (DataGridViewColumn.Resizable = False) is not: code written for the
+            // standard grid keeps working. (AllowUserToResizeColumns cannot be read that way - the grid keeps it false, resizing is its own.)
+            // (Asked of the state of the column: its Resizable property answers with AllowUserToResizeColumns, which is false here, for a column that
+            // was never given a value.)
+            if (columnIndex >= 0 && columnIndex < Columns.Count)
+            {
+                DataGridViewElementStates state = Columns[columnIndex].State;
+
+                if ((state & DataGridViewElementStates.ResizableSet) != 0 && (state & DataGridViewElementStates.Resizable) == 0)
+                    return false;
+            }
+
             return _columnResizing.IsAllowed(columnIndex);
         }
 
@@ -480,6 +492,8 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnColumnRemoved(e);
             _columnsInDisplayOrderCache = null;
+            _fits.Remove(e.Column);
+            _symbolActions.RemoveAll(action => action.Column == e.Column);
         }
 
 

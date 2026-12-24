@@ -27,6 +27,7 @@ namespace ErikwnkWFUI.Showcase
         private ToggleSwitch _optionButtons;
         private ToggleSwitch _optionToasts;
         private ToggleSwitch _optionOwnRows;
+        private ToggleSwitch _optionHeaderButton;
 
         // The program's own texts (here: the own rows of the options window) are registered once, in one place, for both languages; the label
         // of a row is given as a function, so it follows the language that the options window (or anything else) sets.
@@ -98,6 +99,8 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("ShowButtons", _optionButtons);
             table.AddRow("ShowToasts (\"Settings saved\" / \"Defaults restored\")", _optionToasts);
             table.AddRow("Own rows in the table", _optionOwnRows);
+            _optionHeaderButton = CreateOptionSwitch();
+            table.AddRow("AddHeaderButton (a symbol in the top strip)", _optionHeaderButton);
         }
 
         private ToggleSwitch CreateOptionSwitch()
@@ -152,6 +155,9 @@ namespace ErikwnkWFUI.Showcase
             }
 
             form.ShowButtons = _optionButtons.Checked;
+
+            if (_optionHeaderButton.Checked)
+                form.AddHeaderButton(UIStyles.Buttons.CreateSymbol(UIStyles.Symbols.Help, "Help", flat: true), atLeft: true);
 
             if (_optionOwnRows.Checked)
             {

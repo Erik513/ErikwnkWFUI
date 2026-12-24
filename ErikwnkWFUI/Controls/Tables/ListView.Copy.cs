@@ -77,7 +77,7 @@ namespace ErikwnkWFUI.Controls
 
             menu.Opening += (sender, e) =>
             {
-                bool hasSelection = SelectedItems.Count > 0;
+                bool hasSelection = SelectedIndices.Count > 0;
                 bool hasItems = Items.Count > 0;
 
                 _copySelectionItem.Enabled = hasSelection;
@@ -142,7 +142,8 @@ namespace ErikwnkWFUI.Controls
         private void CopySelectionCore(bool includeHeader)
         {
             // (In the order shown, not in the order the rows were selected.)
-            var selectedItems = SelectedItems.Cast<ListViewItem>().OrderBy(item => item.Index).ToList();
+            // (Over the indices: SelectedItems is not available in VirtualMode.)
+            var selectedItems = SelectedIndices.Cast<int>().OrderBy(index => index).Select(index => Items[index]).ToList();
             if (selectedItems.Count == 0)
             {
                 return;

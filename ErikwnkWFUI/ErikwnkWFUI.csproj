@@ -4,6 +4,9 @@
     <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
     <RootNamespace>ErikwnkWFUI</RootNamespace>
     <AssemblyName>ErikwnkWFUI</AssemblyName>
+    <Authors>Erik Wink</Authors>
+    <Copyright>Copyright © 2026 Erik Wink</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <!-- Ships ErikwnkWFUI.xml next to the DLL so a consuming project sees
          IntelliSense tooltips from this library's XML doc comments -

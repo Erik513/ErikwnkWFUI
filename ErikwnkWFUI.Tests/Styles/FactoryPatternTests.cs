@@ -82,6 +82,9 @@ public class FactoryPatternTests
         Assert.Empty(broken);
     }
 
+    // A generic factory returns a type of its own type parameter: what counts is the generic type behind it.
+    private static Type Shape(Type type) => type.IsGenericType ? type.GetGenericTypeDefinition() : type;
+
     [Fact]
     public void AStandardAndItsPrimary_ReturnTheSameType()
     {
@@ -95,7 +98,7 @@ public class FactoryPatternTests
             {
                 string primary = Kind(standard, "Standard") + "Primary";
 
-                if (byName.Contains(primary) && byName[standard].First().ReturnType != byName[primary].First().ReturnType)
+                if (byName.Contains(primary) && Shape(byName[standard].First().ReturnType) != Shape(byName[primary].First().ReturnType))
                     different.Add(factory.Name + "." + standard + " returns " + byName[standard].First().ReturnType.Name + ", " + primary + " returns " + byName[primary].First().ReturnType.Name);
             }
         }
@@ -123,7 +126,7 @@ public class FactoryPatternTests
     }
 
     [Fact]
-    public void EveryParameterOfTypeUIColorSet_IsCalledColors_OrPopupColors()
+    public void EveryParameterOfTypeUIColorSet_IsCalledColors_ColorsOff_OrPopupColors()
     {
         List<string> found = new List<string>();
 
@@ -131,7 +134,7 @@ public class FactoryPatternTests
         {
             foreach (MethodInfo method in Methods(factory))
             {
-                foreach (ParameterInfo parameter in method.GetParameters().Where(parameter => parameter.ParameterType == typeof(UIColorSet) && parameter.Name != "colors" && parameter.Name != "popupColors"))
+                foreach (ParameterInfo parameter in method.GetParameters().Where(parameter => parameter.ParameterType == typeof(UIColorSet) && parameter.Name != "colors" && parameter.Name != "colorsOff" && parameter.Name != "popupColors"))
                     found.Add(factory.Name + "." + method.Name + "(" + parameter.Name + ")");
             }
         }

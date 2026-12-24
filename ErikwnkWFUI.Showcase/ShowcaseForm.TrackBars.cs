@@ -22,6 +22,7 @@ namespace ErikwnkWFUI.Showcase
         {
             AddTrackBarSection(table);
             AddVolumeControlSection(table);
+            AddSeekBarSection(table);
         }
 
         // Value/Enabled are set directly rather than via AnimateProgressBar - a slider represents a user-set position, not a moving
@@ -63,6 +64,19 @@ namespace ErikwnkWFUI.Showcase
             range.LargeChange = 6;
             range.FormatValue = value => (value > 0 ? "+" : string.Empty) + Math.Round(value) + " dB";
             AddTrackBarRow(table, "Minimum = -12, FormatValue", range);
+
+            // Fixed steps: the value the user sets is one of them.
+            TrackBar stepped = UIStyles.TrackBars.CreatePrimary(40, 100, showValuePopup: true);
+            stepped.Step = 10;
+            AddTrackBarRow(table, "Step = 10", stepped);
+
+            // The thumb follows UIStyles.Corners; here it is set for single sliders.
+            foreach (UICorners corners in new[] { UICorners.Slight, UICorners.Round })
+            {
+                TrackBar shaped = UIStyles.TrackBars.CreatePrimary(0.4);
+                shaped.SetCorners(corners);
+                AddTrackBarRow(table, "SetCorners(" + corners + ")", shaped);
+            }
         }
 
         private void AddTrackBarRow(PropertyTable table, string label, TrackBar bar)

@@ -40,6 +40,10 @@ namespace ErikwnkWFUI.Showcase
             _messageResult = UIStyles.Labels.CreateStandard("(nothing shown yet)");
             table.AddRow("Result (the button that was clicked)", _messageResult);
 
+            Button askSave = UIStyles.Buttons.CreateStandard("Ask", size: new Size(110, 32));
+            askSave.Click += (sender, e) => _messageResult.Text = "AskSaveChanges: " + ErikwnkWFUI.Forms.MessageBox.AskSaveChanges(this, "Save the changes to the sample?");
+            table.AddRow("MessageBox.AskSaveChanges", askSave);
+
             _messageLook = CreateFormChoice("Standard", "Primary", "colors: Yellow");
             _messageText = CreateFormChoice("short", "a few lines", "a long text", "a long word");
             _messageButtons = CreateFormChoice("OK", "OKCancel", "YesNo", "YesNoCancel", "RetryCancel", "AbortRetryIgnore");

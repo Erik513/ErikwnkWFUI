@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Helpers;
@@ -50,7 +51,23 @@ namespace ErikwnkWFUI.Controls
         /// </summary>
         public static void FollowBackground(Control control)
         {
-            Color applied = Resolve(control);
+            FollowBackground(control, () => Background);
+        }
+
+        /// <summary>
+        /// The same for a field that has no fill of its own: the background is the page it stands on (the first opaque background of its
+        /// parents), taken anew when the page, its parents or the theme change. A text box cannot be transparent (the system paints it), so it
+        /// is given the color of what is behind it.
+        /// </summary>
+        public static void FollowPage(Control control)
+        {
+            Func<Color> page = () => GetPageColor(control);
+            FollowBackground(control, page, TrackPage(control));
+        }
+
+        private static void FollowBackground(Control control, Func<Color> background, Action<Action> onPageChanged = null)
+        {
+            Color applied = Resolve(control, background);
             control.BackColor = applied;
 
             Action refresh = () =>
@@ -58,9 +75,11 @@ namespace ErikwnkWFUI.Controls
                 if (control.BackColor != applied)
                     return; // set by hand
 
-                applied = Resolve(control);
+                applied = Resolve(control, background);
                 control.BackColor = applied;
             };
+
+            onPageChanged?.Invoke(refresh);
 
             control.EnabledChanged += (sender, e) => refresh();
 
@@ -72,14 +91,59 @@ namespace ErikwnkWFUI.Controls
             ThemeWatcher.Attach(control, refresh);
         }
 
-        private static Color Resolve(Control control)
+        private static Color Resolve(Control control, Func<Color> background)
         {
+            Color enabled = background();
+
             if (!control.Enabled)
-                return GetDisabledBackground(Background);
+                return GetDisabledBackground(enabled);
 
             TextBoxBase textBox = control as TextBoxBase;
 
-            return textBox != null && textBox.ReadOnly ? GetReadOnlyBackground(Background) : Background;
+            return textBox != null && textBox.ReadOnly ? GetReadOnlyBackground(enabled) : enabled;
+        }
+
+        // Tells what to do when the page of the control changes: another parent, or a color of one of its parents. The events of the parents
+        // are taken on again each time (the chain changes) and let go when the control is disposed, so that a parent does not keep it alive.
+        private static Action<Action> TrackPage(Control control)
+        {
+            return refresh =>
+            {
+                List<Control> hooked = new List<Control>();
+                EventHandler changed = null;
+
+                Action unhook = () =>
+                {
+                    foreach (Control parent in hooked)
+                    {
+                        parent.BackColorChanged -= changed;
+                        parent.ParentChanged -= changed;
+                    }
+
+                    hooked.Clear();
+                };
+
+                Action hook = () =>
+                {
+                    for (Control parent = control.Parent; parent != null; parent = parent.Parent)
+                    {
+                        parent.BackColorChanged += changed;
+                        parent.ParentChanged += changed;
+                        hooked.Add(parent);
+                    }
+                };
+
+                changed = (sender, e) =>
+                {
+                    unhook();
+                    hook();
+                    refresh();
+                };
+
+                control.ParentChanged += changed;
+                control.Disposed += (sender, e) => unhook();
+                hook();
+            };
         }
 
         /// <summary>The color of the page a control stands on: the first opaque background of its parents.</summary>
@@ -89,18 +153,45 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// The frame around a field: a quiet outline seen against the page, and with the focus the color of the color
-        /// set (brought to where it is seen against the field) - or, without a set, the text color of the field.
+        /// The frame around a field: a quiet outline seen against the page (in the tint of the color set, if the field has one), and with the
+        /// focus a stronger one - for a field without a set a lighter gray (not the color of the text), with a set the color of the set (brought
+        /// to where it is seen against the field).
         /// </summary>
         public static Color GetFrameColor(Control control, UIColorSet colors, bool focused)
         {
-            if (!focused || !control.Enabled)
-                return UIColors.GetOutlineColor(GetPageColor(control));
-
-            Color source = colors != null ? colors.Hover : control.ForeColor;
-
-            return UIColors.EnsureContrast(source, control.BackColor, colors != null ? 3.0 : 4.5);
+            return GetFrameColor(control, colors, focused, Color.Empty, Color.Empty);
         }
+
+        /// <summary>
+        /// The same, where <paramref name="borderColor"/> (at rest) and <paramref name="focusBorderColor"/> (with the focus) replace the colors the
+        /// library works out when they are set (not empty).
+        /// </summary>
+        public static Color GetFrameColor(Control control, UIColorSet colors, bool focused, Color borderColor, Color focusBorderColor)
+        {
+            if (!focused || !control.Enabled)
+            {
+                if (!borderColor.IsEmpty)
+                    return borderColor;
+
+                Color page = GetPageColor(control);
+
+                return colors == null ? UIColors.GetOutlineColor(page) : UIColors.GetTintedOutline(UIColors.EnsureContrast(colors.Hover, control.BackColor, 3.0), page);
+            }
+
+            if (!focusBorderColor.IsEmpty)
+                return focusBorderColor;
+
+            if (colors != null)
+                return UIColors.EnsureContrast(colors.Hover, control.BackColor, 3.0);
+
+            // (Not the color of the text - white in the dark theme: the outline moved most of the way to it.)
+            Color outline = UIColors.GetOutlineColor(GetPageColor(control));
+
+            return UIColors.EnsureContrast(UIColors.BlendToward(outline, control.ForeColor, FocusFrameShare), control.BackColor, 3.0);
+        }
+
+        // How far the frame of a field with the focus is from its quiet outline toward the color of the text (without a color set).
+        private const double FocusFrameShare = 0.6;
 
         /// <summary>
         /// How far the single line of a text box is moved down to stand in the middle of the box. The system puts the line
@@ -186,11 +277,27 @@ namespace ErikwnkWFUI.Controls
 
             protected override void WndProc(ref Message m)
             {
+                // (The top of the window the system is about to measure: the first rectangle of the parameters, or the only one.)
+                int proposedTop = 0;
+
+                if (m.Msg == WM_NCCALCSIZE && m.LParam != IntPtr.Zero)
+                    proposedTop = ((NativeRect)System.Runtime.InteropServices.Marshal.PtrToStructure(m.LParam, typeof(NativeRect))).Top;
+
+                // The system paints the border of the window in its own colors (a white edge) whenever it paints the non-client area, as the
+                // mouse crosses the frame, say - and the frame was painted over again after that: a flash. The paint is asked to leave the line of
+                // the frame alone, which is painted here and nowhere else.
+                if (m.Msg == WM_NCPAINT && _hasBorder())
+                {
+                    PaintNonClientWithoutTheFrame(ref m);
+
+                    return;
+                }
+
                 base.WndProc(ref m);
 
                 if (m.Msg == WM_NCCALCSIZE)
                 {
-                    Inset(m);
+                    Inset(m, proposedTop);
                 }
                 else if (m.Msg == WM_NCPAINT || m.Msg == WM_PAINT)
                 {
@@ -216,8 +323,64 @@ namespace ErikwnkWFUI.Controls
                 }
             }
 
+            // WM_NCPAINT for the whole non-client area except the outermost line (the region of the paint: all of the window, or the part the system
+            // wants painted, without that line); then the frame is painted over what the system left.
+            private void PaintNonClientWithoutTheFrame(ref Message m)
+            {
+                NativeRect window;
+
+                if (!GetWindowRect(Handle, out window))
+                {
+                    base.WndProc(ref m);
+
+                    return;
+                }
+
+                int width = window.Right - window.Left;
+                int height = window.Bottom - window.Top;
+                // (The region of WM_NCPAINT is in the coordinates of the screen, not of the window.)
+                IntPtr inner = CreateRectRgn(window.Left + 1, window.Top + 1, window.Left + Math.Max(2, width - 1), window.Top + Math.Max(2, height - 1));
+                IntPtr clipped = inner;
+                IntPtr given = m.WParam;
+
+                if (given != IntPtr.Zero && given != (IntPtr)1)
+                {
+                    clipped = CreateRectRgn(0, 0, 0, 0);
+                    CombineRgn(clipped, given, inner, RGN_AND);
+                }
+
+                try
+                {
+                    m.WParam = clipped;
+                    base.WndProc(ref m);
+                }
+                finally
+                {
+                    m.WParam = given;
+
+                    if (clipped != inner)
+                        DeleteObject(clipped);
+
+                    DeleteObject(inner);
+                }
+
+                IntPtr hdc = GetWindowDC(Handle);
+
+                if (hdc == IntPtr.Zero)
+                    return;
+
+                try
+                {
+                    PaintNonClient(hdc);
+                }
+                finally
+                {
+                    ReleaseDC(Handle, hdc);
+                }
+            }
+
             // The client area the system worked out (the first rectangle of the parameters, or the only one) starts lower.
-            private void Inset(Message m)
+            private void Inset(Message m, int proposedTop)
             {
                 int inset = _topInset();
 
@@ -229,7 +392,8 @@ namespace ErikwnkWFUI.Controls
                 if (client.Bottom - client.Top <= inset + 4)
                     return;
 
-                client.Top += inset;
+                // (The border of the window the system keeps (one pixel) is part of the room that the line is moved down by.)
+                client.Top += Math.Max(0, inset - (client.Top - proposedTop));
                 System.Runtime.InteropServices.Marshal.StructureToPtr(client, m.LParam, false);
             }
 
@@ -247,7 +411,7 @@ namespace ErikwnkWFUI.Controls
                 int height = window.Bottom - window.Top;
                 int inset = _topInset();
                 bool hasBorder = _hasBorder();
-                int border = hasBorder ? Math.Max(0, (width - (client.Right - client.Left)) / 2) : 0;
+                int border = hasBorder ? Math.Min(1, Math.Max(0, (width - (client.Right - client.Left)) / 2)) : 0;
 
                 using (Graphics g = Graphics.FromHdc(hdc))
                 {
@@ -263,6 +427,8 @@ namespace ErikwnkWFUI.Controls
                     {
                         using (Pen pen = new Pen(_color()))
                             g.DrawRectangle(pen, 0, 0, width - 1, height - 1);
+
+                        FieldCorners.Paint(g, new Size(width, height), FieldCorners.Radius(_control), GetPageColor(_control), _control.BackColor, _color(), 1f);
                     }
                 }
             }

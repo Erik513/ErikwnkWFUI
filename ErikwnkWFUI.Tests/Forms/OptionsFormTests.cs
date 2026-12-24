@@ -812,9 +812,9 @@ public class OptionsFormTests : IDisposable
 
     private static int Listeners(Type type, string eventName)
     {
-        FieldInfo? field = type.GetField(eventName, BindingFlags.NonPublic | BindingFlags.Static);
+        Delegate? handlers = (Delegate?)type.GetPrivateStaticField<object>(eventName);
 
-        return ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        return handlers == null ? 0 : handlers.GetInvocationList().Length;
     }
 
     [Fact]
@@ -910,7 +910,7 @@ public class OptionsFormTests : IDisposable
 
         Assert.Null(with.GetPrivateField<Button>("_themeButton"));
         Assert.True(corner.ClientSize.Height > with.ClientSize.Height);
-        Assert.Null(without.GetPrivateField<Button>("_themeStrip"));
+        Assert.Null(without.GetPrivateField<Button>("_headerStrip"));
     }
 
     [Fact]
@@ -1032,6 +1032,105 @@ public class OptionsFormTests : IDisposable
     }
 
     [Fact]
+    public void ThePrimaryWindow_GivesTheChoicesAndTheSwitchesTheAccent_AndTheStandardOneKeepsThemGray()
+    {
+        OptionsForm primary = _host.Show(UIStyles.Forms.CreateOptionsPrimary(presets: AllPresets));
+        OptionsForm yellow = _host.Add(UIStyles.Forms.CreateOptionsStandard("Yellow", UIStyles.Colors.Sets.Yellow, AllPresets));
+        OptionsForm standard = _host.Add(UIStyles.Forms.CreateOptionsStandard(presets: AllPresets));
+
+        foreach (string field in new[] { "_accentBox", "_languageBox" })
+        {
+            Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors.Basic.ToArgb());
+            Assert.Equal(UIStyles.Colors.Sets.Yellow.Basic.ToArgb(), yellow.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors.Basic.ToArgb());
+            Assert.Null(standard.GetPrivateField<ErikwnkWFUI.Controls.ComboBox>(field)!.Colors);
+        }
+
+        foreach (string field in new[] { "_topMostSwitch", "_startSwitch" })
+        {
+            Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors.Basic.ToArgb());
+            Assert.Equal(UIStyles.Colors.Sets.Yellow.Basic.ToArgb(), yellow.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors.Basic.ToArgb());
+            Assert.Null(standard.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>(field)!.Colors);
+        }
+
+        // The accent changes: the primary window follows.
+        UIColors.SetAccent(Color.OrangeRed);
+        Application.DoEvents();
+        Assert.Equal(UIColors.PrimarySet.Basic.ToArgb(), primary.GetPrivateField<ErikwnkWFUI.Controls.ToggleSwitch>("_topMostSwitch")!.Colors.Basic.ToArgb());
+    }
+
+    [Fact]
+    public void AHeaderButton_StandsLeftOfTheThemeButton_AsBigAsIt_AndTheStripIsMadeWithoutTheThemeButton()
+    {
+        OptionsForm form = _host.Show(UIStyles.Forms.CreateOptionsStandard());
+        Button help = UIStyles.Buttons.CreateStandard("?");
+        Button more = UIStyles.Buttons.CreateStandard("!");
+
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(more);
+        Application.DoEvents();
+
+        Button theme = Find(form, "_themeButton");
+
+        Assert.Same(theme.Parent, help.Parent);
+        Assert.Equal(theme.Size, help.Size);
+        Assert.Equal(theme.Size, more.Size);
+        Assert.True(help.Right <= theme.Left);
+        Assert.True(more.Right <= help.Left);
+        Assert.Equal(theme.Top, help.Top);
+
+        OptionsForm without = _host.Show(UIStyles.Forms.CreateOptionsStandard(presets: new OptionsPreset[0]));
+        Button alone = UIStyles.Buttons.CreateStandard("?");
+        without.AddHeaderButton(alone);
+        Application.DoEvents();
+
+        Assert.NotNull(alone.Parent);
+        Assert.Equal(alone.Parent!.ClientSize.Width, alone.Right);
+        Assert.Throws<ArgumentNullException>(() => without.AddHeaderButton(null!));
+    }
+
+    [Fact]
+    public void AHeaderButtonAtTheLeft_StandsAtTheLeftEdge_NextOnesToItsRight_AsBigAsTheThemeButton()
+    {
+        OptionsForm form = _host.Show(UIStyles.Forms.CreateOptionsStandard());
+        Button help = UIStyles.Buttons.CreateStandard("?");
+        Button next = UIStyles.Buttons.CreateStandard("!");
+        Button right = UIStyles.Buttons.CreateStandard("r");
+
+        form.AddHeaderButton(help, atLeft: true);
+        form.AddHeaderButton(help);
+        form.AddHeaderButton(next, atLeft: true);
+        form.AddHeaderButton(right);
+        Application.DoEvents();
+
+        Button theme = Find(form, "_themeButton");
+
+        Assert.Same(theme.Parent, help.Parent);
+        Assert.Equal(theme.Size, help.Size);
+        Assert.Equal(0, help.Left);
+        Assert.True(next.Left >= help.Right);
+        Assert.Equal(theme.Top, help.Top);
+        Assert.True(right.Right <= theme.Left);
+        Assert.True(next.Right < right.Left);
+    }
+
+    [Fact]
+    public void TheVersion_ShowsInAPlainWindowWhenAsked_AndAnExplicitTextWins()
+    {
+        FormOptions plain = FormOptions.CreateStandard("Plain");
+        FormOptions asked = FormOptions.CreateStandard("Asked");
+        asked.ShowVersion = true;
+        FormOptions explicitText = FormOptions.CreateStandard("Own");
+        explicitText.ShowVersion = true;
+        explicitText.VersionText = "build 7";
+
+        Assert.Null(_host.Add(new AppForm(plain)).VersionLabel);
+        string expected = FormOptions.EntryVersionText;
+        Assert.Equal(expected, _host.Add(new AppForm(asked)).VersionLabel?.Text);
+        Assert.Equal("build 7", _host.Add(new AppForm(explicitText)).VersionLabel?.Text);
+    }
+
+    [Fact]
     public void TheWindowOfYourOwn_CanBeMadeFromOptions_AndNullOptionsAreASettingsWindow()
     {
         FormOptions options = FormOptions.CreateSettingsPrimary("Own");
@@ -1048,8 +1147,7 @@ public class OptionsFormTests : IDisposable
     [Fact]
     public void TheOptionsWindow_StopsListeningToTheLanguage_WhenItIsDisposed()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-        int Listeners() => ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         OptionsForm form = UIStyles.Forms.CreateOptionsStandard();

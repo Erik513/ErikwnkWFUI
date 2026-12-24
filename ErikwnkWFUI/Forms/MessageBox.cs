@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text;
 using ErikwnkWFUI.Helpers;
+using ErikwnkWFUI.Localization;
 using ErikwnkWFUI.Controls;
 using System.Drawing;
 using System.Windows.Forms;
@@ -45,6 +46,17 @@ namespace ErikwnkWFUI.Forms
         Success
     }
 
+    /// <summary>The answer to <see cref="MessageBox.AskSaveChanges"/>.</summary>
+    public enum SaveChangesResult
+    {
+        /// <summary>Save, then go on.</summary>
+        Save,
+        /// <summary>Go on without saving.</summary>
+        Discard,
+        /// <summary>Stay: neither save nor close.</summary>
+        Cancel
+    }
+
     /// <summary>Which button of a <see cref="MessageBox"/> has the focus first (and answers Enter).</summary>
     public enum MessageBoxDefault
     {
@@ -86,9 +98,36 @@ namespace ErikwnkWFUI.Forms
     /// </remarks>
     public static class MessageBox
     {
+        /// <summary>
+        /// The question "Do you want to save your changes?" with three answers: Save, Don't save, Cancel (the texts follow the language of the library; the
+        /// window closes as Cancel). For a window that is closed or a document that is left with unsaved work.
+        /// </summary>
+        /// <param name="owner">The window it stands over, or a control in it (null: the middle of the screen).</param>
+        /// <param name="message">The question; "Do you want to save your changes?" when left out.</param>
+        /// <param name="title">The title; "Unsaved changes" when left out.</param>
+        /// <param name="defaultButton">Which answer has the focus first and answers Enter: Save by default (it loses nothing), as in other programs.</param>
+        /// <param name="saveText">The text of the first button ("Save and close", say); "Save" when left out.</param>
+        /// <param name="discardText">The text of the second button; "Don't save" when left out.</param>
+        public static SaveChangesResult AskSaveChanges(IWin32Window owner = null, string message = null, string title = null, MessageBoxDefault defaultButton = MessageBoxDefault.Button1,
+            string saveText = null, string discardText = null)
+        {
+            DialogResult result = Show(
+                message ?? UIStrings.Get("MessageBox.SaveChanges"),
+                title ?? UIStrings.Get("MessageBox.SaveChangesTitle"),
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question,
+                owner,
+                defaultButton: defaultButton,
+                buttonTexts: new[] { saveText ?? UIStrings.Get("MessageBox.Save"), discardText ?? UIStrings.Get("MessageBox.Discard"), null });
+
+            return result == DialogResult.Yes ? SaveChangesResult.Save
+                : result == DialogResult.No ? SaveChangesResult.Discard
+                : SaveChangesResult.Cancel;
+        }
+
         /// <summary>The old way to give the size, with <see cref="MessageBoxSize"/>.</summary>
         [Obsolete("Use the size: FormSize (or an own Size) of Show.")]
-        public static DialogResult Show(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Form owner, MessageBoxSize size)
+        public static DialogResult Show(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon, IWin32Window owner, MessageBoxSize size)
         {
             return Show(message, title, buttons, icon, owner, (FormSize)(int)size);
         }
@@ -105,7 +144,7 @@ namespace ErikwnkWFUI.Forms
         /// <param name="title">The title of the window ("Notice" or "Hinweis" when none is given).</param>
         /// <param name="buttons">Which buttons it has.</param>
         /// <param name="icon">The icon in the title bar.</param>
-        /// <param name="owner">The window it stands over (null: the middle of the screen).</param>
+        /// <param name="owner">The window it stands over, or a control in it (null: the middle of the screen).</param>
         /// <param name="size">One of the three sizes (<see cref="FormSize.Medium"/> by default) or an own <see cref="Size"/>; in pixels as they are, not scaled to the screen.</param>
         /// <param name="colors">A color set for the title bar (one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or a <see cref="Color"/>); null is the normal dark one.</param>
         /// <param name="details">A text the user can open under the message with a "Details" button, for instance the text of an exception (null: none).</param>
@@ -117,7 +156,7 @@ namespace ErikwnkWFUI.Forms
             string title = null,
             MessageBoxButtons buttons = MessageBoxButtons.OK,
             MessageBoxIcon icon = MessageBoxIcon.Info,
-            Form owner = null,
+            IWin32Window owner = null,
             FormSizeOption? size = null,
             UIColorSet colors = null,
             string details = null,
@@ -141,6 +180,17 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>
+        /// A longer text to read (instructions, a help text): left-aligned, without an icon, the window as wide and as high as the text wants
+        /// (it scrolls when the screen is not high enough). The buttons and their texts as in <c>Show</c>.
+        /// </summary>
+        public static DialogResult ShowText(string text, string title = null, IWin32Window owner = null, MessageBoxButtons buttons = MessageBoxButtons.OK,
+            string[] buttonTexts = null, UIColorSet colors = null)
+        {
+            using (MessageBoxForm form = UIStyles.Forms.CreateTextStandard(text, title, buttons, buttonTexts, colors))
+                return owner != null ? form.ShowDialog(owner) : form.ShowDialog();
+        }
+
+        /// <summary>
         /// Like <c>Show</c> with a check box under the message ("Do not ask again", "Apply to all"): <paramref name="isChecked"/> is what it
         /// starts with and what the user left it at (also when the dialog was closed without a button).
         /// </summary>
@@ -150,7 +200,7 @@ namespace ErikwnkWFUI.Forms
         /// <param name="title">The title of the window ("Notice" or "Hinweis" when none is given).</param>
         /// <param name="buttons">Which buttons it has.</param>
         /// <param name="icon">The icon in the title bar.</param>
-        /// <param name="owner">The window it stands over (null: the middle of the screen).</param>
+        /// <param name="owner">The window it stands over, or a control in it (null: the middle of the screen).</param>
         /// <param name="size">One of the three sizes or an own <see cref="Size"/>.</param>
         /// <param name="colors">A color set for the title bar; null is the normal dark one.</param>
         public static DialogResult ShowWithCheckBox(
@@ -160,7 +210,7 @@ namespace ErikwnkWFUI.Forms
             string title = null,
             MessageBoxButtons buttons = MessageBoxButtons.OK,
             MessageBoxIcon icon = MessageBoxIcon.Info,
-            Form owner = null,
+            IWin32Window owner = null,
             FormSizeOption? size = null,
             UIColorSet colors = null)
         {

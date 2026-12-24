@@ -35,7 +35,7 @@ namespace ErikwnkWFUI.Helpers
                 System.IO.Directory.CreateDirectory(folder);
 
                 string text = string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};{3};{4}", bounds.X, bounds.Y, bounds.Width, bounds.Height, maximized ? 1 : 0);
-                File.WriteAllText(GetPath(folder, key), text);
+                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key), text);
             }
             catch (Exception)
             {
@@ -76,6 +76,45 @@ namespace ErikwnkWFUI.Helpers
             }
         }
 
+        /// <summary>The places of a window for each constellation of monitors (see <see cref="WindowHomeMemory"/>), as saved; empty when there are none.</summary>
+        public static string LoadPlaces(string key)
+        {
+            return LoadText(key, ".places.txt");
+        }
+
+        public static void SavePlaces(string key, string text)
+        {
+            SaveText(key, ".places.txt", text);
+        }
+
+        public static string LoadText(string key, string extension)
+        {
+            try
+            {
+                string path = GetPath(GetDirectory(), key, extension);
+
+                return File.Exists(path) ? File.ReadAllText(path) : "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        public static void SaveText(string key, string extension, string text)
+        {
+            try
+            {
+                string folder = GetDirectory();
+                System.IO.Directory.CreateDirectory(folder);
+                ErikwnkCore.AtomicFile.WriteAllText(GetPath(folder, key, extension), text);
+            }
+            catch (Exception)
+            {
+                // Nothing to remember it in: what is kept lives as long as the program.
+            }
+        }
+
         /// <summary>Whether enough of the window is on one of the screens to move it by its title bar.</summary>
         internal static bool IsReachable(Rectangle bounds, Rectangle[] workingAreas)
         {
@@ -105,11 +144,11 @@ namespace ErikwnkWFUI.Helpers
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ErikwnkWFUI", program);
         }
 
-        private static string GetPath(string folder, string key)
+        private static string GetPath(string folder, string key, string extension = ".txt")
         {
             string safe = new string(key.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
 
-            return Path.Combine(folder, safe + ".txt");
+            return Path.Combine(folder, safe + extension);
         }
     }
 }

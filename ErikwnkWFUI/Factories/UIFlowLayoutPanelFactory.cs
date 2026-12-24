@@ -7,7 +7,7 @@ using FlowLayoutPanel = System.Windows.Forms.FlowLayoutPanel;
 
 namespace ErikwnkWFUI.Factories
 {
-    internal static class UIFlowLayoutPanelFactory
+    internal static partial class UIFlowLayoutPanelFactory
     {
         // The elevated surface - or, with a color set, the basic color of the set.
         public static FlowLayoutPanel CreateStandard(UIColorSet colors = null)
@@ -20,6 +20,11 @@ namespace ErikwnkWFUI.Factories
         public static FlowLayoutPanel CreatePrimary()
         {
             return CreateFlowLayoutPanel(() => UIColors.PrimaryDarkDark, true);
+        }
+
+        public static FlowLayoutPanel CreateDark()
+        {
+            return CreateFlowLayoutPanel(() => UIColors.BackgroundDark, true);
         }
 
         // Nothing is seen of the size of a transparent one, and the programs that use it for a row of buttons are laid out with the

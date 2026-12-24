@@ -7,7 +7,7 @@ using ErikwnkWFUI.Tests.Helpers;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The text that moves back and forth when it is too long (ScrollMode.BackAndForth): off by default,

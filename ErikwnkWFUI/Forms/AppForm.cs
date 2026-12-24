@@ -156,13 +156,17 @@ namespace ErikwnkWFUI.Forms
             _allowMinimizeFromTaskbar = options.Borderless && options.ShowMinimizeButton;
             _shadow = options.Borderless && options.Shadow;
             _closeOnEscape = options.CloseOnEscape;
+            _fullScreenKeys = options.FullScreenKeys;
             _closeEnabled = options.CloseEnabled;
             _canMinimize = options.ShowMinimizeButton;
             _canMaximize = options.ShowMaximizeButton;
             _isFixedSize = !options.Resizable;
+            _canSnap = options.Borderless && options.Resizable && options.ShowMaximizeButton && options.AllowWindowSnapAndMaximize;
             _menuColors = options.ColorSource;
             RememberBoundsKey = options.RememberBoundsKey;
+            RestorePlaceAfterMonitorChange = options.RestorePlaceAfterMonitorChange;
             DoubleBuffered = true;
+            HideContentWhileResizing = options.HideContentWhileResizing;
 
             ApplyWindowIcon(options.WindowIcon);
             ApplyFrame(options);
@@ -171,6 +175,12 @@ namespace ErikwnkWFUI.Forms
             // color of the set, and the version strip is a darker gray than the content in every window.
             _borderColor = options.BorderColor ?? Color.Empty;
             ThemeWatcher.FollowBackColor(this, ResolveBorderColor);
+
+            // (The corners: Windows 11 would round a window with a frame by itself, which the styles for docking give it.)
+            if (options.Corners.HasValue)
+                this.SetCorners(options.Corners);
+            else
+                CornerSettings.FollowWindow(this);
 
             _titleBar = new TitleBarControl(
                 options.Icon,
@@ -184,6 +194,7 @@ namespace ErikwnkWFUI.Forms
                 options.BarSource ?? (() => UIColors.BackgroundBlack),
                 options.ColorSource);
             _titleBar.CloseButtonEnabled = _closeEnabled;
+            _titleBar.SystemMaximizeButton = _canSnap;
 
             _contentPanel = new Panel
             {
@@ -194,9 +205,14 @@ namespace ErikwnkWFUI.Forms
 
             ThemeWatcher.FollowBackColor(_contentPanel, () => UIColors.BackgroundMedium);
 
-            if (!string.IsNullOrEmpty(options.VersionText))
+            string versionText = options.VersionText;
+
+            if (string.IsNullOrEmpty(versionText) && options.ShowVersion)
+                versionText = EntryAssemblyVersion.GetText();
+
+            if (!string.IsNullOrEmpty(versionText))
             {
-                _versionLabel = UILabelFactory.CreateMuted(options.VersionText);
+                _versionLabel = UILabelFactory.CreateMuted(versionText);
                 _versionLabel.AutoSize = true;
                 _versionLabel.TextAlign = ContentAlignment.MiddleRight;
                 _versionStrip = CreateVersionStrip(_versionLabel);
@@ -341,13 +357,38 @@ namespace ErikwnkWFUI.Forms
             }
         }
 
+        private readonly bool _fullScreenKeys;
+
+        /// <summary>
+        /// Raised when F11 or Escape (<see cref="Forms.FormOptions.FullScreenKeys"/>) ask to switch the full screen, to what
+        /// <see cref="FullScreen"/> is not yet. Cancel it to switch yourself, after an animation for example. Setting
+        /// <see cref="FullScreen"/> in code raises nothing.
+        /// </summary>
+        public event System.ComponentModel.CancelEventHandler FullScreenRequested;
+
+        private void RequestFullScreen(bool fullScreen)
+        {
+            var request = new System.ComponentModel.CancelEventArgs();
+            FullScreenRequested?.Invoke(this, request);
+
+            if (!request.Cancel)
+                FullScreen = fullScreen;
+        }
+
         // Escape closes a dialog that has no cancel button of its own (a text box that is being edited, or a list that is open, takes the key first).
         /// <inheritdoc/>
         protected override bool ProcessDialogKey(Keys keyData)
         {
+            if (keyData == Keys.Escape && _fullScreenKeys && FullScreen)
+            {
+                RequestFullScreen(false);
+
+                return true;
+            }
+
             if (keyData == Keys.Escape && _closeOnEscape && _closeEnabled && CancelButton == null)
             {
-                Close();
+                CloseByUser();
 
                 return true;
             }
@@ -358,6 +399,9 @@ namespace ErikwnkWFUI.Forms
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
+            if (disposing)
+                DisarmClose();
+
             // The bar that is not in the window (native frame) is not disposed with the controls.
             if (disposing && _titleBar != null && _titleBar.Parent == null)
                 _titleBar.Dispose();
@@ -433,23 +477,41 @@ namespace ErikwnkWFUI.Forms
             if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && !_closeEnabled)
                 return;
 
+            if (m.Msg == WmSysCommand && ((int)m.WParam & 0xFFF0) == ScClose && CloseConfirmation == CloseConfirmation.ClickTwice)
+            {
+                CloseByUser();
+
+                return;
+            }
+
+            HandleMonitorMessage(ref m);
+
+            if (HandleSnapMessage(ref m) || HandleMaximizeButtonMessage(ref m))
+                return;
+
             base.WndProc(ref m);
 
             if (m.Msg == WmGetMinMaxInfo && FormBorderStyle == FormBorderStyle.None && MaximumSize.IsEmpty)
                 FitMaximizedToWorkArea(m.LParam);
 
+            AnswerMaximizeHitTest(ref m);
+
+            // (After it: the edge of the window stays an edge to resize, over the button too.)
             if (_resizeHandler != null)
                 _resizeHandler.TryHandleMessage(ref m);
         }
 
         // A form without a frame is as big as the whole screen when it is maximized - over the taskbar. It is given the work area of its
-        // screen instead (a MaximumSize of the form stays what it was: the system takes that into account itself).
+        // screen instead (full screen, FullScreen, keeps the whole screen) (a MaximumSize of the form stays what it was: the system takes that into account itself).
         private void FitMaximizedToWorkArea(IntPtr minMaxInfo)
         {
             Screen screen = IsHandleCreated ? Screen.FromControl(this) : Screen.PrimaryScreen;
             Rectangle position;
 
-            GetMaximizedPlacement(screen.WorkingArea, screen.Bounds, out position);
+            if (_fullScreen)
+                position = GetFullScreenPlacement(screen.Bounds);
+            else
+                GetMaximizedPlacement(screen.WorkingArea, screen.Bounds, out position);
 
             MinMaxInfo info = (MinMaxInfo)Marshal.PtrToStructure(minMaxInfo, typeof(MinMaxInfo));
             info.MaxPosition = new NativePoint { X = position.X, Y = position.Y };

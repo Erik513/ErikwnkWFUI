@@ -30,6 +30,7 @@ public class UIAppearanceTests : IDisposable
         UIColors.SetAccent(_originalAccent);
         UIStrings.Language = UILanguage.English;
         AppLocalization.Language = AppLanguage.English;
+        UIStyles.AutoSaveDelay = 500;
 
         if (Directory.Exists(_folder))
             Directory.Delete(_folder, true);
@@ -232,15 +233,123 @@ public class UIAppearanceTests : IDisposable
     }
 
     [Fact]
-    public void ChangingTheAppearance_DoesNotWriteAnything_OnItsOwn()
+    public void ChangingTheAppearance_DoesNotWriteAnything_WithoutAutoSave()
     {
-        UIStyles.RememberAppearance();
+        UIStyles.AutoSaveDelay = 20;
+        UIStyles.RememberAppearance(autoSave: false);
 
         UIColors.ApplyTheme(UIThemes.Light);
         UIColors.SetAccent(Color.FromArgb(9, 9, 9));
         UIStyles.Language = UILanguage.German;
+        Thread.Sleep(150);
+        UIStyles.FlushAppearance();
 
         Assert.False(File.Exists(FilePath));
+    }
+
+    // ---- saving by itself
+
+    private bool WaitForFile(int milliseconds = 3000)
+    {
+        for (int waited = 0; waited < milliseconds && !File.Exists(FilePath); waited += 20)
+            Thread.Sleep(20);
+
+        return File.Exists(FilePath);
+    }
+
+    [Fact]
+    public void ByDefault_AChangeOfTheThemeTheAccentOrTheLanguage_IsWrittenBySelf_AfterAMoment()
+    {
+        UIStyles.AutoSaveDelay = 20;
+        UIStyles.RememberAppearance();
+        Assert.False(File.Exists(FilePath));
+
+        UIColors.ApplyTheme(UIThemes.Light);
+        UIColors.SetAccent(Color.FromArgb(12, 200, 99));
+        UIStyles.Language = UILanguage.German;
+
+        Assert.True(WaitForFile());
+        Thread.Sleep(150);
+
+        UIAppearance? loaded = UIAppearance.Load(FilePath);
+        Assert.Equal(UIThemeKind.Light, loaded!.Theme);
+        Assert.Equal("#0CC863", loaded.Accent);
+        Assert.Equal(UILanguage.German, loaded.Language);
+    }
+
+    [Fact]
+    public void Loading_IsNoChangeToWriteBack_AndForgettingStopsTheWriting()
+    {
+        new UIAppearance { Theme = UIThemeKind.Light, Accent = "#0CC863", Language = UILanguage.German }.Save(FilePath);
+        DateTime written = File.GetLastWriteTimeUtc(FilePath);
+        UIStyles.AutoSaveDelay = 20;
+
+        UIStyles.RememberAppearance();
+        Thread.Sleep(150);
+        UIStyles.FlushAppearance();
+        Assert.Equal(written, File.GetLastWriteTimeUtc(FilePath));
+
+        UIStyles.ForgetAppearance();
+        File.Delete(FilePath);
+        UIColors.ApplyTheme(UIThemes.Dark);
+        Thread.Sleep(150);
+        UIStyles.FlushAppearance();
+        Assert.False(File.Exists(FilePath));
+    }
+
+    [Fact]
+    public void FlushAppearance_WritesWhatWaitsAtOnce_AndNothingWhenNothingWaits()
+    {
+        UIStyles.AutoSaveDelay = 60000;
+        UIStyles.RememberAppearance();
+
+        UIStyles.FlushAppearance();
+        Assert.False(File.Exists(FilePath));
+
+        UIColors.ApplyTheme(UIThemes.Light);
+        Assert.False(File.Exists(FilePath));
+        UIStyles.FlushAppearance();
+        Assert.Equal(UIThemeKind.Light, UIAppearance.Load(FilePath)!.Theme);
+    }
+
+    [Fact]
+    public void WhileAnOptionsWindowIsHeld_NothingIsWritten_AndAfterwardsWhatChanged()
+    {
+        UIStyles.AutoSaveDelay = 20;
+        UIStyles.RememberAppearance();
+
+        UIStyles.HoldAutoSave();
+        UIColors.ApplyTheme(UIThemes.Light);
+        Thread.Sleep(150);
+        UIStyles.FlushAppearance();
+        Assert.False(File.Exists(FilePath));
+
+        UIStyles.ReleaseAutoSave();
+        Assert.True(WaitForFile());
+    }
+
+    [Fact]
+    public void AnOpenOptionsWindow_HoldsTheWriting_ASaveWritesIt_AndACancelPutsTheOldOneBackAndWritesNothing()
+    {
+        UIStyles.AutoSaveDelay = 20;
+        UIStyles.RememberAppearance();
+
+        OptionsForm cancelled = _host.Show(UIStyles.Forms.CreateOptionsStandard(presets: new[] { OptionsPreset.Theme }));
+        cancelled.GetPrivateField<System.Windows.Forms.Button>("_themeButton")!.InvokePrivate("OnClick", EventArgs.Empty);
+        Thread.Sleep(150);
+        Assert.False(File.Exists(FilePath));
+
+        cancelled.GetPrivateField<System.Windows.Forms.Button>("_cancelButton")!.PerformClick();
+        Thread.Sleep(150);
+        UIStyles.FlushAppearance();
+        Assert.False(File.Exists(FilePath));
+        Assert.False(UIColors.IsLight(UIColors.BackgroundMedium));
+
+        OptionsForm saved = _host.Show(UIStyles.Forms.CreateOptionsStandard(presets: new[] { OptionsPreset.Theme }));
+        saved.GetPrivateField<System.Windows.Forms.Button>("_themeButton")!.InvokePrivate("OnClick", EventArgs.Empty);
+        saved.GetPrivateField<System.Windows.Forms.Button>("_saveButton")!.PerformClick();
+
+        Assert.Equal(UIThemeKind.Light, UIAppearance.Load(FilePath)!.Theme);
     }
 
     // ---- the options window
@@ -248,7 +357,7 @@ public class UIAppearanceTests : IDisposable
     [Fact]
     public void SavingInTheOptionsWindow_WritesTheAppearance_WhenItIsRemembered()
     {
-        UIStyles.RememberAppearance();
+        UIStyles.RememberAppearance(autoSave: false);
         OptionsForm form = _host.Show(UIStyles.Forms.CreateOptionsStandard(presets: new[] { OptionsPreset.Theme, OptionsPreset.Language }));
         form.GetPrivateField<System.Windows.Forms.Button>("_themeButton")!.InvokePrivate("OnClick", EventArgs.Empty);
         form.GetPrivateField<System.Windows.Forms.ComboBox>("_languageBox")!.SelectedIndex = 1;

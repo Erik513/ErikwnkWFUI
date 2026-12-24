@@ -97,6 +97,15 @@ namespace ErikwnkWFUI.Helpers
             return inside.IsEmpty ? screen : inside;
         }
 
+        // The same for a popup of a known size: a popup that does not fit into the window (a small tool window) may go anywhere on the
+        // screen - kept inside the window it would lie over its control, under the mouse, and hide and show itself without end.
+        internal static Rectangle GetPlacementArea(Control control, Size popup)
+        {
+            Rectangle area = GetPlacementArea(control);
+
+            return popup.Width > area.Width || popup.Height > area.Height ? Screen.FromControl(control).WorkingArea : area;
+        }
+
         // Moves a popup of this size inside the area, with a margin to its edge where there is
         // room for it. A popup larger than the area cannot fit: it sits at the start of the area
         // (the top left), as far as the screen shows it.
@@ -122,6 +131,29 @@ namespace ErikwnkWFUI.Helpers
         // A popup is owned by its window, and showing an owned window raises that window: with
         // another window or program in front the popup would pull its window up over it. So
         // nothing is shown unless that window is in front, and not over a minimized one.
+        // A window that is about to show over a window that is always on top is always on top too: the system ties the order of an owned window to its
+        // owner when the window is created, so one whose handle was there before the owner was set (a dialog that was measured first) lay behind it.
+        internal static bool ShouldBeTopMost(Form form)
+        {
+            if (form == null || form.TopMost || form.IsDisposed || !form.IsHandleCreated)
+                return false;
+
+            Form owner = form.Owner;
+
+            if (owner == null)
+            {
+                IntPtr ownerHandle = GetWindow(form.Handle, GW_OWNER);
+                owner = ownerHandle == IntPtr.Zero ? null : Control.FromHandle(ownerHandle) as Form;
+            }
+
+            return owner != null && !owner.IsDisposed && owner.TopMost;
+        }
+
+        private const int GW_OWNER = 4;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr window, int command);
+
         internal static bool CanShowOver(Form ownerForm)
         {
             if (ownerForm != null && (ownerForm.IsDisposed || ownerForm.WindowState == FormWindowState.Minimized))
@@ -133,13 +165,14 @@ namespace ErikwnkWFUI.Helpers
 
     /// <summary>
     /// Keeps a popup at the same place relative to its owner window: when the window is moved
-    /// the popup goes with it.
+    /// the popup goes with it, and it is hidden as long as the window is.
     /// </summary>
     internal sealed class OwnerFollower
     {
         private Form _popup;
         private Form _owner;
         private Point _offset;
+        private bool _hidden;
 
         // Starts following <paramref name="owner"/> from where the popup is now; called again
         // after the popup was put somewhere else.
@@ -157,6 +190,7 @@ namespace ErikwnkWFUI.Helpers
                 Detach();
                 _owner = owner;
                 _owner.LocationChanged += OnOwnerLocationChanged;
+                _owner.VisibleChanged += OnOwnerVisibleChanged;
             }
 
             _popup = popup;
@@ -166,8 +200,12 @@ namespace ErikwnkWFUI.Helpers
         internal void Detach()
         {
             if (_owner != null)
+            {
                 _owner.LocationChanged -= OnOwnerLocationChanged;
+                _owner.VisibleChanged -= OnOwnerVisibleChanged;
+            }
 
+            _hidden = false;
             _owner = null;
             _popup = null;
         }
@@ -178,6 +216,28 @@ namespace ErikwnkWFUI.Helpers
                 return;
 
             _popup.Location = new Point(_owner.Left + _offset.X, _owner.Top + _offset.Y);
+        }
+
+        // An owned window stays on the screen when its owner is only hidden (a program that goes to the tray).
+        private void OnOwnerVisibleChanged(object sender, EventArgs e)
+        {
+            Form popup = _popup;
+
+            if (popup == null || popup.IsDisposed || _owner == null || _owner.IsDisposed)
+                return;
+
+            if (!_owner.Visible && popup.Visible)
+            {
+                popup.Hide();
+
+                // (A popup that detaches when it is hidden does not come back.)
+                _hidden = _popup != null;
+            }
+            else if (_owner.Visible && _hidden)
+            {
+                _hidden = false;
+                popup.Show();
+            }
         }
     }
 }

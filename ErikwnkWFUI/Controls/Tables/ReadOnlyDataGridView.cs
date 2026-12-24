@@ -26,8 +26,8 @@ namespace ErikwnkWFUI.Controls
     /// <remarks>
     /// The column types: text, check box and image columns follow the grid's colors; button, combo
     /// box and link columns are put in them when the column is added (flat, with the link colors
-    /// readable on the rows). The system's own scroll bars and the editing control of a combo cell
-    /// are not themed. Consumers never need to spell out
+    /// readable on the rows). The scroll bars are the system's, in its dark style on a dark theme; the
+    /// editing control of a combo cell is not themed. Consumers never need to spell out
     /// <c>ErikwnkWFUI.Controls.ReadOnlyDataGridView</c>: go through
     /// <see cref="UIStyles.DataGridViews.CreateReadOnlyStandard"/>, which hands back
     /// a plain <see cref="System.Windows.Forms.DataGridView"/>-typed
@@ -601,7 +601,7 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether the column is one of the library's own (the numbers, the delete button), which the user cannot select, sort or move.</summary>
         protected virtual bool IsSystemColumn(int columnIndex)
         {
-            return IsEnumerationColumn(columnIndex);
+            return IsEnumerationColumn(columnIndex) || GetSymbolAction(columnIndex) != null;
         }
 
 
@@ -812,6 +812,8 @@ namespace ErikwnkWFUI.Controls
             {
                 _enumerationColumn.DisplayIndex = 0;
             }
+
+            PinSymbolColumns();
 
             if (!SortingEnabled)
             {

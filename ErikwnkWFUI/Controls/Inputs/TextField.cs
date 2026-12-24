@@ -32,12 +32,56 @@ namespace ErikwnkWFUI.Controls
             _redrawFrame = InputField.AttachFrame(
                 this,
                 () => BorderStyle == BorderStyle.FixedSingle,
-                () => InputField.GetFrameColor(this, Colors, Focused),
+                () => GetFrameColorNow(),
                 () => InputField.GetTextTopInset(this));
 
             _toolTip = UIToolTipFactory.CreateHoverToolTip(this);
             _cutToolTip = UIToolTipFactory.CreateHoverToolTip(this);
             _cutToolTip.Popup += OnCutToolTipPopup;
+        }
+
+        // The color of the frame now: red for a wrong entry, else the quiet outline, or the color of the set with the focus.
+        internal Color GetFrameColorNow()
+        {
+            return HasError && Enabled ? GetErrorFrameColor() : InputField.GetFrameColor(this, Colors, Focused, _borderColor, _focusBorderColor);
+        }
+
+        private Color _borderColor = Color.Empty;
+        private Color _focusBorderColor = Color.Empty;
+
+        /// <summary>
+        /// The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set
+        /// for a box that has one (<c>CreatePrimary</c>: the accent); a color set here stays as it is whatever the theme does.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color BorderColor
+        {
+            get { return _borderColor; }
+            set
+            {
+                _borderColor = value;
+                _redrawFrame();
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// The color of the frame while the box has the focus. Empty (the default) is the color of the set for a box that has one, and a lighter
+        /// gray than the quiet outline for one that has none; a color set here replaces either. A message for a wrong entry
+        /// (<see cref="ErrorText"/>) is red whatever this is.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color FocusBorderColor
+        {
+            get { return _focusBorderColor; }
+            set
+            {
+                _focusBorderColor = value;
+                _redrawFrame();
+                Invalidate();
+            }
         }
 
         /// <summary>
@@ -70,7 +114,13 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnTextChanged(EventArgs e)
         {
+            // (Before the event: a handler that checks the new text and sets a message again keeps it.)
+            if (_clearErrorOnTyping)
+                ErrorText = null;
+
             base.OnTextChanged(e);
+            UpdatePlaceholderShield();
+            UpdateVerticalScrollBar();
             Invalidate();
             UpdateToolTip(_innerHot);
         }
@@ -79,6 +129,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnGotFocus(EventArgs e)
         {
             base.OnGotFocus(e);
+            UpdatePlaceholderShield();
             StartWatchingClicks();
             Invalidate();
         }
@@ -87,6 +138,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
+            UpdatePlaceholderShield();
             StopWatchingClicks();
             Invalidate();
         }
@@ -109,6 +161,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnFontChanged(e);
             ApplyInnerMargin();
+            UpdateVerticalScrollBar();
             UpdateToolTip(_innerHot);
         }
 
@@ -117,7 +170,49 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnSizeChanged(e);
             ApplyInnerMargin();
+            UpdateVerticalScrollBar();
             UpdateToolTip(_innerHot);
+            RefitShieldWhenSettled();
+        }
+
+        private bool _refitPosted;
+
+        // The standard box works out its formatting rectangle for the new size in its own time: a hint measured from it right at the size change
+        // may be that of the old size. Once more when the messages of the change are through.
+        private void RefitShieldWhenSettled()
+        {
+            if (_refitPosted || !IsHandleCreated)
+                return;
+
+            _refitPosted = true;
+
+            BeginInvoke(new Action(() =>
+            {
+                _refitPosted = false;
+
+                if (!IsDisposed)
+                    UpdateShield();
+            }));
+        }
+
+        // The standard box keeps no border of the window for BorderStyle.FixedSingle: it paints a line of its own at the edge of its client area, and
+        // a scroll bar reaches the edge of the window, where the frame is - the two were painted over each other (a doubled line, a frame that
+        // flickered around the bar). A static edge (a border of one pixel that the system keeps for itself) gives the frame pixels of its own: the
+        // client area and the scroll bars lie inside it. The frame of the library is painted over it (InputField.AttachFrame).
+        private const int WS_EX_STATICEDGE = 0x00020000;
+
+        /// <inheritdoc/>
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams parameters = base.CreateParams;
+
+                if (BorderStyle == BorderStyle.FixedSingle)
+                    parameters.ExStyle |= WS_EX_STATICEDGE;
+
+                return parameters;
+            }
         }
 
         /// <inheritdoc/>
@@ -125,6 +220,8 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnHandleCreated(e);
             ApplyInnerMargin();
+            UpdatePlaceholderShield();
+            UpdateVerticalScrollBar();
 
             // (The text and the width are there before the window is: the first look at them had no window to measure in.)
             UpdateToolTip(_innerHot);
@@ -135,6 +232,7 @@ namespace ErikwnkWFUI.Controls
         {
             if (disposing)
             {
+
                 if (_clickWatcher != null)
                 {
                     _clickWatcher.Dispose();
@@ -158,6 +256,8 @@ namespace ErikwnkWFUI.Controls
                     _innerFont.Dispose();
                     _innerFont = null;
                 }
+
+                DisposeEditMenu();
             }
 
             base.Dispose(disposing);
@@ -168,7 +268,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
-            if (HandleInnerButtonMessage(ref m))
+            if (HandleInnerButtonMessage(ref m) || HandleContextMenuMessage(ref m))
                 return;
 
             bool wasPainting = _baseIsPainting;
@@ -186,9 +286,6 @@ namespace ErikwnkWFUI.Controls
             if (m.Msg == WM_MOUSEMOVE)
                 UpdateInnerHot(GetPoint(m.LParam));
 
-            if (PaintsDirectly(m))
-                InvalidateOver();
-
             // (Only a paint message matters - and the question below asks the window for its text length, so it must not be asked for every
             // message. Most boxes have nothing to paint over: no window context is asked for then.)
             if ((m.Msg != WM_PAINT && m.Msg != WM_PRINT) || !HasPaintOver)
@@ -197,13 +294,13 @@ namespace ErikwnkWFUI.Controls
             if (m.Msg == WM_PAINT)
             {
                 using (Graphics graphics = CreateGraphics())
-                    PaintOver(graphics);
+                    PaintOver(graphics, false);
             }
             else if (m.Msg == WM_PRINT && ((long)m.LParam & PRF_CLIENT) != 0)
             {
                 // (What DrawToBitmap and printing ask for: the client area is painted onto the device context that comes with the message.)
                 using (Graphics graphics = Graphics.FromHdc(m.WParam))
-                    PaintOver(graphics);
+                    PaintOver(graphics, true);
             }
         }
     }

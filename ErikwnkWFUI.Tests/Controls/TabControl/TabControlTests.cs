@@ -5,6 +5,7 @@ using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiTabControl = ErikwnkWFUI.Controls.ReadOnlyTabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 

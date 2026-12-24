@@ -132,6 +132,34 @@ namespace ErikwnkWFUI.Showcase
                 CreateLongTextBar(LabelScroll.Endless()),
                 CreateLongTextBar(LabelScroll.Endless(LabelScrollDirection.Right)));
 
+            table.AddSection("Progress bars: gliding, error and paused");
+
+            // A value that jumps in steps, to see the fill glide to it; at 100 % it starts again (which jumps).
+            ErikwnkWFUI.Controls.ProgressBar gliding = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();
+            gliding.Animated = true;
+            gliding.ShowPercentage = true;
+
+            SlimProgressBar glidingSlim = UIStyles.SlimProgressBars.CreatePrimary();
+            glidingSlim.Animated = true;
+            glidingSlim.Value = gliding.Value = 25;
+
+            Button next = UIStyles.Buttons.CreateStandard("+25 %");
+            next.Click += (sender, e) => glidingSlim.Value = gliding.Value = gliding.Value >= 100 ? 0 : gliding.Value + 25;
+            AddTwoColumnRow(table, "Animated = true", gliding, next);
+            table.AddRow("SlimProgressBar, Animated = true", PropertyColumn.Percent(glidingSlim, TwoColumnPercent));
+
+            ErikwnkWFUI.Controls.ProgressBar failed = CreateTextBar(text: true, percentage: true);
+            failed.Text = "Upload failed";
+            failed.Value = 60;
+            failed.State = ProgressFillState.Error;
+
+            ErikwnkWFUI.Controls.ProgressBar paused = CreateTextBar(text: true, percentage: true);
+            paused.Text = "Paused";
+            paused.Value = 60;
+            paused.State = ProgressFillState.Paused;
+
+            AddTwoColumnRow(table, "State = Error | Paused", failed, paused);
+
             table.AddSection("Slim progress bars");
             AddSlimProgressBarsSection(table);
         }

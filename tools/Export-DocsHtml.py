@@ -16,7 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'docs', 'html')
-FILES = ['README.md', 'docs/ANALYSIS.md', 'docs/CONTROLS.md', 'docs/ROUND-TWO.md', 'docs/MIGRATION.md', 'CHANGELOG.md']
+FILES = ['README.md', 'docs/ANALYSIS.md', 'docs/CONTROLS.md', 'docs/ROUND-TWO.md', 'docs/MIGRATION.md', 'docs/WHATS-NEW.md', 'CHANGELOG.md']
 
 HEADINGS = []   # (level, anchor, text) of the file that is being made
 DOC = ''        # the id of the file that is being made: every anchor of the page starts with it, so that two files can have the same heading

@@ -132,6 +132,11 @@ namespace ErikwnkWFUI.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+
+            // (The mouse may only have moved on to another part of the control the slider belongs to.)
+            if (IsHoverHeld)
+                return;
+
             _hover = false;
             Invalidate();
             _valuePopup.MouseLeave(IsDragging);
@@ -164,20 +169,20 @@ namespace ErikwnkWFUI.Controls
             {
                 case Keys.Left:
                 case Keys.Down:
-                    SetValueFromUser(_value - SmallChange);
+                    MoveByUser(-SmallChange);
                     e.Handled = true;
                     break;
                 case Keys.Right:
                 case Keys.Up:
-                    SetValueFromUser(_value + SmallChange);
+                    MoveByUser(SmallChange);
                     e.Handled = true;
                     break;
                 case Keys.PageDown:
-                    SetValueFromUser(_value - LargeChange);
+                    MoveByUser(-LargeChange);
                     e.Handled = true;
                     break;
                 case Keys.PageUp:
-                    SetValueFromUser(_value + LargeChange);
+                    MoveByUser(LargeChange);
                     e.Handled = true;
                     break;
                 case Keys.Home:
@@ -221,7 +226,7 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
-            SetValueFromUser(_value + delta / (double)SystemInformation.MouseWheelScrollDelta * SmallChange);
+            MoveByWheel(delta);
         }
 
         /// <inheritdoc/>

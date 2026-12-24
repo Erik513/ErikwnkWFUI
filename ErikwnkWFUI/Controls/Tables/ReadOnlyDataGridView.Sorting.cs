@@ -37,7 +37,24 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnColumnHeaderMouseClick(DataGridViewCellMouseEventArgs e)
         {
-            base.OnColumnHeaderMouseClick(e);
+            // Regression test: resizing (or even just pressing down right
+            // on top of) a column border still counts as a "click" on
+            // whichever header cell that border belongs to as far as
+            // DataGridView's own click detection is concerned - without
+            // this, finishing a resize drag by releasing the mouse also
+            // silently cycled that column's sort, since the resize itself
+            // is hand-rolled (OnCellMouseDown/OnCellMouseMove) and never
+            // told DataGridView's own click machinery to stay out of it.
+            // Checked before base, so that the ColumnHeaderMouseClick event
+            // is not raised either: a handler of the project that sorts by
+            // itself would re-sort when the user lets go of a column border.
+            bool pressedOnBorder = _suppressNextHeaderClickSort;
+            _suppressNextHeaderClickSort = false;
+
+            if (!pressedOnBorder)
+            {
+                base.OnColumnHeaderMouseClick(e);
+            }
 
             // base's own header-click handling can move CurrentCell to the
             // column's first row as a side effect - SortMode.Programmatic
@@ -47,17 +64,8 @@ namespace ErikwnkWFUI.Controls
             ClearSelection();
             CurrentCell = null;
 
-            // Regression test: resizing (or even just pressing down right
-            // on top of) a column border still counts as a "click" on
-            // whichever header cell that border belongs to as far as
-            // DataGridView's own click detection is concerned - without
-            // this, finishing a resize drag by releasing the mouse also
-            // silently cycled that column's sort, since the resize itself
-            // is hand-rolled (OnCellMouseDown/OnCellMouseMove) and never
-            // told DataGridView's own click machinery to stay out of it.
-            if (_suppressNextHeaderClickSort)
+            if (pressedOnBorder)
             {
-                _suppressNextHeaderClickSort = false;
                 return;
             }
 
@@ -79,7 +87,14 @@ namespace ErikwnkWFUI.Controls
         private void CycleSort(int columnIndex)
         {
             SortCycle.Advance(columnIndex, ref _sortedColumnIndex, ref _sortOrder);
+            _pendingSort = null;
+            ApplySort(columnIndex);
+        }
 
+
+        // Orders the rows as _sortOrder says (None: as they came) and shows it in the header.
+        private void ApplySort(int columnIndex)
+        {
             foreach (DataGridViewColumn column in Columns)
             {
                 column.HeaderCell.SortGlyphDirection = SortOrder.None;

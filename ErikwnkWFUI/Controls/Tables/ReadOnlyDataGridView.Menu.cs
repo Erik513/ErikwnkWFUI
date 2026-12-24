@@ -24,7 +24,7 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         public override DataObject GetClipboardContent()
         {
-            return ExcludingSelectedCells(cell => IsEnumerationColumn(cell.ColumnIndex), () =>
+            return ExcludingSelectedCells(cell => IsSystemColumn(cell.ColumnIndex), () =>
             {
                 DataObject content = base.GetClipboardContent();
                 ShowCopyConfirmation(SelectedCells.Count);
@@ -404,6 +404,14 @@ namespace ErikwnkWFUI.Controls
             if (e.Control && e.KeyCode == Keys.A && !IsCurrentCellInEditMode)
             {
                 SelectAllRealCells();
+                e.Handled = true;
+                return;
+            }
+
+            // On a symbol of a row, Space and Enter press it (Enter would otherwise go down a row).
+            if ((e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) && !e.Control && CurrentCell != null
+                && Press(CurrentCell.ColumnIndex, CurrentCell.RowIndex))
+            {
                 e.Handled = true;
                 return;
             }

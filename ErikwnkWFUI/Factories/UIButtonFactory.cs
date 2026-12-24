@@ -80,7 +80,49 @@ namespace ErikwnkWFUI.Factories
         {
             return new ButtonLook(
                 UIColors.BackgroundMedium, UIColors.TextPrimary, GetStandardBorderColor(), 1,
-                UIColors.BackgroundLighter, UIColors.Primary);
+                UIColors.BackgroundLighter, GetStandardPressedFill());
+        }
+
+        // How far a symbol that says something by its color has to stand out from the button.
+        private const double ToggleSymbolContrast = 3.0;
+
+        // A toggle button that shows its state by the symbol alone: in the color while on, muted while off (no colors). Fill and outline are
+        // those of the neutral look and the same in both states, and pressing does not fill it with the accent.
+        private static ButtonLook GetQuietToggleLook(Func<UIColorSet> colorsWhileOn)
+        {
+            Color rest = UIColors.BackgroundMedium;
+            Color wanted = colorsWhileOn == null ? UIColors.TextMuted : colorsWhileOn().Basic;
+            Color symbol = UIColors.EnsureContrast(wanted, rest, ToggleSymbolContrast);
+            Color pressed = UIColors.BlendToward(rest, rest.GetBrightness() > 0.5f ? Color.Black : Color.White, NeutralPressedShare);
+
+            return new ButtonLook(
+                rest, symbol, GetStandardBorderColor(), 1,
+                UIColors.BackgroundLighter, pressed,
+                hoverForeColor: symbol, pressedForeColor: symbol);
+        }
+
+        // A pressed standard button is filled with the accent. A black, white or gray accent has no color to show: it would turn the button
+        // fully black on the light theme (white on the dark one), so there the fill is a little darker (light theme) or lighter (dark theme)
+        // than the resting fill. A bright accent is darkened as far as the white text on it needs, or the text all but vanishes while pressed.
+        private const double PressedFillTextRatio = 2.4;
+        private const double NeutralAccentSaturation = 0.12;
+        private const double NeutralPressedShare = 0.18;
+
+        internal static Color GetStandardPressedFill()
+        {
+            Color accent = UIColors.Primary;
+
+            if (accent.GetSaturation() >= NeutralAccentSaturation)
+            {
+                // (Only where the text on it is the light one; a pale accent takes dark text and stays as it is.)
+                return UIColors.GetContrastingForeColor(accent) == UIColors.LightForeColor
+                    ? UIColors.GetReadableFill(accent, UIColors.LightForeColor, PressedFillTextRatio)
+                    : accent;
+            }
+
+            Color rest = UIColors.BackgroundMedium;
+
+            return UIColors.BlendToward(rest, rest.GetBrightness() > 0.5f ? Color.Black : Color.White, NeutralPressedShare);
         }
 
         // The one place a symbol button is made - UIStyles.Buttons.CreateSymbol
@@ -93,36 +135,286 @@ namespace ErikwnkWFUI.Factories
         //   otherwise - and a bit smaller for the symbols that fill their whole cell
         //   (UIStyles.Symbols.GetSizeFactor). Symbols from the Windows icon font get
         //   that font instead of the usual one (UIStyles.Symbols.GetFontName decides).
-        public static Button CreateSymbol(string symbol, string tooltip, Size? size, UIColorSet colors)
+        public static Button CreateSymbol(string symbol, string tooltip, Size? size, UIColorSet colors, bool flat = false)
         {
-            return CreateSymbol(symbol, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors);
+            return CreateSymbol(symbol, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors, flat);
         }
 
         // The same with a color set that is asked for again each time (the primary set follows the accent).
-        public static Button CreateSymbol(string symbol, string tooltip, Size? size, Func<UIColorSet> colors)
+        public static Button CreateSymbol(string symbol, string tooltip, Size? size, Func<UIColorSet> colors, bool flat = false)
         {
-            Size buttonSize = size ?? DefaultButtonSize;
+            // The colors are read from a holder, so that the program can exchange them later (SetSymbolColors); none is the neutral look.
+            SymbolState state = new SymbolState { Colors = colors, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
 
             // Its own kind of button: it draws the symbol itself, centered on
             // what is actually visible of it (see SymbolButton).
-            Button button = colors != null
-                ? CreateButton<SymbolButton>(symbol, tooltip, size, true, GetColoredLook(colors, 1))
-                : CreateButton<SymbolButton>(symbol, tooltip, size, true, GetStandardLook);
+            Button button = CreateButton<SymbolButton>(symbol, tooltip, size, true, () =>
+                state.Flat ? GetFlatLook(state) : state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)());
 
-            float points = buttonSize.Height * SymbolPointsPerPixel * UIStyles.Symbols.GetSizeFactor(symbol);
+            TrackSymbolState(button, state, symbol);
+
+            return button;
+        }
+
+        // Several symbols side by side; without a size the button is as wide as they need.
+        public static Button CreateSymbols(string[] symbols, string tooltip, Size? size, Func<UIColorSet> colors, bool flat)
+        {
+            SymbolButton button = (SymbolButton)CreateSymbol(symbols[0], tooltip, size, colors, flat);
+            button.ShowSymbols(symbols);
+
+            if (size == null)
+                button.Width = Math.Max(button.Height, button.GetSymbolsWidth());
+
+            return button;
+        }
+
+        private static void TrackSymbolState(Button button, SymbolState state, string symbol)
+        {
+            SymbolStates.Add(button, state);
+            state.Button = button;
+
+            // A flat button has the color of what it lies on: it takes the new one when it is put on another surface, or the surface changes.
+            if (state.Flat)
+                FollowSurface(button, state);
+
+            button.Disposed += delegate
+            {
+                if (state.OwnedFont != null)
+                    state.OwnedFont.Dispose();
+            };
+
+            ApplySymbolFont(button, state, symbol);
+            button.SizeChanged += delegate { FollowSymbolButtonSize(button, state); };
+        }
+
+        public static ToggleSymbolButton CreateToggleSymbol(
+            string symbolOn,
+            string symbolOff,
+            Func<string> tooltipOn,
+            Func<string> tooltipOff,
+            bool isChecked,
+            Size? size,
+            Func<UIColorSet> colors,
+            bool stateOnSymbolOnly,
+            bool flat = false,
+            Func<UIColorSet> colorsOff = null)
+        {
+            string on = symbolOn ?? "";
+            string off = string.IsNullOrEmpty(symbolOff) ? on : symbolOff;
+
+            SymbolState state = new SymbolState { Colors = isChecked ? colors : colorsOff, Height = (size ?? DefaultButtonSize).Height, Flat = flat };
+            ToggleSymbolButton button = CreateButton<ToggleSymbolButton>(isChecked ? on : off, "", size, true, () =>
+            {
+                if (state.Flat)
+                    return GetFlatLook(state);
+
+                if (stateOnSymbolOnly)
+                    return GetQuietToggleLook(state.Colors);
+
+                return state.Colors == null ? GetStandardLook() : GetColoredLook(state.Colors, 1)();
+            });
+
+            TrackSymbolState(button, state, isChecked ? on : off);
+            button.Setup(on, off, tooltipOn, tooltipOff, colors, isChecked, colorsOff);
+
+            return button;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, string> SymbolsBeforeText =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Button, string>();
+
+        // The button keeps its caption as its Text (for the screen reader and the program); the paint handler draws the symbol and the text.
+        public static void ShowSymbolBeforeText(Button button, string symbol)
+        {
+            SymbolsBeforeText.Add(button, symbol ?? "");
+            button.Invalidate();
+        }
+
+        private static void DrawSymbolAndText(Button button, Graphics graphics, string symbol)
+        {
+            int inset = button.FlatAppearance.BorderSize + 1;
+            Rectangle inner = Rectangle.Inflate(button.ClientRectangle, -inset, -inset);
+
+            // (Room on the right that is not the same on the left: the arrow of a button with a menu.)
+            inner.Width -= Math.Max(0, button.Padding.Right - button.Padding.Left);
+
+            using (SolidBrush brush = new SolidBrush(button.Enabled ? GetShownFill(button) : button.BackColor))
+                graphics.FillRectangle(brush, inner);
+
+            const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+
+            using (Font font = new Font(UIStyles.Symbols.GetFontName(symbol), button.Font.SizeInPoints + 1f))
+            {
+                int symbolWidth = TextRenderer.MeasureText(graphics, symbol, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                int textWidth = TextRenderer.MeasureText(graphics, button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                int gap = Dpi.Scale(button, 6);
+                int left = inner.Left + Math.Max(0, (inner.Width - symbolWidth - gap - textWidth) / 2);
+
+                Rectangle symbolArea = new Rectangle(left, 0, symbolWidth, button.ClientSize.Height);
+
+                if (DrawnSymbols.IsDrawn(symbol))
+                    DrawnSymbols.Draw(graphics, symbolArea, button.ForeColor, font.SizeInPoints / DrawnSymbols.DesignPoints * button.DeviceDpi / 96f);
+                else
+                    TextRenderer.DrawText(graphics, symbol, font, symbolArea, button.ForeColor, flags);
+
+                int textLeft = left + symbolWidth + gap;
+                TextRenderer.DrawText(graphics, button.Text, button.Font, new Rectangle(textLeft, 0, Math.Max(0, inner.Right - textLeft), button.ClientSize.Height), button.ForeColor, flags);
+            }
+        }
+
+        // The symbol follows a button that is made smaller or bigger later, as far as it is high (or wide, when that is less). The pixels of the
+        // screen are turned back into those of 96 dpi: the font is in points, which the screen scales by itself.
+        private static void FollowSymbolButtonSize(Button button, SymbolState state)
+        {
+            int height = (int)Math.Round(Math.Min(button.Width, button.Height) * 96.0 / button.DeviceDpi);
+
+            if (height <= 0 || height == state.Height)
+                return;
+
+            state.Height = height;
+            ApplySymbolFont(button, state, button.Text);
+        }
+
+        // What a symbol button needs to change its symbol and colors while it lives.
+        private sealed class SymbolState
+        {
+            public Func<UIColorSet> Colors;
+            public Font OwnedFont;
+
+            // The height the button was asked for (the symbol grows with it, in points - not the pixels of a scaled screen).
+            public int Height;
+
+            // A button without outline and fill of its own (see GetFlatLook); the button, to ask what it lies on.
+            public bool Flat;
+            public Button Button;
+        }
+
+        private const double FlatSymbolContrast = 3.0;
+        private const double FlatHoverTextShare = 0.45;
+        private const double FlatDisabledShare = 0.4;
+
+        // A symbol button as in a player or a tool bar: no outline, no fill of its own - the color of what it lies on - and a quiet fill only
+        // under the mouse and while pressed (the share of the symbol color that the buttons of the title bar use). The symbol is muted, or in the color
+        // given; brighter under the mouse, and clearly paler while the button is disabled.
+        private static ButtonLook GetFlatLook(SymbolState state)
+        {
+            Control parent = state.Button?.Parent;
+            Color surface = parent == null ? UIColors.BackgroundMedium : ErikwnkWFUI.Helpers.SurfaceColor.Of(parent);
+            UIColorSet colors = state.Colors?.Invoke();
+            Color wanted = colors == null ? UIColors.TextMuted : colors.Basic;
+            Color symbol = UIColors.EnsureContrast(wanted, surface, FlatSymbolContrast);
+            Color hoverSymbol = UIColors.EnsureContrast(UIColors.BlendToward(symbol, UIColors.TextPrimary, FlatHoverTextShare), surface, FlatSymbolContrast);
+
+            return new ButtonLook(
+                surface, symbol, surface, 0,
+                UIColors.BlendToward(surface, hoverSymbol, CaptionHoverBlend), UIColors.BlendToward(surface, hoverSymbol, CaptionPressedBlend),
+                hoverForeColor: hoverSymbol, pressedForeColor: hoverSymbol,
+                disabledBackColor: surface, disabledForeColor: UIColors.BlendToward(surface, symbol, FlatDisabledShare));
+        }
+
+        // The look is asked for again when the button gets another parent and when the color of the parent changes.
+        private static void FollowSurface(Button button, SymbolState state)
+        {
+            Control watched = null;
+            EventHandler refresh = (sender, e) => ButtonLookBehavior.Refresh(button);
+
+            Action watch = () =>
+            {
+                if (watched != null)
+                    watched.BackColorChanged -= refresh;
+
+                watched = button.Parent;
+
+                if (watched != null)
+                    watched.BackColorChanged += refresh;
+            };
+
+            button.ParentChanged += (sender, e) =>
+            {
+                watch();
+                ButtonLookBehavior.Refresh(button);
+            };
+
+            button.Disposed += delegate
+            {
+                if (watched != null)
+                    watched.BackColorChanged -= refresh;
+            };
+
+            watch();
+        }
+
+        private static readonly ConditionalWeakTable<Button, SymbolState> SymbolStates = new ConditionalWeakTable<Button, SymbolState>();
+
+        // The font of the symbol: it grows with the height of the button, and a few symbols are drawn smaller or in another font.
+        private static void ApplySymbolFont(Button button, SymbolState state, string symbol)
+        {
+            float points = state.Height * SymbolPointsPerPixel * UIStyles.Symbols.GetSizeFactor(symbol);
             string family = UIStyles.Symbols.GetFontName(symbol);
 
             // At the standard size, in the usual symbol font and at full size, it is
             // the shared icon font already (and a font equal to the current one would
             // not be taken over anyway).
             if (family == UIFonts.Icon.FontFamily.Name && Math.Abs(points - UIFonts.Icon.Size) < 0.01f)
-                return button;
+            {
+                button.Font = UIFonts.Icon;
+            }
+            else
+            {
+                Font font = new Font(family, points);
+                button.Font = font;
 
-            Font font = new Font(family, points);
-            button.Font = font;
-            button.Disposed += delegate { font.Dispose(); };
+                if (state.OwnedFont != null)
+                    state.OwnedFont.Dispose();
 
-            return button;
+                state.OwnedFont = font;
+
+                return;
+            }
+
+            if (state.OwnedFont != null)
+            {
+                state.OwnedFont.Dispose();
+                state.OwnedFont = null;
+            }
+        }
+
+        // Another symbol on an existing symbol button (its font follows the symbol), and, when colors is given, other colors.
+        public static void SetSymbol(Button button, string symbol, bool changeColors, Func<UIColorSet> colors)
+        {
+            SymbolState state;
+
+            if (button == null)
+                throw new ArgumentNullException(nameof(button));
+
+            if (!SymbolStates.TryGetValue(button, out state))
+                throw new ArgumentException("The button is not a symbol button (made by UIStyles.Buttons.CreateSymbol).", nameof(button));
+
+            if (symbol != null)
+            {
+                button.Text = symbol;
+                ApplySymbolFont(button, state, symbol);
+            }
+
+            if (changeColors)
+                SetSymbolColors(button, colors);
+            else
+                button.Invalidate();
+        }
+
+        // Other colors on an existing symbol button; none is the neutral look.
+        public static void SetSymbolColors(Button button, Func<UIColorSet> colors)
+        {
+            SymbolState state;
+
+            if (button == null)
+                throw new ArgumentNullException(nameof(button));
+
+            if (!SymbolStates.TryGetValue(button, out state))
+                throw new ArgumentException("The button is not a symbol button (made by UIStyles.Buttons.CreateSymbol).", nameof(button));
+
+            state.Colors = colors;
+            ButtonLookBehavior.Refresh(button);
         }
 
         // A button in the colors of a set: the fill and the text for every
@@ -131,6 +423,23 @@ namespace ErikwnkWFUI.Factories
         public static Button CreateColored(string text, string tooltip, Size? size, bool isIcon, UIColorSet colors)
         {
             return CreateButton<Button>(text, tooltip, size, isIcon, GetColoredLook(() => colors, 1));
+        }
+
+        // The same for a set that is asked for again each time (the primary set follows the accent).
+        public static Button CreateColoredFollowing(string text, string tooltip, Size? size, bool isIcon, Func<UIColorSet> colors)
+        {
+            return CreateButton<Button>(text, tooltip, size, isIcon, GetColoredLook(colors, 1));
+        }
+
+        // A button in the colors of a set that is asked for again each time; none (null) is the standard look.
+        public static Button CreateStandardOrColored(string text, Func<UIColorSet> colors)
+        {
+            return CreateButton<Button>(text, "", null, false, () =>
+            {
+                UIColorSet set = colors();
+
+                return set == null ? GetStandardLook() : GetColoredLook(() => set, 1)();
+            });
         }
 
         // The look of a color set. The set is asked for again whenever the theme or the accent changes (the primary set
@@ -178,6 +487,19 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The one place a button is put together; the type says what kind (a plain button, or the SymbolButton).
+        // Never narrower than it is. What is needed is the button's own preferred width: a flat button takes more room beside its text than the text
+        // and the padding, and wraps the text without it. A button with one character (a sign such as "⌂") stays square.
+        private static void GrowToText(Button button)
+        {
+            if (button.AutoSize || new System.Globalization.StringInfo(button.Text ?? "").LengthInTextElements <= 1)
+                return;
+
+            int needed = button.GetPreferredSize(Size.Empty).Width;
+
+            if (needed > button.Width)
+                button.Width = needed;
+        }
+
         private static TButton CreateButton<TButton>(string text, string tooltip, Size? size, bool isIcon, Func<ButtonLook> getLook)
             where TButton : Button, new()
         {
@@ -196,6 +518,14 @@ namespace ErikwnkWFUI.Factories
             button.Padding = isIcon ? new Padding(0) : new Padding(6, 0, 6, 0);
             button.TextAlign = ContentAlignment.MiddleCenter;
 
+            // A button with a text that was given no size (with the icon font too; symbol and caption buttons are of their own types) is as wide as its text needs, and grows with a longer one (a translation).
+            if (size == null && typeof(TButton) == typeof(Button))
+            {
+                GrowToText(button);
+                button.TextChanged += (sender, e) => GrowToText((Button)sender);
+                button.FontChanged += (sender, e) => GrowToText((Button)sender);
+            }
+
             button.FlatAppearance.BorderSize = look.BorderSize;
             button.FlatAppearance.BorderColor = look.BorderColor;
             button.FlatAppearance.MouseOverBackColor = look.MouseOverBackColor;
@@ -209,7 +539,11 @@ namespace ErikwnkWFUI.Factories
             if (isIcon && !string.IsNullOrWhiteSpace(tooltip))
                 button.AccessibleName = tooltip;
 
+            if (!(button is SymbolButton))
+                TrackPointer(button);
+
             button.Paint += OnButtonPaint;
+            ButtonDecorations.Hook(button);
 
             return button;
         }
@@ -222,27 +556,144 @@ namespace ErikwnkWFUI.Factories
         {
             Button button = (Button)sender;
 
-            if (button is SymbolButton || button.Enabled || string.IsNullOrEmpty(button.Text))
+            if (button is SymbolButton || string.IsNullOrEmpty(button.Text))
                 return;
 
-            Rectangle textArea = Rectangle.Inflate(button.ClientRectangle, -2, -2);
+            string symbol;
 
-            using (SolidBrush backBrush = new SolidBrush(button.BackColor))
-                e.Graphics.FillRectangle(backBrush, textArea);
+            if (SymbolsBeforeText.TryGetValue(button, out symbol))
+            {
+                DrawSymbolAndText(button, e.Graphics, symbol);
+                return;
+            }
 
-            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
+            if (button.Enabled)
+            {
+                DrawDescenders(button, e.Graphics);
+                return;
+            }
 
-            // A button that does not use mnemonics shows "&" as it is.
+            DrawDisabled(button, e.Graphics);
+            DrawDescenders(button, e.Graphics);
+        }
+
+        // The disabled button as the framework lays it out when enabled, only in the disabled colors: a button that is never shown takes over
+        // everything that decides where text and picture go, and its picture is drawn over the framework's own. So nothing moves or gets lost
+        // when a button is disabled.
+        private static void DrawDisabled(Button button, Graphics graphics)
+        {
+            if (button.Width <= 0 || button.Height <= 0)
+                return;
+
+            using (Button twin = new Button())
+            using (Image grayed = button.Image == null ? null : ToolStripRenderer.CreateDisabledImage(button.Image))
+            using (Bitmap picture = new Bitmap(button.Width, button.Height))
+            {
+                twin.FlatStyle = button.FlatStyle;
+                twin.FlatAppearance.BorderSize = button.FlatAppearance.BorderSize;
+                twin.FlatAppearance.BorderColor = button.FlatAppearance.BorderColor;
+                twin.BackColor = button.BackColor;
+                twin.ForeColor = button.ForeColor;
+                twin.BackgroundImage = button.BackgroundImage;
+                twin.BackgroundImageLayout = button.BackgroundImageLayout;
+                twin.Font = button.Font;
+                twin.Padding = button.Padding;
+                twin.Size = button.Size;
+                twin.Text = button.Text;
+                twin.TextAlign = button.TextAlign;
+                twin.Image = grayed;
+                twin.ImageAlign = button.ImageAlign;
+                twin.TextImageRelation = button.TextImageRelation;
+                twin.AutoEllipsis = button.AutoEllipsis;
+                twin.UseMnemonic = button.UseMnemonic;
+                twin.UseCompatibleTextRendering = button.UseCompatibleTextRendering;
+                twin.RightToLeft = button.RightToLeft;
+
+                twin.DrawToBitmap(picture, new Rectangle(0, 0, button.Width, button.Height));
+                graphics.DrawImageUnscaled(picture, 0, 0);
+            }
+        }
+
+        // The flat button lays its text out in an area some pixels inside the button and cuts what does not fit, so on a low button the letters
+        // with descenders (g, j, y) lose their tails. The same text once more, centered in the whole height, gives them back.
+        private const int LowButtonSpare = 9;
+
+        // What the mouse and the keyboard do with a button, to know which of its fills it shows.
+        private sealed class PointerState
+        {
+            public bool IsOver;
+            public bool IsHeld;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, PointerState> PointerStates =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Button, PointerState>();
+
+        private static void TrackPointer(Button button)
+        {
+            PointerState state = new PointerState();
+            PointerStates.Add(button, state);
+
+            button.MouseEnter += (sender, e) => state.IsOver = true;
+            button.MouseLeave += (sender, e) => state.IsOver = false;
+            button.MouseDown += (sender, e) => state.IsHeld = state.IsHeld || e.Button == MouseButtons.Left;
+            button.MouseUp += (sender, e) => state.IsHeld = false;
+            button.MouseMove += (sender, e) => state.IsOver = button.ClientRectangle.Contains(e.Location);
+            button.KeyDown += (sender, e) => state.IsHeld = state.IsHeld || e.KeyCode == Keys.Space;
+            button.KeyUp += (sender, e) => state.IsHeld = false;
+            button.LostFocus += (sender, e) => state.IsHeld = false;
+        }
+
+        private static Color GetShownFill(Button button)
+        {
+            PointerState state;
+
+            // (A disabled button gets no MouseLeave: what was noted last would stay.)
+            if (!button.Enabled || !PointerStates.TryGetValue(button, out state))
+                return button.BackColor;
+
+            Color fill = state.IsHeld && state.IsOver ? button.FlatAppearance.MouseDownBackColor
+                : state.IsOver || state.IsHeld ? button.FlatAppearance.MouseOverBackColor
+                : button.BackColor;
+
+            // (A program may have cleared a fill of the button: the framework then shows its own, close to the resting one.)
+            return fill.IsEmpty ? button.BackColor : fill;
+        }
+
+        private static void DrawDescenders(Button button, Graphics graphics)
+        {
+            if (button.Image != null || button.BackgroundImage != null || button.TextAlign != ContentAlignment.MiddleCenter)
+                return;
+
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+
             if (!button.UseMnemonic)
                 flags |= TextFormatFlags.NoPrefix;
+            else if (!SystemInformation.MenuAccessKeysUnderlined)
+                flags |= TextFormatFlags.HidePrefix;
 
-            TextRenderer.DrawText(
-                e.Graphics,
-                button.Text,
-                button.Font,
-                button.ClientRectangle,
-                button.ForeColor,
-                flags);
+            // A button that is high enough shows its letters whole.
+            if (button.ClientSize.Height >= button.Font.Height + LowButtonSpare || button.Text.IndexOf('\n') >= 0)
+                return;
+
+            // One too narrow for its text keeps the look of the framework (wrapped or cut).
+            int width = TextRenderer.MeasureText(button.Text, button.Font).Width;
+
+            if (width > button.ClientSize.Width)
+                return;
+
+            // The cut text is covered with the fill of the state the button is in first, or the two texts would lie on each other. A ring of
+            // one pixel inside the border is left alone.
+            int inset = button.FlatAppearance.BorderSize + 1;
+            // (Centered between the paddings, as the framework does.)
+            Rectangle area = button.ClientRectangle;
+            area.X += (button.Padding.Left - button.Padding.Right) / 2;
+
+            Rectangle cover = new Rectangle(area.X + (area.Width - width) / 2, inset, width, area.Height - 2 * inset);
+
+            using (SolidBrush brush = new SolidBrush(GetShownFill(button)))
+                graphics.FillRectangle(brush, cover);
+
+            TextRenderer.DrawText(graphics, button.Text, button.Font, area, button.ForeColor, flags);
         }
 
         private static void AddToolTip(Button button, string tooltip)

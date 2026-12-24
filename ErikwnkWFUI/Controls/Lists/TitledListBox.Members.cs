@@ -460,10 +460,14 @@ namespace ErikwnkWFUI.Controls
             _listBox.Select();
         }
 
-        /// <inheritdoc cref="System.Windows.Forms.ListBox.IndexFromPoint(Point)"/>
+        /// <summary>
+        /// The index of the item at <paramref name="point"/>, or <see cref="System.Windows.Forms.ListBox.NoMatches"/>. The point is in the
+        /// coordinates of this control, as the mouse events of it are (<c>list.IndexFromPoint(e.Location)</c> in <c>MouseMove</c> finds the row
+        /// under the mouse); <see cref="InnerListBox"/> has its own <c>IndexFromPoint</c> in the coordinates of the list.
+        /// </summary>
         public int IndexFromPoint(Point point)
         {
-            return _listBox.IndexFromPoint(point);
+            return _listBox.IndexFromPoint(new Point(point.X - _listBox.Left, point.Y - _listBox.Top));
         }
 
         /// <summary>Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default.</summary>
@@ -471,6 +475,58 @@ namespace ErikwnkWFUI.Controls
         {
             get { return _listBox.DeselectOnOutsideClick; }
             set { _listBox.DeselectOnOutsideClick = value; }
+        }
+
+        /// <inheritdoc cref="ListBox.EmptyText"/>
+        public string EmptyText
+        {
+            get { return _listBox.EmptyText; }
+            set { _listBox.EmptyText = value; }
+        }
+
+        /// <inheritdoc cref="ListBox.ShowCheckBoxes"/>
+        public bool ShowCheckBoxes
+        {
+            get { return _listBox.ShowCheckBoxes; }
+            set { _listBox.ShowCheckBoxes = value; }
+        }
+
+        /// <inheritdoc cref="ListBox.CheckedItems"/>
+        public System.Collections.Generic.IReadOnlyList<object> CheckedItems
+        {
+            get { return _listBox.CheckedItems; }
+        }
+
+        /// <inheritdoc cref="ListBox.IsChecked(int)"/>
+        public bool IsChecked(int index)
+        {
+            return _listBox.IsChecked(index);
+        }
+
+        /// <inheritdoc cref="ListBox.SetChecked(int, bool)"/>
+        public void SetChecked(int index, bool value)
+        {
+            _listBox.SetChecked(index, value);
+        }
+
+        /// <inheritdoc cref="ListBox.SetAllChecked(bool)"/>
+        public void SetAllChecked(bool value)
+        {
+            _listBox.SetAllChecked(value);
+        }
+
+        /// <inheritdoc cref="ListBox.ItemCheckedChanged"/>
+        public event System.EventHandler<ItemCheckedEventArgs> ItemCheckedChanged
+        {
+            add { _listBox.ItemCheckedChanged += value; }
+            remove { _listBox.ItemCheckedChanged -= value; }
+        }
+
+        /// <inheritdoc cref="ListBox.ItemPopup"/>
+        public System.Func<object, ErikwnkWFUI.Forms.InfoPopupSection[]> ItemPopup
+        {
+            get { return _listBox.ItemPopup; }
+            set { _listBox.ItemPopup = value; }
         }
 
         /// <inheritdoc cref="ListBox.ClearSelected()"/>

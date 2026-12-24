@@ -23,7 +23,7 @@ namespace ErikwnkWFUI.Forms
     /// (<see cref="ShowCenteredAbove"/>) or at the mouse after the <see cref="Delay"/>
     /// (<see cref="ShowAtMouseDelayed(Control, Point, InfoPopupSection[])"/>). Content without any text shows nothing. As the
     /// tooltip of controls, attach it (<see cref="AttachTo(Control, string)"/>): it then shows
-    /// and hides itself as the mouse comes and goes.
+    /// and hides itself as the mouse comes and goes, and also shows next to the control when the keyboard brings the focus to it.
     /// </para>
     /// <para>
     /// Look: the size follows the content, and the text wraps at a maximum width. With
@@ -91,9 +91,53 @@ namespace ErikwnkWFUI.Forms
 
         private Control _lastAnchor;
 
+        // Whether the popup was shown without an owner (ShowAlways, while its window was not in front).
+        private bool _shownUnowned;
+
+        /// <summary>
+        /// Whether the popup is shown also while its window is not in front (false by default, as <see cref="System.Windows.Forms.ToolTip.ShowAlways"/>):
+        /// a hover popup that the user expects as for a normal tooltip while another program has the focus. The window must be on the screen (not
+        /// minimized). Such a popup is shown without an owner, above the other windows, and goes when it is hidden - as every popup does when the mouse
+        /// leaves; it does not take the focus.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool ShowAlways { get; set; }
+
+        /// <summary>
+        /// Whether a popup that was attached to a control (<see cref="AttachTo(Control, string)"/>) stays as long as the mouse rests on that control, past
+        /// <see cref="Duration"/> - for a longer text that is still being read. It goes as before when the mouse leaves, on a click or a key press,
+        /// when the control is hidden or taken out of its window and when the window is deactivated. A popup that was shown without
+        /// <c>AttachTo</c> is not affected. Off by default.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool StayWhileHovered { get; set; }
+
+        // The window that is watched while a popup stays for the mouse: it goes when the window is deactivated.
+        private Form _watchedOwner;
+
+        private void WatchOwner(Form owner)
+        {
+            if (_watchedOwner == owner)
+                return;
+
+            if (_watchedOwner != null)
+                _watchedOwner.Deactivate -= OnWatchedOwnerDeactivate;
+
+            _watchedOwner = owner;
+
+            if (_watchedOwner != null)
+                _watchedOwner.Deactivate += OnWatchedOwnerDeactivate;
+        }
+
+        private void OnWatchedOwnerDeactivate(object sender, EventArgs e)
+        {
+            Hide();
+        }
+
         private Timer _showDelayTimer;
 
         private Control _pendingAnchor;
+        private bool _pendingNextTo;
 
         private Point _pendingMouseScreenPosition;
 
@@ -125,6 +169,10 @@ namespace ErikwnkWFUI.Forms
             _hideTimer = new Timer { Interval = _duration.ToInfoMilliseconds() };
             _hideTimer.Tick += delegate
             {
+                // (The timer goes on and looks again: the popup goes when the mouse is no longer on the control.)
+                if (IsHeldByHover)
+                    return;
+
                 _hideTimer.Stop();
                 Hide();
             };
@@ -311,7 +359,7 @@ namespace ErikwnkWFUI.Forms
             int gap = Scale(AnchorGap96);
             int y = anchorTop.Y - Height - gap;
 
-            if (y < PopupSupport.GetPlacementArea(anchor).Top + ScreenMargin)
+            if (y < PopupSupport.GetPlacementArea(anchor, Size).Top + ScreenMargin)
                 y = anchorTop.Y + anchor.Height + gap;
 
             Place(anchor, new Point(x, y));
@@ -333,6 +381,12 @@ namespace ErikwnkWFUI.Forms
         // The content is asked for when the popup shows, not when the show is asked for.
         private void ShowAtMouseDelayed(Control anchor, Point mouseScreenPosition, Func<InfoPopupSection[]> content)
         {
+            ShowDelayed(anchor, mouseScreenPosition, content, nextTo: false);
+        }
+
+        // At the mouse, or next to the control (a popup the keyboard asked for).
+        private void ShowDelayed(Control anchor, Point mouseScreenPosition, Func<InfoPopupSection[]> content, bool nextTo)
+        {
             if (IsDisposed || anchor == null || anchor.IsDisposed)
                 return;
 
@@ -340,7 +394,11 @@ namespace ErikwnkWFUI.Forms
             {
                 CancelPendingShow();
                 SetContent(content());
-                ShowAtMouse(anchor, mouseScreenPosition);
+
+                if (nextTo)
+                    ShowNextTo(anchor);
+                else
+                    ShowAtMouse(anchor, mouseScreenPosition);
 
                 return;
             }
@@ -348,6 +406,7 @@ namespace ErikwnkWFUI.Forms
             _pendingAnchor = anchor;
             _pendingMouseScreenPosition = mouseScreenPosition;
             _pendingContent = content;
+            _pendingNextTo = nextTo;
 
             _showDelayTimer.Stop();
             _showDelayTimer.Start();
@@ -376,7 +435,11 @@ namespace ErikwnkWFUI.Forms
                 return;
 
             SetContent(content());
-            ShowAtMouse(anchor, _pendingMouseScreenPosition);
+
+            if (_pendingNextTo)
+                ShowNextTo(anchor);
+            else
+                ShowAtMouse(anchor, _pendingMouseScreenPosition);
         }
 
 
@@ -401,26 +464,42 @@ namespace ErikwnkWFUI.Forms
         private void Place(Control anchor, Point location)
         {
             Form ownerForm = anchor.FindForm();
+            bool unowned = false;
 
             if (!PopupSupport.CanShowOver(ownerForm))
-                return;
+            {
+                // (Not in front: with ShowAlways the popup is shown without an owner, so that it does not pull the window up over the others.)
+                if (!ShowAlways || ownerForm == null || ownerForm.IsDisposed || ownerForm.WindowState == FormWindowState.Minimized || !ownerForm.Visible)
+                    return;
+
+                unowned = true;
+            }
 
             // Another window's control: the popup is shown again as that window's own, not kept
             // above the window it was shown for before.
-            if (Visible && Owner != ownerForm)
+            if (Visible && (_shownUnowned != unowned || (!unowned && Owner != ownerForm)))
                 Hide();
 
             BackColor = GetBackColor();
-            Location = PopupSupport.KeepInside(location, Size, PopupSupport.GetPlacementArea(anchor), Screen.FromControl(anchor).WorkingArea);
+            Location = PopupSupport.KeepInside(location, Size, PopupSupport.GetPlacementArea(anchor, Size), Screen.FromControl(anchor).WorkingArea);
 
             // Not BringToFront(): an owned window lies above its owner anyway, and BringToFront moves the window without
             // SWP_NOACTIVATE - the popup then became the window in front, and with its hiding Windows chose the next one,
             // which could be another program.
             if (!Visible)
-                Show(ownerForm);
+            {
+                _shownUnowned = unowned;
+                TopMost = unowned;
+
+                if (unowned)
+                    Show();
+                else
+                    Show(ownerForm);
+            }
 
             Follower.Attach(this, ownerForm);
             _lastAnchor = anchor;
+            WatchOwner(StayWhileHovered && !unowned && _bindings.ContainsKey(anchor) ? ownerForm : null);
             NoteShownFor(anchor);
 
             _hideTimer.Stop();
@@ -438,6 +517,7 @@ namespace ErikwnkWFUI.Forms
                 Follower.Detach();
                 _hideTimer.Stop();
                 _lastAnchor = null;
+                WatchOwner(null);
             }
         }
 
@@ -454,7 +534,7 @@ namespace ErikwnkWFUI.Forms
         {
             int offset = Scale(MouseOffset96);
             Point result = new Point(mouseScreenPosition.X + offset, mouseScreenPosition.Y + offset);
-            Rectangle area = PopupSupport.GetPlacementArea(anchor);
+            Rectangle area = PopupSupport.GetPlacementArea(anchor, Size);
 
             if (result.X + Width > area.Right - ScreenMargin)
                 result.X = mouseScreenPosition.X - Width - offset;
@@ -484,13 +564,6 @@ namespace ErikwnkWFUI.Forms
         private Color GetBackColor()
         {
             return PopupSupport.GetBackground(GetColors(), Opacity);
-        }
-
-
-        /// <inheritdoc/>
-        protected override int CornerRadius96
-        {
-            get { return IsFixed ? 6 : 12; }
         }
 
 

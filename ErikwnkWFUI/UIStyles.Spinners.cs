@@ -1,4 +1,5 @@
 ﻿using ErikwnkWFUI.Controls;
+using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
 
@@ -63,6 +64,19 @@ namespace ErikwnkWFUI
             public static Spinner CreateProgressStatus(int size = 40, int thickness = 0)
             {
                 return UISpinnerFactory.CreateProgressStatus(size, thickness);
+            }
+
+            /// <summary>
+            /// Lays a turning ring over a control (a list, a panel, a whole window) while something is loading: the control is seen dimmed
+            /// and cannot be used until the result is disposed.
+            /// <code>using (UIStyles.Spinners.ShowOverlay(list, "Loading...")) { await LoadAsync(); }</code>
+            /// </summary>
+            /// <param name="target">The control to cover; for a window, its title bar stays usable.</param>
+            /// <param name="text">A text under the ring; empty for none.</param>
+            /// <param name="colors">A color set for the ring; left out, the accent.</param>
+            public static LoadingOverlay ShowOverlay(Control target, string text = "", UIColorSet colors = null)
+            {
+                return LoadingOverlay.Show(target, text, colors);
             }
         }
     }

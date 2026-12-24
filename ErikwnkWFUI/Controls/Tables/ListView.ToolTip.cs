@@ -48,7 +48,7 @@ namespace ErikwnkWFUI.Controls
             var item = hitTest.Item;
             var text = column.Index < item.SubItems.Count ? item.SubItems[column.Index].Text : string.Empty;
 
-            if (string.IsNullOrEmpty(text) || !IsTextTruncated(text, item.Font ?? Font, column))
+            if (string.IsNullOrEmpty(text) || !IsTextTruncated(text, GetCellFont(item, column.Index), column))
             {
                 _cellToolTip.Hide(this);
                 return;

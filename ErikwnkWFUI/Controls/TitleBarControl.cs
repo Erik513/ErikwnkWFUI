@@ -17,14 +17,19 @@ namespace ErikwnkWFUI.Controls
     /// building a custom top-level window from scratch instead of deriving
     /// from AppForm.
     /// </summary>
-    public class TitleBarControl : System.Windows.Forms.Panel
+    public partial class TitleBarControl : System.Windows.Forms.Panel
     {
         private const int TitleBarHeight96 = 30;
 
         private int TitleBarHeight => Dpi.Scale(this, TitleBarHeight96);
         private const double TitleTextContrast = 4.5;
-        private int IconSize => TitleBarHeight;
-        private const int IconLeftMargin = 0;
+
+        // The logo is a small icon, centered in the bar with room around it, as in a native title bar - not as high as the whole bar.
+        private const int IconSize96 = 26;
+        private const int IconLeftMargin96 = 8;
+        private const int IconTitleGap96 = 6;
+        private int IconSize => Dpi.Scale(this, IconSize96);
+        private int IconLeftMargin => Dpi.Scale(this, IconLeftMargin96);
         private const int TitleHorizontalPadding = 10;
 
         private Size ButtonSize => new Size(Dpi.Scale(this, 42), TitleBarHeight);
@@ -36,6 +41,16 @@ namespace ErikwnkWFUI.Controls
         private Button _minimizeButton;
         private Button _maximizeButton;
         private Button _closeButton;
+
+        // What a button of the bar is made with, the own ones as well.
+        private readonly Func<Color> _barColor;
+        private readonly Func<UIColorSet> _colors;
+
+        // Which buttons the bar has - kept here: Control.Visible is false for every control of a window that is not shown (yet or for the
+        // moment), and the layout must not depend on that.
+        private bool _showMinimize;
+        private bool _showMaximize;
+        private bool _showClose;
         private bool _isMaximized;
 
         private FormDragHandle _titleBarDragHandle;
@@ -45,6 +60,21 @@ namespace ErikwnkWFUI.Controls
         private Form _parentForm;
 
         /// <summary>Whether the close button can be used; false shows it greyed out.</summary>
+        // The first of two clicks on the close button was made: it stays red (AppForm.CloseConfirmation).
+        internal bool CloseButtonArmed
+        {
+            set
+            {
+                ((ErikwnkWFUI.Factories.CaptionButton)_closeButton).Armed = value;
+                _closeButton.Invalidate();
+            }
+        }
+
+        internal bool IsCloseButton(IntPtr window)
+        {
+            return _closeButton.IsHandleCreated && _closeButton.Handle == window;
+        }
+
         internal bool CloseButtonEnabled
         {
             get { return _closeButton.Enabled; }
@@ -108,9 +138,10 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether the minimize button is there (true by default).</summary>
         public bool ShowMinimizeButton
         {
-            get { return _minimizeButton.Visible; }
+            get { return _showMinimize; }
             set
             {
+                _showMinimize = value;
                 _minimizeButton.Visible = value;
                 UpdateLayout();
             }
@@ -119,9 +150,10 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether the maximize / restore button is there (true by default).</summary>
         public bool ShowMaximizeButton
         {
-            get { return _maximizeButton.Visible; }
+            get { return _showMaximize; }
             set
             {
+                _showMaximize = value;
                 _maximizeButton.Visible = value;
                 UpdateLayout();
             }
@@ -130,9 +162,10 @@ namespace ErikwnkWFUI.Controls
         /// <summary>Whether the close button is there (true by default).</summary>
         public bool ShowCloseButton
         {
-            get { return _closeButton.Visible; }
+            get { return _showClose; }
             set
             {
+                _showClose = value;
                 _closeButton.Visible = value;
                 UpdateLayout();
             }
@@ -192,6 +225,13 @@ namespace ErikwnkWFUI.Controls
                 titleTextAlign,
                 resolvedBackColor);
             _iconPictureBox = CreateIconPictureBox(icon);
+            _showMinimize = showMinimizeButton;
+            _showMaximize = showMaximizeButton;
+            _showClose = showCloseButton;
+
+            _barColor = barColor;
+            _colors = colors;
+
             _minimizeButton = CreateTitleBarButton(UIStyles.Symbols.Minimize, UIStrings.Get("TitleBar.Minimize"), showMinimizeButton, barColor, colors, false);
             _maximizeButton = CreateTitleBarButton(UIStyles.Symbols.Maximize, UIStrings.Get("TitleBar.Maximize"), showMaximizeButton, barColor, colors, false);
             _closeButton = CreateTitleBarButton(UIStyles.Symbols.Close, UIStrings.Get("TitleBar.Close"), showCloseButton, barColor, colors, true);
@@ -474,21 +514,26 @@ namespace ErikwnkWFUI.Controls
 
             int right = Width;
 
-            right = PositionButtonFromRight(_closeButton, right);
-            right = PositionButtonFromRight(_maximizeButton, right);
-            right = PositionButtonFromRight(_minimizeButton, right);
+            right = PositionButtonFromRight(_closeButton, _showClose, right);
+            right = PositionButtonFromRight(_maximizeButton, _showMaximize, right);
+            right = PositionButtonFromRight(_minimizeButton, _showMinimize, right);
+            right = LayoutOwnButtonsAtRight(right);
 
             int left = 0;
 
-            if (_iconPictureBox.Visible)
+            if (_iconPictureBox.Image != null)
             {
-                _iconPictureBox.Location = new Point(IconLeftMargin, 0);
+                _iconPictureBox.Size = new Size(IconSize, IconSize);
+                _iconPictureBox.Location = new Point(IconLeftMargin, Math.Max(0, (TitleBarHeight - IconSize) / 2));
                 _iconPictureBox.BringToFront();
 
-                left = IconLeftMargin + IconSize;
+                left = IconLeftMargin + IconSize + Dpi.Scale(this, IconTitleGap96);
             }
 
+            left = LayoutOwnButtonsAtLeft(left);
+
             UpdateTitleLabelBounds(left, right);
+            Invalidate();
 
             _titleLabel.SendToBack();
         }
@@ -551,9 +596,9 @@ namespace ErikwnkWFUI.Controls
                    alignment == ContentAlignment.BottomRight;
         }
 
-        private int PositionButtonFromRight(Button button, int right)
+        private int PositionButtonFromRight(Button button, bool shown, int right)
         {
-            if (!button.Visible)
+            if (!shown)
                 return right;
 
             button.Location = new Point(right - ButtonSize.Width, 0);
@@ -634,7 +679,26 @@ namespace ErikwnkWFUI.Controls
 
         private void OnTitleBarResize(object sender, EventArgs e)
         {
+            // (Here, not only when the window says it was resized: that comes after its content has been laid out, and the symbol would change a
+            // moment after the rest of the bar.)
+            if (_parentForm != null)
+                UpdateMaximizeButton(_parentForm.WindowState == FormWindowState.Maximized);
+
             UpdateLayout();
+            PaintNow();
+        }
+
+        // Maximizing a window with much in it takes a moment to lay out: the bar does not wait for it, or the old picture stands in it meanwhile.
+        private void PaintNow()
+        {
+            if (!IsHandleCreated || !Visible)
+                return;
+
+            Invalidate(true);
+            Update();
+
+            foreach (Control child in Controls)
+                child.Update();
         }
 
         private void OnTitleBarParentChanged(object sender, EventArgs e)
@@ -671,7 +735,9 @@ namespace ErikwnkWFUI.Controls
 
         private void OnCloseButtonClick(object sender, EventArgs e)
         {
-            if (_parentForm != null)
+            if (_parentForm is ErikwnkWFUI.Forms.AppForm window)
+                window.CloseByUser();
+            else if (_parentForm != null)
                 _parentForm.Close();
         }
     }

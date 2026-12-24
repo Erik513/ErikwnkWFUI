@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Styles;
 
 namespace ErikwnkWFUI.Controls
@@ -38,7 +39,14 @@ namespace ErikwnkWFUI.Controls
             // the closed box would stay highlighted the whole time it has the focus.
             bool isDisplayArea = (e.State & DrawItemState.ComboBoxEdit) != 0;
             bool isSelected = !isDisplayArea && (e.State & DrawItemState.Selected) != 0;
+            object item = e.Index < Items.Count ? Items[e.Index] : null;
 
+            PaintRow(e.Graphics, e.Bounds, item, isSelected, isDisplayArea);
+        }
+
+        // One row, of the list of the system or of the found entries.
+        private void PaintRow(Graphics g, Rectangle bounds, object item, bool isSelected, bool isDisplayArea)
+        {
             // The selected (or hovered) row: the set's color with the set's text, or the
             // neutral gray of the other controls' selections without a set.
             Color backColor = !isSelected
@@ -53,17 +61,10 @@ namespace ErikwnkWFUI.Controls
                     : UIColors.TextPrimary;
 
             using (SolidBrush backBrush = new SolidBrush(backColor))
-                e.Graphics.FillRectangle(backBrush, e.Bounds);
+                g.FillRectangle(backBrush, bounds);
 
             // GetItemText, not ToString: it respects DisplayMember like the native box does.
-            object item = e.Index < Items.Count ? Items[e.Index] : null;
-
-            TextRenderer.DrawText(
-                e.Graphics,
-                GetItemText(item),
-                Font,
-                e.Bounds,
-                textColor,
+            TextRenderer.DrawText(g, GetItemText(item), Font, bounds, textColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
         }
 
@@ -136,6 +137,8 @@ namespace ErikwnkWFUI.Controls
                 g.DrawRectangle(pen, half, half, bounds.Width - borderWidth, bounds.Height - borderWidth);
             }
 
+            FieldCorners.Paint(g, bounds.Size, FieldCorners.Radius(this), InputField.GetPageColor(this), BackColor, border, borderWidth);
+
             // The layout uses the widest border, whatever the state: the text and the arrow must
             // not move when the border gets thicker on hover.
             int inset = Scale(2);
@@ -157,6 +160,12 @@ namespace ErikwnkWFUI.Controls
                 return;
 
             string text = SelectedIndex >= 0 ? GetItemText(SelectedItem) : "";
+
+            if (string.IsNullOrEmpty(text) && _placeholder.Length > 0)
+            {
+                TextRenderer.DrawText(g, _placeholder, Font, textArea, Enabled ? PlaceholderColor : textColor,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            }
 
             if (!string.IsNullOrEmpty(text))
             {

@@ -86,6 +86,52 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("VolumeChanged", PropertyColumn.Percent(live, TwoColumnPercent), PropertyColumn.Percent(shown, TwoColumnPercent));
         }
 
+        // The seek bar: a position slider with the time. The first row also shows the disabled look; the rows show the variants, the unknown
+        // length, and a player coupled with target: that plays on by itself (a timer) while the user can seek.
+        private void AddSeekBarSection(PropertyTable table)
+        {
+            table.AddSection("Seek bars");
+
+            SeekBar disabled = UIStyles.SeekBars.CreateStandard();
+            disabled.Duration = TimeSpan.FromSeconds(187);
+            disabled.Position = TimeSpan.FromSeconds(62);
+            disabled.Enabled = false;
+            SeekBar standard = UIStyles.SeekBars.CreateStandard();
+            standard.Duration = TimeSpan.FromSeconds(187);
+            standard.Position = TimeSpan.FromSeconds(62);
+            AddTwoColumnRow(table, "CreateStandard", standard, disabled);
+
+            SeekBar primary = UIStyles.SeekBars.CreatePrimary();
+            primary.Duration = TimeSpan.FromSeconds(3785);
+            primary.Position = TimeSpan.FromSeconds(900);
+            table.AddRow("CreatePrimary (over an hour)", PropertyColumn.Percent(primary, TwoColumnPercent));
+
+            SeekBar colored = UIStyles.SeekBars.CreateStandard(UIStyles.Colors.Sets.Yellow);
+            colored.Duration = TimeSpan.FromSeconds(187);
+            colored.Position = TimeSpan.FromSeconds(30);
+            table.AddRow("CreateStandard(colors: Yellow)", PropertyColumn.Percent(colored, TwoColumnPercent));
+
+            table.AddRow("length not known", PropertyColumn.Percent(UIStyles.SeekBars.CreatePrimary(), TwoColumnPercent));
+
+            SeekBar noTime = UIStyles.SeekBars.CreatePrimary(showTime: false);
+            noTime.Duration = TimeSpan.FromSeconds(187);
+            noTime.Position = TimeSpan.FromSeconds(120);
+            table.AddRow("showTime: false", PropertyColumn.Percent(noTime, TwoColumnPercent));
+
+            // A player that plays on by itself (every 200 ms); the user seeks with the bar, the keys (10 s, Page 30 s) or the wheel.
+            AudioPositionState player = new AudioPositionState { Duration = TimeSpan.FromSeconds(187) };
+            SeekBar coupled = UIStyles.SeekBars.CreatePrimary(target: player);
+            Timer timer = new Timer { Interval = 200 };
+            timer.Tick += delegate { player.Position += TimeSpan.FromMilliseconds(200); };
+            timer.Start();
+            coupled.Disposed += delegate { timer.Dispose(); };
+
+            Label seeked = UIStyles.Labels.CreateStandard("PositionChanged: -");
+            seeked.AutoSize = true;
+            coupled.PositionChanged += delegate { seeked.Text = "PositionChanged: " + UIStyles.FormatTime(coupled.Position); };
+            table.AddRow("target: player", PropertyColumn.Percent(coupled, TwoColumnPercent), PropertyColumn.Percent(seeked, TwoColumnPercent));
+        }
+
         private void AddVolumeControlRow(PropertyTable table, string label, VolumeControl control)
         {
             table.AddRow(label, PropertyColumn.Percent(control, TwoColumnPercent));

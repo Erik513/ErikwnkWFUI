@@ -110,13 +110,13 @@ public class UpdateFactoryTests : IDisposable
     public void TheNotes_HaveAButton_ThatOpensThemUnderTheVersions_AndTheWindowGrowsAndShrinksAgain()
     {
         UpdateAvailableForm form = _host.Show(UIStyles.Forms.CreateUpdateAvailableStandard("1", "2", releaseNotes: "- faster\n- fixed a bug\n\nThanks!"));
-        TextBox box = form.GetPrivateField<TextBox>("_notesBox")!;
+        RichTextBox box = form.GetPrivateField<RichTextBox>("_notesBox")!;
         int closedHeight = form.Height;
 
         Assert.True(NotesButton(form).Visible);
         Assert.StartsWith("What's new", NotesButton(form).Text);
         Assert.False(form.NotesExpanded);
-        Assert.Equal("- faster\r\n- fixed a bug\r\n\r\nThanks!", box.Text);
+        Assert.Equal("• faster\n• fixed a bug\n\nThanks!", box.Text);
 
         NotesButton(form).PerformClick();
 

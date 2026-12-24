@@ -24,7 +24,7 @@ namespace ErikwnkWFUI.Controls
     /// <c>Renderer</c> or <c>RenderMode</c> itself gets its own look and the library's is gone.
     /// <c>RightToLeft</c> is not supported.
     /// </remarks>
-    public class ContextMenuStrip : System.Windows.Forms.ContextMenuStrip
+    public partial class ContextMenuStrip : System.Windows.Forms.ContextMenuStrip
     {
         private readonly ThemeColor _selectionBackColor;
         private readonly ThemeColor _borderColor = new ThemeColor(() => UIColors.GetOutlineColor(UIColors.BackgroundMediumElevated));
@@ -184,6 +184,86 @@ namespace ErikwnkWFUI.Controls
             {
                 e.TextColor = GetForeColor(e.Item);
                 base.OnRenderItemText(e);
+            }
+
+            // The box of a checked item. Drawn here as a whole: the standard renderer fills it with the light blue of the system,
+            // which no color of the table changes.
+            protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+            {
+                DrawCheckBox(e);
+
+                // (The picture of an item is drawn with OnRenderItemImage.)
+                if (e.Item.Image == null || e.Item.Owner is ToolStripDropDownMenu dropDown && dropDown.ShowCheckMargin)
+                    DrawMark(e.Graphics, e.ImageRectangle, GetForeColor(e.Item), (e.Item as ToolStripMenuItem)?.CheckState == CheckState.Indeterminate);
+            }
+
+            // For a checked item the standard renderer puts its light blue box behind the picture, too.
+            protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
+            {
+                SymbolMenuItem symbol = e.Item as SymbolMenuItem;
+
+                if (!(e.Item is ToolStripMenuItem item) || item.CheckState == CheckState.Unchecked || e.Image == null)
+                {
+                    // (A symbol takes the color of the text of its entry.)
+                    if (symbol != null && !e.ImageRectangle.IsEmpty)
+                    {
+                        e.Graphics.DrawImage(symbol.GetPainted(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                        return;
+                    }
+
+                    base.OnRenderItemImage(e);
+                    return;
+                }
+
+                // Without a margin of its own for the mark, the picture stands in the box: the frame says that the item is checked.
+                if (!(item.Owner is ToolStripDropDownMenu dropDown && dropDown.ShowCheckMargin))
+                    DrawCheckBox(e);
+
+                if (symbol != null)
+                    e.Graphics.DrawImage(symbol.GetPainted(e.ImageRectangle.Size, GetForeColor(e.Item)), e.ImageRectangle);
+                else if (item.Enabled)
+                    e.Graphics.DrawImage(e.Image, e.ImageRectangle);
+                else
+                    ControlPaint.DrawImageDisabled(e.Graphics, e.Image, e.ImageRectangle.X, e.ImageRectangle.Y, Color.Transparent);
+            }
+
+            private void DrawCheckBox(ToolStripItemImageRenderEventArgs e)
+            {
+                Rectangle box = Rectangle.Inflate(e.ImageRectangle, 2, 2);
+                Color fill = e.Item.Selected && e.Item.Enabled ? ColorTable.CheckSelectedBackground : ColorTable.CheckBackground;
+
+                using (var brush = new SolidBrush(fill))
+                    e.Graphics.FillRectangle(brush, box);
+
+                using (var border = new Pen(ColorTable.ButtonSelectedBorder))
+                    e.Graphics.DrawRectangle(border, box.X, box.Y, box.Width - 1, box.Height - 1);
+            }
+
+            // A check mark, or a small square for "neither".
+            private static void DrawMark(Graphics graphics, Rectangle area, Color color, bool indeterminate)
+            {
+                System.Drawing.Drawing2D.SmoothingMode before = graphics.SmoothingMode;
+                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+                if (indeterminate)
+                {
+                    using (var brush = new SolidBrush(color))
+                        graphics.FillRectangle(brush, Rectangle.Inflate(area, -area.Width / 3, -area.Height / 3));
+                }
+                else
+                {
+                    using (var pen = new Pen(color, Math.Max(1.6f, area.Width / 10f)))
+                    {
+                        graphics.DrawLines(pen, new[]
+                        {
+                            new PointF(area.X + area.Width * 0.2f, area.Y + area.Height * 0.52f),
+                            new PointF(area.X + area.Width * 0.42f, area.Y + area.Height * 0.73f),
+                            new PointF(area.X + area.Width * 0.8f, area.Y + area.Height * 0.3f),
+                        });
+                    }
+                }
+
+                graphics.SmoothingMode = before;
             }
 
             protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)

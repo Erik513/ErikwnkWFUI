@@ -15,9 +15,10 @@ namespace ErikwnkWFUI.Factories
             PopupDelay delay = PopupDelay.Instant,
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
-            ToastPosition position = ToastPosition.BelowCenter)
+            ToastPosition position = ToastPosition.BelowCenter,
+            ToastButton button = null)
         {
-            ToastForm.ShowToast(message, owner, colors, transparency, duration, delay, icon, symbol, position);
+            ToastForm.ShowToast(message, owner, colors, transparency, duration, delay, icon, symbol, position, button: button);
         }
 
         public static void ShowStandard(
@@ -29,9 +30,10 @@ namespace ErikwnkWFUI.Factories
             PopupDelay delay = PopupDelay.Instant,
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
-            ToastPosition position = ToastPosition.BelowCenter)
+            ToastPosition position = ToastPosition.BelowCenter,
+            ToastButton button = null)
         {
-            ToastForm.ShowToast(content, owner, colors, transparency, duration, delay, icon, symbol, position);
+            ToastForm.ShowToast(content, owner, colors, transparency, duration, delay, icon, symbol, position, button: button);
         }
 
         public static void ShowPrimary(
@@ -42,9 +44,10 @@ namespace ErikwnkWFUI.Factories
             PopupDelay delay = PopupDelay.Instant,
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
-            ToastPosition position = ToastPosition.BelowCenter)
+            ToastPosition position = ToastPosition.BelowCenter,
+            ToastButton button = null)
         {
-            ShowStandard(content, owner, UIColors.PrimarySet, transparency, duration, delay, icon, symbol, position);
+            ShowStandard(content, owner, UIColors.PrimarySet, transparency, duration, delay, icon, symbol, position, button);
         }
 
         public static Toaster CreateStandard(
@@ -83,9 +86,10 @@ namespace ErikwnkWFUI.Factories
             PopupDelay delay = PopupDelay.Instant,
             ToastIcon icon = ToastIcon.None,
             string symbol = null,
-            ToastPosition position = ToastPosition.BelowCenter)
+            ToastPosition position = ToastPosition.BelowCenter,
+            ToastButton button = null)
         {
-            ShowStandard(message, owner, UIColors.PrimarySet, transparency, duration, delay, icon, symbol, position);
+            ShowStandard(message, owner, UIColors.PrimarySet, transparency, duration, delay, icon, symbol, position, button);
         }
     }
 }

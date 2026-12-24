@@ -1,4 +1,7 @@
-﻿using ErikwnkWFUI.Styles;
+﻿using System;
+using System.Drawing;
+using ErikwnkWFUI.Helpers;
+using ErikwnkWFUI.Styles;
 
 namespace ErikwnkWFUI
 {
@@ -96,6 +99,25 @@ namespace ErikwnkWFUI
                     : UIFonts.Icon.FontFamily.Name;
             }
 
+            /// <summary>
+            /// A symbol as a picture, one color on transparent: for where WinForms wants an <see cref="Image"/> (a menu item, an image
+            /// list, own drawing). The picture is the caller's to dispose.
+            /// <code>item.Image = UIStyles.Symbols.ToImage(UIStyles.Symbols.Warning, 16, Color.Orange);</code>
+            /// </summary>
+            /// <param name="symbol">One of the symbols here, or a character of your own.</param>
+            /// <param name="size">Width and height in pixels (16 for a menu at 96 dpi); the symbol fills it.</param>
+            /// <param name="color">The color; left out, the text color of the theme as it is now.</param>
+            public static Bitmap ToImage(string symbol, int size = 16, Color? color = null)
+            {
+                if (string.IsNullOrEmpty(symbol))
+                    throw new ArgumentException("A symbol is needed.", nameof(symbol));
+
+                if (size < 1)
+                    throw new ArgumentOutOfRangeException(nameof(size));
+
+                return SymbolPicture.Create(symbol, new Size(size, size), color ?? UIColors.TextPrimary);
+            }
+
             // The arrows of the chevrons fill the whole character cell and look too
             // big next to the other symbols, so a button draws them a bit smaller.
             // The lightning bolt does too, a little less.
@@ -172,8 +194,10 @@ namespace ErikwnkWFUI
             public const string ZoomIn = "\uE8A3";
             /// <summary>A magnifier with a minus.</summary>
             public const string ZoomOut = "\uE71F";
-            /// <summary>Arrows to the corners.</summary>
+            /// <summary>Arrows to the corners (outward).</summary>
             public const string Fullscreen = "\uE740";
+            /// <summary>Arrows to the middle (inward): leaving the full screen, the counterpart of <see cref="Fullscreen"/>.</summary>
+            public const string ExitFullscreen = "\uE73F";
             /// <summary>A paper plane.</summary>
             public const string Send = "\uE724";
 
@@ -232,8 +256,19 @@ namespace ErikwnkWFUI
             public const string SkipForward = "\u23ED";
             /// <summary>A loudspeaker with sound waves.</summary>
             public const string Volume = "\U0001F50A";
+            /// <summary>A quiet loudspeaker, without sound waves.</summary>
+            public const string VolumeLow = "\U0001F508";
+            /// <summary>A loudspeaker with one sound wave.</summary>
+            public const string VolumeMedium = "\U0001F509";
             /// <summary>A crossed-out loudspeaker.</summary>
             public const string Mute = "\U0001F507";
+            /// <summary>A microphone, the usual sign for singing along and lyrics.</summary>
+            public const string Microphone = "\uE720";
+            /// <summary>
+            /// A handheld microphone, tilted: a round head and a handle. No font has it - symbol buttons draw it (also toggle and
+            /// symbol-and-text buttons); in a plain text, a label or a menu it shows as nothing useful.
+            /// </summary>
+            public const string MicrophoneHandheld = "\uF8FE";
             /// <summary>A musical note.</summary>
             public const string Music = "\u266B";
             /// <summary>Two crossing arrows.</summary>

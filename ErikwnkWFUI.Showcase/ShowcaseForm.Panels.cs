@@ -79,6 +79,28 @@ namespace ErikwnkWFUI.Showcase
             transparent.Controls.Add(CreatePanelCaption("What is behind it shows", transparent));
             table.AddRow("CreateTransparent", transparent);
 
+            table.AddSection("Centered and split");
+
+            // (A label of the library has a fixed size; AutoSize lets it be as wide as its text.)
+            // A block that stays in the middle of its panel (the frame shows where the panel ends).
+            Panel middle = CreateFramedDemo(UIStyles.Panels.CreateMedium(), 300, 90);
+            Label hint = UIStyles.Labels.CreateStandard("No game is running");
+            hint.AutoSize = true;
+            middle.Controls.Add(UIStyles.Panels.CreateCentered(
+                hint,
+                UIStyles.Buttons.CreatePrimary("Start a game")));
+            table.AddRow("CreateCentered", 100, middle);
+
+            Panel middleRow = CreateFramedDemo(UIStyles.Panels.CreateMedium(), 300, 50);
+            middleRow.Controls.Add(UIStyles.Panels.CreateCenteredRow(
+                UIStyles.Buttons.CreateStandard("Back"),
+                UIStyles.Buttons.CreatePrimary("Next")));
+            table.AddRow("CreateCenteredRow", 60, middleRow);
+
+            table.AddRow("SplitContainers.CreateStandard (drag the divider)", 100, CreateSplitDemo(UIStyles.SplitContainers.CreateStandard(), Orientation.Vertical));
+            table.AddRow("SplitContainers.CreatePrimary", 100, CreateSplitDemo(UIStyles.SplitContainers.CreatePrimary(), Orientation.Vertical));
+            table.AddRow("CreateStandard(Horizontal, colors: Yellow)", 130, CreateSplitDemo(UIStyles.SplitContainers.CreateStandard(Orientation.Horizontal, colors: yellow), Orientation.Horizontal));
+
             table.AddSection("Cards");
 
             // A card: rounded corners that show the page behind them and a thin line.
@@ -155,12 +177,32 @@ namespace ErikwnkWFUI.Showcase
             twoColors.InnerCellBorderColor = UIStyles.Colors.Sets.Green.Basic;
             table.AddRow("CreateStandard (OuterCellBorderColor, InnerCellBorderColor)", 72, twoColors);
 
+            // The short way: the sizes in one line each, a control with its cell and span in one call.
+            TableLayoutPanel built = UIStyles.TableLayoutPanels.CreateTransparent(1, 1);
+            built.SetColumns(TableSize.Pixels(90), TableSize.Percent(100), TableSize.Auto);
+            built.SetRows(TableSize.Percent(50), TableSize.Percent(50));
+            built.Size = new Size(360, 72);
+            built.MinimumSize = built.Size;
+            Button wide = UIStyles.Buttons.CreateStandard("columnSpan: 3");
+            wide.Dock = DockStyle.Fill;
+            built.Add(UIStyles.Labels.CreateStandard("90 px"), 0, 0);
+            built.Add(UIStyles.Labels.CreateStandard("Percent(100)"), 1, 0);
+            built.Add(UIStyles.Labels.CreateStandard("Auto"), 2, 0);
+            built.Add(wide, 0, 1, columnSpan: 3);
+            table.AddRow("SetColumns, SetRows, Add", 84, built);
+
             table.AddSection("Flow layout panels");
 
             table.AddRow("CreateStandard", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateStandard()));
             table.AddRow("CreatePrimary", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreatePrimary()));
             table.AddRow("CreateStandard(colors: Yellow)", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateStandard(yellow)));
             table.AddRow("CreateTransparent", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateTransparent()));
+            table.AddRow("CreateDark", CreateFlowDemo(UIStyles.FlowLayoutPanels.CreateDark()));
+
+            FlowLayoutPanel spaced = UIStyles.FlowLayoutPanels.CreateStandard();
+            Control spacedDemo = CreateFlowDemo(spaced);
+            spaced.SetSpacing(16);
+            table.AddRow("SetSpacing(16)", spacedDemo);
 
             // BorderStyle alone: the frame in the color of the theme (BorderColor not set).
             FlowLayoutPanel framedDefault = UIStyles.FlowLayoutPanels.CreateStandard();
@@ -173,11 +215,25 @@ namespace ErikwnkWFUI.Showcase
             framedFlow.BorderColor = UIColors.Primary;
             table.AddRow("CreateStandard (BorderStyle, BorderColor)", CreateFlowDemo(framedFlow));
 
+            // The foot of a window: one button at the left, the others at the right, as wide as their texts need.
+            TableLayoutPanel buttonRow = UIStyles.FlowLayoutPanels.CreateButtonRow(
+                new Control[] { UIStyles.Buttons.CreateStandard("Cancel"), UIStyles.Buttons.CreatePrimary("Copy address and open the dashboard") },
+                UIStyles.Buttons.CreateStandard("Remove"));
+            buttonRow.Dock = DockStyle.None;
+            buttonRow.Width = 460;
+            table.AddRow("CreateButtonRow", buttonRow.Height, buttonRow);
+
             table.AddSection("Version panels");
 
             table.AddRow("CreateStandard", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard()));
+
+            // With About the version is a link to the "About" window.
+            VersionPanel about = CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard());
+            about.About = new ErikwnkWFUI.Forms.AboutInfo { License = "MIT License", Link = "https://github.com/Erik513" };
+            table.AddRow("About (click the version)", about);
             table.AddRow("CreatePrimary", CreateVersionPanelDemo(UIStyles.VersionPanels.CreatePrimary()));
             table.AddRow("CreateStandard(colors: Yellow)", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard(yellow)));
+            table.AddRow("CreateElevated", CreateVersionPanelDemo(UIStyles.VersionPanels.CreateElevated()));
 
             // An update is known: the green button appears next to the version (a click shows the prompt of the AppUpdater).
             VersionPanel updateAvailable = CreateVersionPanelDemo(UIStyles.VersionPanels.CreateStandard());
@@ -186,6 +242,31 @@ namespace ErikwnkWFUI.Showcase
                 new UpdateCheckResult(new Version(9, 9, 9), "", null),
                 new Version(1, 0, 0));
             table.AddRow("CreateStandard (ShowUpdate)", updateAvailable);
+        }
+
+        private static Panel CreateFramedDemo(Panel panel, int width, int height)
+        {
+            panel.BorderStyle = BorderStyle.FixedSingle;
+            panel.Dock = DockStyle.None;
+            panel.Size = new Size(width, height);
+            panel.MinimumSize = panel.Size;
+            panel.MaximumSize = panel.Size;
+
+            return panel;
+        }
+
+        private static Control CreateSplitDemo(ErikwnkWFUI.Controls.SplitContainer view, Orientation orientation)
+        {
+            view.Dock = DockStyle.None;
+            view.Size = new Size(380, orientation == Orientation.Vertical ? 90 : 120);
+            view.MinimumSize = view.Size;
+            view.MaximumSize = view.Size;
+            view.SplitterDistance = orientation == Orientation.Vertical ? 140 : 55;
+
+            view.Panel1.Controls.Add(CreatePanelCaption("Panel1", view));
+            view.Panel2.Controls.Add(CreatePanelCaption("Panel2", view));
+
+            return view;
         }
 
         // Not asked at all: the demo update is made up (no download address, no release page).

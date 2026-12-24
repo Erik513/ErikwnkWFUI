@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ErikwnkWFUI.Controls;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
@@ -109,6 +110,22 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>
+            /// A button with several symbols side by side, each in its own font, evenly spaced: <c>CreateSymbols(new[] { Symbols.Copy, Symbols.Delete },
+            /// "Copy and delete")</c>. It is one button with one click. Without a size it is 30 high and as wide as the symbols need;
+            /// colors and flat as in <c>CreateSymbol</c>.
+            /// </summary>
+            public static Button CreateSymbols(string[] symbols, string tooltip = "", Size? size = null, UIColorSet colors = null, bool flat = false)
+            {
+                if (symbols == null)
+                    throw new ArgumentNullException(nameof(symbols));
+
+                if (symbols.Length == 0 || Array.Exists(symbols, string.IsNullOrEmpty))
+                    throw new ArgumentException("At least one symbol, none of them empty.", nameof(symbols));
+
+                return UIButtonFactory.CreateSymbols(symbols, tooltip, size, colors == null ? (Func<UIColorSet>)null : () => colors, flat);
+            }
+
+            /// <summary>
             /// Makes a symbol button from a ready-made design - the simplest way. The
             /// <paramref name="preset"/> already says which symbol the button carries and in
             /// which colors; you only add what the button is for (the tooltip) and, if the
@@ -133,20 +150,53 @@ namespace ErikwnkWFUI
             /// <param name="preset">The design, for example <c>UIStyles.Buttons.Presets.Add</c>.</param>
             /// <param name="tooltip">The tooltip text (the button has no caption, so this is what tells the user what it does); empty for none.</param>
             /// <param name="size">The size of the button; 30 x 30 when left out. The symbol grows with the height.</param>
+            /// <param name="flat">A flat button, as in a player or a tool bar: see the other overload.</param>
             public static Button CreateSymbol(
                 UIButtonPreset preset,
                 string tooltip = "",
-                Size? size = null)
+                Size? size = null,
+                bool flat = false)
             {
                 if (preset == null)
                     throw new ArgumentNullException(nameof(preset));
 
-                // A preset is only a symbol plus colors - the work is the same as below.
-                return CreateSymbol(
+                // A preset is only a symbol plus colors. The colors are handed over to be asked again, for those in the accent color.
+                return UIButtonFactory.CreateSymbol(
                     preset.Symbol,
                     tooltip,
                     size,
-                    preset.Colors);
+                    preset.ColorSource,
+                    flat);
+            }
+
+            /// <summary>
+            /// Like the preset overload, with a tooltip that is asked again whenever the language changes (<see cref="UIStyles.LocalizeTooltip{T}(T, Func{string})"/>):
+            /// <c>CreateSymbol(Presets.Add, () =&gt; Loc.S("add"))</c>.
+            /// </summary>
+            public static Button CreateSymbol(
+                UIButtonPreset preset,
+                Func<string> tooltip,
+                Size? size = null,
+                bool flat = false)
+            {
+                if (tooltip == null)
+                    throw new ArgumentNullException(nameof(tooltip));
+
+                return UIStyles.LocalizeTooltip(CreateSymbol(preset, tooltip(), size, flat), tooltip);
+            }
+
+            /// <summary>Like the overload with a symbol, with a tooltip that is asked again whenever the language changes.</summary>
+            public static Button CreateSymbol(
+                string symbol,
+                Func<string> tooltip,
+                Size? size = null,
+                UIColorSet colors = null,
+                bool flat = false)
+            {
+                if (tooltip == null)
+                    throw new ArgumentNullException(nameof(tooltip));
+
+                return UIStyles.LocalizeTooltip(CreateSymbol(symbol, tooltip(), size, colors, flat), tooltip);
             }
 
             /// <summary>
@@ -162,7 +212,7 @@ namespace ErikwnkWFUI
             /// symbol in each of them come from the color set, so they are the same in Dark and
             /// Light. Without <paramref name="colors"/> the button has the neutral look and follows
             /// the theme. For a ready-made combination of symbol and colors use the
-            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?)">preset overload</see> instead.
+            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?, bool)">preset overload</see> instead.
             /// </remarks>
             /// <example>
             /// <code>
@@ -185,17 +235,53 @@ namespace ErikwnkWFUI
             /// <c>UIStyles.Colors.CreateSet(...)</c>, or simply a <see cref="Color"/>. Left out, the
             /// button has the neutral look of <see cref="CreateStandard"/>.
             /// </param>
+            /// <param name="flat">
+            /// A flat button, as in a player or a tool bar: no outline, no fill of its own (it has the color of what it lies on, also when that
+            /// changes), the symbol muted - or in the color of <paramref name="colors"/> - and brighter under the mouse, clearly paler while the button is
+            /// disabled, and a quiet fill only under the mouse and while pressed. A color or an image behind it is approximated by the background color of its parent.
+            /// </param>
             public static Button CreateSymbol(
                 string symbol,
                 string tooltip = "",
                 Size? size = null,
-                UIColorSet colors = null)
+                UIColorSet colors = null,
+                bool flat = false)
             {
                 return UIButtonFactory.CreateSymbol(
                     symbol,
                     tooltip,
                     size,
-                    colors);
+                    colors,
+                    flat);
+            }
+
+            /// <summary>
+            /// Gives an existing symbol button (made by <c>CreateSymbol</c>) the symbol and the colors of another preset, and a new tooltip: a button
+            /// that switches between two looks (sign in / sign out, edit / save) needs no second button.
+            /// </summary>
+            /// <param name="button">A button made by <see cref="CreateSymbol(UIButtonPreset, string, Size?, bool)"/> or the other <c>CreateSymbol</c> overload.</param>
+            /// <param name="preset">The new symbol and colors, for example <c>UIStyles.Buttons.Presets.Check</c>.</param>
+            /// <param name="tooltip">The new tooltip text; null leaves it as it is.</param>
+            public static void SetPreset(Button button, UIButtonPreset preset, string tooltip = null)
+            {
+                if (preset == null)
+                    throw new ArgumentNullException(nameof(preset));
+
+                UIButtonFactory.SetSymbol(button, preset.Symbol, true, preset.ColorSource);
+
+                if (tooltip != null)
+                    UpdateTooltip(button, tooltip);
+            }
+
+            /// <summary>
+            /// Gives an existing symbol button other colors - a state color: green for "ok", orange for a warning, red for an error - and keeps its
+            /// symbol. The hover, pressed and disabled looks come from the new set, as they do for a button made with it. Null is the neutral look.
+            /// </summary>
+            /// <param name="button">A button made by <c>CreateSymbol</c>.</param>
+            /// <param name="colors">One of <c>UIStyles.Colors.Sets</c>, a set of your own (<c>UIStyles.Colors.CreateSet(color)</c>) or a <see cref="Color"/>; null for the neutral look.</param>
+            public static void SetColors(Button button, UIColorSet colors)
+            {
+                UIButtonFactory.SetSymbolColors(button, colors == null ? (Func<UIColorSet>)null : () => colors);
             }
 
             /// <summary>
@@ -235,6 +321,77 @@ namespace ErikwnkWFUI
             public static void UpdateTooltip(Button button, string tooltip)
             {
                 UIButtonFactory.UpdateTooltip(button, tooltip);
+            }
+
+            /// <summary>
+            /// A symbol button with two states (show / hide, mute, pin): a click changes <c>Checked</c> and raises <c>CheckedChanged</c>.
+            /// The state is shown by the symbol alone: while checked <paramref name="symbolOn"/> in the color, while not
+            /// <paramref name="symbolOff"/> muted; the button itself looks the same in both.
+            /// </summary>
+            /// <param name="symbolOn">The symbol while checked, for example <c>UIStyles.Symbols.Microphone</c>.</param>
+            /// <param name="symbolOff">The symbol while not checked; the same one when left out.</param>
+            /// <param name="tooltipOn">The tooltip while checked (say "Hide the lyrics"); asked again when the language changes.</param>
+            /// <param name="tooltipOff">The tooltip while not checked.</param>
+            /// <param name="isChecked">The state at the start.</param>
+            /// <param name="size">The size of the button; 30 x 30 when left out.</param>
+            /// <param name="colors">The color of the symbol while checked (its basic color); the accent by default.</param>
+            /// <param name="flat">A flat button without outline and fill of its own (see <see cref="CreateSymbol(string, string, Size?, UIColorSet, bool)"/>); the state is shown by the symbol color.</param>
+            /// <param name="colorsOff">The color of the symbol while not checked (its basic color), instead of the muted gray: say the gray of the other flat buttons around it.</param>
+            public static ToggleSymbolButton CreateToggleSymbolStandard(
+                string symbolOn,
+                string symbolOff = null,
+                Func<string> tooltipOn = null,
+                Func<string> tooltipOff = null,
+                bool isChecked = false,
+                Size? size = null,
+                UIColorSet colors = null,
+                bool flat = false,
+                UIColorSet colorsOff = null)
+            {
+                return UIButtonFactory.CreateToggleSymbol(
+                    symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => colors ?? UIColors.PrimarySet, true, flat,
+                    colorsOff == null ? (Func<UIColorSet>)null : () => colorsOff);
+            }
+
+            /// <summary>
+            /// Like <see cref="CreateToggleSymbolStandard"/>, but the whole button is in the accent while checked (flat: the symbol). With
+            /// <paramref name="colorsOff"/> the button is in those colors (flat: the symbol) while not checked, instead of the neutral look.
+            /// </summary>
+            public static ToggleSymbolButton CreateToggleSymbolPrimary(
+                string symbolOn,
+                string symbolOff = null,
+                Func<string> tooltipOn = null,
+                Func<string> tooltipOff = null,
+                bool isChecked = false,
+                Size? size = null,
+                bool flat = false,
+                UIColorSet colorsOff = null)
+            {
+                return UIButtonFactory.CreateToggleSymbol(symbolOn, symbolOff, tooltipOn, tooltipOff, isChecked, size, () => UIColors.PrimarySet, false, flat,
+                    colorsOff == null ? (Func<UIColorSet>)null : () => colorsOff);
+            }
+
+            /// <summary>A button with a symbol in front of its text, such as the logout symbol and "Sign out".</summary>
+            /// <param name="symbol">The symbol, for example <c>UIStyles.Symbols.Logout</c>.</param>
+            /// <param name="text">The caption; for one that follows the language use <see cref="Localize{T}(T, Func{string})"/> on the button.</param>
+            /// <param name="tooltip">The tooltip; empty for none.</param>
+            /// <param name="size">The size of the button; that of a text button when left out.</param>
+            /// <param name="colors">A color set instead of the neutral look.</param>
+            public static Button CreateSymbolTextStandard(string symbol, string text, string tooltip = "", Size? size = null, UIColorSet colors = null)
+            {
+                Button button = CreateStandard(text, tooltip, size, false, colors);
+                UIButtonFactory.ShowSymbolBeforeText(button, symbol);
+
+                return button;
+            }
+
+            /// <summary>Like <see cref="CreateSymbolTextStandard"/> in the accent color.</summary>
+            public static Button CreateSymbolTextPrimary(string symbol, string text, string tooltip = "", Size? size = null)
+            {
+                Button button = CreatePrimary(text, tooltip, size);
+                UIButtonFactory.ShowSymbolBeforeText(button, symbol);
+
+                return button;
             }
         }
     }

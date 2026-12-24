@@ -45,8 +45,9 @@ public class ControlTableTests
 
         foreach (Type type in ControlTableGenerator.GetControlTypes())
         {
-            Assert.Contains("\n## " + type.Name + "\n", table);
-            Assert.Contains("| [" + type.Name + "](#" + type.Name.ToLowerInvariant() + ")", table);
+            string name = type.Name.Split('`')[0];
+            Assert.Contains("\n## " + name + "\n", table);
+            Assert.Contains("| [" + name + "](#" + name.ToLowerInvariant() + ")", table);
         }
 
         Assert.True(ControlTableGenerator.GetControlTypes().Count >= 30, "fewer controls than expected were found");

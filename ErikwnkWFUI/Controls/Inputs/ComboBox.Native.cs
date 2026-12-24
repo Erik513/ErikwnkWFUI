@@ -17,6 +17,7 @@ namespace ErikwnkWFUI.Controls
             base.OnHandleCreated(e);
 
             StartWatchingClicks();
+            AttachEditPainter();
 
             // Even flat, Windows paints a themed focus and hover border in the system's accent
             // around the box; it comes from the visual-styles engine and ignores every color
@@ -50,6 +51,8 @@ namespace ErikwnkWFUI.Controls
         protected override void OnHandleDestroyed(EventArgs e)
         {
             _listFrame.ReleaseHandle();
+            _editPainter?.ReleaseHandle();
+            EndListOpening();
             StopWatchingClicks();
             base.OnHandleDestroyed(e);
         }
@@ -67,6 +70,13 @@ namespace ErikwnkWFUI.Controls
             /// <inheritdoc/>
             protected override void WndProc(ref Message m)
             {
+                // (Before the system: it places the list, and the box says where.)
+                if (m.Msg == WM_WINDOWPOSCHANGING)
+                    _owner.PlaceList(m.LParam, Handle);
+
+                if (_owner.HandleRightClick(Handle, ref m))
+                    return;
+
                 base.WndProc(ref m);
 
                 if (m.Msg != WM_NCPAINT)
@@ -106,6 +116,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
+            if (ForwardWheel(ref m))
+                return;
+
             if (OwnsClosedPainting || OwnsEditableFramePainting)
             {
                 if (m.Msg == WM_ERASEBKGND)
@@ -143,7 +156,7 @@ namespace ErikwnkWFUI.Controls
 
             // The text field of a disabled box asks for its colors as a "static" control, which
             // the system answers with white; it gets the box's colors with muted text instead.
-            if (m.Msg == WM_CTLCOLORSTATIC && OwnsEditableFramePainting)
+            if (m.Msg == WM_CTLCOLORSTATIC && DropDownStyle != ComboBoxStyle.DropDownList)
             {
                 m.Msg = WM_CTLCOLOREDIT;
                 base.WndProc(ref m);

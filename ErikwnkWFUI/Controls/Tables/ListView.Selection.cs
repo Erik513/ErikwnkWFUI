@@ -40,7 +40,7 @@ namespace ErikwnkWFUI.Controls
             }
 
             var hitTest = SafeHitTest(e.Location);
-            if (hitTest.Item != null && hitTest.Item.Selected && SelectedItems.Count == 1)
+            if (hitTest.Item != null && hitTest.Item.Selected && SelectedIndices.Count == 1)
             {
                 _pendingToggleDeselectItemIndex = hitTest.Item.Index;
             }
@@ -199,25 +199,31 @@ namespace ErikwnkWFUI.Controls
                 return hitTest.Item.Index;
             }
 
-            if (location.Y <= Items[0].Bounds.Top)
-            {
-                return 0;
-            }
-
-            if (location.Y >= Items[Items.Count - 1].Bounds.Bottom)
-            {
-                return Items.Count - 1;
-            }
+            // Above all rows the first one, below all of them the last. (Rows in a closed group are not anywhere.)
+            int first = -1;
+            int last = -1;
+            int below = -1;
 
             for (var index = 0; index < Items.Count; index++)
             {
-                if (location.Y < Items[index].Bounds.Bottom)
+                if (!TryGetRowBounds(index, out Rectangle row))
+                    continue;
+
+                if (first < 0)
                 {
-                    return index;
+                    first = index;
+
+                    if (location.Y <= row.Top)
+                        return index;
                 }
+
+                if (below < 0 && location.Y < row.Bottom)
+                    below = index;
+
+                last = index;
             }
 
-            return Items.Count - 1;
+            return below >= 0 ? below : last;
         }
 
         private void ApplyRowRangeSelection(int anchorIndex, int currentIndex)
@@ -259,9 +265,10 @@ namespace ErikwnkWFUI.Controls
             BeginUpdate();
             try
             {
-                foreach (ListViewItem item in Items)
+                // (By index: the items of a VirtualMode list cannot be enumerated.)
+                for (var index = 0; index < Items.Count; index++)
                 {
-                    item.Selected = true;
+                    Items[index].Selected = true;
                 }
             }
             finally
@@ -276,7 +283,7 @@ namespace ErikwnkWFUI.Controls
         // find it gone.
         private bool IsOutsideClickThatDeselects(System.IntPtr hwnd)
         {
-            if (!DeselectOnOutsideClick || IsDisposed || !IsHandleCreated || SelectedItems.Count == 0)
+            if (!DeselectOnOutsideClick || IsDisposed || !IsHandleCreated || SelectedIndices.Count == 0)
             {
                 return false;
             }
@@ -287,10 +294,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DeselectAll()
         {
-            foreach (ListViewItem item in SelectedItems.Cast<ListViewItem>().ToList())
-            {
-                item.Selected = false;
-            }
+            SelectedIndices.Clear();
         }
     }
 }

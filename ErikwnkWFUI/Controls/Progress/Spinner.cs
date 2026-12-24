@@ -26,6 +26,9 @@ namespace ErikwnkWFUI.Controls
         private int _thickness;
         private int _value;
         private bool _showPercentage;
+        private readonly ValueGlide _glide;
+        private bool _animated;
+        private ProgressFillState _state;
         private bool _isIndeterminate = true;
         private bool _hideWhenStopped;
 
@@ -39,6 +42,7 @@ namespace ErikwnkWFUI.Controls
             TabStop = false;
 
             InitializeClock();
+            _glide = new ValueGlide(this);
 
             // The track, the text and the gray arc are read while painting; a change of theme or accent only has to paint again.
             ThemeWatcher.Attach(this, Invalidate);
@@ -146,6 +150,43 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <summary>
+        /// Whether the ring of a known load glides to a greater <c>Value</c> in a fifth of a second instead of jumping there (off by default). A smaller
+        /// value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written
+        /// says the real value from the first moment.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool Animated
+        {
+            get { return _animated; }
+            set
+            {
+                if (value == _animated)
+                    return;
+
+                _animated = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Says that the task went wrong (red) or waits (yellow), whatever color the ring of a known load has; back to
+        /// <see cref="ProgressFillState.Normal"/> (the default) it is as before. A disabled one stays gray. The turning arc is colored as well.
+        /// </summary>
+        [DefaultValue(ProgressFillState.Normal)]
+        public ProgressFillState State
+        {
+            get { return _state; }
+            set
+            {
+                if (value == _state)
+                    return;
+
+                _state = value;
+                Invalidate();
+            }
+        }
+
         /// <inheritdoc/>
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -187,9 +228,16 @@ namespace ErikwnkWFUI.Controls
                 arc.EndCap = LineCap.Round;
 
                 if (_isIndeterminate)
+                {
                     g.DrawArc(arc, ring, _angle, ArcSweepDegrees);
-                else if (_value > 0)
-                    g.DrawArc(arc, ring, -90f, _value * 3.6f);
+                }
+                else
+                {
+                    float sweep = (float)(_glide.Show(_value / 100.0, _animated) * 360);
+
+                    if (sweep > 0)
+                        g.DrawArc(arc, ring, -90f, sweep);
+                }
             }
 
             if (_showPercentage)
@@ -204,6 +252,7 @@ namespace ErikwnkWFUI.Controls
             if (disposing)
             {
                 DisposeClock();
+                _glide.Dispose();
                 _digitFont?.Dispose();
             }
             base.Dispose(disposing);

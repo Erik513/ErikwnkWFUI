@@ -150,7 +150,11 @@ public class InputFieldTests : IDisposable
         Application.DoEvents();
         var space = DigitSpace(box);
 
-        Assert.True(Math.Abs(space.Above - space.Below) <= 1, $"{points} pt: {space.Above} above, {space.Below} below");
+        // (A line taller than 22 pixels is not moved down by the box (see GetTextTopInset), and the border of the window that the system keeps - one pixel
+        // on every side - puts it one pixel lower than it was: two pixels of difference for those.)
+        int allowed = box.Font.Height > 22 ? 2 : 1;
+
+        Assert.True(Math.Abs(space.Above - space.Below) <= allowed, $"{points} pt: {space.Above} above, {space.Below} below");
     }
 
     [Fact]
@@ -230,7 +234,7 @@ public class InputFieldTests : IDisposable
 
     [Trait("Focus", "true")]
     [Fact]
-    public void WithTheFocus_TheTextBoxFrame_HasTheColorOfTheSet_Primary_TheAccent_AndWithoutASetTheTextColor()
+    public void WithTheFocus_TheTextBoxFrame_HasTheColorOfTheSet_Primary_TheAccent_AndWithoutASetALighterGray()
     {
         TextBox yellow = Show(UIStyles.TextBoxes.CreateStandard("x", colors: UIStyles.Colors.Sets.Yellow));
         yellow.Focus();
@@ -245,7 +249,52 @@ public class InputFieldTests : IDisposable
         TextBox plain = Show(UIStyles.TextBoxes.CreateStandard("x"));
         plain.Focus();
         Application.DoEvents();
-        Assert.Equal(UIColors.EnsureContrast(plain.ForeColor, plain.BackColor, 4.5).ToArgb(), Edge(plain).ToArgb());
+
+        // (Not the color of the text - white in the dark theme: the quiet outline moved 60 % of the way to it.)
+        Color quiet = UIColors.GetOutlineColor(UIColors.BackgroundMedium);
+        Color expected = UIColors.EnsureContrast(UIColors.BlendToward(quiet, plain.ForeColor, 0.6), plain.BackColor, 3.0);
+        Assert.Equal(expected.ToArgb(), Edge(plain).ToArgb());
+        Assert.NotEqual(plain.ForeColor.ToArgb(), Edge(plain).ToArgb());
+        Assert.NotEqual(quiet.ToArgb(), Edge(plain).ToArgb());
+    }
+
+    [Trait("Focus", "true")]
+    [Fact]
+    public void BorderColorAndFocusBorderColor_ReplaceTheColorsOfTheLibrary_AndEmptyGivesThemBack()
+    {
+        TextBox box = Show(UIStyles.TextBoxes.CreatePrimary("x"));
+        ErikwnkWFUI.Controls.TextField field = (ErikwnkWFUI.Controls.TextField)box;
+        Color tinted = Edge(box);
+
+        field.BorderColor = Color.OrangeRed;
+        Assert.Equal(Color.OrangeRed.ToArgb(), Edge(box).ToArgb());
+
+        field.FocusBorderColor = Color.LimeGreen;
+        box.Focus();
+        Application.DoEvents();
+        Assert.Equal(Color.LimeGreen.ToArgb(), Edge(box).ToArgb());
+
+        // Empty gives the colors of the library back (the box still has the focus: the color of the set).
+        field.BorderColor = Color.Empty;
+        field.FocusBorderColor = Color.Empty;
+        Application.DoEvents();
+        Assert.Equal(UIColors.EnsureContrast(UIColors.PrimarySet.Hover, box.BackColor, 3.0).ToArgb(), Edge(box).ToArgb());
+        Assert.NotEqual(tinted.ToArgb(), Edge(box).ToArgb());
+    }
+
+    [Trait("Focus", "true")]
+    [Fact]
+    public void TheNumericUpDown_HasBorderColorAndFocusBorderColorToo()
+    {
+        ErikwnkWFUI.Controls.NumericUpDown box = (ErikwnkWFUI.Controls.NumericUpDown)Show(UIStyles.NumericUpDowns.CreateStandard());
+
+        box.BorderColor = Color.OrangeRed;
+        Assert.Equal(Color.OrangeRed.ToArgb(), Edge(box).ToArgb());
+
+        box.FocusBorderColor = Color.LimeGreen;
+        box.Focus();
+        Application.DoEvents();
+        Assert.Equal(Color.LimeGreen.ToArgb(), Edge(box).ToArgb());
     }
 
     [Trait("Focus", "true")]
@@ -265,14 +314,16 @@ public class InputFieldTests : IDisposable
     }
 
     [Fact]
-    public void WithoutTheFocus_TheColorsOfTheSet_DoNotChangeTheFrame()
+    public void WithoutTheFocus_TheFrameOfABoxWithASet_HasTheTintOfTheSet_AndOneWithoutIsTheQuietOutline()
     {
         TextBox plain = Show(UIStyles.TextBoxes.CreateStandard("x"));
         TextBox colored = Show(UIStyles.TextBoxes.CreateStandard("x", colors: UIStyles.Colors.Sets.Green));
         TextBox primary = Show(UIStyles.TextBoxes.CreatePrimary("x"));
 
-        Assert.Equal(Edge(plain).ToArgb(), Edge(colored).ToArgb());
-        Assert.Equal(Edge(plain).ToArgb(), Edge(primary).ToArgb());
+        Assert.Equal(UIColors.GetOutlineColor(UIColors.BackgroundMedium).ToArgb(), Edge(plain).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIStyles.Colors.Sets.Green.Hover, colored.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(colored).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIColors.PrimarySet.Hover, primary.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(primary).ToArgb());
+        Assert.NotEqual(Edge(plain).ToArgb(), Edge(primary).ToArgb());
     }
 
     [Fact]
@@ -285,10 +336,10 @@ public class InputFieldTests : IDisposable
 
     [Trait("Focus", "true")]
     [Fact]
-    public void TheNumericUpDownFrame_IsTheQuietOutline_AndWithTheFocusTheColorOfTheSet()
+    public void TheNumericUpDownFrame_IsTheTintedOutline_AndWithTheFocusTheColorOfTheSet()
     {
         ErikwnkWFUI.Controls.NumericUpDown box = (ErikwnkWFUI.Controls.NumericUpDown)Show(UIStyles.NumericUpDowns.CreatePrimary());
-        Assert.Equal(UIColors.GetOutlineColor(UIColors.BackgroundMedium).ToArgb(), Edge(box).ToArgb());
+        Assert.Equal(UIColors.GetTintedOutline(UIColors.EnsureContrast(UIColors.PrimarySet.Hover, box.BackColor, 3.0), UIColors.BackgroundMedium).ToArgb(), Edge(box).ToArgb());
 
         box.Focus();
         Application.DoEvents();

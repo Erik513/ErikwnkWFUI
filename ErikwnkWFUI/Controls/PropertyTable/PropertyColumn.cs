@@ -17,6 +17,17 @@ namespace ErikwnkWFUI.Controls
         /// <summary>How wide the column is (absolute pixels, or a share of what the absolute columns leave).</summary>
         public ColumnStyle Style { get; private set; }
 
+        /// <summary>Whether the control (a button, a switch, a check box ...) sits in the middle of its cell, with the same room on both sides, and not at the left. Set with <see cref="CenterControl"/>.</summary>
+        public bool Centered { get; private set; }
+
+        /// <summary>Puts the control in the middle of the cell (the padding of the cell is the same on both sides then); returns the column, for <c>PropertyColumn.Absolute(button, 52).CenterControl()</c>.</summary>
+        public PropertyColumn CenterControl()
+        {
+            Centered = true;
+
+            return this;
+        }
+
         /// <summary>For a column of another kind (see <see cref="UIColumn"/>); the ones of the table are made with <see cref="Auto"/>, <see cref="Absolute"/> and <see cref="Percent"/>.</summary>
         protected PropertyColumn(
             Control control,

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Infrastructure;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -22,10 +23,7 @@ namespace ErikwnkWFUI.Tests.Controls.TabControl;
 /// </summary>
 public abstract class TabControlParityTestBase
 {
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    protected const int WM_LBUTTONDOWN = 0x0201;
+        protected const int WM_LBUTTONDOWN = 0x0201;
 
     protected const int WM_LBUTTONUP = 0x0202;
 
@@ -234,6 +232,4 @@ internal static class TabControlParityExtensions
         SendMessage(tabs.Handle, 0x0200, System.IntPtr.Zero, at);
     }
 
-    [DllImport("user32.dll")]
-    private static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-}
+    }

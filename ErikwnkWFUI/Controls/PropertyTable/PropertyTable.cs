@@ -27,6 +27,7 @@ namespace ErikwnkWFUI.Controls
         private const int DefaultSectionHeight = 32;
         private const int LabelLeftPadding = 10;
 
+        private int _rowHeight = DefaultRowHeight;
         private readonly System.Windows.Forms.TableLayoutPanel _layout;
         private readonly ColorSetHolder _colorSet = new ColorSetHolder();
 
@@ -120,16 +121,18 @@ namespace ErikwnkWFUI.Controls
         /// controls added via <see cref="AddRow(string,Control[])"/> are only
         /// detached - <see cref="Control.Dispose"/> is NOT called on them, so they
         /// keep whatever state they had (text, selection, checked state,
-        /// ...) and can be re-added afterward via a fresh AddRow. Handy for
-        /// rebuilding a table live (e.g. on a language switch, re-adding the
-        /// same controls with new labels) without losing in-progress editor
-        /// state; if a caller genuinely wants the old controls gone for
-        /// good, dispose them explicitly first. Everything the table built
+        /// ...) and can be re-added afterward via a fresh AddRow; if a caller
+        /// genuinely wants the old controls gone for good, dispose them
+        /// explicitly first. An open drop-down list of a combo box is closed first. Still,
+        /// better not call it from the event of an editor that is in use (a combo box that
+        /// has just been chosen from, on a language switch). For a language switch give the labels as functions
+        /// (<see cref="AddRow(Func{string},Control[])"/>) - the table follows the language by itself. Everything the table built
         /// itself (labels, cells) is disposed, and the <see cref="PropertyRow"/>
         /// handles of the old rows do nothing any more.
         /// </summary>
         public void ClearRows()
         {
+            CloseDropDowns(_editors);
             _sectionLabels.Clear();
             _rows.Clear();
 
@@ -146,6 +149,103 @@ namespace ErikwnkWFUI.Controls
             _layout.Controls.Clear();
             _layout.RowStyles.Clear();
             _layout.RowCount = 0;
+        }
+
+        /// <summary>
+        /// Removes one row or section; the rows below move up. As with <see cref="ClearRows"/> the editors of the row are only
+        /// detached (not disposed), so they can be added again. Do not call it from the event of an editor of that row that is in use.
+        /// </summary>
+        /// <param name="row">The handle <c>AddRow</c> or <c>AddSection</c> returned.</param>
+        /// <returns>False when the row is not (or no longer) one of this table.</returns>
+        public bool RemoveRow(PropertyRow row)
+        {
+            int index = _rows.IndexOf(row);
+
+            if (index < 0)
+                return false;
+
+            _layout.SuspendLayout();
+            _rows.RemoveAt(index);
+            _layout.RowStyles.Remove(row.Style);
+            CloseDropDowns(_editors.Where(editor => row.Parts.Any(part => part.Contains(editor))));
+
+            foreach (Control editor in _editors.Where(editor => row.Parts.Any(part => part.Contains(editor))).ToList())
+            {
+                editor.Parent?.Controls.Remove(editor);
+                _editors.Remove(editor);
+            }
+
+            foreach (Control part in row.Parts)
+            {
+                if (part is Label section)
+                    _sectionLabels.Remove(section);
+
+                _layout.Controls.Remove(part);
+                part.Dispose();
+            }
+
+            PlaceRows();
+            ApplySections();
+            _layout.ResumeLayout(true);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Moves a row or section in front of another one, or to the end. To insert a row between others, add it and move it:
+        /// <c>table.MoveRow(table.AddRow("Name", box), otherRow);</c>
+        /// </summary>
+        /// <param name="row">The row to move.</param>
+        /// <param name="before">The row it shall stand in front of; null for the end of the table.</param>
+        /// <returns>False when one of the two is not (or no longer) a row of this table.</returns>
+        public bool MoveRow(PropertyRow row, PropertyRow before)
+        {
+            if (!_rows.Contains(row) || (before != null && !_rows.Contains(before)))
+                return false;
+
+            if (row == before)
+                return true;
+
+            _layout.SuspendLayout();
+            _rows.Remove(row);
+            _layout.RowStyles.Remove(row.Style);
+
+            int index = before == null ? _rows.Count : _rows.IndexOf(before);
+            _rows.Insert(index, row);
+            _layout.RowStyles.Insert(index, row.Style);
+
+            PlaceRows();
+            ApplySections();
+            _layout.ResumeLayout(true);
+
+            return true;
+        }
+
+        // A combo box that is taken out of the table with its list open would stay empty and dead: the lists are closed first.
+        private static void CloseDropDowns(IEnumerable<Control> editors)
+        {
+            foreach (Control editor in editors.ToList())
+            {
+                if (editor is System.Windows.Forms.ComboBox box && box.DroppedDown)
+                    box.DroppedDown = false;
+
+                CloseDropDowns(editor.Controls.Cast<Control>());
+            }
+        }
+
+        // Every row stands in the line of the layout that is its place in the list; Tab goes through them in that order.
+        private void PlaceRows()
+        {
+            _layout.RowCount = _rows.Count;
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                foreach (Control part in _rows[i].Parts)
+                {
+                    _layout.SetRow(part, i);
+                    part.TabIndex = i;
+                }
+            }
         }
 
         /// <summary>
@@ -247,7 +347,40 @@ namespace ErikwnkWFUI.Controls
             _layout.Controls.Add(label, 0, row);
             _layout.SetColumnSpan(label, 2);
 
-            return AddHandle(new PropertyRow(_layout.RowStyles[row], DefaultSectionHeight, label));
+            PropertyRow section = AddHandle(new PropertyRow(_layout.RowStyles[row], DefaultSectionHeight, label));
+            ListenToHeader((ScrollingLabel)label, section);
+            SetUpHeader((ScrollingLabel)label);
+
+            return section;
+        }
+
+        /// <summary>
+        /// The height of a row added without a height of its own, in pixels at 96 dpi (42 by default; a row is always as high as its highest editor
+        /// needs). It counts for the rows added after it is set; set it before the first <c>AddRow</c>.
+        /// </summary>
+        [DefaultValue(42)]
+        public int RowHeight
+        {
+            get { return _rowHeight; }
+            set { _rowHeight = Math.Max(1, value); }
+        }
+
+        /// <summary>
+        /// The height in pixels that the rows that are shown need, with the padding of the table: hidden rows (<see cref="PropertyRow.Visible"/>)
+        /// take none. A window that is as high as its table needs is made with <c>AppForm.FitHeightTo</c>.
+        /// </summary>
+        [Browsable(false)]
+        public int PreferredHeight
+        {
+            get
+            {
+                float height = 0;
+
+                foreach (System.Windows.Forms.RowStyle style in _layout.RowStyles)
+                    height += style.Height;
+
+                return (int)Math.Ceiling(height) + Padding.Vertical;
+            }
         }
 
         /// <summary>
@@ -266,7 +399,7 @@ namespace ErikwnkWFUI.Controls
 
             return AddRow(
                 labelText,
-                DefaultRowHeight,
+                _rowHeight,
                 columns);
         }
 
@@ -291,7 +424,7 @@ namespace ErikwnkWFUI.Controls
         {
             return AddRow(
                 labelText,
-                DefaultRowHeight,
+                _rowHeight,
                 columns);
         }
 
@@ -320,6 +453,9 @@ namespace ErikwnkWFUI.Controls
         {
             _rows.Add(row);
             row.SourceAssigned = ListenToLanguage;
+            row.SectionChanged = OnSectionChanged;
+            row.DescriptionChanged = OnDescriptionChanged;
+            ApplySections();
 
             return row;
         }
@@ -341,11 +477,22 @@ namespace ErikwnkWFUI.Controls
                 foreach (PropertyColumn column in columns)
                 {
                     if (column != null && column.Control != null)
-                        required = Math.Max(required, column.Control.Height + CellChromeHeight);
+                        required = Math.Max(required, GetEditorHeight(column.Control) + CellChromeHeight);
                 }
             }
 
             return (int)Math.Ceiling(required * 96.0 / Dpi96);
+        }
+
+        // The height an editor needs. A control that sizes itself (AutoSize, a flow panel with two switches say) has not been measured when it
+        // is added: its Height is the default one of a panel (100), which made the row far too high. It is asked what it needs instead.
+        private static int GetEditorHeight(Control control)
+        {
+            // (A box of several lines has the height it was given: its AutoSize is for the one-line box only.)
+            if (!control.AutoSize || (control is System.Windows.Forms.TextBoxBase && ((System.Windows.Forms.TextBoxBase)control).Multiline))
+                return control.Height;
+
+            return control.GetPreferredSize(Size.Empty).Height;
         }
 
         private PropertyColumn[] CreateAutoColumns(Control[] controls)
@@ -437,7 +584,11 @@ namespace ErikwnkWFUI.Controls
                 if (column.Control != null)
                 {
                     ConfigureEditorControl(column.Control);
-                    AddControlToCell(cellPanel, column.Control);
+
+                    if (column.Centered && column.Control.Dock == DockStyle.None)
+                        column.Control.Anchor = AnchorStyles.None;
+
+                    AddControlToCell(cellPanel, column.Control, column.Centered);
                 }
 
                 layout.Controls.Add(cellPanel, i, 0);
@@ -448,7 +599,8 @@ namespace ErikwnkWFUI.Controls
 
         private void AddControlToCell(
             System.Windows.Forms.Panel cellPanel,
-            Control control)
+            Control control,
+            bool centered = false)
         {
             if (cellPanel == null || control == null)
                 return;
@@ -458,7 +610,7 @@ namespace ErikwnkWFUI.Controls
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 3,
-                Padding = new Padding(Scale(6), 0, Scale(8), 0),
+                Padding = centered ? new Padding(Scale(7), 0, Scale(7), 0) : new Padding(Scale(6), 0, Scale(8), 0),
                 // (A Dock=Fill child in a Panel ignores its Margin: the room for the
                 // border of the cell panel is the Padding of that panel, see
                 // CreateEditorCellPanel.)
@@ -479,10 +631,46 @@ namespace ErikwnkWFUI.Controls
             wrapper.RowStyles.Add(
                 new RowStyle(SizeType.Percent, 50));
 
+            // A number box is centered in the cell by hand: the layout places it as if it were as high as the row asked for (about 5 pixels more than
+            // the box keeps itself - it takes its height from its font), and the box sat at the top of that. The place is put right after every layout.
+            if (control is System.Windows.Forms.NumericUpDown)
+                CenterVertically(control, wrapper);
+
             wrapper.Controls.Add(control, 0, 1);
             _editors.Add(control);
 
             cellPanel.Controls.Add(wrapper);
+        }
+
+        private static void CenterVertically(Control control, Control cell)
+        {
+            bool moving = false;
+
+            EventHandler center = (sender, e) =>
+            {
+                if (moving)
+                    return;
+
+                int top = Math.Max(0, (cell.ClientSize.Height - control.Height) / 2);
+
+                if (control.Top == top)
+                    return;
+
+                moving = true;
+
+                try
+                {
+                    control.Top = top;
+                }
+                finally
+                {
+                    moving = false;
+                }
+            };
+
+            control.LocationChanged += center;
+            control.SizeChanged += center;
+            cell.SizeChanged += center;
         }
 
         private int AddRowStyle(int height)
@@ -565,6 +753,8 @@ namespace ErikwnkWFUI.Controls
             FullTextToolTip toolTip = new FullTextToolTip(label);
             label.MouseEnter += (sender, e) => toolTip.Update(label.Text, IsCut(label));
             label.Disposed += (sender, e) => toolTip.Dispose();
+
+            MakeTextSelectable(label);
 
             return label;
         }
@@ -681,7 +871,7 @@ namespace ErikwnkWFUI.Controls
             {
                 TextBox textBox = (TextBox)control;
 
-                textBox.Multiline = false;
+                // (A box that was made multi-line - a description - keeps its lines; the others are one line, as the cell is.)
                 textBox.BorderStyle = BorderStyle.None;
                 textBox.Dock = DockStyle.Fill;
                 textBox.Margin = new Padding(0);
@@ -718,13 +908,50 @@ namespace ErikwnkWFUI.Controls
             {
                 // The cell has its own frame.
                 ((System.Windows.Forms.NumericUpDown)control).BorderStyle = BorderStyle.None;
-                control.Dock = DockStyle.Left;
+
+                // Anchored at the left and not docked: the box keeps its own width, and the cell centers it vertically (a box docked at the left sat
+                // at the top of the middle row, which is as high as the preferred size of the box asks for - taller than the box itself).
+                control.Dock = DockStyle.None;
+                control.Anchor = AnchorStyles.Left;
                 control.Margin = new Padding(0);
+                return;
+            }
+
+            if (control is Label label)
+            {
+                label.Margin = new Padding(0);
+
+                // (One anchored at the left keeps its own size only where that cuts nothing: it sizes itself, or it is a sign no wider than high -
+                // an info symbol, say. A text would be cut at the width it happens to have.)
+                if (label.Anchor == AnchorStyles.Left && (label.AutoSize || label.Width <= label.Height))
+                    return;
+
+                // A text of the row stands in the middle of its height, as the row's label does; left, centered or right as it was.
+                label.Dock = DockStyle.Fill;
+                label.TextAlign = AtMiddleHeight(label.TextAlign);
+
                 return;
             }
 
             control.Dock = DockStyle.Fill;
             control.Margin = new Padding(0);
+        }
+
+        private static System.Drawing.ContentAlignment AtMiddleHeight(System.Drawing.ContentAlignment alignment)
+        {
+            switch (alignment)
+            {
+                case System.Drawing.ContentAlignment.TopCenter:
+                case System.Drawing.ContentAlignment.MiddleCenter:
+                case System.Drawing.ContentAlignment.BottomCenter:
+                    return System.Drawing.ContentAlignment.MiddleCenter;
+                case System.Drawing.ContentAlignment.TopRight:
+                case System.Drawing.ContentAlignment.MiddleRight:
+                case System.Drawing.ContentAlignment.BottomRight:
+                    return System.Drawing.ContentAlignment.MiddleRight;
+                default:
+                    return System.Drawing.ContentAlignment.MiddleLeft;
+            }
         }
     }
 }

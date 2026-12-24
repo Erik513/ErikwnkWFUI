@@ -5,7 +5,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using Panel = System.Windows.Forms.Panel;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The label at its limits, without any movement: every alignment, enabled and disabled; text with line

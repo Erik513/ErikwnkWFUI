@@ -138,14 +138,13 @@ public class ThemeToggleButtonTests : IDisposable
     [Fact]
     public void ADisposedButton_ListensToTheLanguageNoMore()
     {
-        System.Reflection.FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        int before = ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int before = LanguageTestHelper.ListenerCount();
 
         Button button = UIStyles.Buttons.CreateThemeToggleStandard();
 
         try
         {
-            Assert.Equal(before + 1, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+            Assert.Equal(before + 1, LanguageTestHelper.ListenerCount());
         }
         finally
         {
@@ -155,7 +154,7 @@ public class ThemeToggleButtonTests : IDisposable
 
         button.Dispose();
 
-        Assert.Equal(before, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+        Assert.Equal(before, LanguageTestHelper.ListenerCount());
         Assert.Null(Record.Exception(() => UIStrings.Language = UILanguage.German));
     }
 

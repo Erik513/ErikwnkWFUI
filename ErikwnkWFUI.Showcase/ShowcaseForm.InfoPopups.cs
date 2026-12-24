@@ -104,6 +104,27 @@ namespace ErikwnkWFUI.Showcase
             tooltip.AttachTo(disabledButton, "Disabled", "Also a disabled control can say why.");
             table.AddRow("Disabled control", disabledButton);
 
+            InfoPopupForm staying = UIStyles.InfoPopups.CreatePrimary(duration: PopupDuration.Short, stayWhileHovered: true);
+            _infoPopups.Add(staying);
+
+            Button stayButton = UIStyles.Buttons.CreateStandard("Stays while I rest here", size: new Size(200, 32));
+            staying.AttachTo(stayButton, "stayWhileHovered", "The popup stays as long as the mouse is on the button, also past its short duration of 3 seconds.");
+            table.AddRow("stayWhileHovered: true", stayButton);
+
+            table.AddSection("In place of the tooltips");
+
+            var replace = UIStyles.ToggleSwitches.CreateStandard(UIStyles.InfoPopups.ReplaceToolTips);
+            replace.CheckedChanged += (sender, e) => UIStyles.InfoPopups.ReplaceToolTips = replace.Checked;
+            table.AddRow("ReplaceToolTips (the whole Showcase)", replace);
+
+            var own = UIStyles.Buttons.CreateStandard("Rest on me", size: new Size(160, 32));
+            var toolTip = new ToolTip();
+            toolTip.SetToolTip(own, "A tooltip of the program, shown as an info popup.");
+            UIStyles.InfoPopups.TakeOver(toolTip);
+            own.Disposed += (sender, e) => toolTip.Dispose();
+            table.AddRow("TakeOver (a ToolTip of your own)", own);
+            table.AddRow("A symbol button to try", UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Save, "Writes the file to disk.", new Size(32, 32)));
+
             table.AddSection("Places");
 
             table.AddRow("ShowNextTo", CreateClickButton(UIStyles.InfoPopups.CreatePrimary(), "Show popup", 160,

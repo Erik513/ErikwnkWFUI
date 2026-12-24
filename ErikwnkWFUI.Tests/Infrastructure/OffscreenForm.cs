@@ -21,9 +21,16 @@ public static class OffscreenForm
         return form;
     }
 
+    // Shown without being activated: on the hidden desktop of the test run every window that becomes the active one waits two seconds for the
+    // system, which turned a test that shows a window a hundred times into minutes. Nothing here needs the form to be the active window.
+    private sealed class QuietForm : Form
+    {
+        protected override bool ShowWithoutActivation => true;
+    }
+
     public static Form Create(Size clientSize, Color? backColor = null)
     {
-        Form form = new Form
+        Form form = new QuietForm
         {
             ShowInTaskbar = false,
             StartPosition = FormStartPosition.Manual,

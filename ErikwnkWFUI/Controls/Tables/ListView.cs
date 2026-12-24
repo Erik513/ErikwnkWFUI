@@ -24,8 +24,8 @@ namespace ErikwnkWFUI.Controls
 
     /// <summary>
     /// A dark-themed, multi-column ListView (Details view only: the other views - list, small and
-    /// large icons, tiles - draw nothing, and <c>CheckBoxes</c> shows no boxes; group headers keep
-    /// the system's color). Row selection -
+    /// large icons, tiles - draw nothing, and <c>CheckBoxes</c> shows no boxes; group headers are
+    /// drawn in the text color of the rows, except where one has a footer, subtitle, link or picture: then the system draws them). Row selection -
     /// click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll -
     /// is entirely native, left to
     /// <see cref="System.Windows.Forms.ListView.MultiSelect"/> and
@@ -61,11 +61,13 @@ namespace ErikwnkWFUI.Controls
         // The measures at 96 dpi: they are scaled with the screen (see Px).
         private const int HeaderTextLeft96 = 7;
         private const int HeaderTextRight96 = 3;
+        private const int HeaderSortGlyphRoom96 = 20;
         private const int CellTextLeft96 = 6;
         private const int CellTextRight96 = 3;
         private const int CheckBoxSize96 = 16;
         private const int CheckBoxLeft96 = 2;
         private const int CheckBoxGap96 = 6;
+        private const int ItemImageGap96 = 4;
         private const int ResizeGripWidth96 = 5;
         private const int ToolTipOffsetX96 = 12;
         private const int ToolTipOffsetY96 = 18;
@@ -276,6 +278,8 @@ namespace ErikwnkWFUI.Controls
 
             ApplyHeaderSizingStyle();
 
+            RestoreColumnsLater();
+
             // A display list now knows how high its header and rows really are.
             UpdateFixedSize();
 
@@ -288,6 +292,9 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnHandleDestroyed(EventArgs e)
         {
+            if (!RecreatingHandle)
+                SaveColumns();
+
             _headerInputSubclass?.ReleaseHandle();
             _headerInputSubclass = null;
             _outsideClickDeselectFilter.Stop();
@@ -300,6 +307,24 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void WndProc(ref Message m)
         {
+            // The standard control draws GridLines itself, over the rows and in a light color of the system that no theme
+            // changes: the native list is not told about them, and the cells draw them in the color of the lines.
+            if (m.Msg == ReflectedNotify && TryDrawGroupHeader(ref m))
+                return;
+
+            // With visual styles the native list shows its scroll bars in the details view although Scrollable is off: a list with
+            // a fixed number of rows takes them away before its frame is measured.
+            if (m.Msg == WM_NCCALCSIZE && _fixedRowCount > 0)
+            {
+                int style = GetWindowLong(Handle, GWL_STYLE);
+
+                if ((style & (WS_HSCROLL | WS_VSCROLL)) != 0)
+                    SetWindowLong(Handle, GWL_STYLE, style & ~(WS_HSCROLL | WS_VSCROLL));
+            }
+
+            if (m.Msg == LVM_SETEXTENDEDLISTVIEWSTYLE)
+                m.LParam = new System.IntPtr(m.LParam.ToInt64() & ~(long)LVS_EX_GRIDLINES);
+
             if (m.Msg == WM_VSCROLL || m.Msg == WM_HSCROLL || m.Msg == WM_MOUSEWHEEL)
             {
                 // LockWindowUpdate blocks any pixel of this window (and its
@@ -334,6 +359,8 @@ namespace ErikwnkWFUI.Controls
             {
                 FillRowAreaTrailingBackground();
             }
+
+            HandleEmptyText(ref m, m.Msg == WM_PAINT);
         }
     }
 }

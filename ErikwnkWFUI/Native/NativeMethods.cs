@@ -49,6 +49,8 @@ namespace ErikwnkWFUI.Native
         public const int LVM_APPROXIMATEVIEWRECT = LVM_FIRST + 64;
         public const int LVM_SETEXTENDEDLISTVIEWSTYLE = LVM_FIRST + 54;
         public const int LVM_GETHEADER = LVM_FIRST + 31;
+        public const int LVS_EX_GRIDLINES = 0x00000001;
+        public const int LVM_GETITEMRECT = LVM_FIRST + 14;
         public const int LVM_DELETEITEM = LVM_FIRST + 8;
         public const int LVM_DELETEALLITEMS = LVM_FIRST + 9;
         public const int LVM_DELETECOLUMN = LVM_FIRST + 28;
@@ -99,6 +101,7 @@ namespace ErikwnkWFUI.Native
         public const int SWP_FRAMECHANGED = 0x0020;
         public const uint RDW_INVALIDATE = 0x0001;
         public const uint RDW_ERASE = 0x0004;
+        public const uint RDW_ALLCHILDREN = 0x0080;
         public const uint RDW_UPDATENOW = 0x0100;
         public const uint RDW_FRAME = 0x0400;
         public const int PRF_NONCLIENT = 0x0002;
@@ -110,6 +113,9 @@ namespace ErikwnkWFUI.Native
 
         // ---- user32: messages ----
         // Reads a setting of Windows; the value is a BOOL here (0 or 1).
+        [DllImport("user32.dll")]
+        public static extern bool HideCaret(IntPtr window);
+
         [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SystemParametersInfo(uint action, uint parameter, ref int value, uint winIni);
@@ -180,6 +186,9 @@ namespace ErikwnkWFUI.Native
         [DllImport("user32.dll")]
         public static extern bool InvalidateRect(IntPtr hWnd, IntPtr rect, bool erase);
 
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        public static extern IntPtr DefWindowProc(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
+
         [DllImport("user32.dll")]
         public static extern bool RedrawWindow(IntPtr hWnd, IntPtr updateRect, IntPtr updateRegion, uint flags);
 
@@ -218,6 +227,14 @@ namespace ErikwnkWFUI.Native
 
         [DllImport("gdi32.dll")]
         public static extern bool DeleteObject(IntPtr obj);
+
+        [DllImport("gdi32.dll")]
+        public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+
+        [DllImport("gdi32.dll")]
+        public static extern int CombineRgn(IntPtr result, IntPtr source1, IntPtr source2, int mode);
+
+        public const int RGN_AND = 1;
 
         public const int WS_EX_LAYERED = 0x00080000;
         public const int ULW_ALPHA = 0x00000002;

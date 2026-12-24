@@ -59,7 +59,7 @@ namespace ErikwnkWFUI.Factories
             };
 
             // Sized for the screen's scaling, which the control knows once it exists.
-            checkBox.Size = Controls.CheckBox.ComputePreferredSize(text, font, checkBox.DeviceDpi);
+            checkBox.FitToText();
 
             return checkBox;
         }

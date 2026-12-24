@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Tests.Controls.DataGridView;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiDataGridView = ErikwnkWFUI.Controls.DataGridView;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -32,13 +33,7 @@ namespace ErikwnkWFUI.Tests.Controls.TabControl;
 [Collection(FocusTestCollection.Name)]
 public class TabControlFocusTests
 {
-    [DllImport("user32.dll")]
-    private static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    private static extern System.IntPtr GetFocus();
-
-    private const int WM_KEYDOWN = 0x0100;
+            private const int WM_KEYDOWN = 0x0100;
     private const int WM_KEYUP = 0x0101;
     private const int WM_CHAR = 0x0102;
 

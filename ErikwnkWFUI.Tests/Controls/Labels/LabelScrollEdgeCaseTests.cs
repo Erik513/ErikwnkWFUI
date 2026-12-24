@@ -7,7 +7,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The moving text at its limits: a text that just fits, a label of no size or with more padding than room,

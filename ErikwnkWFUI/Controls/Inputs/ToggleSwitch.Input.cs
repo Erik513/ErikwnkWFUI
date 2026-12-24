@@ -25,7 +25,9 @@ namespace ErikwnkWFUI.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             _isHovered = false;
-            _isPressed = false;
+            // (A knob that is being pulled stays held beyond the edge.)
+            if (!_dragging)
+                _isPressed = false;
 
             Invalidate();
 
@@ -38,10 +40,20 @@ namespace ErikwnkWFUI.Controls
             if (e.Button == MouseButtons.Left)
             {
                 _isPressed = true;
+                StartPress(e.Location);
                 Invalidate();
             }
 
             base.OnMouseDown(e);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            if (_isPressed && e.Button == MouseButtons.Left)
+                Drag(e.Location);
         }
 
         /// <inheritdoc/>
@@ -54,8 +66,13 @@ namespace ErikwnkWFUI.Controls
 
                 // As a standard check box: the press has to end over the switch (a press that is dragged away and let go elsewhere
                 // does nothing), and a press that has been cancelled in the meantime (the capture was lost) does not count.
-                if (wasPressed && ClientRectangle.Contains(e.Location))
+                // A knob that was pulled counts where it was let go, wherever the mouse is.
+                if (_dragging)
+                    EndDrag();
+                else if (wasPressed && ClientRectangle.Contains(e.Location))
                     ToggleByUser();
+                else
+                    GlideBack();
 
                 Invalidate();
             }
@@ -72,6 +89,10 @@ namespace ErikwnkWFUI.Controls
             if (_isPressed && !Capture)
             {
                 _isPressed = false;
+
+                if (_dragging)
+                    GlideBack();
+
                 Invalidate();
             }
         }
@@ -132,6 +153,11 @@ namespace ErikwnkWFUI.Controls
             base.OnEnabledChanged(e);
 
             _isPressed = false;
+
+            // (A knob that is being pulled goes back: no release counts on a disabled switch.)
+            if (_dragging)
+                GlideBack();
+
             _isHovered = Enabled && IsHandleCreated && ClientRectangle.Contains(PointToClient(Cursor.Position));
             Invalidate();
         }
@@ -146,6 +172,9 @@ namespace ErikwnkWFUI.Controls
             {
                 _isHovered = false;
                 _isPressed = false;
+
+                if (_dragging)
+                    GlideBack();
             }
         }
     }

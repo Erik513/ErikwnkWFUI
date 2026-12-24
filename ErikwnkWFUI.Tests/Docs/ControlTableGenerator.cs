@@ -74,7 +74,7 @@ internal static class ControlTableGenerator
             foreach (Type type in controls)
             {
                 string? factory = FindFactory(type, factories, notes);
-                text.AppendLine($"| [{type.Name}](#{Anchor(type)}){(type.GetCustomAttribute<ObsoleteAttribute>() != null ? " (obsolete)" : "")} | {type.Namespace!.Replace("ErikwnkWFUI.", "")} | {(factory == null ? "-" : "`UIStyles." + factory + "`")} |");
+                text.AppendLine($"| [{NameOf(type)}](#{Anchor(type)}){(type.GetCustomAttribute<ObsoleteAttribute>() != null ? " (obsolete)" : "")} | {type.Namespace!.Replace("ErikwnkWFUI.", "")} | {(factory == null ? "-" : "`UIStyles." + factory + "`")} |");
             }
 
             foreach (Type type in controls)
@@ -102,12 +102,12 @@ internal static class ControlTableGenerator
 
     private static void AppendControl(StringBuilder text, Type type, XmlDocumentation docs, Dictionary<string, ControlNotes> notes, List<Type> factories)
     {
-        notes.TryGetValue(type.Name, out ControlNotes? note);
+        notes.TryGetValue(NameOf(type), out ControlNotes? note);
 
         text.AppendLine();
-        text.AppendLine($"## {type.Name}");
+        text.AppendLine($"## {NameOf(type)}");
         text.AppendLine();
-        text.AppendLine($"`{type.Namespace}.{type.Name}` - based on `{type.BaseType?.Name}`");
+        text.AppendLine($"`{type.Namespace}.{NameOf(type)}` - based on `{type.BaseType?.Name}`");
         text.AppendLine();
 
         ObsoleteAttribute? obsolete = type.GetCustomAttribute<ObsoleteAttribute>();
@@ -225,13 +225,13 @@ internal static class ControlTableGenerator
 
     private static string? FindFactory(Type control, List<Type> factories, Dictionary<string, ControlNotes> notes)
     {
-        if (notes.TryGetValue(control.Name, out ControlNotes? note) && !string.IsNullOrEmpty(note.Factory))
+        if (notes.TryGetValue(NameOf(control), out ControlNotes? note) && !string.IsNullOrEmpty(note.Factory))
             return note.Factory;
 
         // CheckBox -> CheckBoxes, Button -> Buttons, TextField -> (named in the notes).
         foreach (Type factory in factories)
         {
-            if (factory.Name == control.Name + "s" || factory.Name == control.Name + "es")
+            if (factory.Name == NameOf(control) + "s" || factory.Name == NameOf(control) + "es")
                 return factory.Name;
         }
 
@@ -451,7 +451,9 @@ internal static class ControlTableGenerator
             return text;
         });
 
-        return method.Name + "(" + string.Join(", ", parameters) + ")";
+        string generic = method.IsGenericMethod ? "<" + string.Join(", ", method.GetGenericArguments().Select(argument => argument.Name)) + ">" : "";
+
+        return method.Name + generic + "(" + string.Join(", ", parameters) + ")";
     }
 
     private static string FormatDefault(object? value)
@@ -469,6 +471,9 @@ internal static class ControlTableGenerator
     private static string MethodId(MethodInfo method)
     {
         string name = "M:" + method.DeclaringType!.FullName!.Replace('+', '.') + "." + method.Name;
+
+        if (method.IsGenericMethod)
+            name += "``" + method.GetGenericArguments().Length;
         ParameterInfo[] parameters = method.GetParameters();
 
         if (parameters.Length == 0)
@@ -479,6 +484,9 @@ internal static class ControlTableGenerator
 
     private static string XmlTypeName(Type type)
     {
+        if (type.IsGenericParameter)
+            return (type.DeclaringMethod != null ? "``" : "`") + type.GenericParameterPosition;
+
         if (type.IsByRef)
             return XmlTypeName(type.GetElementType()!) + "@";
 
@@ -495,9 +503,12 @@ internal static class ControlTableGenerator
         return type.FullName!.Replace('+', '.');
     }
 
+    // A generic type under its name without the count of its type parameters that the runtime adds ("LocalizedComboBox`1").
+    private static string NameOf(Type type) => type.Name.Split('`')[0];
+
     private static string Anchor(Type type)
     {
-        return type.Name.ToLowerInvariant();
+        return NameOf(type).ToLowerInvariant();
     }
 
     private static string Cell(string text)
@@ -611,6 +622,9 @@ internal static class ControlTableGenerator
 
             if (parenthesis >= 0)
                 name = name.Substring(0, parenthesis);
+
+            // (The count of the type parameters of a generic member or type, "``1", says nothing to a reader.)
+            name = System.Text.RegularExpressions.Regex.Replace(name, "`+[0-9]+", "");
 
             // A nested factory class keeps its outer name (UIStyles.CheckBoxes), a plain type or member is named by its last part.
             int styles = name.IndexOf("UIStyles.", StringComparison.Ordinal);

@@ -149,7 +149,7 @@ namespace ErikwnkWFUI.Controls
                 return;
             }
 
-            double clamped = Clamp(v, _minimum, _maximum);
+            double clamped = Snap(Clamp(v, _minimum, _maximum));
             if (Math.Abs(clamped - _value) < double.Epsilon)
             {
                 return;

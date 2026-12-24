@@ -4,8 +4,8 @@ namespace ErikwnkWFUI.Controls
 {
     /// <summary>
     /// A row (or section header) of a <see cref="PropertyTable"/>, as <c>AddRow</c> and <c>AddSection</c> return it: it can be hidden or
-    /// disabled later, for an option that depends on another one. After <see cref="PropertyTable.ClearRows"/> the row is gone and
-    /// the handle does nothing any more.
+    /// disabled later, for an option that depends on another one. After <see cref="PropertyTable.ClearRows"/> or
+    /// <see cref="PropertyTable.RemoveRow"/> the row is gone and the handle does nothing any more.
     /// </summary>
     public sealed class PropertyRow
     {
@@ -13,6 +13,15 @@ namespace ErikwnkWFUI.Controls
         private readonly int _height96;
         private readonly Control[] _parts;
         private float _height;
+        private float _descriptionHeight;
+        private bool _inCollapsedSection;
+        private bool _collapsed;
+        private System.Func<string> _descriptionSource;
+        private string _description = "";
+
+        // What the table does when the description of the row, or whether its section is collapsed, has changed.
+        internal System.Action<PropertyRow> DescriptionChanged;
+        internal System.Action<PropertyRow> SectionChanged;
         private System.Func<string> _textSource;
 
         // What the table does when the row gets a text source (it starts to listen for the language).
@@ -28,12 +37,113 @@ namespace ErikwnkWFUI.Controls
             _parts = parts;
         }
 
+        // The row in the layout of the table: its height, and what stands in it (the label, and the area of the editors).
+        internal RowStyle Style
+        {
+            get { return _style; }
+        }
+
+        internal Control[] Parts
+        {
+            get { return _parts; }
+        }
+
         internal void Rescale(System.Func<int, int> scale)
         {
             _height = scale(_height96);
+            Apply();
+        }
 
-            if (_visible)
-                _style.Height = _height;
+        // A section header has one part only, the label over both columns.
+        internal bool IsSection
+        {
+            get { return _parts.Length == 1; }
+        }
+
+        // The extra height the description under the editors needs.
+        internal float DescriptionHeight
+        {
+            get { return _descriptionHeight; }
+            set
+            {
+                _descriptionHeight = value;
+                Apply();
+            }
+        }
+
+        internal bool InCollapsedSection
+        {
+            set
+            {
+                _inCollapsedSection = value;
+                Apply();
+            }
+        }
+
+        // Shown means: not hidden by the program and not under a collapsed section.
+        private void Apply()
+        {
+            bool shown = _visible && !_inCollapsedSection;
+            _style.Height = shown ? _height + _descriptionHeight : 0f;
+
+            foreach (Control part in _parts)
+                part.Visible = shown;
+        }
+
+        /// <summary>
+        /// Of a section: whether the rows under it (up to the next section) are folded away. The program can set it at any time; the user
+        /// can too when the table has <see cref="PropertyTable.CollapsibleSections"/>. A row has no sections of its own and stays false.
+        /// </summary>
+        public bool Collapsed
+        {
+            get { return _collapsed; }
+            set
+            {
+                if (value == _collapsed || IsGone || !IsSection)
+                    return;
+
+                _collapsed = value;
+                SectionChanged?.Invoke(this);
+                CollapsedChanged?.Invoke(this, System.EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Raised when <see cref="Collapsed"/> has changed, to remember it, say.</summary>
+        public event System.EventHandler CollapsedChanged;
+
+        /// <summary>
+        /// A quiet line under the editors of the row that says what the setting does; empty (the default) is none. A long one wraps, and
+        /// the row grows with it. A section has none.
+        /// </summary>
+        public string Description
+        {
+            get { return _description; }
+            set
+            {
+                value = value ?? "";
+
+                if (value == _description || IsGone || IsSection)
+                    return;
+
+                _description = value;
+                DescriptionChanged?.Invoke(this);
+            }
+        }
+
+        /// <summary>Where the <see cref="Description"/> comes from, when it is to follow the language (as <see cref="TextSource"/>).</summary>
+        public System.Func<string> DescriptionSource
+        {
+            get { return _descriptionSource; }
+            set
+            {
+                _descriptionSource = value;
+
+                if (value != null)
+                {
+                    Description = value();
+                    SourceAssigned?.Invoke();
+                }
+            }
         }
 
         /// <summary>
@@ -73,6 +183,9 @@ namespace ErikwnkWFUI.Controls
         {
             if (_textSource != null && !IsGone)
                 Text = _textSource() ?? "";
+
+            if (_descriptionSource != null && !IsGone)
+                Description = _descriptionSource();
         }
 
         /// <summary>Whether the row is shown (the default). Hidden, it takes no room: the rows below move up.</summary>
@@ -85,10 +198,11 @@ namespace ErikwnkWFUI.Controls
                     return;
 
                 _visible = value;
-                _style.Height = value ? _height : 0f;
+                Apply();
 
-                foreach (Control part in _parts)
-                    part.Visible = value;
+                // (A section that is hidden does not fold its rows away: there would be nothing to open them with.)
+                if (IsSection)
+                    SectionChanged?.Invoke(this);
             }
         }
 

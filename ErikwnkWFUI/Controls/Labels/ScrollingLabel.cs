@@ -22,6 +22,16 @@ namespace ErikwnkWFUI.Controls
     /// </remarks>
     public sealed partial class ScrollingLabel : Label
     {
+        // For a label that is used as a button (a section header of a property table): Tab reaches it and it takes the focus.
+        internal void MakeSelectable(bool selectable)
+        {
+            SetStyle(ControlStyles.Selectable, selectable);
+            TabStop = selectable;
+        }
+
+        // Set where a child of the label shows its text (the labels of a property table, so that they can be copied): the label draws none.
+        internal bool TextIsShownByChild { get; set; }
+
         // ---- the constants ----
 
         // The least contrast the text of a label has against what is behind it (a color that reads already stays).
@@ -88,7 +98,30 @@ namespace ErikwnkWFUI.Controls
         // main color of the set, the one its controls show hovered), lightened or darkened where the page
         // behind it needs that to read; the page is looked at when the label is painted, so a theme
         // change, or a label on a surface of another shade, is followed. A color that reads already stays.
+        // Brighter (more contrast) while the mouse is over it: a label that shows something then, such as an info symbol.
+        internal bool IsHighlighted
+        {
+            get { return _isHighlighted; }
+            set
+            {
+                _isHighlighted = value;
+                Invalidate();
+            }
+        }
+
+        private bool _isHighlighted;
+
+        // The share by which a colored label goes toward the text color of the theme while highlighted (a neutral one goes all the way).
+        private const double ColoredHighlightShare = 0.4;
+
         private Color GetEnabledTextColor()
+        {
+            Color rest = GetRestingTextColor();
+
+            return _isHighlighted ? UIColors.BlendToward(rest, UIColors.TextPrimary, _colors?.Invoke() == null ? 1.0 : ColoredHighlightShare) : rest;
+        }
+
+        private Color GetRestingTextColor()
         {
             // (Before the constructor has run, the base class may already ask.)
             if (_hasOwnForeColor || _enabledForeColor == null)
@@ -131,17 +164,26 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (TextIsShownByChild)
+                return;
+
+            // A text that is cut is painted here: the standard label would bring the tooltip of Windows for it,
+            // and the library has its own (see UpdateFullTextToolTip). It only knows that a text is cut when it paints it.
+            bool moving = _maxOffset > 0 || _cycle > 0;
+            bool cut = Enabled && !moving && IsTextCut();
+
+            if (cut || (Enabled && !moving && IsLink))
+            {
+                PaintStandingText(e.Graphics);
+
+                return;
+            }
+
             if (!Enabled)
             {
                 // The background is already painted (the label's own, or the page's behind a
                 // transparent one); what is left is the text, as the standard label would lay it out - inside the border, if it has one.
-                Rectangle textArea = new Rectangle(
-                    Padding.Left,
-                    Padding.Top,
-                    ClientSize.Width - Padding.Horizontal,
-                    ClientSize.Height - Padding.Vertical);
-
-                TextRenderer.DrawText(e.Graphics, Text, Font, textArea, GetTextColor(), GetTextFormatFlags());
+                TextRenderer.DrawText(e.Graphics, Text, Font, GetTextArea(), GetTextColor(), GetDrawFlags());
 
                 return;
             }
@@ -154,6 +196,51 @@ namespace ErikwnkWFUI.Controls
             }
 
             base.OnPaint(e);
+        }
+
+        // The same question the standard label asks before it shows its own tooltip.
+        internal bool IsTextCut()
+        {
+            if (!AutoEllipsis || AutoSize)
+                return false;
+
+            Size wanted = GetPreferredSize(ClientSize);
+
+            return ClientSize.Width < wanted.Width || ClientSize.Height < wanted.Height;
+        }
+
+        // The text that stands still, painted as the standard label does it, with its image; a link is underlined
+        // while the mouse or the keyboard is on it.
+        private void PaintStandingText(Graphics graphics)
+        {
+            if (Image != null)
+                DrawImage(graphics, Image, ClientRectangle, RtlTranslateAlignment(ImageAlign));
+
+            if (!IsLinkUnderlined)
+            {
+                TextRenderer.DrawText(graphics, Text, Font, GetTextArea(), GetTextColor(), GetDrawFlags());
+
+                return;
+            }
+
+            using (Font underlined = new Font(Font, Font.Style | FontStyle.Underline))
+                TextRenderer.DrawText(graphics, Text, underlined, GetTextArea(), GetTextColor(), GetDrawFlags());
+        }
+
+        private Rectangle GetTextArea()
+        {
+            return new Rectangle(Padding.Left, Padding.Top, ClientSize.Width - Padding.Horizontal, ClientSize.Height - Padding.Vertical);
+        }
+
+        // Like the standard label, a label that ends in an ellipsis wraps before it: a tall one shows several lines.
+        private TextFormatFlags GetDrawFlags()
+        {
+            TextFormatFlags flags = GetTextFormatFlags();
+
+            if ((flags & TextFormatFlags.EndEllipsis) != 0)
+                flags |= TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
+
+            return flags;
         }
 
         // ---- how the disabled text is laid out ----

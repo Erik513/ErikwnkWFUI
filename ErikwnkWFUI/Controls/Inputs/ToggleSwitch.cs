@@ -61,17 +61,32 @@ namespace ErikwnkWFUI.Controls
             }
             set
             {
-                if (_checked == value)
-                    return;
-
-                _checked = value;
-
-                OnCheckedChangedAnimation();
-                UpdateToolTip();
-                Invalidate();
-
-                CheckedChanged?.Invoke(this, EventArgs.Empty);
+                if (SetState(value))
+                    CheckedChanged?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        /// <summary>
+        /// Sets the state without raising <see cref="CheckedChanged"/> - for showing what a setting is, where the event is meant for a
+        /// change the user makes.
+        /// </summary>
+        public void SetCheckedSilently(bool isChecked)
+        {
+            SetState(isChecked);
+        }
+
+        private bool SetState(bool value)
+        {
+            if (_checked == value)
+                return false;
+
+            _checked = value;
+
+            OnCheckedChangedAnimation();
+            UpdateToolTip();
+            Invalidate();
+
+            return true;
         }
 
         /// <summary>Tooltip text shown while <see cref="Checked"/> is true.</summary>
@@ -150,7 +165,8 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnPaint(e);
 
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            // (Square edges stay sharp without the smoothing of the round ones.)
+            e.Graphics.SmoothingMode = this.GetCorners() == UICorners.Square ? SmoothingMode.None : SmoothingMode.AntiAlias;
 
             Rectangle toggleRectangle = GetToggleRectangle();
             Rectangle knobRectangle = GetKnobRectangle(toggleRectangle);
@@ -266,9 +282,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DrawBackground(Graphics graphics, Rectangle rectangle)
         {
-            GraphicsPath path = RoundedRectangle.CreatePath(
-                rectangle,
-                rectangle.Height / 2);
+            GraphicsPath path = RoundedRectangle.CreatePath(rectangle, GetTrackRadius(rectangle));
 
             SolidBrush brush = new SolidBrush(GetBackgroundColor());
 
@@ -285,9 +299,7 @@ namespace ErikwnkWFUI.Controls
 
         private void DrawBorder(Graphics graphics, Rectangle rectangle)
         {
-            GraphicsPath path = RoundedRectangle.CreatePath(
-                rectangle,
-                rectangle.Height / 2);
+            GraphicsPath path = RoundedRectangle.CreatePath(rectangle, GetTrackRadius(rectangle));
 
             Pen pen = new Pen(GetBorderColor(), Math.Max(1, Px(BorderThickness)));
 
@@ -308,7 +320,8 @@ namespace ErikwnkWFUI.Controls
 
             try
             {
-                graphics.FillEllipse(brush, rectangle);
+                using (GraphicsPath path = CreateKnobPath(rectangle))
+                    graphics.FillPath(brush, path);
             }
             finally
             {
@@ -327,7 +340,8 @@ namespace ErikwnkWFUI.Controls
 
             try
             {
-                graphics.DrawEllipse(pen, rectangle);
+                using (GraphicsPath path = CreateKnobPath(rectangle))
+                    graphics.DrawPath(pen, path);
             }
             finally
             {

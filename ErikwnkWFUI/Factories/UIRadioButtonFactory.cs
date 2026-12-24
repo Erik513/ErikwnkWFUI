@@ -58,7 +58,7 @@ namespace ErikwnkWFUI.Factories
             };
 
             // Sized for the screen's scaling, which the control knows once it exists.
-            radioButton.Size = Controls.RadioButton.ComputePreferredSize(text, font, radioButton.DeviceDpi);
+            radioButton.FitToText();
 
             // Last: selecting one clears the others of its group, so the starting state is set once the button is complete.
             radioButton.Checked = isChecked;

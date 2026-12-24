@@ -42,7 +42,7 @@ namespace ErikwnkWFUI.Controls
         // Whether the mouse is on the label now (for the pause on hover).
         private bool _hovered;
 
-        // The tooltip with the whole text, while the text moves because it does not fit (see ShowFullTextToolTip).
+        // The tooltip with the whole text of a text that does not fit (see ShowFullTextToolTip).
         private readonly FullTextToolTip _fullTextToolTip;
 
         // The movement. How wide the text is; back and forth: how far the text can go to show its end; endless: how long
@@ -120,9 +120,8 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// Whether a tooltip shows the whole text while the mouse is on the label and the text moves because it is too long for
-        /// the label (on by default). A text that fits has none, and neither has one that does not move (a standard label with
-        /// <see cref="Label.AutoEllipsis"/> has a tooltip of its own).
+        /// Whether a tooltip shows the whole text while the mouse is on the label and the text is too long for it: it ends in an
+        /// ellipsis or moves (on by default). A text that fits has none. It is the tooltip of the library.
         /// </summary>
         public bool ShowFullTextToolTip
         {
@@ -274,14 +273,16 @@ namespace ErikwnkWFUI.Controls
             Invalidate();
         }
 
-        // The tooltip has the whole text while the text moves because it does not fit (an endless text that fits moves too, but
-        // is shown whole at some time in each round: it has none).
+        // The tooltip has the whole text while it does not fit: cut with an ellipsis, or moving (an endless text that fits moves
+        // too, but is shown whole at some time in each round: it has none).
         private void UpdateFullTextToolTip()
         {
             bool moves = (_maxOffset > 0 || _cycle > 0) && Visible && IsHandleCreated;
             bool exceeds = _maxOffset > 0 || (_cycle > 0 && _textWidth + 2 * _textInset > ClientSize.Width - Padding.Horizontal);
 
-            _fullTextToolTip.Update(Text, moves && exceeds);
+            bool cut = !moves && Enabled && IsHandleCreated && IsTextCut();
+
+            _fullTextToolTip.Update(Text, (moves && exceeds) || cut);
         }
 
         // How the text has to move: back and forth needs to know how far to go to show its end, the endless

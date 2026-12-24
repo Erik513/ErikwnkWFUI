@@ -84,7 +84,7 @@ namespace ErikwnkWFUI.Controls
                 _allowSelection = value;
 
                 if (!value)
-                    SelectedItems.Clear();
+                    SelectedIndices.Clear();
             }
         }
 
@@ -156,6 +156,69 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnColumnWidthChanged(e);
             RequestFixedSize();
+            FillLastColumn();
+        }
+
+        private bool _stretchLastColumn;
+        private bool _isFilling;
+
+        /// <summary>
+        /// Whether the last column (as the columns are shown) takes what the others leave of the width, so that no empty strip stays at the
+        /// right. It never gets narrower than 30 pixels of a 96 dpi screen. Not together with <c>AutoSizeToContent</c>.
+        /// </summary>
+        [System.ComponentModel.DefaultValue(false)]
+        public bool StretchLastColumn
+        {
+            get { return _stretchLastColumn; }
+            set
+            {
+                _stretchLastColumn = value;
+                FillLastColumn();
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void OnClientSizeChanged(EventArgs e)
+        {
+            base.OnClientSizeChanged(e);
+            FillLastColumn();
+        }
+
+        private void FillLastColumn()
+        {
+            if (!_stretchLastColumn || _isFilling || Columns.Count == 0 || View != System.Windows.Forms.View.Details)
+                return;
+
+            ColumnHeader last = null;
+            int others = 0;
+
+            foreach (ColumnHeader column in Columns)
+            {
+                if (last == null || column.DisplayIndex > last.DisplayIndex)
+                    last = column;
+            }
+
+            foreach (ColumnHeader column in Columns)
+            {
+                if (column != last)
+                    others += column.Width;
+            }
+
+            int width = Math.Max(ErikwnkWFUI.Helpers.Dpi.Scale(this, 30), ClientSize.Width - others);
+
+            if (last.Width == width)
+                return;
+
+            _isFilling = true;
+
+            try
+            {
+                last.Width = width;
+            }
+            finally
+            {
+                _isFilling = false;
+            }
         }
 
         // The size of the content: the width of the columns, the height of the header and the rows. A fixed number

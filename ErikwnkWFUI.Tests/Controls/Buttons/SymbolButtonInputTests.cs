@@ -285,4 +285,40 @@ public class SymbolButtonInputTests : SymbolButtonTestBase
 
         Assert.Equal(set.Basic, FillOf(button));
     }
+
+    // ---- the dotted focus rectangle: not after a click with the mouse ----
+
+    private static bool FocusRectangleWanted(Button button)
+    {
+        return button.GetPrivateProperty<bool>("FocusRectangleWanted");
+    }
+
+    [Fact]
+    public void AButtonThatWasClickedWithTheMouse_ShowsNoFocusRectangle_AKeyOnItBringsItBack()
+    {
+        using Button button = CreateTeal();
+        Assert.True(FocusRectangleWanted(button), "a button that was reached by the keyboard shows it");
+
+        MouseDown(button);
+        MouseUp(button);
+        Assert.False(FocusRectangleWanted(button), "a click with the mouse takes it away");
+
+        // (The window it opened is closed and the focus is back: nothing in between has changed that.)
+        Raise(button, "OnGotFocus", EventArgs.Empty);
+        Assert.False(FocusRectangleWanted(button));
+
+        Raise(button, "OnKeyDown", new KeyEventArgs(Keys.Space));
+        Assert.True(FocusRectangleWanted(button), "a key on the button brings it back");
+    }
+
+    [Fact]
+    public void TheFocusMovingOnInsideTheActiveWindow_TakesTheMarkOfTheClickAway_ButLeavingTheWindowDoesNot()
+    {
+        using Button button = CreateTeal();
+        MouseDown(button);
+
+        // The window is not the active one (as when the button has opened a window of its own): the click is still the last input.
+        Raise(button, "OnLostFocus", EventArgs.Empty);
+        Assert.False(FocusRectangleWanted(button));
+    }
 }

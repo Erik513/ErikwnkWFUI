@@ -21,6 +21,9 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Whether the window can be resized by dragging its edges - only meaningful when <see cref="Borderless"/> is true.</summary>
         public bool Resizable { get; set; } = true;
 
+        /// <summary>The corners of this window; null (the default) follows <see cref="UIStyles.Corners"/>. Windows 10 shows square corners.</summary>
+        public UICorners? Corners { get; set; }
+
         /// <summary>The title of the window: in the title bar, the taskbar and Alt-Tab.</summary>
         public string Title { get; set; } = "";
 
@@ -54,6 +57,18 @@ namespace ErikwnkWFUI.Forms
         public Color? TitleBarBackColor { get; set; }
 
         /// <summary>
+        /// The background of the title bar as a function that is asked again whenever the theme or the accent changes, so the bar follows them
+        /// while it has the color you want in each: <c>options.TitleBarBackColorSource = () =&gt; UIStyles.Colors.BackgroundDarkElevated</c> for a
+        /// title bar in the same dark gray as the content of the window. Not used when <see cref="TitleBarBackColor"/> (a fixed color) is set; it
+        /// replaces the color that <see cref="Colors"/> gives the bar. Null (the default) leaves the bar as it is.
+        /// </summary>
+        public Func<Color> TitleBarBackColorSource
+        {
+            get { return BarSource; }
+            set { BarSource = value; }
+        }
+
+        /// <summary>
         /// The color of the thin edge around a window without a frame (1 px, 2 px when the window can be resized). Null (the default) is the
         /// darkest background of the theme - black in the dark theme - for every window, whatever <see cref="Colors"/> the title bar has.
         /// </summary>
@@ -71,12 +86,22 @@ namespace ErikwnkWFUI.Forms
         /// <summary>Whether the Escape key closes the window when it has no <c>CancelButton</c> (as a click on the close button): true for the dialog presets, false for a standard window.</summary>
         public bool CloseOnEscape { get; set; }
 
+        /// <summary>F11 switches the window between normal and full screen, and Escape leaves the full screen. Off by default.</summary>
+        public bool FullScreenKeys { get; set; }
+
         /// <summary>
         /// A name under which the window remembers its position and size (and whether it was maximized) between runs: it is saved when the
         /// window is closed and restored when it opens, if it is still on a screen that is there. Null (the default) remembers nothing.
         /// Use one name per window of the program. A fixed-size window remembers only its position.
         /// </summary>
         public string RememberBoundsKey { get; set; }
+
+        /// <summary>
+        /// Whether the window goes back to its place when a monitor that went away (overheating, a cable) is there again: the system moves the windows
+        /// to the other monitors and leaves them there. The place is learned for each constellation of monitors from what the user does (not from a size the program sets); with <see cref="RememberBoundsKey"/> it is kept
+        /// between runs. True by default.
+        /// </summary>
+        public bool RestorePlaceAfterMonitorChange { get; set; } = true;
 
         private UIColorSet _colors;
 
@@ -115,7 +140,33 @@ namespace ErikwnkWFUI.Forms
         /// </summary>
         public string VersionText { get; set; } = null;
 
+        /// <summary>
+        /// True shows the version of the program ("v1.2.3", from the entry assembly) in the strip at the bottom, as <see cref="CreateSettings"/> does,
+        /// for any window. A <see cref="VersionText"/> that is set wins. False (the default) leaves the strip out.
+        /// </summary>
+        public bool ShowVersion { get; set; }
+
+        /// <summary>
+        /// Sets <see cref="AppForm.HideContentWhileResizing"/>: the content is hidden while an edge is dragged and comes back when the mouse is let
+        /// go, for a window with many controls. False by default.
+        /// </summary>
+        public bool HideContentWhileResizing { get; set; }
+
+        /// <summary>
+        /// The version of the program as <see cref="CreateSettings"/> shows it ("v1.2.3", from the entry assembly; null when it has none): for a
+        /// window made with <see cref="CreateStandard"/> that wants the version strip too, <c>options.VersionText = FormOptions.EntryVersionText</c>.
+        /// </summary>
+        public static string EntryVersionText
+        {
+            get { return EntryAssemblyVersion.GetText(); }
+        }
+
         /// <summary>A normal, resizable window with minimize/maximize/close.</summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateStandard(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleCenter, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             return new FormOptions
@@ -135,6 +186,11 @@ namespace ErikwnkWFUI.Forms
         }
 
         /// <summary>A fixed-size dialog: no minimize/maximize, can't be snapped or maximized by dragging.</summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateDialog(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleCenter, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             return new FormOptions
@@ -163,6 +219,11 @@ namespace ErikwnkWFUI.Forms
         /// that's what makes the version strip show up consistently across
         /// all of them instead of each app wiring it up separately.
         /// </summary>
+        /// <param name="title">The title in the title bar.</param>
+        /// <param name="titleTextAlign">Where the title stands in the bar.</param>
+        /// <param name="backColor">The color of the title bar, a fixed one: it stays when the theme changes. Leave it out (null) for the bar of the theme, which follows it.</param>
+        /// <param name="icon">An image shown in the title bar.</param>
+        /// <param name="windowIcon">The icon of the window (taskbar, Alt+Tab).</param>
         public static FormOptions CreateSettings(string title = "", ContentAlignment titleTextAlign = ContentAlignment.MiddleLeft, Color? backColor = null, Image icon = null, Icon windowIcon = null)
         {
             FormOptions options = CreateDialog(title, titleTextAlign, backColor, icon, windowIcon);

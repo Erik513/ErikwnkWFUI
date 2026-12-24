@@ -26,6 +26,13 @@ namespace ErikwnkWFUI.Showcase
         private ToggleSwitch _formClose;
         private ToggleSwitch _formCloseEnabled;
         private ToggleSwitch _formShadow;
+        private ToggleSwitch _formHideContent;
+        private ToggleSwitch _formShowVersion;
+        private ToggleSwitch _formUpdateButton;
+        private ToggleSwitch _formTitleButtons;
+        private ToggleSwitch _formBusy;
+        private ToggleSwitch _formCloseTwice;
+        private ToggleSwitch _formViewSize;
         private ToggleSwitch _formResizable;
         private ToggleSwitch _formBorderless;
         private ToggleSwitch _formEscape;
@@ -89,18 +96,58 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("Resizable", _formResizable);
             table.AddRow("Borderless", _formBorderless);
 
+            _formHideContent = CreateFormSwitch("HideContentWhileResizing: the content is hidden while an edge is dragged and laid out once when the mouse is let go (for windows full of controls).");
+            _formShowVersion = CreateFormSwitch("ShowVersion: the strip at the bottom with the version of the program, for any kind of window.");
+            _formViewSize = CreateFormSwitch("UseSizeFor: a button in the title bar switches the window to the size of a second view and back; each keeps what you make of it.");
+            _formBusy = CreateFormSwitch("BusyReason: closing the window shows the reason and asks whether to close anyway.");
+            _formCloseTwice = CreateFormSwitch("CloseConfirmation = ClickTwice: the first click on the close button leaves it red with a note, the second one closes (with BusyReason the note says the reason and no box asks).");
+            _formTitleButtons = CreateFormSwitch("AddTitleBarButton: own buttons in the title bar, one next to the logo and one before the minimize button.");
+            _formUpdateButton = CreateFormSwitch("AddUpdateButton: the green button of a known update next to the version (a made-up release).");
             _formEscape = CreateFormSwitch("CloseOnEscape: Escape closes the window, as it does in every dialog.");
             _formVersion = CreateFormSwitch("VersionText: the strip at the bottom shows this text instead of the version of the program (without it a Window has no strip).");
             _formRemember = CreateFormSwitch("RememberBoundsKey: move this window, resize it, close it with Close and open it again: it comes back where it was.");
             table.AddSection("FormOptions: behavior");
             table.AddRow("CloseOnEscape", _formEscape);
             table.AddRow("VersionText (own text)", _formVersion);
+            table.AddRow("UIStyles.Corners (windows, buttons, check boxes, boxes, cards, popups)", CreateCornerButtons());
             table.AddRow("RememberBoundsKey", _formRemember);
+            table.AddRow("HideContentWhileResizing", _formHideContent);
+            table.AddRow("AddTitleBarButton (window.AddTitleBarButton)", _formTitleButtons);
+            table.AddRow("BusyReason (window.BusyReason)", _formBusy);
+            table.AddRow("CloseConfirmation = ClickTwice", _formCloseTwice);
+            table.AddRow("UseSizeFor (window.UseSizeFor)", _formViewSize);
+            table.AddRow("ShowVersion", _formShowVersion);
+            table.AddRow("AddUpdateButton (window.AddUpdateButton)", _formUpdateButton);
+
+            Button openBar = UIStyles.Buttons.CreateStandard("Open a bar", size: new Size(110, 32));
+            openBar.Click += (sender, e) => ShowToolBarSample();
+            table.AddRow("DragToMove (no title bar)", openBar);
 
             SyncFormControlsToPreset();
         }
 
         // ---- the controls
+
+        // A small window without a title bar, moved by its content: UIStyles.Forms.DragToMove.
+        private void ShowToolBarSample()
+        {
+            ErikwnkWFUI.Forms.AppForm bar = UIStyles.Forms.CreateStandard("Bar", size: new Size(320, 60));
+            bar.TitleBar.Visible = false;
+            bar.MinimumSize = Size.Empty;
+            bar.TopMost = true;
+
+            Label hint = UIStyles.Labels.CreateStandard("Drag me to move the window");
+            hint.Dock = DockStyle.Fill;
+            hint.TextAlign = ContentAlignment.MiddleCenter;
+            Button close = UIStyles.Buttons.CreateSymbol(UIStyles.Buttons.Presets.Close, "Close", new Size(32, 32));
+            close.Dock = DockStyle.Right;
+            close.Click += (sender, e) => bar.Close();
+
+            bar.ContentPanel.Controls.Add(hint);
+            bar.ContentPanel.Controls.Add(close);
+            UIStyles.Forms.DragToMove(hint);
+            bar.Show(this);
+        }
 
         private ComboBox CreateFormChoice(params string[] items)
         {
@@ -163,6 +210,8 @@ namespace ErikwnkWFUI.Showcase
             options.Resizable = _formResizable.Checked;
             options.Borderless = _formBorderless.Checked;
             options.CloseOnEscape = _formEscape.Checked;
+            options.HideContentWhileResizing = _formHideContent.Checked;
+            options.ShowVersion = _formShowVersion.Checked;
 
             if (_formVersion.Checked)
                 options.VersionText = FormOwnVersionText;
@@ -194,6 +243,13 @@ namespace ErikwnkWFUI.Showcase
                 _formEscape.Checked = preset.CloseOnEscape;
                 _formVersion.Checked = false;
                 _formRemember.Checked = false;
+                _formHideContent.Checked = false;
+                _formShowVersion.Checked = preset.ShowVersion;
+                _formUpdateButton.Checked = false;
+                _formTitleButtons.Checked = false;
+                _formBusy.Checked = false;
+                _formCloseTwice.Checked = false;
+                _formViewSize.Checked = false;
             }
             finally
             {
@@ -230,6 +286,13 @@ namespace ErikwnkWFUI.Showcase
             if (now.Shadow != preset.Shadow) changes.Add("Shadow = " + now.Shadow);
             if (now.Resizable != preset.Resizable) changes.Add("Resizable = " + now.Resizable);
             if (now.Borderless != preset.Borderless) changes.Add("Borderless = " + now.Borderless);
+            if (now.ShowVersion != preset.ShowVersion) changes.Add("ShowVersion = " + now.ShowVersion);
+            if (_formUpdateButton.Checked) changes.Add("AddUpdateButton");
+            if (_formTitleButtons.Checked) changes.Add("AddTitleBarButton");
+            if (_formBusy.Checked) changes.Add("BusyReason");
+            if (_formCloseTwice.Checked) changes.Add("CloseConfirmation");
+            if (_formViewSize.Checked) changes.Add("UseSizeFor");
+            if (now.HideContentWhileResizing) changes.Add("HideContentWhileResizing = True");
             if (now.CloseOnEscape != preset.CloseOnEscape) changes.Add("CloseOnEscape = " + now.CloseOnEscape);
             if (now.VersionText != preset.VersionText) changes.Add("VersionText = \"" + now.VersionText + "\"");
             if (now.RememberBoundsKey != null) changes.Add("RememberBoundsKey = \"" + now.RememberBoundsKey + "\"");
@@ -266,6 +329,34 @@ namespace ErikwnkWFUI.Showcase
 
             FormOptions options = CreateFormOptions();
             AppForm form = new AppForm(options);
+
+            if (_formTitleButtons.Checked)
+            {
+                form.AddTitleBarButton(UIStyles.Symbols.Settings, "Settings (next to the logo)", null, atLeft: true);
+                form.AddTitleBarButton(UIStyles.Symbols.Pin, "Always on top", (sender, e) => form.TopMost = !form.TopMost);
+            }
+
+            if (_formViewSize.Checked)
+            {
+                bool large = false;
+                form.AddTitleBarButton(UIStyles.Symbols.Maximize, "Large view / back", (sender, e) =>
+                {
+                    large = !large;
+                    form.UseSizeFor(large ? "Showcase.LargeView" : null, new Size(1100, 750));
+                });
+            }
+
+            if (_formBusy.Checked)
+                form.BusyReason = () => "The sample is busy with something.";
+
+            if (_formCloseTwice.Checked)
+                form.CloseConfirmation = ErikwnkWFUI.Forms.CloseConfirmation.ClickTwice;
+
+            if (_formUpdateButton.Checked)
+            {
+                form.AddUpdateButton(new AppUpdater("owner", "repo", VersionPanelDemoClient, VersionPanelDemoClient),
+                    new ErikwnkCore.Updater.UpdateCheckResult(new Version(9, 9, 9), "", null), new Version(1, 0, 0));
+            }
 
             Label text = UIStyles.Labels.CreateStandard(description + "\r\n\r\n" + DescribeFormChanges() + "\r\n\r\nRight-click the title bar, or press Alt+Space, for the system menu.");
             text.AutoSize = false;
@@ -367,6 +458,22 @@ namespace ErikwnkWFUI.Showcase
                 _sampleForm.Close();
 
             _sampleForm = null;
+        }
+
+        // The corners of every window of the program (Windows 11); the controls follow as they are reached in the second pass.
+        private static Control CreateCornerButtons()
+        {
+            System.Windows.Forms.FlowLayoutPanel row = new System.Windows.Forms.FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), BackColor = Color.Transparent };
+
+            foreach (UICorners corners in new[] { UICorners.Square, UICorners.Slight, UICorners.Round })
+            {
+                Button button = UIStyles.Buttons.CreateStandard(corners + " (" + (int)corners + " px)", "", new Size(130, 30));
+                button.Margin = new Padding(0, 0, 8, 0);
+                button.Click += (sender, e) => UIStyles.Corners = corners;
+                row.Controls.Add(button);
+            }
+
+            return row;
         }
     }
 }

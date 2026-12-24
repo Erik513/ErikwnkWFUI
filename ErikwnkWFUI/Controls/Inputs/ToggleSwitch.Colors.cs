@@ -90,8 +90,14 @@ namespace ErikwnkWFUI.Controls
         // The main color of the set, or the neutral gray.
         private Color GetMainColor()
         {
-            return (Colors ?? UIStyles.Colors.Sets.Gray).Hover;
+            if (Colors != null)
+                return Colors.Hover;
+
+            // The neutral one on a dark surface is clearly lighter than the off track, so that on and off differ by more than the knob.
+            return UIColors.IsLight(SurfaceColor.Of(this)) ? UIStyles.Colors.Sets.Gray.Hover : NeutralOnDark;
         }
+
+        private static readonly Color NeutralOnDark = Color.FromArgb(165, 165, 165);
 
         // The track while the switch is on: the main color moved just far enough to stand out from the surface (2:1) and to let the white
         // knob stand out from it (1.5:1) - a pale yellow turns a little darker, a dark blue stays as it is.

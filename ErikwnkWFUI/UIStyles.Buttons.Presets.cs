@@ -11,11 +11,11 @@ namespace ErikwnkWFUI
             /// <summary>
             /// Ready-made designs - there is one for every symbol of <see cref="Symbols"/>, and the
             /// buttons most programs need (Add, Delete, Save, Browse ...) come first. Each one is a symbol with
-            /// its own fixed colors (green to add, save or confirm, red to delete, close or stop, blue to edit, reload
+            /// its own fixed colors (green to add, save or confirm, red to delete, close or stop, the accent color to edit, reload
             /// or send, yellow to choose a file or folder, dark gray for navigation and everything
             /// without a color of its own), the same in Dark and
-            /// Light and with any accent. Hand one to
-            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?)"/> to get the button. A preset
+            /// Light; only those in the accent color follow the accent. Hand one to
+            /// <see cref="CreateSymbol(UIButtonPreset, string, Size?, bool)"/> to get the button. A preset
             /// you would like a little different is a copy away
             /// (<see cref="UIButtonPreset.WithColors"/>, <see cref="UIButtonPreset.WithSymbol"/>), and
             /// your own presets are made with <see cref="UIButtonPreset"/>.
@@ -47,6 +47,27 @@ namespace ErikwnkWFUI
                     return result;
                 }
 
+                // The presets that are about neither success, danger nor a file take the accent: they follow SetAccent, as a primary button does.
+                private static UIButtonPreset InAccent(string symbol)
+                {
+                    return new UIButtonPreset(symbol, WhiteOnAccent);
+                }
+
+                // The primary set with the white symbol, held to 3:1 as the other presets are. A bright accent gets lighter under the mouse, where
+                // the symbol would be lost: there the fill starts dark enough for the symbol and gets darker instead.
+                private static UIColorSet WhiteOnAccent()
+                {
+                    const double ratio = 3.0;
+                    UIColorSet set = UIColors.PrimarySet;
+
+                    if (UIColors.GetContrastRatio(UIColors.White, set.Basic) >= ratio)
+                        return UIColors.WithText(set, UIColors.White, ratio);
+
+                    Color rest = UIColors.GetReadableFill(set.Basic, UIColors.White, ratio);
+
+                    return UIColors.CreateSet(rest, UIColors.ShiftLightness(rest, -0.06), UIColors.ShiftLightness(rest, -0.12), UIColors.White);
+                }
+
                 /// <summary>Adding an entry: a plus on green.</summary>
                 public static UIButtonPreset Add { get; } = new UIButtonPreset(Symbols.Add, WhiteOn(Colors.Sets.Green));
 
@@ -59,17 +80,17 @@ namespace ErikwnkWFUI
                 /// <summary>Closing a window or dialog: a cross on red.</summary>
                 public static UIButtonPreset Close { get; } = new UIButtonPreset(Symbols.Close, WhiteOn(Colors.Sets.Red));
 
-                /// <summary>Editing an entry: a pencil on blue.</summary>
-                public static UIButtonPreset Edit { get; } = new UIButtonPreset(Symbols.Edit, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Editing an entry: a pencil in the accent color.</summary>
+                public static UIButtonPreset Edit { get; } = InAccent(Symbols.Edit);
 
-                /// <summary>Reloading: a circular arrow on blue.</summary>
-                public static UIButtonPreset Refresh { get; } = new UIButtonPreset(Symbols.Refresh, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Reloading: a circular arrow in the accent color.</summary>
+                public static UIButtonPreset Refresh { get; } = InAccent(Symbols.Refresh);
 
-                /// <summary>Logging in: a person on blue.</summary>
-                public static UIButtonPreset Login { get; } = new UIButtonPreset(Symbols.User, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Logging in: a person in the accent color.</summary>
+                public static UIButtonPreset Login { get; } = InAccent(Symbols.User);
 
-                /// <summary>Syncing two sides: two arrows chasing each other, on blue.</summary>
-                public static UIButtonPreset Sync { get; } = new UIButtonPreset(Symbols.Sync, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Syncing two sides: two arrows chasing each other, in the accent color.</summary>
+                public static UIButtonPreset Sync { get; } = InAccent(Symbols.Sync);
 
                 /// <summary>Updating or restoring: a circular arrow against the clock, on green.</summary>
                 public static UIButtonPreset Update { get; } = new UIButtonPreset(Symbols.Update, WhiteOn(Colors.Sets.Green));
@@ -130,14 +151,14 @@ namespace ErikwnkWFUI
                 /// <summary>Printing: a printer, on dark gray.</summary>
                 public static UIButtonPreset Print { get; } = new UIButtonPreset(Symbols.Print, WhiteOn(Colors.Sets.Dark));
 
-                /// <summary>Downloading: an arrow down onto a line, on blue.</summary>
-                public static UIButtonPreset Download { get; } = new UIButtonPreset(Symbols.Download, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Downloading: an arrow down onto a line, in the accent color.</summary>
+                public static UIButtonPreset Download { get; } = InAccent(Symbols.Download);
 
-                /// <summary>Uploading: an arrow up from a line, on blue.</summary>
-                public static UIButtonPreset Upload { get; } = new UIButtonPreset(Symbols.Upload, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Uploading: an arrow up from a line, in the accent color.</summary>
+                public static UIButtonPreset Upload { get; } = InAccent(Symbols.Upload);
 
-                /// <summary>Sharing: a box with an arrow out of it, on blue.</summary>
-                public static UIButtonPreset Share { get; } = new UIButtonPreset(Symbols.Share, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Sharing: a box with an arrow out of it, in the accent color.</summary>
+                public static UIButtonPreset Share { get; } = InAccent(Symbols.Share);
 
                 /// <summary>Filtering: a funnel, on dark gray.</summary>
                 public static UIButtonPreset Filter { get; } = new UIButtonPreset(Symbols.Filter, WhiteOn(Colors.Sets.Dark));
@@ -154,8 +175,11 @@ namespace ErikwnkWFUI
                 /// <summary>Full screen: arrows to the corners, on dark gray.</summary>
                 public static UIButtonPreset Fullscreen { get; } = new UIButtonPreset(Symbols.Fullscreen, WhiteOn(Colors.Sets.Dark));
 
-                /// <summary>Sending: a paper plane, on blue.</summary>
-                public static UIButtonPreset Send { get; } = new UIButtonPreset(Symbols.Send, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Leaving the full screen: arrows to the middle, on dark gray.</summary>
+                public static UIButtonPreset ExitFullscreen { get; } = new UIButtonPreset(Symbols.ExitFullscreen, WhiteOn(Colors.Sets.Dark));
+
+                /// <summary>Sending: a paper plane, in the accent color.</summary>
+                public static UIButtonPreset Send { get; } = InAccent(Symbols.Send);
 
                 /// <summary>A document: the outlined page with lines of text (emoji font), on dark gray.</summary>
                 public static UIButtonPreset Document { get; } = new UIButtonPreset(Symbols.Document, WhiteOn(Colors.Sets.Dark));
@@ -205,11 +229,22 @@ namespace ErikwnkWFUI
                 /// <summary>Sound on: a loudspeaker, on dark gray.</summary>
                 public static UIButtonPreset Volume { get; } = new UIButtonPreset(Symbols.Volume, WhiteOn(Colors.Sets.Dark));
 
+                /// <summary>Sound quiet: a loudspeaker without waves, on dark gray.</summary>
+                public static UIButtonPreset VolumeLow { get; } = new UIButtonPreset(Symbols.VolumeLow, WhiteOn(Colors.Sets.Dark));
+
+                /// <summary>Sound in the middle: a loudspeaker with one wave, on dark gray.</summary>
+                public static UIButtonPreset VolumeMedium { get; } = new UIButtonPreset(Symbols.VolumeMedium, WhiteOn(Colors.Sets.Dark));
+
                 /// <summary>Sound off: a crossed loudspeaker, on dark gray.</summary>
                 public static UIButtonPreset Mute { get; } = new UIButtonPreset(Symbols.Mute, WhiteOn(Colors.Sets.Dark));
 
                 /// <summary>Music: a note, on purple.</summary>
                 public static UIButtonPreset Music { get; } = new UIButtonPreset(Symbols.Music, WhiteOn(Colors.Sets.Purple));
+
+                /// <summary>Lyrics or a voice: a microphone, on dark gray.</summary>
+                public static UIButtonPreset Microphone { get; } = new UIButtonPreset(Symbols.Microphone, WhiteOn(Colors.Sets.Dark));
+                /// <summary>Microphone, held in the hand (drawn by the button).</summary>
+                public static UIButtonPreset MicrophoneHandheld { get; } = new UIButtonPreset(Symbols.MicrophoneHandheld, WhiteOn(Colors.Sets.Dark));
 
                 /// <summary>Random order: crossing arrows, on dark gray.</summary>
                 public static UIButtonPreset Shuffle { get; } = new UIButtonPreset(Symbols.Shuffle, WhiteOn(Colors.Sets.Dark));
@@ -217,8 +252,8 @@ namespace ErikwnkWFUI
                 /// <summary>Repeating: arrows in a loop, on dark gray.</summary>
                 public static UIButtonPreset Repeat { get; } = new UIButtonPreset(Symbols.Repeat, WhiteOn(Colors.Sets.Dark));
 
-                /// <summary>Information: an i, on blue.</summary>
-                public static UIButtonPreset Info { get; } = new UIButtonPreset(Symbols.Info, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Information: an i, in the accent color.</summary>
+                public static UIButtonPreset Info { get; } = InAccent(Symbols.Info);
 
                 /// <summary>A warning: a triangle with an exclamation mark, on orange.</summary>
                 public static UIButtonPreset Warning { get; } = new UIButtonPreset(Symbols.Warning, WhiteOn(Colors.Sets.Orange));
@@ -226,8 +261,8 @@ namespace ErikwnkWFUI
                 /// <summary>An error: a no-entry sign, on red.</summary>
                 public static UIButtonPreset Error { get; } = new UIButtonPreset(Symbols.Error, WhiteOn(Colors.Sets.Red));
 
-                /// <summary>Help: a question mark, on blue.</summary>
-                public static UIButtonPreset Help { get; } = new UIButtonPreset(Symbols.Help, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Help: a question mark, in the accent color.</summary>
+                public static UIButtonPreset Help { get; } = InAccent(Symbols.Help);
 
                 /// <summary>Starting something at once: a lightning bolt, on dark gray.</summary>
                 public static UIButtonPreset Lightning { get; } = new UIButtonPreset(Symbols.Lightning, WhiteOn(Colors.Sets.Dark));
@@ -247,11 +282,11 @@ namespace ErikwnkWFUI
                 /// <summary>Switching off: the power sign, on red.</summary>
                 public static UIButtonPreset Power { get; } = new UIButtonPreset(Symbols.Power, WhiteOn(Colors.Sets.Red));
 
-                /// <summary>Mail: an envelope, on blue.</summary>
-                public static UIButtonPreset Mail { get; } = new UIButtonPreset(Symbols.Mail, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Mail: an envelope, in the accent color.</summary>
+                public static UIButtonPreset Mail { get; } = InAccent(Symbols.Mail);
 
-                /// <summary>Dates: a calendar, on blue.</summary>
-                public static UIButtonPreset Calendar { get; } = new UIButtonPreset(Symbols.Calendar, WhiteOn(Colors.Sets.Blue));
+                /// <summary>Dates: a calendar, in the accent color.</summary>
+                public static UIButtonPreset Calendar { get; } = InAccent(Symbols.Calendar);
 
                 /// <summary>Time: an alarm clock, on dark gray.</summary>
                 public static UIButtonPreset Clock { get; } = new UIButtonPreset(Symbols.Clock, WhiteOn(Colors.Sets.Dark));
@@ -259,14 +294,14 @@ namespace ErikwnkWFUI
                 /// <summary>Notifications: a bell, on orange.</summary>
                 public static UIButtonPreset Bell { get; } = new UIButtonPreset(Symbols.Bell, WhiteOn(Colors.Sets.Orange));
 
-                /// <summary>A link: a chain, on blue.</summary>
-                public static UIButtonPreset Link { get; } = new UIButtonPreset(Symbols.Link, WhiteOn(Colors.Sets.Blue));
+                /// <summary>A link: a chain, in the accent color.</summary>
+                public static UIButtonPreset Link { get; } = InAccent(Symbols.Link);
 
                 /// <summary>Pinning: a pin, on dark gray.</summary>
                 public static UIButtonPreset Pin { get; } = new UIButtonPreset(Symbols.Pin, WhiteOn(Colors.Sets.Dark));
 
-                /// <summary>The web: a globe, on blue.</summary>
-                public static UIButtonPreset Globe { get; } = new UIButtonPreset(Symbols.Globe, WhiteOn(Colors.Sets.Blue));
+                /// <summary>The web: a globe, in the accent color.</summary>
+                public static UIButtonPreset Globe { get; } = InAccent(Symbols.Globe);
 
                 /// <summary>Showing or watching: an eye, on dark gray.</summary>
                 public static UIButtonPreset Eye { get; } = new UIButtonPreset(Symbols.Eye, WhiteOn(Colors.Sets.Dark));

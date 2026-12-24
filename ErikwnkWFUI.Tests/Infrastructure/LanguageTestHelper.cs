@@ -23,6 +23,14 @@ internal static class LanguageTestHelper
     // here or in any caller needing to change.
     public static readonly UILanguage[] AllLanguages = (UILanguage[])Enum.GetValues(typeof(UILanguage));
 
+    /// <summary>How many handlers listen to a language switch right now (a window that is gone must not be among them).</summary>
+    public static int ListenerCount()
+    {
+        Delegate? handlers = (Delegate?)typeof(UIStrings).GetPrivateStaticField<object>("LanguageChanged");
+
+        return handlers == null ? 0 : handlers.GetInvocationList().Length;
+    }
+
     /// <summary>
     /// Runs <paramref name="test"/> with <see cref="UIStrings.Language"/>
     /// set to <paramref name="language"/>, then always restores it to

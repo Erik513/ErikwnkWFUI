@@ -2,7 +2,7 @@
 using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Tests.Infrastructure;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The movement of a label as one value (LabelScroll) handed to the factories or to the label, and as

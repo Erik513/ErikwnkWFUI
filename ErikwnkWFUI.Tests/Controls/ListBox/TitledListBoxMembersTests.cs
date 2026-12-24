@@ -97,7 +97,7 @@ public class TitledListBoxMembersTests
         Assert.Equal(2, titled.FindStringExact("gamma"));
         Assert.Equal("alpha", titled.GetItemText("alpha"));
         Assert.Equal(inner.GetItemRectangle(1), titled.GetItemRectangle(1));
-        Assert.Equal(inner.IndexFromPoint(new Point(5, 5)), titled.IndexFromPoint(new Point(5, 5)));
+        Assert.Equal(inner.IndexFromPoint(new Point(5, 5)), titled.IndexFromPoint(new Point(5 + inner.Left, 5 + inner.Top)));
 
         titled.TopIndex = 0;
         Assert.Equal(0, titled.TopIndex);

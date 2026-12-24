@@ -48,7 +48,7 @@ namespace ErikwnkWFUI.Controls
 
             // (A box that is made of controls - the number box has a text box and the arrows - or a class of its own that derives from it
             // might have windows inside it.)
-            return control != null && !(control is ToolStripDropDown) && !_owner.Contains(control);
+            return control != null && !(control is ToolStripDropDown) && !(control.FindForm() is ILibraryDropDown) && !_owner.Contains(control);
         }
 
         // The focus goes to the window that holds the box (and the box has none then), as it does when one clicks on the empty background

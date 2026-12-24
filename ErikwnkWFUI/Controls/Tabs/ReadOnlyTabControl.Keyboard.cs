@@ -90,7 +90,8 @@ namespace ErikwnkWFUI.Controls
 
                 if (TabPages[index].Enabled)
                 {
-                    SelectedIndex = index;
+                    int next = index;
+                    ShowInOnePiece(() => SelectedIndex = next);
                     return;
                 }
             }

@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiNumericUpDown = ErikwnkWFUI.Controls.NumericUpDown;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.NumericUpDown;
 
@@ -18,10 +19,7 @@ public class NumericUpDownTests : IDisposable
     private const int WM_LBUTTONDOWN = 0x0201;
     private const int WM_LBUTTONUP = 0x0202;
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private readonly List<Form> _forms = new List<Form>();
+        private readonly List<Form> _forms = new List<Form>();
     private readonly Color _accentAtStart = UIColors.Primary;
 
     public void Dispose()
@@ -531,7 +529,8 @@ public class NumericUpDownTests : IDisposable
         box.UpDownAlign = LeftRightAlignment.Left;
         Application.DoEvents();
 
-        Assert.Equal(0, Buttons(box).Left);
+        // (With visual styles the standard control leaves one pixel to the edge.)
+        Assert.InRange(Buttons(box).Left, 0, 1);
         Assert.Equal(WfuiNumericUpDown.GetNeutralSet().Basic.ToArgb(), UpperField(box).ToArgb());
     }
 

@@ -26,6 +26,7 @@ namespace ErikwnkWFUI.Showcase
         private ToggleSwitch _progressTime;
         private ToggleSwitch _progressIndeterminate;
         private ToggleSwitch _progressPercentage;
+        private ToggleSwitch _progressTaskbar;
         private ToggleSwitch _progressShowResult;
         private Label _progressResult;
         private ProgressForm _progressSample;
@@ -63,6 +64,8 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("ShowTime (elapsed, time left)", _progressTime);
             table.AddRow("IsIndeterminate (the bar just moves)", _progressIndeterminate);
             table.AddRow("ShowPercentage", _progressPercentage);
+            _progressTaskbar = UIStyles.ToggleSwitches.CreateStandard(true);
+            table.AddRow("TaskbarProgress (the button in the taskbar)", _progressTaskbar);
 
             _progressShowResult = UIStyles.ToggleSwitches.CreateStandard(true);
             table.AddSection("ProgressBox.Run");
@@ -83,8 +86,11 @@ namespace ErikwnkWFUI.Showcase
                 ? UIStyles.Forms.CreateProgressPrimary("Loading the sample data ...", "Sample task", cancelable, size)
                 : UIStyles.Forms.CreateProgressStandard("Loading the sample data ...", "Sample task", cancelable, look == "colors: Yellow" ? UIStyles.Colors.Sets.Yellow : null, size);
 
+            // (The button follows the colors of the window; ButtonPrimary / ButtonColors set it by hand.)
+            form.ButtonPrimary = look == "Primary";
             form.ShowTime = _progressTime.Checked;
             form.ShowPercentage = _progressPercentage.Checked;
+            form.TaskbarProgress = _progressTaskbar.Checked;
             form.IsIndeterminate = _progressIndeterminate.Checked;
 
             return form;
@@ -210,6 +216,7 @@ namespace ErikwnkWFUI.Showcase
                     {
                         form.ShowTime = _progressTime.Checked;
                         form.ShowPercentage = _progressPercentage.Checked;
+                        form.TaskbarProgress = _progressTaskbar.Checked;
                         form.IsIndeterminate = moving;
                     });
 

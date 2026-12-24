@@ -5,6 +5,7 @@ using ErikwnkWFUI.Controls;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiTabControl = ErikwnkWFUI.Controls.ReadOnlyTabControl;
 using WfuiEditable = ErikwnkWFUI.Controls.TabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -32,10 +33,7 @@ public class TabScrollButtonsTests
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(System.IntPtr hWnd, out RECT rect);
 
-    [DllImport("user32.dll")]
-    private static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    [DllImport("user32.dll")]
+        [DllImport("user32.dll")]
     private static extern bool GetUpdateRect(System.IntPtr hWnd, out RECT rect, bool erase);
 
     [DllImport("user32.dll")]

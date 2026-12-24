@@ -1,4 +1,7 @@
-﻿namespace ErikwnkWFUI.Styles
+﻿using System;
+using ErikwnkWFUI.Factories;
+
+namespace ErikwnkWFUI.Styles
 {
     /// <summary>
     /// A ready-made design for a symbol button: which symbol it carries and in
@@ -26,20 +29,30 @@
         /// The colors of the button; none (null) for the neutral look that follows
         /// the theme.
         /// </summary>
-        public UIColorSet Colors { get; }
+        public UIColorSet Colors => _colors?.Invoke();
+
+        // Asked again each time, so that a preset in the accent color follows SetAccent.
+        private readonly Func<UIColorSet> _colors;
+
+        internal Func<UIColorSet> ColorSource => _colors;
 
         /// <param name="symbol">The symbol, for example <c>UIStyles.Symbols.Add</c>.</param>
         /// <param name="colors">A color set, or none for the neutral look.</param>
         public UIButtonPreset(string symbol, UIColorSet colors = null)
+            : this(symbol, ColorSetSource.Of(colors))
+        {
+        }
+
+        internal UIButtonPreset(string symbol, Func<UIColorSet> colors)
         {
             Symbol = symbol ?? "";
-            Colors = colors;
+            _colors = colors;
         }
 
         /// <summary>The same design with another symbol.</summary>
         public UIButtonPreset WithSymbol(string symbol)
         {
-            return new UIButtonPreset(symbol, Colors);
+            return new UIButtonPreset(symbol, _colors);
         }
 
         /// <summary>The same design in other colors (a set, or none for the neutral look).</summary>

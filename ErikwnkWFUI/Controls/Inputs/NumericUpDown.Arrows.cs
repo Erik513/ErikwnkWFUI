@@ -69,6 +69,13 @@ namespace ErikwnkWFUI.Controls
         // The arrow field under the mouse is worked out from where the mouse is, for the moments when no mouse message says it.
         private void RefreshHotField()
         {
+            if (_buttonsAtSides)
+            {
+                SetHotField(IsHandleCreated ? GetSideFieldAt(PointToClient(CursorPosition())) : -1);
+
+                return;
+            }
+
             if (_buttons == null || !_buttons.IsHandleCreated)
                 return;
 
@@ -89,6 +96,9 @@ namespace ErikwnkWFUI.Controls
         private void RepaintArrows()
         {
             _buttons?.Invalidate();
+
+            if (_buttonsAtSides)
+                Invalidate();
         }
 
         // The arrow buttons are a window of their own: Invalidate() on the control does not reach them.
@@ -114,6 +124,9 @@ namespace ErikwnkWFUI.Controls
 
             PaintField(g, up, colors, 0, true);
             PaintField(g, down, colors, 1, false);
+
+            if (_buttons != null && _buttons.IsHandleCreated)
+                PaintCorners(g, _buttons);
         }
 
         // The frame of the focus: the color of the set where it is seen against the field and against the fill it
@@ -170,6 +183,12 @@ namespace ErikwnkWFUI.Controls
 
         private void PaintField(Graphics g, Rectangle cell, UIColorSet colors, int field, bool pointsUp)
         {
+            DrawArrow(g, cell, PaintFieldBack(g, cell, colors, field), pointsUp);
+        }
+
+        // The field itself, in its state; answers the color of what is drawn on it.
+        private Color PaintFieldBack(Graphics g, Rectangle cell, UIColorSet colors, int field)
+        {
             int state = !Enabled ? 3 : _pressedField == field ? 2 : _hotField == field ? 1 : 0;
             (Color fill, Color arrow) = GetStateColors(colors, state, BackColor);
 
@@ -186,7 +205,7 @@ namespace ErikwnkWFUI.Controls
             {
                 // One pixel, drawn inside the field, like the line around the whole control (two pixels made a heavy ring in a field of 14 pixels).
                 // (Without a set the frame has the color of the one around the whole control, so the two match.)
-                Color frame = Colors == null ? InputField.GetFrameColor(this, null, true) : GetFocusColor(colors, fill);
+                Color frame = !_focusBorderColor.IsEmpty ? _focusBorderColor : Colors == null ? InputField.GetFrameColor(this, null, true) : GetFocusColor(colors, fill);
 
                 using (Pen pen = new Pen(frame, Math.Max(1, Px(1))))
                 {
@@ -200,6 +219,11 @@ namespace ErikwnkWFUI.Controls
                     g.DrawRectangle(pen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
             }
 
+            return arrow;
+        }
+
+        private void DrawArrow(Graphics g, Rectangle cell, Color arrow, bool pointsUp)
+        {
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             // The arrow grows with a field that is taller than usual (a larger font), up to three times.
@@ -225,6 +249,24 @@ namespace ErikwnkWFUI.Controls
 
             using (SolidBrush brush = new SolidBrush(arrow))
                 g.FillPolygon(brush, triangle);
+        }
+
+        // A sharp "-" or "+" in the middle of a field.
+        private void DrawSign(Graphics g, Rectangle cell, Color color, bool plus)
+        {
+            int thickness = Math.Max(1, Px(2));
+            int length = Math.Max(thickness, Math.Min(cell.Width, cell.Height) * 2 / 5);
+
+            // (The same parity as the thickness, so that the two bars cross in their middle.)
+            length += (length - thickness) % 2;
+
+            using (SolidBrush brush = new SolidBrush(color))
+            {
+                g.FillRectangle(brush, cell.X + (cell.Width - length) / 2, cell.Y + (cell.Height - thickness) / 2, length, thickness);
+
+                if (plus)
+                    g.FillRectangle(brush, cell.X + (cell.Width - thickness) / 2, cell.Y + (cell.Height - length) / 2, thickness, length);
+            }
         }
 
         // Takes over the painting of the arrow buttons; their behavior stays the standard one.

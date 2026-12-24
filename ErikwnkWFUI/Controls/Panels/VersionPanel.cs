@@ -35,8 +35,84 @@ namespace ErikwnkWFUI.Controls
         private Button _updateButton;
 
         /// <summary>Makes a strip 24 pixels high with the version of the program at its right end; <c>UIStyles.VersionPanels</c> makes the usual ones.</summary>
+        private bool _overVersion;
+
+        /// <summary>
+        /// When set, the version is a link: a click on it opens the "About" window with these texts (its version is this strip's unless set).
+        /// </summary>
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public AboutInfo About { get; set; }
+
+        // The room of the version text, at the right end.
+        internal Rectangle VersionBounds
+        {
+            get
+            {
+                Size size = MeasureText();
+
+                return new Rectangle(ClientSize.Width - Dpi.Scale(this, RightInset96) - size.Width, 0, size.Width, ClientSize.Height);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            SetOverVersion(About != null && _versionText.Length > 0 && VersionBounds.Contains(e.Location));
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            SetOverVersion(false);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+
+            if (e.Button == MouseButtons.Left && About != null && VersionBounds.Contains(e.Location))
+                ShowAbout();
+        }
+
+        private void SetOverVersion(bool over)
+        {
+            if (over == _overVersion)
+                return;
+
+            _overVersion = over;
+            Cursor = over ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+
+        // The window with the texts of About and the version of the strip.
+        internal AboutInfo AboutShown()
+        {
+            return new AboutInfo
+            {
+                Name = About.Name,
+                Version = About.Version ?? _versionText,
+                Copyright = About.Copyright,
+                License = About.License,
+                Link = About.Link
+            };
+        }
+
+        private void ShowAbout()
+        {
+            AboutShown().Show(FindForm());
+        }
+
+        /// <summary>An empty strip; set the version and the button.</summary>
         public VersionPanel()
         {
+            // The text is painted at the right end: a change of the width has to paint the whole strip again (it invalidated the new part at the
+            // right only, and the old text stayed behind at every old position while the window was dragged wider).
+            SetStyle(ControlStyles.ResizeRedraw, true);
+
             Height = Dpi.Scale(this, Height96);
             Padding = new Padding(0);
             Margin = new Padding(0);
@@ -139,6 +215,24 @@ namespace ErikwnkWFUI.Controls
             return true;
         }
 
+        /// <summary>
+        /// The whole check at the start of a program with the button in this panel, in one call: as <see cref="AppUpdater.CheckOnStartupAsync"/> does it
+        /// for a window (the question unless <see cref="AppUpdater.AskOnStartup"/> is off, the version skipped or already shown;
+        /// <see cref="AppUpdater.LastResult"/> has what was found). The question stands over the window the panel is in; where it is in none yet, only
+        /// the button is shown.
+        /// </summary>
+        /// <param name="updater">The updater of the program.</param>
+        /// <param name="timeout">How long the check may take; 10 seconds when left out.</param>
+        /// <param name="currentVersion">The version that is running; the one of the program when left out.</param>
+        /// <returns>Whether an update was found.</returns>
+        public Task<bool> CheckOnStartupAsync(AppUpdater updater, TimeSpan? timeout = null, Version currentVersion = null)
+        {
+            if (updater == null)
+                throw new ArgumentNullException(nameof(updater));
+
+            return updater.CheckAndAnnounceAsync(this, () => FindForm(), (result, version) => ShowUpdate(updater, result, version), timeout, currentVersion);
+        }
+
         /// <inheritdoc/>
         protected override void OnLayout(LayoutEventArgs levent)
         {
@@ -167,6 +261,10 @@ namespace ErikwnkWFUI.Controls
 
             Color surface = SurfaceColor.Of(this);
             Color text = UIColors.GetMutedText(surface, TextBlend);
+
+            // (Under the mouse the version is as clear as a text to click.)
+            if (_overVersion)
+                text = UIColors.GetMutedText(surface, 0.0);
 
             // A disabled strip is quieter still (than the muted version, not than the full text).
             if (!Enabled)

@@ -169,8 +169,7 @@ public class ProgressBarLanguageTests
     [Fact]
     public void ABarThatWasDisposed_LeavesTheLanguageEvent_AndIsNotKeptAlive()
     {
-        System.Reflection.FieldInfo field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        int Listeners() => ((Delegate?)field.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         ErikwnkWFUI.Controls.ProgressBar thick = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();

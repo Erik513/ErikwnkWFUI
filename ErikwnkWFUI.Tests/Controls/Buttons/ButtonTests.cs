@@ -62,7 +62,9 @@ public class ButtonTests
 
         Assert.Equal("Save", defaults.Text);
         Assert.Equal("Saves it", ButtonToolTipReader.Text(defaults));
-        Assert.Equal(new Size(30, 30), defaults.Size);
+        // (30 by 30, and as much wider as "Save" needs.)
+        Assert.Equal(30, defaults.Height);
+        Assert.True(defaults.Width >= Math.Max(30, TextRenderer.MeasureText("Save", defaults.Font).Width), defaults.Width + " px");
         Assert.Equal(FlatStyle.Flat, defaults.FlatStyle);
         Assert.Equal(Cursors.Hand, defaults.Cursor);
 

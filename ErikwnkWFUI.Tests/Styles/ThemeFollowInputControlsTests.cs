@@ -184,7 +184,7 @@ public class ThemeFollowInputControlsTests : IDisposable
     public void AHoveredButton_GetsTheTextOfTheNewLook()
     {
         Button button = Show(UIStyles.Buttons.CreatePrimary("Text"));
-        button.GetType().GetMethod("OnMouseEnter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(button, new object[] { EventArgs.Empty });
+        button.InvokePrivate("OnMouseEnter", EventArgs.Empty);
 
         UIColors.SetAccent(Color.Gold);
         Application.DoEvents();

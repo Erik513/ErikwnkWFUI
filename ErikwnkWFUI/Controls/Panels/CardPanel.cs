@@ -9,7 +9,7 @@ using ErikwnkWFUI.Styles;
 namespace ErikwnkWFUI.Controls
 {
     /// <summary>
-    /// A card: a panel with smoothly rounded corners and a thin line around it, for a group of controls on a page
+    /// A card: a panel with a thin line around it and, where the program wants them (<see cref="UIStyles.Corners"/>), smoothly rounded corners, for a group of controls on a page
     /// (<c>UIStyles.Panels.CreateCardStandard</c>). It paints what is behind it in its corners, so it works on any page color.
     /// </summary>
     /// <remarks>
@@ -24,14 +24,15 @@ namespace ErikwnkWFUI.Controls
     /// </remarks>
     public class CardPanel : System.Windows.Forms.Panel
     {
-        private const int DefaultCornerRadius96 = 8;
+        // (Below zero: no radius of its own, the card follows the corners of the program.)
+        private const int FollowTheSetting = -1;
         private const int DefaultPadding96 = 8;
 
         private readonly ThemeColor _borderColor;
-        private int _cornerRadius = DefaultCornerRadius96;
+        private int _cornerRadius = FollowTheSetting;
         private BorderStyle _borderStyle = BorderStyle.FixedSingle;
 
-        /// <summary>Makes a card with rounded corners (8 pixels at 96 dpi) and a thin line; <c>UIStyles.Panels.CreateCardStandard</c> makes the usual ones.</summary>
+        /// <summary>Makes a card with a thin line and the corners of <see cref="UIStyles.Corners"/>; <c>UIStyles.Panels.CreateCardStandard</c> makes the usual ones.</summary>
         public CardPanel()
         {
             SetStyle(ControlStyleSets.OwnerDrawn | ControlStyles.SupportsTransparentBackColor, true);
@@ -48,16 +49,30 @@ namespace ErikwnkWFUI.Controls
             Invalidate();
         }
 
-        /// <summary>The radius of the rounded corners at 96 dpi (scaled with the screen); 8 by default, 0 gives square corners.</summary>
-        [DefaultValue(DefaultCornerRadius96)]
+        /// <summary>
+        /// The radius of the rounded corners at 96 dpi (scaled with the screen), 0 for square ones. Until it is set, the card has the
+        /// corners of <see cref="UIStyles.Corners"/> (or its own, <see cref="CornerSettings.SetCorners"/>): square by default.
+        /// </summary>
         public int CornerRadius
         {
-            get { return _cornerRadius; }
+            get { return _cornerRadius < 0 ? (int)this.GetCorners() : _cornerRadius; }
             set
             {
                 _cornerRadius = Math.Max(0, value);
                 Invalidate();
             }
+        }
+
+        // The designer writes the radius only where it was set.
+        private bool ShouldSerializeCornerRadius()
+        {
+            return _cornerRadius >= 0;
+        }
+
+        private void ResetCornerRadius()
+        {
+            _cornerRadius = FollowTheSetting;
+            Invalidate();
         }
 
         /// <summary>
@@ -144,7 +159,7 @@ namespace ErikwnkWFUI.Controls
 
         private float GetRadius()
         {
-            return Math.Min(Dpi.Scale(this, _cornerRadius), Math.Min(Width, Height) / 2f);
+            return Math.Min(Dpi.Scale(this, CornerRadius), Math.Min(Width, Height) / 2f);
         }
     }
 }

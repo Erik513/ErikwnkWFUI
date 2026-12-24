@@ -23,6 +23,27 @@ namespace ErikwnkWFUI
             /// <summary>An icon of a program.</summary>
             public static Image Application { get { return UIIcons.Application; } }
 
+            /// <summary>
+            /// The icon of an embedded <c>.ico</c> resource, with all its sizes - for <c>Form.Icon</c> and the taskbar. It belongs to the caller.
+            /// </summary>
+            /// <param name="assembly">The assembly that has the resource.</param>
+            /// <param name="resourceName">The full name of the resource.</param>
+            /// <exception cref="System.InvalidOperationException">The assembly has no resource of that name.</exception>
+            public static System.Drawing.Icon LoadEmbeddedIcon(Assembly assembly, string resourceName)
+            {
+                if (assembly == null)
+                    throw new System.ArgumentNullException(nameof(assembly));
+
+                using (System.IO.Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream == null)
+                        throw new System.InvalidOperationException("Embedded resource '" + resourceName + "' was not found. Available: "
+                            + string.Join(", ", assembly.GetManifestResourceNames()));
+
+                    return new System.Drawing.Icon(stream);
+                }
+            }
+
             /// <summary>An image from an embedded resource of an assembly, a copy that belongs to the caller. See <see cref="UIIcons.LoadEmbedded"/> for the exceptions.</summary>
             public static Image LoadEmbedded(Assembly assembly, string resourceName)
             {

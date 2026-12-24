@@ -16,10 +16,7 @@ namespace ErikwnkWFUI.Controls
         // through NativeControlTheme.Track), and the grid is painted anew.
         private void OnThemeChanged()
         {
-            if (BackgroundColor == _followedBackgroundColor)
-                BackgroundColor = UIColors.BackgroundDark;
-
-            _followedBackgroundColor = UIColors.BackgroundDark;
+            FollowBackgroundColor();
 
             if (GridColor == _followedGridColor)
                 GridColor = UIColors.BorderMedium;
@@ -45,6 +42,14 @@ namespace ErikwnkWFUI.Controls
             _contextMenuSelectionColor.SetDefault(() => colors().Hover);
             _toastColors.Follow(colors);
 
+            ApplyStyles();
+        }
+
+
+        // Only the selected rows / cells in the accent; the frame, the header lines and the menu keep their look.
+        internal void FollowAccentSelection()
+        {
+            _selectionBackColor.SetDefault(() => UIColors.PrimarySet.Hover);
             ApplyStyles();
         }
 
@@ -116,6 +121,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
         {
             base.OnCellFormatting(e);
+            FormatSymbolCell(e);
 
             if (_enumerationColumn == null || e.ColumnIndex != _enumerationColumn.Index || e.RowIndex < 0)
             {
@@ -127,6 +133,43 @@ namespace ErikwnkWFUI.Controls
         }
 
 
+        internal int HangingToolTipDismissals { get; private set; }
+
+        // A cell tooltip (the one for a cut text) that is showing when its row goes would hang over the place for good: switching the tooltips off
+        // and on closes it.
+        private void DismissCellToolTip()
+        {
+            if (!ShowCellToolTips || !IsHandleCreated)
+                return;
+
+            ShowCellToolTips = false;
+            ShowCellToolTips = true;
+            HangingToolTipDismissals++;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnRowsRemoved(DataGridViewRowsRemovedEventArgs e)
+        {
+            DismissCellToolTip();
+            base.OnRowsRemoved(e);
+
+            if (_emptyText.Length > 0)
+                Invalidate();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnDataSourceChanged(EventArgs e)
+        {
+            DismissCellToolTip();
+            base.OnDataSourceChanged(e);
+        }
+
+        // Whole rows are selected: no dotted focus frame around the current cell.
+        internal static bool ShouldHideFocusFrame(DataGridViewSelectionMode mode, int rowIndex)
+        {
+            return rowIndex >= 0 && (mode == DataGridViewSelectionMode.FullRowSelect || mode == DataGridViewSelectionMode.RowHeaderSelect);
+        }
+
         // ColumnHeaderPainting.DrawSortGlyph below draws the triangle. The
         // native SortGlyphDirection glyph is never set on a column (see
         // CycleSort): it does paint, in a style of its own, and the two
@@ -135,6 +178,15 @@ namespace ErikwnkWFUI.Controls
         protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)
         {
             base.OnCellPainting(e);
+
+            // A selection of whole rows has no "current cell" to frame: the dotted frame (it shows up after keyboard use) looks like a glitch there.
+            if (!e.Handled && ShouldHideFocusFrame(SelectionMode, e.RowIndex) && (e.PaintParts & DataGridViewPaintParts.Focus) != 0)
+            {
+                e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.Focus);
+                e.Handled = true;
+
+                return;
+            }
 
             if (e.RowIndex != -1)
             {
@@ -195,6 +247,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnFontChanged(e);
             ApplyStyles();
+            RefitColumns(onlyWaiting: false);
         }
 
 
@@ -202,9 +255,27 @@ namespace ErikwnkWFUI.Controls
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
+            FollowBackgroundColor();
             ApplyStyles();
         }
 
+
+        // The color behind and below the rows follows the theme (and goes dark with the grid when it is disabled) until it was set by hand.
+        private void FollowBackgroundColor()
+        {
+            Color follow = Dimmed(UIColors.BackgroundDark);
+
+            if (BackgroundColor == _followedBackgroundColor)
+                BackgroundColor = follow;
+
+            _followedBackgroundColor = follow;
+        }
+
+        // A disabled grid is darker (as a disabled text box is): the same dimming as for the field of a text box.
+        private Color Dimmed(Color color)
+        {
+            return Enabled ? color : InputField.GetDisabledBackground(color);
+        }
 
         private void ApplyStyles()
         {
@@ -220,18 +291,18 @@ namespace ErikwnkWFUI.Controls
             // wrong text color.
             Color selectionForeColor = UIColors.GetBestTextColor(selectionBackColor);
 
-            ColumnHeadersDefaultCellStyle.BackColor = HeaderBackColor;
+            ColumnHeadersDefaultCellStyle.BackColor = Dimmed(HeaderBackColor);
             ColumnHeadersDefaultCellStyle.ForeColor = headerForeColor;
             ApplyHeaderFont();
-            ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderBackColor;
+            ColumnHeadersDefaultCellStyle.SelectionBackColor = Dimmed(HeaderBackColor);
             ColumnHeadersDefaultCellStyle.SelectionForeColor = headerForeColor;
 
-            DefaultCellStyle.BackColor = RowBackColor;
+            DefaultCellStyle.BackColor = Dimmed(RowBackColor);
             DefaultCellStyle.ForeColor = rowForeColor;
             DefaultCellStyle.SelectionBackColor = selectionBackColor;
             DefaultCellStyle.SelectionForeColor = selectionForeColor;
 
-            AlternatingRowsDefaultCellStyle.BackColor = UIColors.Darken(RowBackColor, 5);
+            AlternatingRowsDefaultCellStyle.BackColor = UIColors.Darken(Dimmed(RowBackColor), 5);
             AlternatingRowsDefaultCellStyle.ForeColor = rowForeColor;
             AlternatingRowsDefaultCellStyle.SelectionBackColor = selectionBackColor;
             AlternatingRowsDefaultCellStyle.SelectionForeColor = selectionForeColor;
@@ -282,6 +353,7 @@ namespace ErikwnkWFUI.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
+            DrawEmptyText(e.Graphics);
 
             Control horizontal = null;
             Control vertical = null;

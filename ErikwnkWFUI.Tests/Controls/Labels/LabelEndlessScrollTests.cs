@@ -6,7 +6,7 @@ using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using static ErikwnkWFUI.Tests.Infrastructure.TestPictures;
 
-namespace ErikwnkWFUI.Tests.Controls.LabelsTests;
+namespace ErikwnkWFUI.Tests.Controls.Labels;
 
 /// <summary>
 /// The endless way of the moving text (ScrollMode.Endless): it goes on without rest in one direction, left or
@@ -82,7 +82,7 @@ public class LabelEndlessScrollTests : IDisposable
     // Puts the text at a place of its round, as if the clock had brought it there.
     private static void SetOffset(ScrollingLabel label, float offset)
     {
-        typeof(ScrollingLabel).GetField("_offset", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(label, offset);
+        label.SetPrivateField("_offset", offset);
     }
 
     private static Bitmap Paint(ScrollingLabel label)

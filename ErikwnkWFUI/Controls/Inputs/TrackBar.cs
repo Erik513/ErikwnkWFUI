@@ -137,8 +137,27 @@ namespace ErikwnkWFUI.Controls
                 int r = _hover || _dragging || Focused ? ThumbRadius : ThumbRadius - Math.Max(1, ThumbRadius / 6);
                 using (SolidBrush thumb = new SolidBrush(fillColor))
                 {
-                    g.FillEllipse(thumb, thumbX - r, midY - r, r * 2, r * 2);
+                    PaintThumb(g, thumb, new Rectangle(thumbX - r, midY - r, r * 2, r * 2));
                 }
+            }
+        }
+
+        // Round, slightly rounded or square, by the corners of the program or of this slider (UIStyles.Corners, SetCorners).
+        private void PaintThumb(Graphics graphics, Brush brush, Rectangle thumb)
+        {
+            switch (this.GetCorners())
+            {
+                case UICorners.Square:
+                    graphics.SmoothingMode = SmoothingMode.None;
+                    graphics.FillRectangle(brush, thumb);
+                    break;
+                case UICorners.Slight:
+                    using (GraphicsPath path = RoundedRectangle.CreatePath(thumb, Dpi.Scale(this, 3, DpiOverride)))
+                        graphics.FillPath(brush, path);
+                    break;
+                default:
+                    graphics.FillEllipse(brush, thumb);
+                    break;
             }
         }
 

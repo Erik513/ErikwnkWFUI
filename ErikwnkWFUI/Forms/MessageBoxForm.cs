@@ -44,6 +44,19 @@ namespace ErikwnkWFUI.Forms
         private CheckBox _checkBox;
         private Button _helpButton;
         private bool _helpShown;
+        private bool _fitText;
+
+        // A dialog for a longer text (MessageBox.ShowText): left-aligned, the window as wide and as high as the text wants.
+        internal bool FitText
+        {
+            get { return _fitText; }
+            set
+            {
+                _fitText = value;
+                _messageLabel.TextAlign = value ? ContentAlignment.TopLeft : ContentAlignment.TopCenter;
+                LayoutContent();
+            }
+        }
 
 
         /// <summary>The old way to give the size, with <see cref="MessageBoxSize"/>.</summary>
@@ -104,6 +117,10 @@ namespace ErikwnkWFUI.Forms
 
             BuildLayout();
             LayoutContent();
+
+            // As the box of Windows: "Abort, Retry, Ignore" has no way out but its three buttons (no close button, Alt+F4 or Escape).
+            if (buttons == MessageBoxButtons.AbortRetryIgnore)
+                CloseEnabled = false;
 
             FocusDefaultButton();
             UIStrings.LanguageChanged += OnLanguageChanged;
@@ -250,10 +267,13 @@ namespace ErikwnkWFUI.Forms
 
             // The safe one: the button that cancels (No, Cancel, Abort, the only OK) has the focus and answers Enter from anywhere in the window,
             // from the check box and the details too - Enter must never be a Yes that nobody chose.
-            if (CancelButton is Button cancelButton)
+            // (A box without such a button, "Abort, Retry, Ignore", has its first one, as the box of Windows does.)
+            Button safe = CancelButton as Button ?? (_dialogButtons.Count > 0 ? _dialogButtons[0] : null);
+
+            if (safe != null)
             {
-                ActiveControl = cancelButton;
-                AcceptButton = cancelButton;
+                ActiveControl = safe;
+                AcceptButton = safe;
             }
         }
 

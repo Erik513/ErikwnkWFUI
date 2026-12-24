@@ -38,6 +38,11 @@ namespace ErikwnkWFUI.Showcase
             _updateResult = UIStyles.Labels.CreateStandard("(nothing shown yet)");
             table.AddRow("Result (UpdateOutcome)", _updateResult);
 
+            AddDialogRow(table, "Forms.CreateUpdateAvailableStandard (the question alone)",
+                () => ShowQuestionSample(UIStyles.Forms.CreateUpdateAvailableStandard("1.2.0", "1.3.0")));
+            AddDialogRow(table, "Forms.CreateUpdateAvailablePrimary",
+                () => ShowQuestionSample(UIStyles.Forms.CreateUpdateAvailablePrimary("1.2.0", "1.3.0")));
+
             _updateLook = CreateFormChoice("Standard", "colors: Yellow", "colors: Green");
             _updateSize = CreateFormChoice(SizeChoiceDefault, "Small", "Medium", "Large", SizeChoiceOwn);
             _updateEnds = CreateFormChoice(UpdateEndsApplied, UpdateEndsFails, UpdateEndsAtOnce);
@@ -52,6 +57,12 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow("releaseNotes (a What's new button)", _updateNotes);
             table.AddRow("allowSkip (Skip this version)", _updateSkip);
             table.AddRow("cancelable (Cancel while it downloads)", _updateCancelable);
+        }
+
+        private void ShowQuestionSample(UpdateAvailableForm form)
+        {
+            using (form)
+                form.ShowDialog(this);
         }
 
         private void ShowUpdateSample(Control button)
@@ -85,7 +96,7 @@ namespace ErikwnkWFUI.Showcase
                 button.FindForm(),
                 colors: colors,
                 size: ParseSizeChoice(_updateSize),
-                releaseNotes: _updateNotes.Checked ? "- Faster start of the program\n- Fixed a crash when the list is empty\n- New: radio buttons and group boxes" : null,
+                releaseNotes: _updateNotes.Checked ? "## New in this version\n- **Faster** start of the program\n- Fixed a crash when the list is empty\n- New: radio buttons and group boxes\n\nSee [the changes](https://github.com/Erik513)." : null,
                 allowSkip: _updateSkip.Checked,
                 cancelable: _updateCancelable.Checked).Result;
 

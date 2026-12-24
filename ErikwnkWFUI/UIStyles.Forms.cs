@@ -1,4 +1,7 @@
-﻿using System.Drawing;
+﻿using ErikwnkWFUI.Helpers;
+using System;
+using System.Drawing;
+using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
 
@@ -18,6 +21,36 @@ namespace ErikwnkWFUI
         /// </summary>
         public static class Forms
         {
+            /// <summary>Shows a window to the user: restores it where it is minimized and activates it.</summary>
+            public static void BringForward(Form form)
+            {
+                if (form == null)
+                    throw new ArgumentNullException(nameof(form));
+
+                RunningInstance.BringForward(form);
+            }
+
+            /// <summary>
+            /// For the second start of a program that runs once (see <c>SingleInstanceGuard</c> of ErikwnkCore): brings the window of the
+            /// running one forward. False where none was found.
+            /// </summary>
+            public static bool BringRunningInstanceForward()
+            {
+                return RunningInstance.BringOtherForward();
+            }
+
+            /// <summary>
+            /// Lets the user move a window by pressing <paramref name="control"/> and dragging, the way a title bar does: for a window whose title
+            /// bar is hidden or has none (a small tool window, a mini player). Controls on top of <paramref name="control"/> take their own clicks,
+            /// so pass every label or panel that should move the window too. Disposing the result stops it.
+            /// </summary>
+            /// <param name="control">What is pressed to move the window it is on.</param>
+            /// <param name="allowSnapAndMaximize">True: a double click maximizes and dragging to the top edge of the screen does too, as with a title bar.</param>
+            public static IDisposable DragToMove(Control control, bool allowSnapAndMaximize = false)
+            {
+                return new ErikwnkWFUI.Helpers.FormDragHandle(control, allowSnapAndMaximize);
+            }
+
             /// <summary>A resizable window with minimize, maximize and close.</summary>
             /// <param name="title">The title of the window.</param>
             /// <param name="colors">A color set for the title bar: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="Color"/>; null (the default) is the normal dark frame.</param>
@@ -151,6 +184,24 @@ namespace ErikwnkWFUI
             {
                 ErikwnkWFUI.Forms.MessageBoxForm form = UIFormFactory.CreateMessage(MessageOptions(title, icon, true), null, message, buttons, size, details, defaultButton, icon, buttonTexts, playSound);
                 form.UsesDefaultTitle = title == null;
+
+                return form;
+            }
+
+            /// <summary>The window of <c>MessageBox.ShowText</c>: a text to read, left-aligned, the window fitted to it.</summary>
+            public static ErikwnkWFUI.Forms.MessageBoxForm CreateTextStandard(string text, string title = null, ErikwnkWFUI.Forms.MessageBoxButtons buttons = ErikwnkWFUI.Forms.MessageBoxButtons.OK, string[] buttonTexts = null, UIColorSet colors = null)
+            {
+                ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessageStandard(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, colors, buttonTexts: buttonTexts);
+                form.FitText = true;
+
+                return form;
+            }
+
+            /// <summary>The same with the accent in the title bar.</summary>
+            public static ErikwnkWFUI.Forms.MessageBoxForm CreateTextPrimary(string text, string title = null, ErikwnkWFUI.Forms.MessageBoxButtons buttons = ErikwnkWFUI.Forms.MessageBoxButtons.OK, string[] buttonTexts = null)
+            {
+                ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessagePrimary(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, buttonTexts: buttonTexts);
+                form.FitText = true;
 
                 return form;
             }

@@ -22,6 +22,7 @@ namespace ErikwnkWFUI.Forms
             public string CustomSymbol;
             public ToastPosition Position;
             public bool DurationGrowsWithText;
+            public ToastButton Button;
 
             // When it began to wait for its window.
             public DateTime Time;
@@ -29,7 +30,8 @@ namespace ErikwnkWFUI.Forms
             // The same message with the same symbol and background in the same place.
             public bool IsSameAs(ToastRequest other)
             {
-                return Icon == other.Icon
+                return Button == other.Button
+                    && Icon == other.Icon
                     && CustomSymbol == other.CustomSymbol
                     && Position == other.Position
                     && SameBackground(Colors, other.Colors)
@@ -106,6 +108,7 @@ namespace ErikwnkWFUI.Forms
             toast.Colors = request.Colors;
             toast.MessageIcon = request.Icon;
             toast.CustomSymbol = request.CustomSymbol;
+            toast.Button = request.Button;
 
             toast.SetContent(request.Content);
             toast.Location = PopupSupport.KeepInside(

@@ -35,8 +35,13 @@ namespace ErikwnkWFUI.Controls
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && _outsideClickDeselectFilter != null)
-                _outsideClickDeselectFilter.Stop();
+            if (disposing)
+            {
+                _outsideClickDeselectFilter?.Stop();
+                _bufferContext.Dispose();
+
+                _popup?.Dispose();
+            }
 
             base.Dispose(disposing);
         }

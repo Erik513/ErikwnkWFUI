@@ -42,6 +42,20 @@ namespace ErikwnkWFUI.Showcase
             FillListBoxDemo(yellow);
             table.AddRow("CreateStandard(colors: Yellow)", 200, yellow);
 
+            table.AddSection("Check boxes, popups, empty list");
+
+            ErikwnkWFUI.Controls.ListBox checks = UIStyles.ListBoxes.CreatePrimary();
+            checks.ShowCheckBoxes = true;
+            checks.Items.AddRange(new object[] { "Milk", "Bread", "Coffee", "Apples (not available)" });
+            checks.IsItemDisabled = item => ((string)item).EndsWith("(not available)", StringComparison.Ordinal);
+            checks.SetChecked(0, true);
+            checks.ItemPopup = item => new[] { new InfoPopupSection((string)item, "A popup about the item under the mouse.") };
+            table.AddRow("ShowCheckBoxes, ItemPopup (hover)", 150, checks);
+
+            ErikwnkWFUI.Controls.ListBox empty = UIStyles.ListBoxes.CreateStandard();
+            empty.EmptyText = "No entries";
+            table.AddRow("EmptyText", 90, empty);
+
             table.AddSection("List boxes with a title");
 
             TitledListBox titled = UIStyles.TitledListBoxes.CreateStandard("Sample list", allowReorder: true, showEnumeration: true);
@@ -55,16 +69,50 @@ namespace ErikwnkWFUI.Showcase
             TitledListBox titledYellow = UIStyles.TitledListBoxes.CreateStandard("Sample list", allowReorder: true, showEnumeration: true, colors: UIStyles.Colors.Sets.Yellow);
             FillListBoxDemo(titledYellow.InnerListBox);
             table.AddRow("CreateStandard(colors: Yellow)", 240, titledYellow);
+
+            // The number of the items behind the title, and buttons at the right of the title bar.
+            TitledListBox withButtons = UIStyles.TitledListBoxes.CreateStandard("Files");
+            withButtons.ShowItemCount = true;
+            withButtons.ShowCheckBoxes = true;
+            withButtons.Items.AddRange(new object[] { "Report.docx", "Photo.png" });
+            withButtons.AddHeaderButton(UIStyles.Symbols.Add, "Add", () => withButtons.Items.Add("New file " + (withButtons.Items.Count + 1)));
+            withButtons.AddHeaderButton(UIStyles.Symbols.Delete, "Remove the selected one", () =>
+            {
+                if (withButtons.SelectedIndex >= 0)
+                    withButtons.Items.RemoveAt(withButtons.SelectedIndex);
+            });
+            table.AddRow("ShowItemCount, AddHeaderButton, ShowCheckBoxes", 160, withButtons);
         }
 
         private void AddListViewSection(PropertyTable table)
         {
             const int demoWidth = 300;
 
+            var emptyView = (ErikwnkWFUI.Controls.ListView)UIStyles.ListViews.CreateStandard();
+            emptyView.Columns.Add("Name", 180);
+            emptyView.EmptyText = "No entries";
+            table.AddRow("EmptyText", 90, PropertyColumn.Absolute(emptyView, demoWidth));
+
+            // The files of the program's own folder, to be dragged into the Explorer.
+            var files = UIStyles.ListViews.CreateStandard();
+            files.Columns.Add("File (drag it into the Explorer)", demoWidth - 25);
+
+            foreach (string path in System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.dll"))
+                files.Items.Add(new ListViewItem(System.IO.Path.GetFileName(path)) { Tag = path });
+
+            UIStyles.FileDrag.Enable(files, item => (string)item.Tag, item => "Copy of " + item.Text);
+            table.AddRow("UIStyles.FileDrag.Enable", 120, PropertyColumn.Absolute(files, demoWidth));
+
             var standardListView = UIStyles.ListViews.CreateStandard();
             PopulateListViewDemo(standardListView);
             table.AddRow("CreateStandard", 260, PropertyColumn.Absolute(standardListView, demoWidth));
             PinToDemoWidth(standardListView, demoWidth);
+
+            var stretched = (ErikwnkWFUI.Controls.ListView)UIStyles.ListViews.CreateStandard();
+            PopulateListViewDemo(stretched);
+            stretched.StretchLastColumn = true;
+            table.AddRow("StretchLastColumn = true", 260, PropertyColumn.Absolute(stretched, demoWidth + 120));
+            PinToDemoWidth(stretched, demoWidth + 120);
 
             var primaryListView = UIStyles.ListViews.CreatePrimary();
             PopulateListViewDemo(primaryListView);
@@ -76,6 +124,20 @@ namespace ErikwnkWFUI.Showcase
             PopulateListViewDemo(yellowListView);
             table.AddRow("CreateStandard(colors: Yellow)", 260, PropertyColumn.Absolute(yellowListView, demoWidth));
             PinToDemoWidth(yellowListView, demoWidth);
+
+            // Enabled = false: the whole list is out - no input, gray text, and darker rows, header and background (as the field of a text box is).
+            var disabledListView = UIStyles.ListViews.CreateStandard();
+            PopulateListViewDemo(disabledListView);
+            disabledListView.Enabled = false;
+            table.AddRow("Enabled = false", 260, PropertyColumn.Absolute(disabledListView, demoWidth));
+            PinToDemoWidth(disabledListView, demoWidth);
+
+            // What the standard list has, in the library's look: a picture per row, a column on the right, colors of a single
+            // cell and grid lines.
+            var richListView = UIStyles.ListViews.CreateStandard();
+            PopulateRichListViewDemo(richListView);
+            table.AddRow("Pictures, TextAlign, cell color, GridLines", 170, PropertyColumn.Absolute(richListView, demoWidth));
+            PinToDemoWidth(richListView, demoWidth);
 
             table.AddSection("Size");
 
@@ -160,6 +222,36 @@ namespace ErikwnkWFUI.Showcase
             {
                 control.HandleCreated += (sender, e) => control.BeginInvoke(new MethodInvoker(LockCurrentSize));
             }
+        }
+
+        private static void PopulateRichListViewDemo(System.Windows.Forms.ListView listView)
+        {
+            var images = new ImageList { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit };
+
+            foreach (Color color in new[] { Color.MediumSeaGreen, Color.Orange })
+            {
+                var dot = new Bitmap(16, 16);
+
+                using (Graphics g = Graphics.FromImage(dot))
+                using (var brush = new SolidBrush(color))
+                    g.FillEllipse(brush, 3, 3, 10, 10);
+
+                images.Images.Add(dot);
+            }
+
+            listView.SmallImageList = images;
+            listView.Disposed += (sender, e) => images.Dispose();
+            listView.GridLines = true;
+            listView.Height = 140;
+            listView.Columns.Add("File", 180);
+            listView.Columns.Add("Size", 90, HorizontalAlignment.Right);
+
+            listView.Items.Add(new ListViewItem(new[] { "notes.txt", "4 KB" }, 0));
+            listView.Items.Add(new ListViewItem(new[] { "video.mp4", "1,250 KB" }, 1));
+
+            var large = new ListViewItem(new[] { "backup.zip", "98,000 KB" }, 1) { UseItemStyleForSubItems = false };
+            large.SubItems[1].ForeColor = Color.Tomato;
+            listView.Items.Add(large);
         }
 
         private static void PopulateListViewDemo(System.Windows.Forms.ListView listView)
@@ -248,11 +340,47 @@ namespace ErikwnkWFUI.Showcase
             disabledYellowGrid.Enabled = false;
             NarrowLengthColumn(disabledYellowGrid);
 
+            var accentGrid = UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks(), accentSelection: true);
+            accentGrid.Dock = DockStyle.Fill;
+            NarrowLengthColumn(accentGrid);
+            table.AddRow("accentSelection: true (click a row)", 180, accentGrid);
+
+            // An empty grid with its text, and one whose columns are kept: resize, move or sort them and start the program again.
+            var emptyGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(new System.ComponentModel.BindingList<DemoTrackNone>());
+            emptyGrid.EmptyText = "No entries";
+            emptyGrid.Dock = DockStyle.Fill;
+
+            var keptGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks());
+            keptGrid.RememberColumnsKey = "showcase-grid";
+            keptGrid.Dock = DockStyle.Fill;
+
+            table.AddRow("EmptyText; RememberColumnsKey", 180, PropertyColumn.Percent(emptyGrid, 50), PropertyColumn.Percent(keptGrid, 50));
+
+            // A symbol in every row that does something for it, and a column as wide as its longest text.
+            var symbolGrid = (ErikwnkWFUI.Controls.ReadOnlyDataGridView)UIStyles.DataGridViews.CreateReadOnlyStandard(CreateSampleTracks());
+            symbolGrid.Dock = DockStyle.Fill;
+            symbolGrid.AddSymbolColumn(UIStyles.Symbols.Play, "Play", row => UIStyles.Toasts.ShowStandard("Play row " + (row.Index + 1), this));
+            symbolGrid.AddSymbolColumn(UIStyles.Symbols.Download, "Download (every second row)",
+                row => UIStyles.Toasts.ShowStandard("Download row " + (row.Index + 1), this), row => row.Index % 2 == 0);
+            symbolGrid.DataBindingComplete += (s, e) =>
+            {
+                if (symbolGrid.Columns["Length"] != null)
+                    symbolGrid.FitColumn(symbolGrid.Columns["Length"], "00:00");
+            };
+
+            table.AddRow("AddSymbolColumn; FitColumn(Length)", 180, symbolGrid);
+
             table.AddRow(
                 "CreateReadOnlyStandard(colors: Yellow)",
                 180,
                 PropertyColumn.Percent(yellowGrid, 50),
                 PropertyColumn.Percent(disabledYellowGrid, 50));
+        }
+
+        private sealed class DemoTrackNone
+        {
+            public string Title { get; set; }
+            public string Artist { get; set; }
         }
 
         // "Length" only ever holds a short "m:ss" string - narrowed so the

@@ -129,8 +129,7 @@ public class TabControlLanguageTests
     [Fact]
     public void AControl_UnhooksFromTheLanguageEvent_WhenItIsDisposed()
     {
-        System.Reflection.FieldInfo field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        int Listeners() => ((System.Delegate?)field.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int Listeners() => LanguageTestHelper.ListenerCount();
         int before = Listeners();
 
         WfuiTabControl tabs = new WfuiTabControl();

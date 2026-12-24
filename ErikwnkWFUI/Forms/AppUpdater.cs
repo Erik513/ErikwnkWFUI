@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ErikwnkWFUI.Factories;
+using ErikwnkWFUI.Helpers;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Localization;
 using ErikwnkCore.Updater;
@@ -17,7 +19,7 @@ namespace ErikwnkWFUI.Forms
     /// only needs the repo coordinates and a couple of HttpClients to talk to
     /// ErikwnkCore.Updater - the consuming app never touches that library directly.
     /// </summary>
-    public class AppUpdater
+    public class AppUpdater : IDisposable
     {
         // How long the program waits for the toast "the update is ready" before it closes (about the time the toast stays for its text).
         private const int ReadyToastMilliseconds = 4000;
@@ -28,6 +30,140 @@ namespace ErikwnkWFUI.Forms
 
         private readonly GitHubUpdateChecker _updateChecker;
         private readonly SelfUpdater _selfUpdater;
+        private readonly HttpClient _ownedCheckClient;
+        private readonly HttpClient _ownedDownloadClient;
+
+        /// <summary>
+        /// Whether the version the user skips ("Skip this version" in the question) is remembered by the library: in
+        /// <c>%AppData%\ErikwnkWFUI\&lt;program&gt;\skipped-update.txt</c>. Off by default. When on, the combined
+        /// <see cref="CheckForUpdateAsync(Version, TimeSpan, Form)"/> shows the "Skip this version" button and does not ask again for a version that was
+        /// skipped (a newer one asks again); <see cref="IsSkipped"/> tells a program with the silent check the same. The update button of the
+        /// <see cref="ErikwnkWFUI.Controls.VersionPanel"/> stays: a click on it asks, whatever was skipped.
+        /// </summary>
+        public bool RememberSkippedVersion { get; set; }
+
+        // Where the skipped version is kept (for the tests: another folder).
+        internal static string SkippedVersionDirectory;
+
+        private static string GetSkippedVersionPath()
+        {
+            return GetFilePath("skipped-update.txt");
+        }
+
+        private static string GetFilePath(string name)
+        {
+            string folder = SkippedVersionDirectory
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ErikwnkWFUI", EntryAssemblyName.Get());
+
+            return Path.Combine(folder, name);
+        }
+
+        /// <summary>
+        /// Whether <see cref="CheckOnStartupAsync"/> asks about a version only once: the window with the question comes at the first start after the
+        /// release, at the next starts only the update button is there (a newer version asks again). Kept in
+        /// <c>%AppData%\ErikwnkWFUI\&lt;program&gt;\notified-update.txt</c>. Off by default.
+        /// </summary>
+        public bool PromptOncePerVersion { get; set; }
+
+        // Whether the question was shown for this version (or a newer one) at an earlier start.
+        internal bool WasNotified(UpdateCheckResult result)
+        {
+            try
+            {
+                string path = GetFilePath("notified-update.txt");
+
+                return PromptOncePerVersion && File.Exists(path)
+                    && Version.TryParse(File.ReadAllText(path).Trim(), out Version notified)
+                    && result.LatestVersion <= notified;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void RememberNotified(UpdateCheckResult result)
+        {
+            // Without the option nothing reads the note: no file is written, and switching it on later starts fresh.
+            if (!PromptOncePerVersion)
+                return;
+
+            try
+            {
+                string path = GetFilePath("notified-update.txt");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                ErikwnkCore.AtomicFile.WriteAllText(path, result.LatestVersion.ToString());
+            }
+            catch
+            {
+                // (Not written: the question comes again at the next start.)
+            }
+        }
+
+        /// <summary>
+        /// Whether the version of <paramref name="result"/> was skipped by the user (and is not newer than the one skipped), for a program that
+        /// decides itself whether to show a notice after the silent check. Always false without <see cref="RememberSkippedVersion"/>.
+        /// </summary>
+        public bool IsSkipped(UpdateCheckResult result)
+        {
+            if (!RememberSkippedVersion || result == null)
+                return false;
+
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                return File.Exists(path)
+                    && Version.TryParse(File.ReadAllText(path).Trim(), out Version skipped)
+                    && result.LatestVersion <= skipped;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Takes the remembered skipped version away: the next check asks again.</summary>
+        public void ForgetSkippedVersion()
+        {
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch
+            {
+                // (Nothing to forget, or no right to: the question comes again at worst.)
+            }
+        }
+
+        private void RememberSkipped(UpdateCheckResult result)
+        {
+            try
+            {
+                string path = GetSkippedVersionPath();
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                ErikwnkCore.AtomicFile.WriteAllText(path, result.LatestVersion.ToString());
+            }
+            catch
+            {
+                // (Not written: the question comes again at the next start.)
+            }
+        }
+
+        /// <summary>
+        /// Asked on the thread of the windows after the user chose to update and before anything is downloaded, with the owner window of the
+        /// question (null: none): the place to ask for unsaved work - at the end of an update the program is closed with <c>Application.Exit()</c>, and
+        /// a dialog in <c>FormClosing</c> does not work then. False stops the update: nothing is downloaded, no release page is opened, the version is
+        /// not remembered as skipped (<see cref="UpdateOutcome.Cancelled"/>), and the update button asks again. Used for every way to the update
+        /// (the check at start, <see cref="ShowUpdatePromptAsync"/>, the update button and the <see cref="ErikwnkWFUI.Controls.VersionPanel"/>). Null
+        /// (the default): the update starts at once.
+        /// </summary>
+        public Func<Form, bool> BeforeUpdate { get; set; }
 
         /// <summary>checkHttpClient/downloadHttpClient are typically two separate <see cref="HttpClient"/>s so the download's own timeout/headers don't have to match the (usually much shorter) update-check ones.</summary>
         public AppUpdater(
@@ -35,9 +171,117 @@ namespace ErikwnkWFUI.Forms
             string repositoryName,
             HttpClient checkHttpClient,
             HttpClient downloadHttpClient)
+            : this(repositoryOwner, repositoryName, checkHttpClient, downloadHttpClient, false)
+        {
+        }
+
+        private AppUpdater(string repositoryOwner, string repositoryName, HttpClient checkHttpClient, HttpClient downloadHttpClient, bool ownsClients)
         {
             _updateChecker = new GitHubUpdateChecker(repositoryOwner, repositoryName, checkHttpClient);
             _selfUpdater = new SelfUpdater(downloadHttpClient);
+
+            if (ownsClients)
+            {
+                _ownedCheckClient = checkHttpClient;
+                _ownedDownloadClient = downloadHttpClient;
+            }
+        }
+
+        /// <summary>
+        /// An updater that makes and keeps its two <see cref="HttpClient"/>s itself (disposed by <see cref="Dispose"/>, at the end of the program).
+        /// </summary>
+        public AppUpdater(string repositoryOwner, string repositoryName)
+            : this(repositoryOwner, repositoryName, new HttpClient(), new HttpClient(), true)
+        {
+        }
+
+        /// <summary>Disposes the clients an updater made itself (the one made with a repository only); the clients that were handed in stay the program's.</summary>
+        public void Dispose()
+        {
+            if (_ownedCheckClient != null)
+                _ownedCheckClient.Dispose();
+
+            if (_ownedDownloadClient != null)
+                _ownedDownloadClient.Dispose();
+        }
+
+        /// <summary>
+        /// Whether <see cref="CheckOnStartupAsync"/> opens the question (the default). False: the check at the start only shows the update button
+        /// (and sets <see cref="LastResult"/>); the question comes when the user clicks the button.
+        /// </summary>
+        public bool AskOnStartup { get; set; } = true;
+
+        /// <summary>
+        /// The newer version that the last check of this updater found (<see cref="CheckOnStartupAsync"/> or a silent check), null when it found none.
+        /// Set before the question of the start check opens: for a button that sits elsewhere, in an options window that is opened later, say
+        /// (<c>window.AddUpdateButton(updater, updater.LastResult)</c>).
+        /// </summary>
+        public UpdateCheckResult LastResult { get; private set; }
+
+        /// <summary>
+        /// The whole check at the start of a program, in one call: asks GitHub (silent), shows the update button in the version strip of the window while
+        /// the update is not installed (also for a skipped version), and shows the question unless <see cref="AskOnStartup"/> is off, the version was
+        /// skipped (<see cref="RememberSkippedVersion"/>) or already shown at an earlier start (<see cref="PromptOncePerVersion"/>). Awaited until the
+        /// question is answered. Never throws: a failure goes to the <see cref="ErikwnkCore.ErrorLog"/> and means no update. For a
+        /// <see cref="ErikwnkWFUI.Controls.VersionPanel"/> see its <c>CheckOnStartupAsync</c>.
+        /// </summary>
+        /// <param name="owner">The window; its <c>VersionStrip</c> takes the button when it has one.</param>
+        /// <param name="timeout">How long the check may take; 10 seconds when left out.</param>
+        /// <param name="currentVersion">The version that runs; the one of the program when left out.</param>
+        /// <returns>Whether there is a newer version (<see cref="LastResult"/> has it).</returns>
+        public Task<bool> CheckOnStartupAsync(Form owner, TimeSpan? timeout = null, Version currentVersion = null)
+        {
+            AppForm appForm = owner as AppForm;
+            Action<UpdateCheckResult, Version> showButton = null;
+
+            if (appForm != null && appForm.VersionStrip != null)
+                showButton = (result, version) => ShowStartupButton(appForm, result, version);
+
+            return CheckAndAnnounceAsync(owner, () => owner, showButton, timeout, currentVersion);
+        }
+
+        // The check at the start for a window (host and owner are the same) or for a panel in one: the button goes where showButton puts it.
+        internal async Task<bool> CheckAndAnnounceAsync(Control host, Func<Form> getOwner, Action<UpdateCheckResult, Version> showButton, TimeSpan? timeout,
+            Version currentVersion)
+        {
+            try
+            {
+                Version version = currentVersion ?? EntryAssemblyVersion.Get() ?? new Version(1, 0, 0);
+                UpdateCheckResult result = await CheckForUpdateAsync(version, timeout ?? TimeSpan.FromSeconds(10));
+
+                if (result == null || host == null || host.IsDisposed)
+                    return false;
+
+                // (The windows belong to their thread: where the check continues on another one - no synchronization context - the button is put in there.)
+                if (showButton != null)
+                {
+                    if (host.InvokeRequired)
+                        host.Invoke(new Action(() => showButton(result, version)));
+                    else
+                        showButton(result, version);
+                }
+
+                Form owner = getOwner();
+
+                if (AskOnStartup && owner != null && !owner.IsDisposed && !IsSkipped(result) && !WasNotified(result))
+                {
+                    RememberNotified(result);
+                    await ShowUpdatePromptAsync(result, version, owner, RememberSkippedVersion);
+                }
+
+                return true;
+            }
+            catch (Exception error)
+            {
+                ErikwnkCore.ErrorLog.Write("Update check", error);
+
+                return false;
+            }
+        }
+
+        private void ShowStartupButton(AppForm form, UpdateCheckResult result, Version version)
+        {
+            form.AddUpdateButton(this, result, version);
         }
 
         /// <summary>
@@ -62,8 +306,8 @@ namespace ErikwnkWFUI.Forms
             {
                 UpdateCheckResult result = await CheckForUpdateAsync(currentVersion, checkTimeout);
 
-                if (result != null)
-                    await ShowUpdatePromptAsync(result, currentVersion, owner);
+                if (result != null && !IsSkipped(result))
+                    await ShowUpdatePromptAsync(result, currentVersion, owner, RememberSkippedVersion);
             }
             catch
             {
@@ -94,7 +338,13 @@ namespace ErikwnkWFUI.Forms
             {
                 using (CancellationTokenSource timeout = new CancellationTokenSource(checkTimeout))
                 {
-                    return await _updateChecker.CheckAsync(currentVersion, timeout.Token);
+                    UpdateCheck check = await _updateChecker.CheckAsync(currentVersion, timeout.Token);
+
+                    // (A check that failed says nothing: what was found before stays.)
+                    if (check.Status != UpdateCheckStatus.Failed)
+                        LastResult = check.Result;
+
+                    return check;
                 }
             }
             catch
@@ -127,7 +377,9 @@ namespace ErikwnkWFUI.Forms
 
             string displayedCurrentVersion = FormatVersion(currentVersion);
 
-            UpdateOutcome outcome = await UpdatePrompt.ShowUpdateAvailableAsync(
+            UpdateOutcome outcome = await UpdatePrompt.ShowAsync(
+                // (A busy window first, then the question of the program - which saves what is open, say.)
+                window => !AppForm.HoldsBackUpdate(window) && (BeforeUpdate == null || BeforeUpdate(window)),
                 displayedCurrentVersion,
                 result.LatestVersion.ToString(),
                 (progress, token) => ApplyUpdateAsync(result, progress, token),
@@ -138,8 +390,12 @@ namespace ErikwnkWFUI.Forms
                 result.ReleaseNotes,
                 allowSkip,
                 true,
-                UIStrings.Get("Update.DownloadFailedMessage"),
+                // (An exe in a folder that cannot be written to cannot be replaced: nothing is downloaded, and the window says why.)
+                UIStrings.Get(ErikwnkCore.Updater.SelfUpdater.CanReplaceCurrentExe() ? "Update.DownloadFailedMessage" : "Update.FolderNotWritableMessage"),
                 UIStrings.Get("Update.ReadyClosing"));
+
+            if (outcome == UpdateOutcome.Skipped && RememberSkippedVersion)
+                RememberSkipped(result);
 
             // The update is in place: the program ends here, on the thread of the window, so that the swap helper can finish the job. The toast
             // that says so (over the owner) needs a moment to be read first; the window stays responsive meanwhile.

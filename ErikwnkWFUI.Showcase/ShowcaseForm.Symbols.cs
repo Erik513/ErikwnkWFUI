@@ -15,10 +15,10 @@ namespace ErikwnkWFUI.Showcase
     {
         private static readonly (string Title, string[] Names)[] SymbolGroups =
         {
-            ("Actions", new[] { "Add", "Remove", "Delete", "Edit", "Save", "Refresh", "Sync", "Update", "Search", "Settings", "Cancel", "Check", "Undo", "Redo", "Cut", "Copy", "Paste", "Print", "Download", "Upload", "Share", "Send", "Filter", "Sort", "ZoomIn", "ZoomOut", "Fullscreen" }),
+            ("Actions", new[] { "Add", "Remove", "Delete", "Edit", "Save", "Refresh", "Sync", "Update", "Search", "Settings", "Cancel", "Check", "Undo", "Redo", "Cut", "Copy", "Paste", "Print", "Download", "Upload", "Share", "Send", "Filter", "Sort", "ZoomIn", "ZoomOut", "Fullscreen", "ExitFullscreen" }),
             ("Files", new[] { "File", "Document", "Folder", "FolderOpen" }),
             ("Navigation", new[] { "Back", "Forward", "Up", "Down", "Home", "Menu", "ChevronLeft", "ChevronRight", "ChevronUp", "ChevronDown", "TriangleUp", "TriangleDown" }),
-            ("Media", new[] { "Play", "Pause", "Stop", "Record", "SkipBack", "SkipForward", "Volume", "Mute", "Music", "Shuffle", "Repeat" }),
+            ("Media", new[] { "Play", "Pause", "Stop", "Record", "SkipBack", "SkipForward", "Volume", "VolumeLow", "VolumeMedium", "Mute", "Microphone", "MicrophoneHandheld", "Music", "Shuffle", "Repeat" }),
             ("Status", new[] { "Info", "Warning", "Error", "Help" }),
             ("Window", new[] { "Minimize", "Maximize", "Restore", "Close" }),
             ("People, security", new[] { "User", "Logout", "Lock", "Unlock", "Power" }),
@@ -36,6 +36,25 @@ namespace ErikwnkWFUI.Showcase
                 .ToDictionary(field => field.Name, field => (string)field.GetRawConstantValue());
 
             List<string> listed = new List<string>();
+
+            // Symbols as pictures, for where a picture is wanted.
+            FlowLayoutPanel pictures = UIStyles.FlowLayoutPanels.CreateTransparent();
+            pictures.FlowDirection = FlowDirection.LeftToRight;
+
+            foreach ((string symbol, int size, Color? color) in new (string, int, Color?)[]
+            {
+                (UIStyles.Symbols.Folder, 16, null),
+                (UIStyles.Symbols.Warning, 24, Color.Orange),
+                (UIStyles.Symbols.Check, 32, Color.MediumSeaGreen)
+            })
+            {
+                PictureBox picture = new PictureBox { SizeMode = PictureBoxSizeMode.CenterImage, Size = new Size(40, 36) };
+                picture.Image = UIStyles.Symbols.ToImage(symbol, size, color);
+                picture.Disposed += delegate { picture.Image.Dispose(); };
+                pictures.Controls.Add(picture);
+            }
+
+            table.AddRow("ToImage(symbol, 16 | 24 | 32, color)", 52, pictures);
 
             foreach ((string title, string[] names) in SymbolGroups)
             {
@@ -86,7 +105,17 @@ namespace ErikwnkWFUI.Showcase
                 caption.TextAlign = ContentAlignment.MiddleCenter;
                 caption.SetBounds(0, 44, SymbolCellWidth, 18);
 
-                cell.Controls.Add(glyph);
+                // (A symbol that no font has is drawn by the button itself.)
+                Control shown = glyph;
+
+                if (all[name] == UIStyles.Symbols.MicrophoneHandheld)
+                {
+                    shown = UIStyles.Buttons.CreateSymbol(all[name], name, new Size(36, 36));
+                    shown.Location = new Point((SymbolCellWidth - 36) / 2, 5);
+                    glyph.Dispose();
+                }
+
+                cell.Controls.Add(shown);
                 cell.Controls.Add(caption);
                 flow.Controls.Add(cell);
             }

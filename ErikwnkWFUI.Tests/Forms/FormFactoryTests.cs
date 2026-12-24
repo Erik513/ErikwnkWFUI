@@ -54,6 +54,26 @@ public class FormFactoryTests : IDisposable
     }
 
     [Fact]
+    public void ATitleBarColorSource_FollowsTheTheme_WhileAFixedColorStays()
+    {
+        FormOptions followed = FormOptions.CreateStandard("Followed");
+        followed.TitleBarBackColorSource = () => UIColors.BackgroundDarkElevated;
+        AppForm following = _host.Show(new AppForm(followed));
+        FormOptions fixedOptions = FormOptions.CreateStandard("Fixed", backColor: UIColors.BackgroundDarkElevated);
+        AppForm snapshot = _host.Show(new AppForm(fixedOptions));
+
+        Assert.Equal(UIColors.BackgroundDarkElevated.ToArgb(), following.TitleBar.BackColor.ToArgb());
+        Color before = UIColors.BackgroundDarkElevated;
+
+        UIColors.ApplyTheme(UIThemes.Light);
+        Application.DoEvents();
+
+        Assert.NotEqual(before.ToArgb(), UIColors.BackgroundDarkElevated.ToArgb());
+        Assert.Equal(UIColors.BackgroundDarkElevated.ToArgb(), following.TitleBar.BackColor.ToArgb());
+        Assert.Equal(before.ToArgb(), snapshot.TitleBar.BackColor.ToArgb());
+    }
+
+    [Fact]
     public void TheVersionStrip_IsADarkerGrayThanTheContent_InAllThreeKinds_AndNotTheColorOfTheTitleBar()
     {
         AppForm[] forms =

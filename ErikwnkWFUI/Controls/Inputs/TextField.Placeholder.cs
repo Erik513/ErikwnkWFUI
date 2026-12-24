@@ -26,6 +26,7 @@ namespace ErikwnkWFUI.Controls
             set
             {
                 _placeholder = value ?? "";
+                UpdatePlaceholderShield();
                 Invalidate();
             }
         }
@@ -52,15 +53,27 @@ namespace ErikwnkWFUI.Controls
         // the right of a text.
         private bool HasPaintOver
         {
-            get { return _innerGlyph != null || (_placeholder.Length > 0 && TextLength == 0 && !Focused) || HasRightEdge; }
+            get { return HasButtons || (_placeholder.Length > 0 && TextLength == 0 && !Focused) || HasRightEdge; }
         }
 
         // What is painted over what the system painted: the edge at the right, the placeholder, and the button in the box.
-        private void PaintOver(Graphics graphics)
+        private void PaintOver(Graphics graphics, bool printing)
         {
-            PaintRightEdge(graphics);
-            PaintPlaceholder(graphics);
-            PaintInnerButton(graphics);
+            // (On the screen the edge and the button are painted by the window above the box. In a print (DrawToBitmap) the box paints them, and
+            // that window only covers the edges, see there.)
+            bool byShield = !printing && _shield != null;
+
+            if (!byShield)
+                PaintRightEdge(graphics);
+
+            // (On the screen the placeholder is painted by the window above the box too: painted over what the system painted, it flashed while the box
+            // was resized - the system paints the empty field, and the text comes after.)
+            if (!byShield)
+                PaintPlaceholder(graphics);
+
+            if (!byShield)
+                PaintInnerButton(graphics, Point.Empty);
+
         }
 
         // A single line that is longer than the box is drawn by the system right up to the frame (the margin at the right keeps the caret and
@@ -71,33 +84,10 @@ namespace ErikwnkWFUI.Controls
             get { return !Multiline && BorderStyle != BorderStyle.None && TextLength > 0; }
         }
 
-        // The system does not paint a single line only in answer to WM_PAINT: after a click, a key, a change of the selection or of the focus it
-        // paints the line (and the background around it) at once, over the symbol in the box and over the edge at the right. Those messages ask
-        // for a paint of the right end of the box, which paints what belongs there again.
-        private static readonly int[] DirectPaintMessages =
+        // How wide the edge at the right is (the last column of the frame included), 0 where there is none: a box with a button in it has the button there.
+        private int GetRightEdge()
         {
-            0x0007, 0x0008, 0x000C, 0x0100, 0x0102, 0x0201, 0x0202, 0x0203, 0x00B1, 0x0300, 0x0301, 0x0302, 0x0303, 0x0304
-        };
-
-        private static bool PaintsDirectly(Message m)
-        {
-            // (WM_SETFOCUS, WM_KILLFOCUS, WM_SETTEXT, WM_KEYDOWN, WM_CHAR, the left button down, up and double click, EM_SETSEL, and cut, copy,
-            // paste, clear, undo; a mouse move only while the left button is down: the selection is dragged.)
-            if (m.Msg == 0x0200)
-                return ((long)m.WParam & 0x0001) != 0;
-
-            return Array.IndexOf(DirectPaintMessages, m.Msg) >= 0;
-        }
-
-        private void InvalidateOver()
-        {
-            if (!IsHandleCreated || (_innerGlyph == null && !HasRightEdge))
-                return;
-
-            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96));
-            Rectangle client = ClientRectangle;
-
-            Invalidate(new Rectangle(client.Right - width, client.Top, width, client.Height));
+            return !Multiline && BorderStyle != BorderStyle.None && !HasButtons ? Dpi.Scale(this, RightEdge96 - 1) : 0;
         }
 
         private void PaintRightEdge(Graphics graphics)
@@ -105,18 +95,43 @@ namespace ErikwnkWFUI.Controls
             if (!HasRightEdge)
                 return;
 
-            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96));
+            int width = Math.Max(InnerWidth, Dpi.Scale(this, RightEdge96 - 1));
             Rectangle client = ClientRectangle;
 
             using (SolidBrush brush = new SolidBrush(BackColor))
                 graphics.FillRectangle(brush, client.Right - width, client.Top, width, client.Height);
         }
 
-        private void PaintPlaceholder(Graphics graphics)
+        // Whether the hint is shown now: the box is empty and has not the focus.
+        private bool ShowsPlaceholder
         {
-            if (_placeholder.Length == 0 || TextLength > 0 || Focused || !IsHandleCreated)
+            get { return _placeholder.Length > 0 && TextLength == 0 && !Focused && IsHandleCreated; }
+        }
+
+        private bool _placeholderShield;
+
+        // The window above the box has the hint to paint while it is shown (and not any more when it is not): looked at again when something that decides
+        // it changes - the text, the focus, the hint itself.
+        private void UpdatePlaceholderShield()
+        {
+            if (ShowsPlaceholder == _placeholderShield)
                 return;
 
+            _placeholderShield = ShowsPlaceholder;
+            UpdateShield();
+        }
+
+        private void PaintPlaceholder(Graphics graphics)
+        {
+            if (!ShowsPlaceholder)
+                return;
+
+            DrawPlaceholder(graphics);
+        }
+
+        // The hint in its place, as the system would draw a text there.
+        private void DrawPlaceholder(Graphics graphics)
+        {
             TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding
                 | (Multiline ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 

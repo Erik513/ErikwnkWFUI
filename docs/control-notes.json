@@ -1,4 +1,8 @@
 {
+  "LocalizedComboBox": {
+    "factory": "ComboBoxes",
+    "notes": "A combo box of values of a type T, with texts in the language of the program. The defaults are not listed: the type needs a T."
+  },
   "CheckBox": {
     "ignored": ["TextAlign", "RightToLeft", "Appearance", "Image", "ImageAlign", "TextImageRelation", "FlatStyle", "FlatAppearance", "AutoEllipsis", "Padding", "UseVisualStyleBackColor"],
     "notes": "CheckAlign puts the box on the right with TopRight, MiddleRight or BottomRight (the box is always centered vertically). AutoSize = true makes the size follow Text and Font; the factories leave it off."
@@ -13,11 +17,17 @@
   },
   "TextField": { "factory": "TextBoxes" },
   "ScrollingLabel": { "factory": "Labels" },
+  "StatusLabel": { "factory": "Labels" },
   "CardPanel": { "factory": "Panels" },
+  "EnumRadioPanel": { "factory": "RadioButtons" },
+  "RadioPanel": { "factory": "RadioButtons" },
+  "CenteredPanel": { "factory": "Panels" },
   "InfoPopupForm": { "factory": "InfoPopups" },
   "ToastForm": { "factory": "Toasts" },
   "LockableTextBox": { "factory": "TextBoxes" },
   "PasswordTextBox": { "factory": "TextBoxes" },
+  "PathTextBox": { "factory": "TextBoxes" },
+  "SearchTextBox": { "factory": "TextBoxes" },
   "ReadOnlyDataGridView": { "factory": "DataGridViews" },
   "ReadOnlyTabControl": { "factory": "TabControls" },
   "UpdateAvailableForm": { "factory": "Forms" },

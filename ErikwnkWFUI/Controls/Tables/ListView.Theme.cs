@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ErikwnkWFUI.Native;
 using ErikwnkWFUI.Styles;
+using static ErikwnkWFUI.Native.NativeMethods;
 
 namespace ErikwnkWFUI.Controls
 {
@@ -336,9 +338,26 @@ namespace ErikwnkWFUI.Controls
                 // as thin lines over an empty area. Painted over with the plain background.
                 int below = GetRowsBottom();
 
+                // Between the headers and rows of groups a disabled list stays white: filled as well.
+                if (IsGrouped)
+                {
+                    using (var plain = new SolidBrush(Dimmed(BackColor)))
+                    {
+                        int from = _headerHeight;
+
+                        foreach (Point part in GetGroupedParts())
+                        {
+                            if (part.X > from)
+                                graphics.FillRectangle(plain, 0, from, Math.Min(rightEdge, ClientSize.Width), part.X - from);
+
+                            from = Math.Max(from, part.Y);
+                        }
+                    }
+                }
+
                 if (below < ClientSize.Height)
                 {
-                    using (var plain = new SolidBrush(BackColor))
+                    using (var plain = new SolidBrush(Dimmed(BackColor)))
                     {
                         graphics.FillRectangle(plain, 0, below, Math.Min(rightEdge, ClientSize.Width), ClientSize.Height - below);
                     }
@@ -349,7 +368,7 @@ namespace ErikwnkWFUI.Controls
                     return;
                 }
 
-                using (var background = new SolidBrush(HeaderBackColor))
+                using (var background = new SolidBrush(Dimmed(HeaderBackColor)))
                 {
                     graphics.FillRectangle(background, rightEdge, _headerHeight, ClientSize.Width - rightEdge, ClientSize.Height - _headerHeight);
                 }
@@ -360,10 +379,40 @@ namespace ErikwnkWFUI.Controls
         // beyond the bottom of the list when the rows fill it (or go on below it).
         private int GetRowsBottom()
         {
-            if (Items.Count == 0)
+            if (IsGrouped)
+            {
+                int bottom = _headerHeight;
+
+                foreach (Point part in GetGroupedParts())
+                    bottom = Math.Max(bottom, part.Y);
+
+                return bottom;
+            }
+
+            if (Items.Count == 0 || !TryGetRowBounds(Items.Count - 1, out Rectangle last))
                 return _headerHeight;
 
-            return Math.Max(_headerHeight, Items[Items.Count - 1].Bounds.Bottom);
+            return Math.Max(_headerHeight, last.Bottom);
+        }
+
+        // Where a row is; false for one that is not shown (in a closed group), for which Items[i].Bounds throws.
+        private bool TryGetRowBounds(int index, out Rectangle bounds)
+        {
+#if !NET48
+            // (The native list still answers with a place for a row in a closed group.)
+            if (ShowGroups && Items[index].Group?.CollapsedState == ListViewGroupCollapsedState.Collapsed)
+            {
+                bounds = Rectangle.Empty;
+
+                return false;
+            }
+#endif
+
+            NativeRect rect = new NativeRect();
+            bool shown = IsHandleCreated && SendMessage(Handle, LVM_GETITEMRECT, (IntPtr)index, ref rect) != IntPtr.Zero;
+            bounds = shown ? Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom) : Rectangle.Empty;
+
+            return shown;
         }
 
         // The columns' combined width: where the content ends and the trailing background begins. Read from Columns each
@@ -387,18 +436,25 @@ namespace ErikwnkWFUI.Controls
 
             Font font = HeaderFont;
 
-            using (var background = new SolidBrush(HeaderBackColor))
+            using (var background = new SolidBrush(Dimmed(HeaderBackColor)))
             using (var divider = new Pen(BorderColor))
             {
                 e.Graphics.FillRectangle(background, e.Bounds);
                 e.Graphics.DrawRectangle(divider, e.Bounds.Left, e.Bounds.Top, e.Bounds.Width - 1, e.Bounds.Height - 1);
+                // A right-aligned header keeps as far from the right as a left-aligned one from the left, and in front of the sort triangle.
+                HorizontalAlignment alignment = e.Header.TextAlign;
+                int right = Px(HeaderTextRight96);
+
+                if (alignment == HorizontalAlignment.Right)
+                    right = e.Header.Index == _sortedColumnIndex && _sortOrder != SortOrder.None ? Px(HeaderSortGlyphRoom96) : Px(HeaderTextLeft96);
+
                 TextRenderer.DrawText(
                     e.Graphics,
                     e.Header.Text,
                     font,
-                    new Rectangle(e.Bounds.X + Px(HeaderTextLeft96), e.Bounds.Y, Math.Max(0, e.Bounds.Width - Px(HeaderTextLeft96 + HeaderTextRight96)), e.Bounds.Height),
+                    new Rectangle(e.Bounds.X + Px(HeaderTextLeft96), e.Bounds.Y, Math.Max(0, e.Bounds.Width - Px(HeaderTextLeft96) - right), e.Bounds.Height),
                     GetEffectiveColor(HeaderForeColor),
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    GetAlignmentFlags(alignment) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
 
             DrawSortGlyph(e);
@@ -440,7 +496,17 @@ namespace ErikwnkWFUI.Controls
                 : e.Bounds;
 
             var baseBackColor = e.ItemIndex % 2 == 0 ? RowBackColor : UIColors.Darken(RowBackColor, 5);
-            using (var background = new SolidBrush(baseBackColor))
+
+            // As the standard control: the colors and the font are those of the row, or of the cell itself where
+            // UseItemStyleForSubItems is off. A background nobody set reads as the one of the list: the row keeps its own then.
+            bool ownCellStyle = !e.Item.UseItemStyleForSubItems && e.ColumnIndex < e.Item.SubItems.Count;
+            Color cellBackColor = ownCellStyle ? e.SubItem.BackColor : e.Item.BackColor;
+            Color cellForeColor = ownCellStyle ? e.SubItem.ForeColor : e.Item.ForeColor;
+
+            if (cellBackColor != BackColor)
+                baseBackColor = cellBackColor;
+
+            using (var background = new SolidBrush(Dimmed(baseBackColor)))
             {
                 e.Graphics.FillRectangle(background, bounds);
             }
@@ -473,16 +539,36 @@ namespace ErikwnkWFUI.Controls
                     outline,
                     fill,
                     UIColors.GetBestTextColor(fill),
-                    DeviceDpi);
+                    DeviceDpi,
+                    this.GetCorners());
             }
+
+            if (HasImageRoom(e.ColumnIndex))
+                DrawItemImage(e.Graphics, e.Item, bounds);
 
             TextRenderer.DrawText(
                 e.Graphics,
                 text,
-                e.Item.Font ?? Font,
+                GetCellFont(e.Item, e.ColumnIndex),
                 GetCellTextRectangle(bounds, e.ColumnIndex),
-                GetEffectiveColor(e.Item.ForeColor),
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                GetEffectiveColor(cellForeColor),
+                GetAlignmentFlags(GetColumnAlignment(e.ColumnIndex)) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            if (GridLines)
+            {
+                using (var line = new Pen(Dimmed(BorderColor)))
+                {
+                    e.Graphics.DrawLine(line, bounds.Right - 1, bounds.Top, bounds.Right - 1, bounds.Bottom - 1);
+                    e.Graphics.DrawLine(line, bounds.Left, bounds.Bottom - 1, bounds.Right - 1, bounds.Bottom - 1);
+                }
+            }
+        }
+
+        private Font GetCellFont(ListViewItem item, int columnIndex)
+        {
+            Font font = !item.UseItemStyleForSubItems && columnIndex < item.SubItems.Count ? item.SubItems[columnIndex].Font : item.Font;
+
+            return font ?? Font;
         }
 
         // Only the first cell of a list with CheckBoxes has the box.
@@ -498,15 +584,90 @@ namespace ErikwnkWFUI.Controls
             return new Rectangle(cell.X + Px(CheckBoxLeft96), cell.Y + (cell.Height - side) / 2, side, side);
         }
 
+        // Where the picture or the text of a cell starts: behind the box, or a little behind its left edge.
+        private int GetCellContentLeft(Rectangle cell, int columnIndex)
+        {
+            return HasCheckBox(columnIndex)
+                ? GetCheckBoxRectangle(cell).Right + Px(CheckBoxGap96)
+                : cell.X + Px(CellTextLeft96);
+        }
+
+        // The first cell of a list with a SmallImageList keeps room for a picture, in every row, as the standard control does.
+        // (The list RowHeight uses is not one with pictures.)
+        private bool HasImageRoom(int columnIndex)
+        {
+            ImageList images = SmallImageList;
+
+            return columnIndex == 0 && images != null && images != _rowHeightImageList && images.Images.Count > 0;
+        }
+
+        // The picture of a row (ImageKey or ImageIndex), gray in a disabled list.
+        private void DrawItemImage(Graphics graphics, ListViewItem item, Rectangle cell)
+        {
+            ImageList images = SmallImageList;
+            int index = string.IsNullOrEmpty(item.ImageKey) ? item.ImageIndex : images.Images.IndexOfKey(item.ImageKey);
+
+            if (index < 0 || index >= images.Images.Count)
+                return;
+
+            Size size = images.ImageSize;
+            var target = new Rectangle(GetCellContentLeft(cell, 0), cell.Y + (cell.Height - size.Height) / 2, size.Width, size.Height);
+
+            // (A narrow column cuts the picture as it cuts the text.)
+            System.Drawing.Drawing2D.GraphicsState state = graphics.Save();
+            graphics.SetClip(cell, System.Drawing.Drawing2D.CombineMode.Intersect);
+
+            using (Image image = images.Images[index])
+            {
+                if (Enabled)
+                    graphics.DrawImage(image, target);
+                else
+                    ControlPaint.DrawImageDisabled(graphics, image, target.X, target.Y, Color.Transparent);
+            }
+
+            graphics.Restore(state);
+        }
+
         // Where the text of a cell goes: from a little behind its left edge (behind the box, in the first cell of a list with
         // CheckBoxes) to a little before its right edge. What is drawn there and what the tooltip measures are the same.
         private Rectangle GetCellTextRectangle(Rectangle cell, int columnIndex)
         {
-            int left = HasCheckBox(columnIndex)
-                ? GetCheckBoxRectangle(cell).Right + Px(CheckBoxGap96)
-                : cell.X + Px(CellTextLeft96);
+            int left = GetCellContentLeft(cell, columnIndex);
 
-            return new Rectangle(left, cell.Y, Math.Max(0, cell.Right - Px(CellTextRight96) - left), cell.Height);
+            if (HasImageRoom(columnIndex))
+                left += SmallImageList.ImageSize.Width + Px(ItemImageGap96);
+
+            // (Right-aligned text keeps the room of the left side on the right.)
+            int right = GetColumnAlignment(columnIndex) == HorizontalAlignment.Right ? Px(CellTextLeft96) : Px(CellTextRight96);
+
+            return new Rectangle(left, cell.Y, Math.Max(0, cell.Right - right - left), cell.Height);
+        }
+
+        // ColumnHeader.TextAlign of the column (the standard control keeps the first column on the left).
+        private HorizontalAlignment GetColumnAlignment(int columnIndex)
+        {
+            return columnIndex >= 0 && columnIndex < Columns.Count ? Columns[columnIndex].TextAlign : HorizontalAlignment.Left;
+        }
+
+        private static TextFormatFlags GetAlignmentFlags(HorizontalAlignment alignment)
+        {
+            switch (alignment)
+            {
+                case HorizontalAlignment.Right:
+                    return TextFormatFlags.Right;
+
+                case HorizontalAlignment.Center:
+                    return TextFormatFlags.HorizontalCenter;
+
+                default:
+                    return TextFormatFlags.Left;
+            }
+        }
+
+        // A disabled list is darker (as a disabled text box is), worked out when painting like the gray of the text.
+        private Color Dimmed(Color color)
+        {
+            return Enabled ? color : InputField.GetDisabledBackground(color);
         }
 
         // The gray of a disabled control, worked out when painting, so that nothing needs to be given back.

@@ -13,33 +13,45 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 | Control | Namespace | Factory class |
 |---|---|---|
 | [CardPanel](#cardpanel) | Controls | `UIStyles.Panels` |
+| [CenteredPanel](#centeredpanel) | Controls | `UIStyles.Panels` |
 | [CheckBox](#checkbox) | Controls | `UIStyles.CheckBoxes` |
 | [ComboBox](#combobox) | Controls | `UIStyles.ComboBoxes` |
 | [ContextMenuStrip](#contextmenustrip) | Controls | `UIStyles.ContextMenuStrips` |
 | [DataGridView](#datagridview) | Controls | `UIStyles.DataGridViews` |
+| [EnumRadioPanel](#enumradiopanel) | Controls | `UIStyles.RadioButtons` |
 | [FlowLayoutPanel](#flowlayoutpanel) | Controls | `UIStyles.FlowLayoutPanels` |
 | [GroupBox](#groupbox) | Controls | `UIStyles.GroupBoxes` |
+| [LanguageComboBox](#languagecombobox) | Controls | - |
 | [ListBox](#listbox) | Controls | `UIStyles.ListBoxes` |
 | [ListView](#listview) | Controls | `UIStyles.ListViews` |
+| [LocalizedComboBox](#localizedcombobox) | Controls | `UIStyles.ComboBoxes` |
 | [LockableTextBox](#lockabletextbox) | Controls | `UIStyles.TextBoxes` |
 | [MultiPanel](#multipanel) | Controls | `UIStyles.MultiPanels` |
 | [MultiPanelPage](#multipanelpage) | Controls | - |
 | [NumericUpDown](#numericupdown) | Controls | `UIStyles.NumericUpDowns` |
 | [Panel](#panel) | Controls | `UIStyles.Panels` |
+| [PathTextBox](#pathtextbox) | Controls | `UIStyles.TextBoxes` |
 | [ProgressBar](#progressbar) | Controls | `UIStyles.ProgressBars` |
 | [PropertyTable](#propertytable) | Controls | `UIStyles.PropertyTables` |
 | [RadioButton](#radiobutton) | Controls | `UIStyles.RadioButtons` |
+| [RadioPanel](#radiopanel) | Controls | `UIStyles.RadioButtons` |
 | [ReadOnlyDataGridView](#readonlydatagridview) | Controls | `UIStyles.DataGridViews` |
 | [ReadOnlyTabControl](#readonlytabcontrol) | Controls | `UIStyles.TabControls` |
 | [ScrollingLabel](#scrollinglabel) | Controls | `UIStyles.Labels` |
+| [SearchTextBox](#searchtextbox) | Controls | `UIStyles.TextBoxes` |
+| [SeekBar](#seekbar) | Controls | `UIStyles.SeekBars` |
 | [SlimProgressBar](#slimprogressbar) | Controls | `UIStyles.SlimProgressBars` |
 | [Spinner](#spinner) | Controls | `UIStyles.Spinners` |
+| [SplitContainer](#splitcontainer) | Controls | `UIStyles.SplitContainers` |
+| [StatusLabel](#statuslabel) | Controls | `UIStyles.Labels` |
+| [SymbolButton](#symbolbutton) | Controls | - |
 | [TabControl](#tabcontrol) | Controls | `UIStyles.TabControls` |
 | [TableLayoutPanel](#tablelayoutpanel) | Controls | `UIStyles.TableLayoutPanels` |
 | [TextField](#textfield) | Controls | `UIStyles.TextBoxes` |
 | [TitleBarControl](#titlebarcontrol) | Controls | - |
 | [TitledListBox](#titledlistbox) | Controls | `UIStyles.TitledListBoxes` |
 | [ToggleSwitch](#toggleswitch) | Controls | `UIStyles.ToggleSwitches` |
+| [ToggleSymbolButton](#togglesymbolbutton) | Controls | - |
 | [TrackBar](#trackbar) | Controls | `UIStyles.TrackBars` |
 | [VersionPanel](#versionpanel) | Controls | `UIStyles.VersionPanels` |
 | [VolumeControl](#volumecontrol) | Controls | `UIStyles.VolumeControls` |
@@ -58,7 +70,7 @@ public types (helpers, static entry points, enumerations) and at the end the fac
 
 `ErikwnkWFUI.Controls.CardPanel` - based on `Panel`
 
-A card: a panel with smoothly rounded corners and a thin line around it, for a group of controls on a page (`UIStyles.Panels.CreateCardStandard`). It paints what is behind it in its corners, so it works on any page color.
+A card: a panel with a thin line around it and, where the program wants them (`UIStyles.Corners`), smoothly rounded corners, for a group of controls on a page (`UIStyles.Panels.CreateCardStandard`). It paints what is behind it in its corners, so it works on any page color.
 
 Made by `UIStyles.Panels` (see the end of this file).
 
@@ -66,7 +78,16 @@ Made by `UIStyles.Panels` (see the end of this file).
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the thin line around the card; follows the theme (and, on a color, is moved until it is seen against it) until it is set, `Empty` gives that back. |
 | `BorderStyle` | `BorderStyle` | `FixedSingle` | get, set | Whether the thin line around the card is drawn: `FixedSingle` (the default; `Fixed3D` looks the same) or `None`. It hides the `BorderStyle` of the standard panel, which would have the system draw a rectangular frame over the rounded corners (the panel's own is always none; do not set it through a `Panel` variable). |
-| `CornerRadius` | `int` | `8` | get, set | The radius of the rounded corners at 96 dpi (scaled with the screen); 8 by default, 0 gives square corners. |
+| `CornerRadius` | `int` | `0` | get, set | The radius of the rounded corners at 96 dpi (scaled with the screen), 0 for square ones. Until it is set, the card has the corners of `UIStyles.Corners` (or its own, `SetCorners`): square by default. |
+
+
+## CenteredPanel
+
+`ErikwnkWFUI.Controls.CenteredPanel` - based on `Panel`
+
+A panel that keeps its controls as one block in its middle, one under the other or side by side, whatever size it has; made by `UIStyles.Panels.CreateCentered` and `CreateCenteredRow`. The controls keep their own size; their `Margin` is the room between them. A hidden control takes no room. Where the panel is too small for the block, it scrolls.
+
+Made by `UIStyles.Panels` (see the end of this file).
 
 
 ## CheckBox
@@ -97,8 +118,21 @@ Made by `UIStyles.ComboBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `AllowRemoveItems` | `bool` | `false` | get, set | Whether a right click on an entry of the open list offers to remove it (for lists the user owns: recent files, addresses, search words). Off by default; not for the `Simple` style. `ItemRemoving` can refuse it, `ItemRemoved` is the place to save the list. Entries of a `DataSource` are removed from it when it is a binding list; else the program does that. |
+| `AutoDropDownWidth` | `bool` | `false` | get, set | Whether the list is as wide as its widest entry (at least as wide as the box, at most as wide as the screen) instead of cutting the text at the width of the box. False by default. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the box: the selected (hovered) row of the list, and for the closed box the border when hovered and dropped down (the open list's frame has the latter). Left null, the neutral gray (`UIStyles.Colors.Sets.Gray`) for the closed box and the gray of the selection in other controls for the row; `UIStyles.ComboBoxes.CreatePrimary` makes one in the accent color. |
+| `DropDownAnimation` | `bool` | `true` | get, set | Whether the list slides open (true by default: the setting of the system for the animation of a list). False opens it at once. Only for this box: the setting of the system is put aside while its list opens and put back at once (in memory only; the setting in the Windows settings is not touched). |
+| `DropDownDirection` | `DropDownDirection` | `Down` | get, set | Where the list opens: `Down` (the default, as the system does), `Up`, or `Auto`: below the box, above it when the list would not fit below inside the window of the program (and the screen) - for a box at the bottom of a window. A list that opens upwards does not slide (the slide of the system always goes down). |
+| `Placeholder` | `string` | `""` | get, set | A pale text in the box while nothing is chosen ("Please choose ...") - also in a drop-down list, which the standard box cannot do. In the editable style it stands in the empty text field. Empty (the default) shows none. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
+| `SearchAsYouType` | `bool` | `false` | get, set | Typing shows the entries that contain the typed text anywhere. In the editable style the text stays free (also one that is in no entry); a drop-down list gets a text field for the search but still takes only its entries - anything else goes back to the last choice when the box is left. Off by default. |
+| `ShowClippedTooltip` | `bool` | `false` | get, set | Whether a tooltip with the whole text shows when the closed box cuts its text ("…") and the mouse rests on it. False by default. |
+| `WheelChangesSelection` | `bool` | `true` | get, set | Whether the mouse wheel over the closed box changes its entry (true by default, as in every combo box). False: the wheel goes on to the window behind the box - a page that scrolls - and a list that is open scrolls as usual; in a settings page the entries then do not change while the page is scrolled. For the box of the drop-down list style (the usual one). |
+
+| Event | Handler | Description |
+|---|---|---|
+| `ItemRemoved` | `EventHandler<ComboBoxItemEventArgs>` | Raised after an entry was removed by the user. |
+| `ItemRemoving` | `EventHandler<ComboBoxItemEventArgs>` | Raised before an entry is removed; `Cancel` keeps it. |
 
 
 ## ContextMenuStrip
@@ -115,6 +149,11 @@ Made by `UIStyles.ContextMenuStrips` (see the end of this file).
 | `Colors` | `UIColorSet` | - | get, set | The colors of the menu: the hovered item takes the set's hover color and text, an item whose submenu is open the pressed ones; the frame is not part of it (see `BorderColor`). Left null, the neutral gray; `UIStyles.ContextMenuStrips.CreatePrimary` makes one in the accent color. A `SelectionBackColor` set explicitly wins over the set's hover color. |
 | `SelectionBackColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected menu item. Defaults to the hover color of `Colors`, or without a set to a fixed, neutral gray (`BorderLight`); set this explicitly to use any color. The menus of the grids, the list view and the tab control set it to follow their own highlight color. |
 
+| Method | Description |
+|---|---|
+| `Add(string text, Action onClick)` | Adds an entry that runs `onClick` when clicked. |
+| `Add(string text, string symbol, Action onClick)` | Adds an entry with a symbol of `UIStyles.Symbols` as its picture, drawn in the color of the entry's text (so it follows the theme, the hover and the disabled look). `onClick` may be null, for an entry that only holds a submenu. |
+
 
 ## DataGridView
 
@@ -127,6 +166,19 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `ShowDeleteRowColumn` | `bool` | `false` | get, set | Whether a small "delete this row" button column is shown, pinned as the rightmost column regardless of what else is added afterward. Off by default - a consumer opts in any time after construction (typically right after adding its own columns). The column's own cells are never selectable (clicking one only ever deletes that row, same as selecting a row and pressing Delete already does) and it's never sortable. Also respects `AllowUserToDeleteRows`: clicking the button does nothing while that's false. |
+
+
+## EnumRadioPanel
+
+`ErikwnkWFUI.Controls.EnumRadioPanel` - based on `RadioPanel`
+
+A `RadioPanel` with a button for every value of an enum: the program reads and sets the value itself (`SelectedValue`) instead of an index, which stays right when the order changes.
+
+Made by `UIStyles.RadioButtons` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `SelectedValue` | `T?` | - | get, set | The chosen value; null for none. A value that has no button clears the choice. |
 
 
 ## FlowLayoutPanel
@@ -157,8 +209,25 @@ The surface is the one of the parent; children and layout are those of the stand
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the frame: the quiet line of the theme (moved until it is seen against the surface) until it is set; `Empty` gives that back. A `Colors` set colors the frame as long as this is not set by hand. |
+| `Checked` | `bool` | `true` | get, set | Whether the check box in the title is checked, and with it the contents are usable (`ShowCheckBox`). |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the frame: the `Hover` color of the set, moved just far enough to be seen against the surface. Null (the default) is the quiet line of the theme; `UIStyles.GroupBoxes.CreatePrimary` makes one that follows the accent. Not written by the designer (a set is code). |
+| `ShowCheckBox` | `bool` | `false` | get, set | A check box before the title that locks the contents of the group or frees them (`Checked`): a click on it or on the title, Space while it has the focus, or the title's access key. A control that was disabled before stays disabled. |
 | `TitleColor` | `Color` | `#686868` | get, set | The color of the title: the primary text color of the theme until it is set (moved lighter or darker only where the surface the box stands on would leave it unread); `Empty` gives that back. (`ForeColor` is not used: it is inherited from the parent and so cannot tell a color chosen for the title from the one of the form.) A disabled box shows it faded. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `CheckedChanged` | `EventHandler` | Raised when `Checked` changes. |
+
+
+## LanguageComboBox
+
+`ErikwnkWFUI.Controls.LanguageComboBox` - based on `ComboBox`
+
+The choice of the language made by `UIStyles.ComboBoxes.CreateLanguageStandard` / `CreateLanguagePrimary`. A combo box like any other, with `LanguageChosen`: the event for what the user picked, which `UIStyles.LanguageChanged` cannot tell from a language the program set itself (while it loaded its settings, say).
+
+| Event | Handler | Description |
+|---|---|---|
+| `LanguageChosen` | `EventHandler` | The user picked a language in this box (and the language is set already). Not raised when the language is set by the program (`UIStyles.Language`) or by another box: those only move the selection. A program that sets `SelectedIndex` of this box itself counts as a pick. |
 
 
 ## ListBox
@@ -173,13 +242,15 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 |---|---|---|---|---|
 | `AllowReorder` | `bool` | `true` | get, set | Whether items can be dragged to reorder them (drag handle on the right of each item) - also controls `AllowDrop`. Not with `MultiColumn`, `Sorted` or a `DataSource`. |
 | `BackColor` | `Color` | `#232323` | get, set | The color behind and below the items (the items have `ItemBackColor`); follows the theme until it is set. |
-| `BorderColor` | `Color` | `#464646` | get, set | The color of the frame (`BorderStyle``FixedSingle`, the default). Left alone it is the neutral gray border color of the theme in every variant, also for a list made with a color set or `CreatePrimary`; set it for a frame in another color (`UIStyles.Colors.Sets.Green.Hover`, say). |
+| `BorderColor` | `Color` | `#373737` | get, set | The color of the frame (`BorderStyle``FixedSingle`, the default). Left alone it is a quiet gray line, just seen against the surface the list stands on, in every variant, also for a list made with a color set or `CreatePrimary`; set it for a frame in another color (`UIStyles.Colors.Sets.Green.Hover`, say). `BorderStyle = None` takes the frame away. |
+| `CheckedItems` | `IReadOnlyList<object>` | - | get | The checked items that are in the list, in the order of the list. |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default. |
 | `DisabledBackColor` | `Color` | `#191919` | get, set | Background color for an item where `IsItemDisabled` returns true. (The selected item of a list that is disabled as a whole shows the selection color dimmed.) |
 | `DisabledForeColor` | `Color` | `#6E6E6E` | get, set | Text color for an item where `IsItemDisabled` returns true, and for every item of a list that is disabled as a whole. Left alone it is worked out from the background the text is on (light or dark, blended toward it); set to `Empty` to have it worked out again. |
 | `DisplayTextProvider` | `Func<object, string>` | - | get, set | Computes each item's display text from the item itself, e.g. `o => ((Track)o).Title`. Takes priority over `DisplayMember`; without it the text is what the standard list box makes of an item (`DisplayMember`, `FormatString`, or `item.ToString()`). |
 | `DragHandleColor` | `Color` | `#8C8C8C` | get, set | Color of the drag-handle glyph shown on the right of each item when `AllowReorder` is true. Left alone each item has the handle in a quiet version of its own text color (so it reads on a selected item in any color too); set to a color to have that one on every item, `Empty` to have it worked out again. |
 | `DragIndicatorColor` | `Color` | `#5A5A5A` | get, set | Color of the horizontal line shown at the drop position while dragging an item to reorder it. Defaults to a fixed, neutral gray (`BorderLight`), matching this control's own `SelectedBackColor` - set this explicitly (e.g. to `Primary`) for an accent-colored indicator instead. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the list while it has no items ("No entries"). Empty (the default) shows none. |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the items (see `ItemForeColor`), as in the standard list box. |
 | `HoverBackColor` | `Color` | `#333333` | get, set | Background color of the item currently under the mouse (not shown while the list is disabled or an item is being dragged). Left alone it is the row's own color a little way toward the text color - a step lighter on the dark theme, darker on the light one, so it shows on both (this reads the color of an even row); set to a color to have that one on every row, `Empty` to have it worked out again. |
 | `IconProvider` | `Func<object, Image>` | - | get, set | Optional per-item icon, drawn to the left of the display text. |
@@ -187,25 +258,31 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 | `ItemBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected/hovered/disabled) item. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected/disabled) item. The same as `ForeColor`. |
 | `ItemHeight` | `int` | `35` | get, set | Row height in pixels. Replaces the inherited `ItemHeight` (so the internal default stays in sync, and a height of 0 is not accepted). |
+| `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set | What a popup says about the item under the mouse: `list.ItemPopup = item => new[] { new InfoPopupSection("Title", "Text") };`. It is asked when the popup shows; null or an empty answer shows none. Null (the default) shows no popups. |
 | `SelectedBackColor` | `Color` | `#5A5A5A` | get, set | The color of the selection. The selected item shows it as a see-through tint over its row (a gray is stronger than a color, as in `SelectionOverlayColor`, but a little stronger still), the text stays the text of the item. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent. `UIStyles.ListBoxes.CreatePrimary` (or `CreateStandard` with a color set) sets it to the accent (the color of the set), the same split as `SelectionBackColor` and `SelectionOverlayColor`. |
 | `SelectedForeColor` | `Color` | `#F0F0F0` | get, set | Text color of the selected item. Left alone it is the text color of the other items (the selection is only a tint over the row); set to a color to have another one on the selected item, `Empty` to have the item color again. |
+| `ShowCheckBoxes` | `bool` | `false` | get, set | A check box in front of each item, clicked with the mouse or toggled with Space (every selected item in a multiple selection). The mark belongs to the item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects. Off by default. |
 | `ShowEnumeration` | `bool` | `false` | get, set | Prefixes each item with its 1-based position ("1.", "2.", ...). |
 
 | Event | Handler | Description |
 |---|---|---|
+| `ItemCheckedChanged` | `EventHandler<ItemCheckedEventArgs>` | Raised when an item is checked or unchecked, by the user or by the program. |
 | `ItemsReordered` | `EventHandler` | Raised after a drag-to-reorder moves an item to a new position (see `AllowReorder`). |
 
 | Method | Description |
 |---|---|
 | `ClearSelected()` | Clears the selection (every selected item) and repaints; does nothing when nothing is selected. Hides (does not override) the inherited `ClearSelected`. |
+| `IsChecked(int index)` | Whether the item at this place is checked. |
 | `MoveItem(int fromIndex, int toIndex)` | Moves an item to a new index without user drag interaction - does not raise `ItemsReordered`. An index that is not there, or the same one twice, changes nothing. Not for a sorted list (it puts every item in its own place) or one with a `DataSource` (its items cannot be moved): that is an `InvalidOperationException`, before anything is touched. |
+| `SetAllChecked(bool value)` | Checks every item, or takes every mark away (also of items that are not in the list any more). |
+| `SetChecked(int index, bool value)` | Checks or unchecks the item at this place. |
 
 
 ## ListView
 
 `ErikwnkWFUI.Controls.ListView` - based on `ListView`
 
-A dark-themed, multi-column ListView (Details view only: the other views - list, small and large icons, tiles - draw nothing, and `CheckBoxes` shows no boxes; group headers keep the system's color). Row selection - click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll - is entirely native, left to `MultiSelect` and `SelectedItems`. Only the visuals (row/header colors, fonts, the selection overlay) are this control's own. Hovering a cell whose text is wider than its column shows the full text in a tooltip. A click somewhere else in the application clears the selection - except on a button, a tool bar or a menu, which give commands that work on the selection. Ctrl+C copies every selected row as tab-separated columns; Ctrl+Shift+C does the same with a leading row of column names. Both also put an HTML table on the clipboard alongside the plain text, so apps that understand it (Word, Outlook, browsers, Excel, ...) paste an actual table instead of raw tabs. The right-click menu shows "Copy selection"/"Copy all", each with a submenu for the plain action or "As table". Every copy is confirmed with a `ToastForm`.
+A dark-themed, multi-column ListView (Details view only: the other views - list, small and large icons, tiles - draw nothing, and `CheckBoxes` shows no boxes; group headers are drawn in the text color of the rows, except where one has a footer, subtitle, link or picture: then the system draws them). Row selection - click, Ctrl+click, Shift+click, rubber-band drag with auto-scroll - is entirely native, left to `MultiSelect` and `SelectedItems`. Only the visuals (row/header colors, fonts, the selection overlay) are this control's own. Hovering a cell whose text is wider than its column shows the full text in a tooltip. A click somewhere else in the application clears the selection - except on a button, a tool bar or a menu, which give commands that work on the selection. Ctrl+C copies every selected row as tab-separated columns; Ctrl+Shift+C does the same with a leading row of column names. Both also put an HTML table on the clipboard alongside the plain text, so apps that understand it (Word, Outlook, browsers, Excel, ...) paste an actual table instead of raw tabs. The right-click menu shows "Copy selection"/"Copy all", each with a submenu for the plain action or "As table". Every copy is confirmed with a `ToastForm`.
 
 Made by `UIStyles.ListViews` (see the end of this file).
 
@@ -221,6 +298,7 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected item in this ListView's own right-click context menu. Defaults to a fixed neutral gray, matching `ContextMenuStrip`'s own CreateStandard default; `CreatePrimary` sets this to `Primary` instead, same pattern as `BorderColor`. |
 | `CopyConfirmation` | `CopyConfirmationStyle` | `Toast` | get, set | How a Ctrl+C/Ctrl+Shift+C copy is confirmed. Defaults to `Toast` (unchanged from before this existed). |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the list while it has no items ("No entries"). Empty (the default) shows none. |
 | `FixedRowCount` | `int` | `0` | get, set | The number of rows the list has room for: 0 (the default) is an ordinary list, one that is as big as it is made and scrolls. More than 0 makes it a display: it is exactly as wide as its columns and as high as the header and this many rows, whatever size it is given, so it never needs a scroll bar (a `MaximumSize` still limits it, as it does any control). Everything that does not change that size stays as it is: sorting, reordering the columns, selecting (switch them off with `SortingEnabled`, `AllowColumnReordering` and `AllowSelection` where the list only shows). A column that is made wider makes the list wider (`AllowColumnResizing` keeps them as they are). |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the rows (see `RowForeColor`, the same color); follows the theme until it is set. |
 | `HeaderBackColor` | `Color` | `#191919` | get, set | Background color of the column header row. |
@@ -228,11 +306,13 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `HeaderForeColor` | `Color` | `#8C8C8C` | get, set | Text color of the column header row. |
 | `MaximumSize` | `Size` | - | get, set |  |
 | `MinimumColumnWidth` | `int` | `40` | get, set | No column can be resized narrower than this. |
+| `RememberColumnsKey` | `string` | `null` | get, set | A name under which the widths, the order and the sorting of the columns are kept from one start of the program to the next (one per list). Set it before the list is shown; items that arrive later are sorted by `RestoreColumns`. Null (the default) keeps nothing. |
 | `RowBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected) row. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `RowForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected) row. |
 | `RowHeight` | `int` | `0` | get, set | Forces every row to this exact height in pixels. Unset (0) lets rows size themselves from `Font` as usual. Implemented via the classic Win32 trick of assigning a 1px-wide, N-tall `SmallImageList` - the native ListView derives its row height from the small image list's height when one is set, since there's no direct row-height API either. Don't also assign a real `SmallImageList` for per-item icons while this is set; the two would fight over the same slot. |
 | `SelectionOverlayColor` | `Color` | `#5A5A5A` | get, set | Painted on top of a selected cell instead of replacing its background, so a row's own color (e.g. severity) still shows through. Defaults to translucent gray; `CreatePrimary` sets it to `Selection` for an accent-colored look. |
-| `SortingEnabled` | `bool` | `true` | get, set | Whether clicking a column header cycles it through ascending, descending, and original item order - mirrors `SortingEnabled`. Defaults to true. Turn a single column off instead via `SetColumnSortable` if only that one shouldn't sort. |
+| `SortingEnabled` | `bool` | `true` | get, set | Whether clicking a column header cycles it through ascending, descending, and original item order - mirrors `SortingEnabled`. Defaults to true. Turn a single column off instead via `SetColumnSortable` if only that one shouldn't sort. In `VirtualMode` the list does not sort at all: the rows are the program's, which gets `ColumnClick` and sorts them itself. Rows stay in their groups. |
+| `StretchLastColumn` | `bool` | `false` | get, set | Whether the last column (as the columns are shown) takes what the others leave of the width, so that no empty strip stays at the right. It never gets narrower than 30 pixels of a 96 dpi screen. Not together with `AutoSizeToContent`. |
 | `ToastColors` | `UIColorSet` | - | get, set | The colors of the toast that confirms a copy (`Toast`): a color set (one of `UIStyles.Colors.Sets`, `UIStyles.Colors.CreateSet(color)` or a `Color`), null for the neutral gray. Until it is set it follows the look of the list: gray for the standard one, the color of the set of `CreateStandard(colors)`, the accent for `CreatePrimary`. |
 
 | Method | Description |
@@ -241,10 +321,36 @@ Made by `UIStyles.ListViews` (see the end of this file).
 | `IsColumnReorderable(int columnIndex)` | Whether the user can drag this column to another place (see `AllowColumnReordering` and `SetColumnReorderable`). |
 | `IsColumnResizable(int columnIndex)` | Whether the user can resize this column with the mouse (see `AllowColumnResizing` and `SetColumnResizable`). |
 | `IsColumnSortable(int columnIndex)` | Whether a click on the header of this column sorts the list by it (see `SortingEnabled` and `SetColumnSortable`). |
+| `RestoreColumns()` | Arranges and sorts the columns as they were saved (see `RememberColumnsKey`). |
+| `SaveColumns()` | Saves the columns now; the list does it by itself when it is closed. |
 | `SetColumnReorderable(int columnIndex, bool reorderable)` | Per-column override, independent of `AllowColumnReordering` - pins a column in place (e.g. a leading "Time" column) while the rest can still be dragged into a new order. |
 | `SetColumnResizable(int columnIndex, bool resizable)` | Per-column override, independent of `MinimumColumnWidth` - locks a column at its current width (e.g. a narrow status column) while others stay resizable. |
 | `SetColumnSortable(int columnIndex, bool sortable)` | Configurable per column, independent of `SortingEnabled` - a column can be excluded from sorting (e.g. one showing icons or actions rather than comparable data) while the rest stay sortable. |
 | `SetSortComparer(ColumnHeader column, IComparer comparer)` | Registers a custom comparer for a column's header-click sort, replacing the default (the sorted column's own text, compared the same "natural" way Windows Explorer's own file listing does - see CompareItemText/StrCmpLogicalW - so e.g. "Row 2" sorts before "Row 10"). The comparer receives the two `ListViewItem`s being compared, so it can read other SubItems or `Tag` instead of just the sorted column's text. Compare in plain ascending order - this control applies descending itself. Pass `null` to remove a comparer and revert that column to the default. |
+
+
+## LocalizedComboBox
+
+`ErikwnkWFUI.Controls.LocalizedComboBox` - based on `ComboBox`
+
+A themed combo box of values with texts in the language of the program: the choices are given with `Add` as a value and a function for its text, which is asked again when the language changes. `Value` is read and set without caring about positions, and `ValueChanged` is raised only for a choice of the user - setting the value by code, filling the list and a change of the language are silent. Made by `UIStyles.ComboBoxes.CreateLocalizedStandard`.
+
+Made by `UIStyles.ComboBoxes` (see the end of this file).
+
+A combo box of values of a type T, with texts in the language of the program. The defaults are not listed: the type needs a T.
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Text` | `string` | - | get, set |  |
+| `Value` | `T` | - | get, set | The chosen value (the default of while none is chosen). Setting it chooses the row with that value without raising `ValueChanged`; a value that is not in the list leaves none chosen. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `ValueChanged` | `EventHandler` | The user has chosen another value. Not raised by `Value` set by code. |
+
+| Method | Description |
+|---|---|
+| `Add(T value, Func<string> text)` | Adds a choice: the value and its text. The first choice added is selected. Returns the box, to add the next one in the same line. |
 
 
 ## LockableTextBox
@@ -257,19 +363,23 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `CanUnlock` | `bool` | `true` | get, set | Whether the user may unlock the box (true by default). False takes the pencil away and makes `BeginEdit`, the F2 key and the Enter key do nothing, while the box looks as it always does (it is not dimmed like a disabled one); `IsLocked` set from code still unlocks it. An editing that is going on is not interrupted: the box is locked again with the check mark and has no pencil then. |
 | `IsLocked` | `bool` | `true` | get, set | Whether the box is locked (true by default): read-only, with a pencil. Setting it from code locks or unlocks the box and raises `LockedChanged`, and nothing else: the text stays as it is, and the box does not take the focus (see `BeginEdit`, `AcceptEdit` and `CancelEdit` for what the user's buttons do). |
+| `IsPassword` | `bool` | `false` | get, set | Whether what the box holds is a password (false by default): the text is hidden (dots), and an eye left of the pencil shows it, also while the box is locked (or the keys Alt+F8). Locking the box hides it again. Not for a box of several lines. |
+| `IsPasswordShown` | `bool` | `false` | get, set | Whether the password is shown in plain text at the moment (false by default). |
 
 | Event | Handler | Description |
 |---|---|---|
 | `EditAccepted` | `EventHandler` | Raised when the user has accepted the text with the check mark or the Enter key; the box is locked again then. |
+| `EditAccepting` | `CancelEventHandler` | Raised when the user has accepted the text with the check mark or the Enter key, before the box is locked: a handler that finds the text wrong sets `Cancel` and the box stays open with the text as it is (and the focus), for example `box.EditAccepting += (s, e) => { if (!Valid(box.Text)) { box.ErrorText = "..."; e.Cancel = true; } };` - the red frame and the message of `ErrorText` go when the user changes the text. Not raised for `CancelEdit`. |
 | `EditCancelled` | `EventHandler` | Raised when the user has given up the editing with the Escape key; the old text is back and the box is locked again. |
 | `LockedChanged` | `EventHandler` | Raised when the box has been locked or unlocked (by the user or by code). |
 
 | Method | Description |
 |---|---|
-| `AcceptEdit()` | What the check mark does: locks the box with the text that was typed and raises `EditAccepted`. |
+| `AcceptEdit()` | What the check mark does: asks `EditAccepting` (a handler can refuse), then locks the box with the text that was typed, takes the focus away from it and raises `EditAccepted`. Returns false when the box is still open because a handler refused, true otherwise (also for a box that was locked already). |
 | `BeginEdit()` | What the pencil does: unlocks the box, gives it the focus and selects its text. |
-| `CancelEdit()` | What the Escape key does: gives the old text back, locks the box and raises `EditCancelled`. |
+| `CancelEdit()` | What the Escape key does: gives the old text back, locks the box, takes the focus away from it and raises `EditCancelled`. |
 
 
 ## MultiPanel
@@ -324,10 +434,20 @@ Made by `UIStyles.NumericUpDowns` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `AllowEmpty` | `bool` | `false` | get, set | Whether the field may be left without a number, for "any" or "automatic": read and set it with `NullableValue`. An arrow on an empty field brings back the number it had. Off by default. |
+| `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
+| `ButtonsAtSides` | `bool` | `false` | get, set | Whether the field has a "-" at its left and a "+" at its right instead of the two arrows at one side. Off by default. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arrow fields: their fill at rest, hovered, pressed and disabled, and the arrow on each. Left null, the neutral look of the theme: the gray set of the library on a dark theme, pale gray fields with a dark arrow on a light one; `UIStyles.NumericUpDowns.CreatePrimary` makes one in the accent color. |
+| `EmptyText` | `string` | `""` | get, set | A hint in an empty field that has not the focus ("any"). It is not a value. Empty by default. |
+| `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none. |
+| `NullableValue` | `decimal?` | - | get, set | The number, or null while the field is empty (see `AllowEmpty`). `Value` keeps the last number while the field is empty. |
 | `Prefix` | `string` | `""` | get, set | Text shown before the number in the field (for example "$ "); the `Value` stays the plain number. Empty by default. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
 | `Suffix` | `string` | `""` | get, set | Text shown after the number in the field (for example " %" or " px"); the `Value` stays the plain number. Empty by default. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `NullableValueChanged` | `EventHandler` | Raised when `NullableValue` has become another one, also when the field was emptied. |
 
 
 ## Panel
@@ -343,6 +463,28 @@ Made by `UIStyles.Panels` (see the end of this file).
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the frame when `BorderStyle` is `FixedSingle` (the system draws it in its own color, which is painted over; of `Fixed3D` only the outer line). Follows the theme (and, on a color, is moved until it is seen against it) until it is set; `Empty` gives that back. There is no frame by default. |
 
 
+## PathTextBox
+
+`ErikwnkWFUI.Controls.PathTextBox` - based on `TextField`
+
+A text box for the path of a file or a folder, with a folder symbol in it that opens the dialog of Windows (also F4). The dialog starts where the path in the box points to, the file in it preselected. Made by `UIStyles.TextBoxes.CreatePath`.
+
+Made by `UIStyles.TextBoxes` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Filter` | `string` | `""` | get, set | The kinds of files the dialog offers, as in `Filter` ("Text files\|*.txt"); all files when empty. |
+| `SelectsFolder` | `bool` | `false` | get, set | Whether a folder is chosen instead of a file (false by default). |
+
+| Event | Handler | Description |
+|---|---|---|
+| `PathPicked` | `EventHandler` | Raised when a path has been chosen in the dialog (typing raises `TextChanged` as usual). |
+
+| Method | Description |
+|---|---|
+| `Browse()` | Opens the dialog and puts the choice into the box. False where the user cancelled. |
+
+
 ## ProgressBar
 
 `ErikwnkWFUI.Controls.ProgressBar` - based on `ProgressBar`
@@ -355,12 +497,14 @@ The defaults below are those of `UIStyles.ProgressBars.CreateStandard()`: the ty
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the fill glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `BackColor` | `Color` | `#232323` | get, set | The color of the track. By default the recessed surface of the theme (it follows a change of the theme). Set a color for another one. `Transparent` - which a `ProgressBar` cannot have itself - makes the bar look transparent: the track takes the color of the panel it lies on, also when that changes (and in both themes). `Empty` gives the default back. Independent of `BorderStyle`. |
 | `BorderColor` | `Color` | `#464646` | get, set | The color of the border (see `BorderStyle`). By default the quiet line of the library for the panel the bar lies on (as the frame of a panel): the gray of the theme, moved only as far as the panel needs to keep it seen (1.5:1); it follows the panel and the theme. Set a color for another one, `Empty` gives the default back. |
 | `BorderStyle` | `BorderStyle` | `FixedSingle` | get, set | The thin border around the bar: `FixedSingle` (the default; `Fixed3D` looks the same) or `None`, where the bar has no frame of its own and its edge is the track. Only the border: the color of the track is `BackColor`, which can be transparent. |
 | `PercentageAlign` | `HorizontalAlignment` | `Right` | get, set | Where the percentage stands on the bar: left, centered or right (the default); see `TextAlign`. It keeps the room of its widest form ("100 %") when it is drawn apart from the text. |
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole `Text` while the mouse is on the bar and the text is cut with an ellipsis or moves (on by default); a text that is shown whole has none. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the value is written on the bar as a percentage ("42%" in English, "42 %" in German; off by default). With a `Text` the text stands on the left and the percentage on the right (see `TextAlign` and `PercentageAlign`). Not in the `Marquee` style, which has no value. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to `Normal` (the default) it is as before. A disabled one stays gray. |
 | `Text` | `string` | `""` | get, set | A text written on the bar (for a message about the state, like "Uploading ..."); empty by default. It is in the colors that can be read on the track and on the fill, on whatever fill level the bar has. |
 | `TextAlign` | `HorizontalAlignment` | `Left` | get, set | Where the `Text` stands on the bar: left (the default), centered or right. At the same place as the percentage (`PercentageAlign`) both are one text, "Upload – 42%"; at another place they are drawn apart, for instance the text left and the percentage right. |
 | `TextColor` | `Color` | `Empty` | get, set | The color of the `Text` and the percentage where they stand on the track. `Empty` (the default) is the one that reads best on the track (4.5:1); a disabled bar has the quiet text color of the library in any case. |
@@ -378,8 +522,12 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `CollapsibleSections` | `bool` | `false` | get, set | Whether the user can fold a section away and open it again: with a click on its header, or with Space, Enter or the arrow keys left and right after Tab has reached it. A small arrow at the right of the header says which it is. Off by default. |
 | `Colors` | `UIColorSet` | - | get, set | The color of the line at the left edge of each section header: the `Hover` color of the set is the main color (brought to where it is seen against the header). Null (the default) is no line; `UIStyles.PropertyTables.CreatePrimary` makes one that follows the accent; `CreateStandard(colors: ...)` takes a color set or simply a color. The labels, the cells and the controls in them stay as they are (the controls have colors of their own). Not written by the designer (a set is code). |
 | `LabelWidth` | `int` | `130` | get, set | The width of the label column in pixels at 96 dpi (130 by default; scaled to the screen). A label that is longer than this wraps onto more lines; what does not fit the row then is cut, and the whole text is its tooltip. Takes effect at once for the rows that are there. |
+| `PreferredHeight` | `int` | `0` | get | The height in pixels that the rows that are shown need, with the padding of the table: hidden rows (`Visible`) take none. A window that is as high as its table needs is made with `AppForm.FitHeightTo`. |
+| `RowHeight` | `int` | `42` | get, set | The height of a row added without a height of its own, in pixels at 96 dpi (42 by default; a row is always as high as its highest editor needs). It counts for the rows added after it is set; set it before the first `AddRow`. |
+| `SelectableLabels` | `bool` | `true` | get, set | Whether the texts of the left column can be selected with the mouse and copied (Ctrl+C or the right-click menu); they cannot be changed. On by default. The Tab key does not stop on them. The titles of the sections are not affected. |
 
 | Method | Description |
 |---|---|
@@ -393,7 +541,9 @@ Made by `UIStyles.PropertyTables` (see the end of this file).
 | `AddRow(string labelText, int rowHeight, PropertyColumn[] columns)` |  |
 | `AddSection(Func<string> title)` | A section whose title follows the language: `title` is asked now and again each time the language changes (`UIStyles.LanguageChanged`) - for a program's own texts. |
 | `AddSection(string title)` | Adds a full-width section header row; the handle can hide or disable it. |
-| `ClearRows()` | Removes every row and section, leaving an empty table. The editor controls added via `AddRow` are only detached - `Dispose` is NOT called on them, so they keep whatever state they had (text, selection, checked state, ...) and can be re-added afterward via a fresh AddRow. Handy for rebuilding a table live (e.g. on a language switch, re-adding the same controls with new labels) without losing in-progress editor state; if a caller genuinely wants the old controls gone for good, dispose them explicitly first. Everything the table built itself (labels, cells) is disposed, and the `PropertyRow` handles of the old rows do nothing any more. |
+| `ClearRows()` | Removes every row and section, leaving an empty table. The editor controls added via `AddRow` are only detached - `Dispose` is NOT called on them, so they keep whatever state they had (text, selection, checked state, ...) and can be re-added afterward via a fresh AddRow; if a caller genuinely wants the old controls gone for good, dispose them explicitly first. An open drop-down list of a combo box is closed first. Still, better not call it from the event of an editor that is in use (a combo box that has just been chosen from, on a language switch). For a language switch give the labels as functions (`AddRow`) - the table follows the language by itself. Everything the table built itself (labels, cells) is disposed, and the `PropertyRow` handles of the old rows do nothing any more. |
+| `MoveRow(PropertyRow row, PropertyRow before)` | Moves a row or section in front of another one, or to the end. To insert a row between others, add it and move it: `table.MoveRow(table.AddRow("Name", box), otherRow);` |
+| `RemoveRow(PropertyRow row)` | Removes one row or section; the rows below move up. As with `ClearRows` the editors of the row are only detached (not disposed), so they can be added again. Do not call it from the event of an editor of that row that is in use. |
 
 
 ## RadioButton
@@ -414,6 +564,25 @@ Radio buttons with the same parent are one group; use RadioGroup for one choice 
 | `ForeColor` | `Color` | `ControlText` | get, set | The color of the label. Without one that was set (also when the parent has one) the label has the color of the theme, moved lighter or darker where the page behind it would leave it unread, and follows a change of the theme. A color that was set is the label's color as it is (dimmed when the box is disabled); set `Color.Empty` for the color of the library again. The box and its mark have the colors of `Colors`, whatever this says. |
 
 
+## RadioPanel
+
+`ErikwnkWFUI.Controls.RadioPanel` - based on `FlowLayoutPanel`
+
+The radio buttons of one choice, made from their texts and laid out one under the other or side by side, with the `RadioGroup` that knows the choice; made by `UIStyles.RadioButtons.CreateGroupStandard` and `CreateGroupPrimary`. It is as big as its buttons need.
+
+Made by `UIStyles.RadioButtons` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Buttons` | `IReadOnlyList<RadioButton>` | - | get | The buttons, in the order of their texts. |
+| `Group` | `RadioGroup` | - | get | The group behind the buttons. |
+| `SelectedIndex` | `int` | - | get, set | The index of the chosen button, -1 for none. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `SelectionChanged` | `EventHandler` | Raised when another button is chosen, or the choice is cleared. |
+
+
 ## ReadOnlyDataGridView
 
 `ErikwnkWFUI.Controls.ReadOnlyDataGridView` - based on `DataGridView`
@@ -431,9 +600,11 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 | `ColumnReorderIndicatorColor` | `Color` | `#5A5A5A` | get, set | Color of the vertical line the header shows while a column is being dragged to reorder it. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent - same pattern as `SelectionBackColor` and ListView's own ColumnReorderIndicatorColor. |
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Background of a hovered/selected item in this grid's own right-click context menu. Defaults to a fixed neutral gray, matching `ContextMenuStrip`'s own CreateStandard default; the factories' CreatePrimary variants set this to `Primary` instead, same pattern as `BorderColor`. |
 | `DeselectOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button somewhere else in the window (not on a button, a tool bar or a menu) takes the selection away. On by default; a grid whose cell is being edited keeps its selection. |
+| `EmptyText` | `string` | `""` | get, set | A text in the middle of the grid while it has no rows ("No entries"). Empty (the default) shows none. |
 | `HeaderBackColor` | `Color` | `#191919` | get, set | Background color of the column header row. |
 | `HeaderForeColor` | `Color` | `#8C8C8C` | get, set | Text color of the column header row. |
 | `MinimumColumnWidth` | `int` | `40` | get, set | No column can be resized narrower than this - mirrors `MinimumColumnWidth`. Whichever of this or the column's own native `MinimumWidth` is larger actually applies. |
+| `RememberColumnsKey` | `string` | `null` | get, set | A name under which the widths, the order and the sorting of the columns are kept from one start of the program to the next (one per table). Set it before the grid is shown; rows that arrive later are sorted by `RestoreColumns`. Null (the default) keeps nothing. |
 | `RowBackColor` | `Color` | `#232323` | get, set | Background color of a normal (not selected) row. Odd/even rows alternate between this and a slightly darker shade of it. |
 | `RowForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected) row. |
 | `SelectionBackColor` | `Color` | `#5A5A5A` | get, set | Background color of a selected cell/row. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent - `CreatePrimary`/ `CreateReadOnlyPrimary` set this to `Primary` explicitly instead, same pattern as ListView's SelectionOverlayColor. |
@@ -443,8 +614,12 @@ Made by `UIStyles.DataGridViews` (see the end of this file).
 
 | Method | Description |
 |---|---|
+| `AddSymbolColumn(string symbol, string tooltip, Action<DataGridViewRow> onClick, Func<DataGridViewRow, bool> isEnabled)` | Adds a narrow column at the right with a symbol in every row; a click on it (or Space / Enter) calls `onClick` with the row, whose `DataBoundItem` is the item of it. It is a column of the library's own: not sorted, moved, resized or pasted into. `grid.AddSymbolColumn(UIStyles.Symbols.Folder, "Open folder", row => Open(row.DataBoundItem));` |
+| `FitColumn(DataGridViewColumn column, String[] texts)` | Makes the column as wide as its header (with room for the sort arrow) and the widest of the `texts`, or of the cells it has when none are given. The width then stays (the user can still drag it); it is measured again when the font changes, not with new data. `grid.FitColumn(timeColumn, "00:00:00", "Running");` |
 | `IsColumnReorderable(int columnIndex)` | Whether the user can drag this column to another place (see `AllowColumnReordering` and `SetColumnReorderable`). |
 | `IsColumnResizable(int columnIndex)` | Mirrors `IsColumnResizable` - see `AllowColumnResizing`/`SetColumnResizable`. |
+| `RestoreColumns()` | Arranges and sorts the columns as they were saved (see `RememberColumnsKey`). |
+| `SaveColumns()` | Saves the columns now; the grid does it by itself when it is closed. |
 | `SetColumnReorderable(int columnIndex, bool reorderable)` | Configurable per column, independent of `AllowColumnReordering`: a column can be pinned in place (e.g. `DataGridView`'s own delete-row column, always pinned rightmost) while the rest can still be freely dragged into a new order. |
 | `SetColumnResizable(int columnIndex, bool resizable)` | Configurable per column, independent of `AllowColumnResizing`: a column can be locked at its current width entirely (e.g. `DataGridView`'s own delete-row column) while the rest can still be freely resized. Mirrors `SetColumnResizable`. |
 | `SetSortComparer(DataGridViewColumn column, IComparer comparer)` | Registers a custom comparer for a specific column, used by column-header sorting (see `SortingEnabled`/ `CycleSort`) instead of the default comparison (`IComparable`, falling back to case-insensitive string comparison) - useful for a column whose cell values don't sort correctly as plain strings/IComparables on their own, e.g. dates stored in a non-lexicographic text format, or numbers stored as strings. The comparer receives the two cells' raw `Value` objects and is expected to compare them in plain ascending order - this control still applies ascending/descending itself, the same way it already does for the default comparison, so a registered comparer never needs to know which direction is currently active. Pass `null` as `comparer` to remove one and revert that column to the default. Set any time after the column exists; not tied to binding order the way `SortingEnabled` is. |
@@ -464,6 +639,7 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `Appearance` | `TabAppearance` | `Normal` | get, set | Always `Normal` - this control only draws tabs, never button-style tabs. Setting anything else throws. |
 | `BorderColor` | `Color` | `#464646` | get, set | Color of the tab outlines and the border around the page area. |
 | `DisabledTabForeColor` | `Color` | `#6E6E6E` | get, set | Text color of a tab whose page is disabled. |
+| `EqualTabWidths` | `bool` | `false` | get, set | Whether the tabs share the width of the control in equal parts instead of being as wide as their texts. |
 | `HeaderBackColor` | `Color` | `Transparent` | get, set | Background behind the tabs, where no tab is drawn. Transparent by default, so the parent shows through and only the tabs and the page box are visible. |
 | `HoverTabBackColor` | `Color` | `#323232` | get, set | Background of the tab under the mouse. Only used while `HotTrack` is on - which it is by default here, unlike the standard control. By default a dark theme lightens a hovered tab (`BackgroundLight`) and a light theme steps it toward the selected tab from the dark side (`BackgroundDarkElevated`), so a hovered tab never looks more selected than the selected one. |
 | `PageBackColor` | `Color` | `#232323` | get, set | Background color of the pages, applied to pages that don't have a color of their own - existing ones and ones added later. A page whose `BackColor` was set individually keeps it, as with the standard control. |
@@ -498,7 +674,53 @@ The defaults below are those of `UIStyles.Labels.CreateStandard()`: the type has
 | `ScrollPauseOnHover` | `bool` | `false` | get, set | Whether the moving text stands still while the mouse is on the label, so that it can be read. Off by default. |
 | `ScrollSeparator` | `LabelScrollSeparator` | `Dot` | get, set | The sign between the end of the text and its next appearance in the endless mode: a dot (the default), a bar, a diamond or none. |
 | `ScrollSpeed` | `LabelScrollSpeed` | `Medium` | get, set | How fast the moving text moves: slowly, at a medium speed (the default) or fast. |
-| `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text moves because it is too long for the label (on by default). A text that fits has none, and neither has one that does not move (a standard label with `AutoEllipsis` has a tooltip of its own). |
+| `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole text while the mouse is on the label and the text is too long for it: it ends in an ellipsis or moves (on by default). A text that fits has none. It is the tooltip of the library. |
+
+
+## SearchTextBox
+
+`ErikwnkWFUI.Controls.SearchTextBox` - based on `TextField`
+
+The box of a search: a magnifier and an x at its right end, and `SearchRequested` once the user stops typing for a moment - not for every letter. Enter and the magnifier search at once, Escape empties the box. Made by `UIStyles.TextBoxes.CreateSearch`.
+
+Made by `UIStyles.TextBoxes` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `SearchDelay` | `int` | `300` | get, set | How long the user has to stop typing before the search starts, in milliseconds (300). |
+
+| Event | Handler | Description |
+|---|---|---|
+| `SearchRequested` | `EventHandler` | Time to search: the user paused after typing (and the text is another than the last time), emptied the box, pressed Enter or clicked the magnifier. The text to search for is `Text`. |
+
+| Method | Description |
+|---|---|
+| `SearchNow()` | Searches now for what is in the box. |
+
+
+## SeekBar
+
+`ErikwnkWFUI.Controls.SeekBar` - based on `Panel`
+
+A ready-made position control for players: a `TrackBar` that runs over the length of a track, with the time written beside it ("0:00 / 3:07"). `Duration` is the length (zero while it is not known: the bar is disabled and the time reads "-:- / -:-"), `Position` where the player is. A position set from code moves the bar (not while the user drags it, so a timer can feed it all the time) and raises nothing; `PositionChanged` comes only when the user seeks (drag, click on the bar, the arrow keys by `SeekStep`, Page Up and Down by three steps, the mouse wheel). While the user drags, a popup above the thumb shows the time that a release would seek to. Make one with `UIStyles.SeekBars`. It makes no sound itself: a player that implements `IAudioPosition` (of ErikwnkCore) is coupled with `Target` - the control seeks it, and follows it when it moves by itself. `Slider` is reachable for what is not offered here; right-to-left layouts are not supported.
+
+Made by `UIStyles.SeekBars` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Colors` | `UIColorSet` | - | get, set | The colors of the bar and its popup (a color set, or simply a color). Null (the default) is gray; `UIStyles.SeekBars.CreatePrimary` follows the accent. |
+| `Duration` | `TimeSpan` | - | get, set | The length of the track; zero (the default) while it is not known. Setting it keeps the position inside. |
+| `IsDragging` | `bool` | `false` | get | True while the user drags the bar; code that feeds `Position` from a timer can pause meanwhile (setting it is ignored anyway). |
+| `Position` | `TimeSpan` | - | get, set | Where the player is. Limited to 0 and `Duration`; setting it moves the bar and the time without raising `PositionChanged`, and is ignored while the user drags the bar. |
+| `SeekStep` | `TimeSpan` | - | get, set | How far the arrow keys seek (10 seconds by default); Page Up and Down seek three times as far. |
+| `ShowTime` | `bool` | `true` | get, set | Whether the time ("0:00 / 3:07") is written beside the bar. On by default. |
+| `Slider` | `TrackBar` | - | get | The bar, for what the control does not offer by itself (the colors of the popup ...). Do not change its range or value. |
+| `Target` | `IAudioPosition` | - | get, set | The player this control is coupled to; null (the default) is none. On assigning, the control takes over its length and position; from then on every seek by the user is passed on to it and the control follows `PositionChanged` of the player (also when it is raised on another thread). The control lets go of it when it is disposed. |
+| `TimeLabel` | `Label` | - | get | The label with the time. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `PositionChanged` | `EventHandler` | Raised when the user seeks (drag, click on the bar, keys, wheel), once for each other position; not when code sets `Position`. |
 
 
 ## SlimProgressBar
@@ -511,6 +733,7 @@ Made by `UIStyles.SlimProgressBars` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the fill glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `BackColor` | `Color` | `#464646` | get, set | The color of the track. By default the quiet line of the library for the panel the bar lies on (as the frame of a panel): the gray of the theme, moved only as far as the panel needs to keep the track seen (1.5:1) - the track has no border of its own here. It follows the panel and the theme. Set a color for another one, `Empty` gives the default back; a transparent color is the one of the panel. |
 | `ForeColor` | `Color` | `ControlText` | get, set | The color of the fill. The bars of `UIStyles.SlimProgressBars` have the main color of their color set (or the gray) until one is set; that color is moved only as far as needed to stand out from the track (3:1), a color set here is used as it is. `Empty` gives the default back. |
 | `MarqueeAnimationSpeed` | `int` | `100` | get, set | The time in milliseconds between two steps of the marquee (100 by default); 0 stops it. |
@@ -519,6 +742,7 @@ Made by `UIStyles.SlimProgressBars` (see the end of this file).
 | `PercentageAlign` | `HorizontalAlignment` | `Right` | get, set | Where the percentage stands in its line above or below the strip: right (the default), centered or left; see `TextAlign`. It keeps the room of its widest form ("100 %") when it is drawn apart from the text. |
 | `ShowFullTextToolTip` | `bool` | `true` | get, set | Whether a tooltip shows the whole `Text` while the mouse is on the bar and the text is cut with an ellipsis or moves (on by default); a text that is shown whole has none. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the value is written as a percentage ("42%" in English, "42 %" in German; off by default), at the `TextPosition`. Above and below the bar it stands on the right, with the `Text` on the left; at the sides both are one text: "Upload – 42%". Not in the `Marquee` style, which has no value. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the fill has; back to `Normal` (the default) it is as before. A disabled one stays gray. |
 | `Step` | `int` | `10` | get, set | How much `PerformStep` adds to `Value` (10 by default, as in the standard control). |
 | `Style` | `ProgressBarStyle` | `Continuous` | get, set | How the fill looks: `Continuous` (the default), `Blocks`, or `Marquee` - a block that runs through the bar again and again, for an action whose duration is not known (`Value` does not matter then). |
 | `TabStop` | `bool` | `false` | get, set | Whether the Tab key stops on the bar. By default not: a bar only shows something and cannot be used. |
@@ -546,6 +770,7 @@ Made by `UIStyles.Spinners` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `Animated` | `bool` | `false` | get, set | Whether the ring of a known load glides to a greater `Value` in a fifth of a second instead of jumping there (off by default). A smaller value is shown at once, as is every value while Windows has the animations switched off. A percentage that is written says the real value from the first moment. |
 | `ArcColor` | `Color` | `Empty` | get, set | An explicit color of the arc, overriding `Colors` and `UseStatusGradient` (not the disabled look). `Empty` (the default) uses those rules. |
 | `Colors` | `UIColorSet` | - | get, set | The colors of the arc: its main color is the `Hover` color of the set (Green is the usual green, the primary set the accent). Null (the default) is the neutral gray; `UIStyles.Spinners.CreatePrimary` makes one that follows the accent. `ArcColor` and `UseStatusGradient` win over it. Not written by the designer (a set is code). |
 | `HideWhenStopped` | `bool` | `false` | get, set | True = the ring is not drawn while `IsSpinning` is false (the `Text` stays); false (the default) = the ring stands still where it is. |
@@ -553,11 +778,54 @@ Made by `UIStyles.Spinners` (see the end of this file).
 | `IsSpinning` | `bool` | `true` | get, set | Whether the arc turns (true by default). False stands it still where it is, e.g. while nothing is loading; with `HideWhenStopped` the ring is gone then. It also stands still while the control is disabled or while Windows has the animations switched off (the ring stays visible then). A known load (`IsIndeterminate` off) never turns. |
 | `ShowPercentage` | `bool` | `false` | get, set | Whether the `Value` is written (bold, as a number) in the centre of the ring (off by default). The digits scale to the ring, with the size of "100" so that they do not change while the number counts up; in a ring too small for them (below about 30 px) they are left out. `UIStyles.Spinners.CreateProgress*` make a ring of 40 px. |
 | `Speed` | `SpinnerSpeed` | `Medium` | get, set | How fast the arc turns (a turn in about 1.2 seconds by default, the same on every computer). It has no effect on a known load. |
+| `State` | `ProgressFillState` | `Normal` | get, set | Says that the task went wrong (red) or waits (yellow), whatever color the ring of a known load has; back to `Normal` (the default) it is as before. A disabled one stays gray. The turning arc is colored as well. |
 | `Text` | `string` | `""` | get, set | A text next to the ring (empty by default: only the ring). Make the control as wide as ring and text need - the ring is a circle as high as the control (with the text left or right of it) or as large as the room left by the text (above or below it), and a text that does not fit is cut with an ellipsis. A screen reader reads it as the name. |
 | `TextPosition` | `SpinnerTextPosition` | `Right` | get, set | Where the `Text` stands in relation to the ring (right of it by default). |
 | `Thickness` | `int` | `0` | get, set | Stroke width in pixels. 0 (the default) scales it to the size of the control (an eighth, at least 2 px). |
 | `UseStatusGradient` | `bool` | `false` | get, set | True = the arc color tells the state of the load: a solid color blended red (0) over yellow to green (100) by `Value`. Ignored when `ArcColor` is set. As `UseStatusGradient`. |
 | `Value` | `int` | `0` | get, set | The load, as a percentage from 0 to 100 (a value outside is limited to it; 0 by default). It colors the arc with `UseStatusGradient`, is written in the centre with `ShowPercentage`, is the length of the arc with `IsIndeterminate` off and then also the value for a screen reader. |
+
+
+## SplitContainer
+
+`ErikwnkWFUI.Controls.SplitContainer` - based on `SplitContainer`
+
+The standard `SplitContainer` with a divider of the library: a thin line with a grip, in the color of the set while the mouse is on it, that moves with the mouse while it is dragged. With `RememberKey` its place is kept from one start of the program to the next. Made by `UIStyles.SplitContainers`.
+
+Made by `UIStyles.SplitContainers` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `RememberKey` | `string` | `null` | get, set | A name under which the place of the divider is kept (one per view). It is put back when the view is shown, and written when the user has moved it. With `FixedPanel` the size of that part is kept, else the share of each. Null (the default) keeps nothing. |
+
+
+## StatusLabel
+
+`ErikwnkWFUI.Controls.StatusLabel` - based on `Control`
+
+A colored dot and a text that show in which state something is, made by `UIStyles.Labels.CreateStatus`. The program says which states there are (`Add`: a value of its own, such as one of an enum or a text, with the text and the color to show) and then only sets `State`. A state without a color, and the label without a state, has a gray dot.
+
+Made by `UIStyles.Labels` (see the end of this file).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `State` | `object` | - | get, set | The state that is shown; null for none (the text the label was made with, and a gray dot). Only a state that was made known with `Add` can be set. May be set from any thread. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `StateChanged` | `EventHandler` | Raised when `State` has become another one, on the thread of the label. |
+
+| Method | Description |
+|---|---|
+| `Add(object state, string text, UIColorSet colors)` | Makes a state known: the text and the color the label shows while `State` is it. Adding a state again replaces it, for another language for example. |
+| `Set(object state, string text)` | Sets `State` and shows another text than the one of the state, until the state is set again. May be used from any thread. |
+
+
+## SymbolButton
+
+`ErikwnkWFUI.Controls.SymbolButton` - based on `Button`
+
+A button that shows a symbol, exactly in the middle of what is seen of it. Made by `UIStyles.Buttons.CreateSymbol`.
 
 
 ## TabControl
@@ -573,6 +841,9 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | `AllowUserToAddTabs` | `bool` | `true` | get, set | Lets the user add tabs from the right-click menu. On by default. |
 | `AllowUserToCloseTabs` | `bool` | `true` | get, set | Lets the user close tabs from the right-click menu - never the last one. On by default. |
 | `AllowUserToRenameTabs` | `bool` | `true` | get, set | Lets the user rename tabs - from the right-click menu and, see `RenameTabOnDoubleClick`, by double-clicking. On by default. |
+| `AllowUserToReorderTabs` | `bool` | `true` | get, set | Lets the user drag a tab to another place among the others. On by default. Not with more than one row of tabs, where the native control moves the rows about by itself. |
+| `AllowUserToSortTabs` | `bool` | `false` | get, set | Adds "Sort tabs by name" to the right-click menu. Off by default; `SortTabs` sorts from code with or without it. |
+| `CloseTabOnMiddleClick` | `bool` | `true` | get, set | Whether a click with the middle button closes the tab, as in a browser. On by default; only where the user may close it (`AllowUserToCloseTabs`, `SetTabClosable`, never the last one), and `TabClosing` is asked. |
 | `ContextMenuSelectionColor` | `Color` | `#5A5A5A` | get, set | Selection color of the built-in right-click menu. Defaults to a neutral gray (`BorderLight`); the Primary factory sets it to the accent, same as on `ContextMenuSelectionColor`. |
 | `IsRenamingTab` | `bool` | `false` | get | Whether a tab's name is being edited right now. |
 | `MaxTabNameLength` | `int` | `40` | get, set | The most characters a tab name can have when the user types it - the rename box stops accepting more, and a pasted text is cut to fit. 40 by default; must be at least 1. Names that are already longer are left as they are until they are edited. |
@@ -584,18 +855,22 @@ Made by `UIStyles.TabControls` (see the end of this file).
 | Event | Handler | Description |
 |---|---|---|
 | `TabAdding` | `EventHandler<TabAddingEventArgs>` | Raised before a tab is added from the context menu. Cancel it, or replace `TabPage` to add a different page. |
-| `TabClosing` | `EventHandler<TabClosingEventArgs>` | Raised before a tab is closed from the context menu. Cancel it to keep the tab. |
+| `TabClosing` | `EventHandler<TabClosingEventArgs>` | Raised before the user closes a tab (context menu or middle button). Cancel it to keep the tab. |
+| `TabMoved` | `EventHandler<TabMovedEventArgs>` | Raised after the user dragged a tab to another place (once, when the button is let go). |
 | `TabRenameStarting` | `EventHandler<TabRenameStartingEventArgs>` | Raised when a rename is about to start - and also when the control only checks whether one would be allowed, to enable or disable the menu entry. Cancel it to keep that tab's name from being edited. |
 | `TabRenamed` | `EventHandler<TabRenamedEventArgs>` | Raised after a tab got its new name. |
 | `TabRenaming` | `EventHandler<TabRenamingEventArgs>` | Raised before a typed name is applied to a tab. Cancel it to keep the old name, or change `NewName`. |
+| `TabsSorted` | `EventHandler` | Raised after the user sorted the tabs from the menu, when their order changed. |
 
 | Method | Description |
 |---|---|
 | `BeginRenameTab(int index)` | Turns the name of a tab into a text box: type the new name, Enter or leaving the box applies it, Escape drops it. The tab is selected first. Returns whether the edit started - it does not without `AllowUserToRenameTabs`, for a tab that was locked with `SetTabRenamable` or vetoed through `TabRenameStarting`. |
 | `IsTabClosable(TabPage tabPage)` | Whether `SetTabClosable` allows closing this tab. Says nothing about the control-wide switch or the last-tab rule. |
 | `IsTabRenamable(TabPage tabPage)` | Whether `SetTabRenamable` allows renaming this tab. Says nothing about the control-wide switch or `TabRenameStarting`. |
+| `MoveTab(TabPage tabPage, int newIndex)` | Puts a page at another index, to restore a saved order for example. The selection stays on its page; no event is raised. |
 | `SetTabClosable(TabPage tabPage, bool closable)` | Allows or forbids the user to close one tab, on top of `AllowUserToCloseTabs` (which forbids it for all). A tab is closable until this says otherwise - though never the last one left. |
 | `SetTabRenamable(TabPage tabPage, bool renamable)` | Allows or forbids the user to rename one tab, on top of `AllowUserToRenameTabs` (which forbids it for all). A tab is renamable until this says otherwise. |
+| `SortTabs(Comparison<TabPage> comparison)` | Puts the tabs in order: by their names, A to Z with numbers as numbers ("Tab 2" before "Tab 10"), or as the given comparison says. Pages that compare as equal keep their order, and the selection stays on its page. |
 
 
 ## TableLayoutPanel
@@ -625,10 +900,17 @@ Made by `UIStyles.TextBoxes` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `BorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set for a box that has one (`CreatePrimary`: the accent); a color set here stays as it is whatever the theme does. |
+| `ClearErrorOnTyping` | `bool` | `true` | get, set | Whether `ErrorText` goes when the text of the box changes (true by default: the user is correcting it). |
 | `Colors` | `UIColorSet` | - | get, set | The color of the frame while the box has the focus: the `Hover` color of the set is the main color (brought to where it is seen against the field). Null (the default) is the text color of the field; `UIStyles.TextBoxes.CreatePrimary` makes one that follows the accent; `CreateStandard(colors: ...)` takes a color set or simply a color. The fill and the text stay those of the theme. Not written by the designer (a set is code). |
+| `ErrorText` | `string` | `null` | get, set | The message for a wrong entry, null or empty (the default) when there is none: the frame turns red (of a box with a frame), the message is the tooltip while the mouse is over the box - instead of the whole text of a text that is cut - and a screen reader reads it as the description of the box. It goes when the program sets it to null, and when the text changes (`ClearErrorOnTyping`). |
+| `FocusBorderColor` | `Color` | `Empty` | get, set | The color of the frame while the box has the focus. Empty (the default) is the color of the set for a box that has one, and a lighter gray than the quiet outline for one that has none; a color set here replaces either. A message for a wrong entry (`ErrorText`) is red whatever this is. |
 | `Placeholder` | `string` | `""` | get, set | A hint that is shown in the muted color while the box is empty and has not the focus (as the placeholder of a web page); it is painted over the box and never is its `Text`. Empty (the default) is none. |
 | `PlaceholderText` | `string` | `""` | get, set | The `PlaceholderText` of the standard box (.NET 5 and later) is the `Placeholder` of this one: code that sets it gets the hint of the library (in the colors of the theme, where a text would stand) instead of the system's, which is drawn in a gray of its own. |
 | `ReleaseFocusOnOutsideClick` | `bool` | `true` | get, set | Whether a click with the left mouse button on something else in the window takes the focus out of the box. On by default. |
+| `SelectAllOnClick` | `bool` | `false` | get, set | A click in the box selects the whole text (a drag still selects what is dragged over) - for a box that is there to be copied from, a read-only link say. Off by default. |
+| `ShowClearButton` | `bool` | `false` | get, set | Shows a small x at the right end of the box that empties it. It is there only while the box has a text and is not read-only; its room is kept all the time, so that nothing moves while typing. |
+| `ThemedContextMenu` | `bool` | `true` | get, set | Whether a right click shows the menu of the library (Undo, Cut, Copy, Paste, Select all - in the theme, in the language of the application) instead of the plain one of Windows. On by default. A read-only box has Copy and Select all only; a box for a password never offers Cut or Copy. A `ContextMenuStrip` of your own always wins. |
 | `ToolTipWhenCut` | `bool` | `true` | get, set | Whether the whole text is shown as a tooltip while the mouse is over the box and the text is wider than the box (true by default). Not while the box hides what is typed (a password that is not shown), and not for a multi-line box, which shows its text. |
 
 
@@ -650,6 +932,8 @@ A custom-drawn window title bar: logo, title text, minimize/maximize/ close butt
 
 | Method | Description |
 |---|---|
+| `AddButton(string symbol, string tooltip, EventHandler click, bool atLeft)` | Puts an own button into the title bar, as big and as flat as the window buttons and following the theme like them. The buttons at the left stand next to the logo, those at the right before the minimize button, each side in the order of the calls; a thin line parts the right ones from the window buttons. A click on it does not drag the window. The title takes the room that is left. |
+| `AddButton(string symbol, Func<string> tooltip, EventHandler click, bool atLeft)` | The same with a tooltip that follows the language: `tooltip` is asked now and after each change of the language. |
 | `DisposeDragHandle()` | Lets go of the handles that drag the window by the bar (also done when the bar is disposed). |
 | `UpdateMaximizeButton(bool isMaximized)` | Makes the maximize button show what it does now: restore while the window is maximized, maximize otherwise (the bar does it by itself; for a window that has no bar of this kind). |
 
@@ -665,7 +949,8 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `AllowReorder` | `bool` | `false` | get, set |  |
-| `BorderColor` | `Color` | `#464646` | get, set | The color of the frame around the title and the list: the one of `InnerListBox` (the neutral gray border color in every variant; set it for another color). |
+| `BorderColor` | `Color` | `#373737` | get, set | The color of the frame around the title and the list: the one of `InnerListBox` (the neutral gray border color in every variant; set it for another color). |
+| `CheckedItems` | `IReadOnlyList<object>` | - | get |  |
 | `ColumnWidth` | `int` | `0` | get, set |  |
 | `ContextMenuStrip` | `ContextMenuStrip` | - | get, set | The context menu of the list (a right click on an item or on the room below the items). |
 | `DataSource` | `object` | - | get, set |  |
@@ -676,6 +961,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `DisplayTextProvider` | `Func<object, string>` | - | get, set |  |
 | `DragHandleColor` | `Color` | `#8C8C8C` | get, set |  |
 | `DragIndicatorColor` | `Color` | `#5A5A5A` | get, set |  |
+| `EmptyText` | `string` | `""` | get, set |  |
 | `Font` | `Font` | - | get, set | The font of the items (as on the list box; the title has `HeaderFont`). |
 | `ForeColor` | `Color` | `#F0F0F0` | get, set | The text color of the items (as on the list box; the title has `HeaderForeColor`). |
 | `FormatString` | `string` | `""` | get, set |  |
@@ -693,6 +979,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `ItemBackColor` | `Color` | `#232323` | get, set |  |
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set |  |
 | `ItemHeight` | `int` | `35` | get, set |  |
+| `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set |  |
 | `Items` | `ObjectCollection` | - | get |  |
 | `MultiColumn` | `bool` | `false` | get, set |  |
 | `ScrollAlwaysVisible` | `bool` | `false` | get, set |  |
@@ -704,7 +991,10 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `SelectedItems` | `SelectedObjectCollection` | - | get |  |
 | `SelectedValue` | `object` | - | get, set |  |
 | `SelectionMode` | `SelectionMode` | `One` | get, set |  |
+| `ShowBorder` | `bool` | `true` | get, set | Whether a frame is drawn around the title and the list (true by default). False leaves it without one, the title bar and the list reach the edge of the control. |
+| `ShowCheckBoxes` | `bool` | `false` | get, set |  |
 | `ShowEnumeration` | `bool` | `false` | get, set |  |
+| `ShowItemCount` | `bool` | `false` | get, set | The number of the items behind the title, "Files (12)", kept up to date. Off by default; it needs a `Title`. |
 | `Sorted` | `bool` | `false` | get, set |  |
 | `Title` | `string` | `""` | get, set | The title in the bar above the list; the bar is not shown while it is empty. |
 | `TopIndex` | `int` | `0` | get, set |  |
@@ -715,6 +1005,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `DataSourceChanged` | `EventHandler` | Raised when the data source changes. |
 | `DisplayMemberChanged` | `EventHandler` | Raised when the display member changes. |
 | `DrawItem` | `DrawItemEventHandler` | Raised after an item is painted, to paint on top of it (see `ListBox`). |
+| `ItemCheckedChanged` | `EventHandler<ItemCheckedEventArgs>` |  |
 | `ItemsReordered` | `EventHandler` | Raised after a drag-to-reorder moves an item (see `ItemsReordered`). |
 | `SelectedIndexChanged` | `EventHandler` | Raised when the selected item changes (the same event of the list inside, with this control as the sender). |
 | `SelectedValueChanged` | `EventHandler` | Raised when the selected value changes. |
@@ -722,6 +1013,8 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 
 | Method | Description |
 |---|---|
+| `AddHeaderButton(string symbol, string tooltip, Action onClick)` | Puts a small button with a symbol (`UIStyles.Symbols` or one of your own) at the right end of the title bar; further ones follow to the right. The button is returned, to disable or hide it. The title bar is shown as soon as it has a button, also without a title. |
+| `AddHeaderButton(string symbol, Func<string> tooltip, Action onClick)` | Like `AddHeaderButton` with a tooltip that follows the language. |
 | `BeginUpdate()` |  |
 | `ClearSelected()` |  |
 | `EndUpdate()` |  |
@@ -732,9 +1025,12 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `GetItemRectangle(int index)` |  |
 | `GetItemText(object item)` |  |
 | `GetSelected(int index)` |  |
-| `IndexFromPoint(Point point)` |  |
+| `IndexFromPoint(Point point)` | The index of the item at `point`, or `NoMatches`. The point is in the coordinates of this control, as the mouse events of it are (`list.IndexFromPoint(e.Location)` in `MouseMove` finds the row under the mouse); `InnerListBox` has its own `IndexFromPoint` in the coordinates of the list. |
+| `IsChecked(int index)` |  |
 | `MoveItem(int fromIndex, int toIndex)` |  |
 | `Select()` | Selects the list (it is the one that takes the keys). |
+| `SetAllChecked(bool value)` |  |
+| `SetChecked(int index, bool value)` |  |
 | `SetSelected(int index, bool value)` |  |
 
 
@@ -758,6 +1054,29 @@ Made by `UIStyles.ToggleSwitches` (see the end of this file).
 |---|---|---|
 | `CheckedChanged` | `EventHandler` | Raised when `Checked` changes, whether from user interaction or setting the property directly. |
 
+| Method | Description |
+|---|---|
+| `SetCheckedSilently(bool isChecked)` | Sets the state without raising `CheckedChanged` - for showing what a setting is, where the event is meant for a change the user makes. |
+
+
+## ToggleSymbolButton
+
+`ErikwnkWFUI.Controls.ToggleSymbolButton` - based on `SymbolButton`
+
+A symbol button with two states - show / hide, mute, pin: a click changes `Checked`, and each state has its symbol, its tooltip and its look. Made by `UIStyles.Buttons.CreateToggleSymbolStandard` (the symbol in color or muted) or `CreateToggleSymbolPrimary` (the whole button in the accent while checked).
+
+| Property | Type | Default | Access | Description |
+|---|---|---|---|---|
+| `Checked` | `bool` | `false` | get, set | Whether the button is on. Setting it raises `CheckedChanged`; `SetCheckedSilently` does not. |
+
+| Event | Handler | Description |
+|---|---|---|
+| `CheckedChanged` | `EventHandler` | The state changed, by a click or by `Checked`. |
+
+| Method | Description |
+|---|---|
+| `SetCheckedSilently(bool isChecked)` | Sets the state without raising `CheckedChanged`. |
+
 
 ## TrackBar
 
@@ -777,6 +1096,7 @@ Made by `UIStyles.TrackBars` (see the end of this file).
 | `Minimum` | `double` | `0` | get, set | The bottom of the range (0 by default). A `Value` below it is raised to it; not a number and infinity are ignored. |
 | `ShowValuePopup` | `bool` | `false` | get, set | Whether the value is shown in a small popup above the thumb: while the user drags it, then briefly after they let go, click once or use a key or the wheel, and for as long as the mouse hovers over the slider. Off by default. |
 | `SmallChange` | `double` | `0.05` | get, set | How far an arrow key or a step of the mouse wheel moves the value. 0 or less (the default) is a twentieth of the range. |
+| `Step` | `double` | `0` | get, set | The steps of the value, 5 say: what the user sets (drag, click, keys, wheel) is `Minimum` plus a whole number of steps, or `Maximum`. A key or a notch of the wheel moves at least one step. 0 (the default) means no steps; a value set from code stays as it is given. |
 | `TrackInsetPixels` | `int` | `7` | get | The same in the pixels of the screen this slider is on (more than `TrackInset` where the screen is scaled). |
 | `Value` | `double` | `0` | get, set | The value, from `Minimum` to `Maximum` (one outside is limited to it, infinity is the end of the range, not a number is ignored). Setting it from code updates the display without raising `ValueChanged`. |
 | `ValuePopupColors` | `UIColorSet` | - | get, set | The colors of the popup (its background and its text): a color set, or simply a color. Null (the default) gives it the colors of the slider - gray for `CreateStandard`, the accent for `CreatePrimary`, the set of `Colors` - and it follows them. Not written by the designer (a set is code). |
@@ -802,12 +1122,14 @@ Made by `UIStyles.VersionPanels` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
+| `About` | `AboutInfo` | - | get, set | When set, the version is a link: a click on it opens the "About" window with these texts (its version is this strip's unless set). |
 | `UpdateAvailable` | `bool` | `false` | get | Whether the update button is there (an update was announced with `ShowUpdate` or found by `CheckForUpdateAsync`). |
 | `VersionText` | `string` | `"v15.0.0"` | get, set | The text at the right end; the version of the program ("v1.2.3") until it is set, an empty text shows none. |
 
 | Method | Description |
 |---|---|
 | `CheckForUpdateAsync(AppUpdater updater, TimeSpan timeout, Version currentVersion)` | Asks GitHub whether there is a newer version and shows the update button if there is one. Silent: it never shows a message and never throws (no net, a slow answer or no newer version just leave the strip as it is). |
+| `CheckOnStartupAsync(AppUpdater updater, TimeSpan? timeout, Version currentVersion)` | The whole check at the start of a program with the button in this panel, in one call: as `CheckOnStartupAsync` does it for a window (the question unless `AskOnStartup` is off, the version skipped or already shown; `LastResult` has what was found). The question stands over the window the panel is in; where it is in none yet, only the button is shown. |
 | `HideUpdate()` | Takes the update button away (and disposes it). |
 | `ShowUpdate(AppUpdater updater, UpdateCheckResult result, Version currentVersion)` | Shows the update button for an update that is known: a click on it asks the user, downloads and installs the new version (see `ShowUpdatePromptAsync`). A button that was there is replaced. |
 
@@ -822,7 +1144,7 @@ Made by `UIStyles.VolumeControls` (see the end of this file).
 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
-| `Colors` | `UIColorSet` | - | get, set | The colors of the slider and its popup (a color set, or simply a color; the mute button has the neutral look). Null (the default) is gray; `UIStyles.VolumeControls.CreatePrimary` makes one that follows the accent. Not written by the designer. |
+| `Colors` | `UIColorSet` | - | get, set | The colors of the slider, its popup and the mute button (a color set, or simply a color). Null (the default) is gray; `UIStyles.VolumeControls.CreatePrimary` makes one that follows the accent. Not written by the designer. |
 | `EffectiveVolume` | `double` | `1` | get | What the audio output is to get: 0 while the control is muted, else the `Volume`. |
 | `IsMuted` | `bool` | `false` | get, set | Whether the sound is off. The slider stands at 0 while it is, and the `Volume` is remembered. |
 | `MuteButton` | `Button` | - | get | The mute button. |
@@ -849,18 +1171,37 @@ The defaults below are those of `UIStyles.Forms.CreateStandard()`: the type has 
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BorderColor` | `Color` | `#0A0A0A` | get, set | The color of the thin edge around the window (a window with the native frame has none): black - the darkest background of the theme, which follows a change of the theme - for every window until a color is set; `Empty` goes back to that. The title bar and the version strip have their own colors (`Colors`). |
+| `BusyReason` | `Func<string>` | - | get, set | Says why the program is busy just now ("The playlist is being updated."), or null when it is not; asked each time it matters. While there is a reason, closing the window shows it and asks "Close anyway?" (No is chosen), and an `AppUpdater` does not update: it shows the reason instead. Closing is asked about when the user closes the window or the program calls `Close`, not when Windows shuts down or the application exits. A window that does its own work in `OnFormClosing` calls the base method first and returns when `e.Cancel` is set. |
+| `CloseConfirmation` | `CloseConfirmation` | `None` | get, set | With `ClickTwice` the user has to close the window twice: the first click on the close button (or Alt+F4, the taskbar, the system menu, Escape) leaves it red with a note, the second one within three seconds closes; a click elsewhere takes it back. The note says the `BusyReason` too, and then no box asks. `Close()` of the program and a shutdown of Windows are not held up. |
 | `CloseEnabled` | `bool` | `true` | get, set | Whether the user can close the window (`CloseEnabled`): with false the close button is greyed out, the entry of the system menu is too, and Alt+F4, the taskbar and Escape do not close it. `Close()` of the program still does (and so does a plain close message, as "End task" sends it). Can be changed while the window is open (a window that has finished its work lets the user close it). The native frame cannot grey out its button: there the click is only without effect. |
 | `ContentPanel` | `Panel` | - | get | The panel below the title bar - add your own UI here. |
 | `FormIcon` | `Image` | - | get, set | Shorthand for `TitleBar.IconImage` - the small logo shown at the top-left of the title bar, not the OS-level icon (see `WindowIcon` for that). |
 | `FormTitle` | `string` | `""` | get, set | The title of the window: the `Text` (taskbar, Alt-Tab) and the title bar show the same text, whichever of the two is set. `TitleBar.Title` changes the bar alone. |
+| `FullScreen` | `bool` | `false` | get, set | Whether the window covers the whole screen, the taskbar too (the title bar is hidden then). False (the default) is the normal window; a window that is maximized covers the work area of the screen, without the taskbar - the choice between the two is this property. Setting it back to false gives the window the state it had before (normal or maximized). The window needs a maximize button (`ShowMaximizeButton`) or `MaximizeBox` only for the user; code can always switch it. |
+| `HideContentWhileResizing` | `bool` | `false` | get, set | True hides what is in the `ContentPanel` while the user drags an edge of the window, and shows it again when the mouse is let go: the controls are laid out once instead of at every step, so a window full of them follows the mouse smoothly. The title bar and the version strip stay; moving the window hides nothing. The controls get their `VisibleChanged` (and the focused one `Leave` / `Enter`) as for any hiding; nothing is validated by it. False by default. |
+| `MonitorRestoreAttempts` | `int` | `2` | get, set | How many times, one `MonitorRestoreDelay` apart, the window tries to go back after a change. 2 by default. |
+| `MonitorRestoreDelay` | `int` | `1500` | get, set | Milliseconds from a change of the monitors to the first try to go back (the system needs a moment to place the windows). 1500 by default. |
+| `MonitorSettleTime` | `int` | `4000` | get, set | Milliseconds after a change of the monitors in which nothing is learned (what moves then is the system's doing). 4000 by default. |
 | `RememberBoundsKey` | `string` | `null` | get, set | A name under which the window remembers its position and size between runs (`RememberBoundsKey`): it is saved when the window is closed and restored when it opens, as long as it is still on a screen that is there. Use one name per window of the program. Null (the default) remembers nothing. A fixed-size window remembers only its position. Set it before the window is shown. |
+| `RestorePlaceAfterMonitorChange` | `bool` | `true` | get, set | Whether the window goes back to its place when a monitor that went away is there again (the system moves the windows to the other monitors and leaves them there). The place is learned for each constellation of monitors from what the user does (a drag, a resize with the mouse, maximizing and restoring), not from a size the program sets in code; with `RememberBoundsKey` it is kept between runs too, and the place at the close counts as the last one. True by default. |
 | `TitleBar` | `TitleBarControl` | - | get | The title bar itself - reach through here for anything not already proxied by `FormTitle`/`FormIcon`, e.g. `TitleBar.TitleForeColor`. |
 | `VersionLabel` | `Label` | - | get | The reserved bottom-right version strip, or null when `VersionText` wasn't set - reach through here to restyle it (font, color) after construction. |
 | `VersionStrip` | `FlowLayoutPanel` | - | get | The reserved bottom-right strip holding `VersionLabel`, or null when it wasn't reserved at all (see `VersionText`). Flows right-to-left, so `VersionStrip.Controls.Add(someControl)` places it directly to the left of the version text - e.g. an `CreateUpdateAvailableButton` button. |
 
+| Event | Handler | Description |
+|---|---|---|
+| `FullScreenChanged` | `EventHandler` | Raised after the window went into full screen or back. |
+| `FullScreenRequested` | `CancelEventHandler` | Raised when F11 or Escape (`FullScreenKeys`) ask to switch the full screen, to what `FullScreen` is not yet. Cancel it to switch yourself, after an animation for example. Setting `FullScreen` in code raises nothing. |
+
 | Method | Description |
 |---|---|
+| `AddTitleBarButton(string symbol, string tooltip, EventHandler click, bool atLeft)` | Puts an own button into the title bar of the window (`AddButton`): before the minimize button, or with `atLeft` next to the logo. A window with the native frame (`Borderless` off) has no such bar, so the button is not seen there. |
+| `AddTitleBarButton(string symbol, Func<string> tooltip, EventHandler click, bool atLeft)` | The same with a tooltip that follows the language. |
+| `AddUpdateButton(AppUpdater updater, UpdateCheckResult result, Version currentVersion)` | Puts the "update available" button into the version strip of the window (`VersionStrip`), next to the version text - in the main window as well as in an options window, whatever the program found out first. A second call replaces the button of the first. The click asks the user as `CreateUpdateAvailableButton` does. |
+| `FitHeightTo(PropertyTable table, bool lockHeight)` | Makes the window as high as the table needs for the rows that are shown (`PreferredHeight`), keeping the room around the table (title bar, buttons, version strip). Call it again after rows were shown or hidden. A window that is maximized or full screen is left as it is. |
 | `ShowSystemMenu(Point screenPosition)` | Shows the system menu (Restore, Minimize, Maximize, Close) at a place on the screen - what a right-click on the title bar and Alt+Space do. The entries the window cannot do are left out. |
+| `ToggleFullScreen()` | Switches between the normal window and full screen (`FullScreen`); a key like F11 calls it. |
+| `UseSizeFor(string name, Size? firstSize)` | Gives the window the size kept under `name` (for a view with its own needs: a web page, a preview), and with null the window's own size again. The window stays around the same middle and on the screen; "maximized" counts as part of the size. A view whose size was never changed has the window's own size (or `firstSize`); a size is kept, between runs too, only when it was changed. `RememberBoundsKey` still keeps the window's own size, also when it is closed while showing a view. In full screen and while minimized the size follows when the window is back. |
 
 
 ## InfoPopupForm
@@ -877,6 +1218,8 @@ Made by `UIStyles.InfoPopups` (see the end of this file).
 | `Delay` | `PopupDelay` | `Medium` | get, set | How long `ShowAtMouseDelayed` waits before it shows the popup: not at all, 0.2, 0.4 (the default) or 0.8 seconds. |
 | `Duration` | `PopupDuration` | `Medium` | get, set | How long the popup stays after it was shown (or moved) before it hides itself: 3, 5 (the default) or 8 seconds. Every show call starts the time again, so a popup that is shown from a MouseMove handler stays while the mouse moves over its control. |
 | `FixedSize` | `Size` | - | get, set | The client size the popup keeps whatever its content, with the content centered; for one short value that changes while the popup is shown ("9%" and "100%" must not resize it). Empty (the default) sizes the popup to its content. In pixels. |
+| `ShowAlways` | `bool` | `false` | get, set | Whether the popup is shown also while its window is not in front (false by default, as `ShowAlways`): a hover popup that the user expects as for a normal tooltip while another program has the focus. The window must be on the screen (not minimized). Such a popup is shown without an owner, above the other windows, and goes when it is hidden - as every popup does when the mouse leaves; it does not take the focus. |
+| `StayWhileHovered` | `bool` | `false` | get, set | Whether a popup that was attached to a control (`AttachTo`) stays as long as the mouse rests on that control, past `Duration` - for a longer text that is still being read. It goes as before when the mouse leaves, on a click or a key press, when the control is hidden or taken out of its window and when the window is deactivated. A popup that was shown without `AttachTo` is not affected. Off by default. |
 
 | Method | Description |
 |---|---|
@@ -952,7 +1295,7 @@ The defaults below are those of `UIStyles.Forms.CreateMessageStandard("")`: the 
 
 `ErikwnkWFUI.Forms.OptionsForm` - based on `AppForm`
 
-A settings window built around a `PropertyTable`: add your own rows to `PropertyTable`, then call `FitToContent` so the window sizes itself to what was added instead of guessing a size. It is a settings window of `UIStyles.Forms` (the version of the program in a strip at the bottom, `VersionStrip`) with the buttons Save and Cancel, which close it with `DialogResult.OK` and `Cancel`; `ShowButtons` = false leaves them out for a window that applies every change at once. The table is a card in the middle of the window, and it scrolls when the rows are more than the screen has room for (the buttons and the version strip stay). It starts with the ready-made options of the library - theme (a button in the top right corner), accent color, language and always on top (`OptionsPreset`; more are there - start with Windows, reset to defaults - and any selection is added with `AddOption`). They are applied as they are chosen and taken back when the window is closed without Save. Saving also writes the appearance when the program called `UIStyles.RememberAppearance`, and tells the user by a toast (`ShowToasts`). Make one with `UIStyles.Forms.CreateOptionsStandard` or `CreateOptionsPrimary`.
+A settings window built around a `PropertyTable`: add your own rows to `PropertyTable`, then call `FitToContent` so the window sizes itself to what was added instead of guessing a size. It is a settings window of `UIStyles.Forms` (the version of the program in a strip at the bottom, `VersionStrip`) with the buttons Save and Cancel, which close it with `DialogResult.OK` and `Cancel`; `ShowButtons` = false leaves them out for a window that applies every change at once. The table is a card in the middle of the window, and it scrolls when the rows are more than the screen has room for (the buttons and the version strip stay). It starts with the ready-made options of the library - theme (a button in the top right corner), accent color, language and always on top (`OptionsPreset`; more are there - start with Windows, reset to defaults - and any selection is added with `AddOption`). They are applied as they are chosen and taken back when the window is closed without Save. Saving also writes the appearance when the program called `UIStyles.RememberAppearance`, and tells the user by a toast (`ShowToasts`). Make one with `UIStyles.Forms.CreateOptionsStandard` or `CreateOptionsPrimary`. The color set of the window (the accent for the primary one, the `colors` of the standard one) is also the color of the controls of the options: the choices, the switches, the theme button and the button that restores the defaults.
 
 Made by `UIStyles.Forms` (see the end of this file).
 
@@ -979,6 +1322,7 @@ The defaults below are those of `UIStyles.Forms.CreateOptionsStandard()`: the ty
 
 | Method | Description |
 |---|---|
+| `AddHeaderButton(Button button, bool atLeft)` | Puts a button into the strip in the top right corner of the window, to the left of the theme button (and of the buttons added before), as big as the theme button - a help button, say. The strip is made when there is none (an options window without the theme button). The window sizes and places the button; its look and its click are the caller's. |
 | `AddOption(OptionsPreset preset)` | Puts a ready-made option into the table (under the section "General", which is made with the first one): the row, its choice, and what applying it does. The program keeps the result where it keeps its settings: read `SelectedTheme`, `SelectedAccentColor`, `SelectedLanguage` and `SelectedAlwaysOnTop` in `SaveClicked`. An option that is there already is not added twice: its row is returned. The theme has no row (it is a button in the top right corner of the window), so `Theme` returns null. |
 | `AddOptions(OptionsPreset[] presets)` | Puts several ready-made options into the table, in this order. |
 | `FitToContent(int extraWidth, int extraHeight)` | Sizes the window to exactly fit the rows currently in `PropertyTable` plus the button bar and the version strip - at most as high as the screen allows (then the table scrolls) - call it after the rows are added, instead of guessing a fixed window size. `extraWidth` and `extraHeight` are room (for 96 dpi) added to the width and the height. |
@@ -988,7 +1332,7 @@ The defaults below are those of `UIStyles.Forms.CreateOptionsStandard()`: the ty
 
 `ErikwnkWFUI.Forms.ProgressForm` - based on `AppForm`
 
-A small dialog that shows how far a task has come: a text (`Status`) and a progress bar with the percentage on it, or a bar that just moves (`IsIndeterminate`) when the end cannot be told. The task reports with `Report` - from any thread - and the window is also an `IProgress`1`, so it can be handed to a task that wants one. The user cannot close it (the close button is greyed out): the program closes it when the task is done, or ends it with `Succeed` or `Fail` (see below). With `Cancelable` there is a Cancel button (Escape does the same) that asks the task to stop through `CancellationToken`; the window stays until the program closes it. `State` says where it is, and once the task has ended nothing changes any more (late reports are ignored). `ShowTime` adds the time that has passed and the time that is left (an estimate). `Succeed` and `Fail` end the task in the window itself: the bar turns green or red, the text says how it ended, and the user closes the window with the button (now "Close") - so a message can still be read. It is for a task that blocks the program for a while; the reports and the end can come from any thread. Make one with `UIStyles.Forms.CreateProgressStandard` / `CreateProgressPrimary`, or let `Run` do it all.
+A small dialog that shows how far a task has come: a text (`Status`) and a progress bar with the percentage on it, or a bar that just moves (`IsIndeterminate`) when the end cannot be told. The task reports with `Report` - from any thread - and the window is also an `IProgress`, so it can be handed to a task that wants one. The user cannot close it (the close button is greyed out): the program closes it when the task is done, or ends it with `Succeed` or `Fail` (see below). With `Cancelable` there is a Cancel button (Escape does the same) that asks the task to stop through `CancellationToken`; the window stays until the program closes it. `State` says where it is, and once the task has ended nothing changes any more (late reports are ignored). `ShowTime` adds the time that has passed and the time that is left (an estimate). `Succeed` and `Fail` end the task in the window itself: the bar turns green or red, the text says how it ended, and the user closes the window with the button (now "Close") - so a message can still be read. It is for a task that blocks the program for a while; the reports and the end can come from any thread. Make one with `UIStyles.Forms.CreateProgressStandard` / `CreateProgressPrimary`, or let `Run` do it all.
 
 Made by `UIStyles.Forms` (see the end of this file).
 
@@ -997,6 +1341,9 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | Property | Type | Default | Access | Description |
 |---|---|---|---|---|
 | `BarColors` | `UIColorSet` | - | get, set | The colors of the bar while the task runs (its main color, as `UIStyles.ProgressBars.CreateStandard(colors)` uses it): for example `UIStyles.Colors.Sets.Green` for an update, as green as its Update now button. Null (the default) is the color set of the window when it has one, else the accent. Once the task has ended the bar is green (`Succeed`) or red (`Fail`) whatever this is. Set it on the thread of the window. |
+| `ButtonColors` | `UIColorSet` | - | get, set | The colors of the button (Cancel, and Close once the task has ended). Null (the default) is the color set of the window when it has one (`Colors`), else the standard gray button. Set it on the thread of the window. |
+| `ButtonPrimary` | `bool` | `false` | get, set | The button is in the accent of the program (and follows a change of it), as `UIStyles.Buttons.CreatePrimary`. False by default; it wins over `ButtonColors`. |
+| `CancelButtonControl` | `Button` | - | get | The button of the window (Cancel, then Close), for a tooltip, an accessible name or a test. It is made again when `ButtonColors` or `ButtonPrimary` changes: ask for it when you need it. |
 | `CancelButtonText` | `string` | `"Cancel"` | get, set | The text of the Cancel button ("Cancel" or "Abbrechen"), or null for the text of the library. When the task has ended (`Succeed`, `Fail`) the button says "Close" whatever this is. |
 | `Cancelable` | `bool` | `false` | get, set | Whether the window has a Cancel button, which Escape presses too. Cancelling only asks: `IsCancelled` and `CancellationToken` say so, and the task stops and the program closes the window. |
 | `CancellationToken` | `CancellationToken` | - | get | Is cancelled when the user asks to stop: give it to the task, which looks at it (or passes it on) and ends. |
@@ -1007,6 +1354,7 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | `ShowTime` | `bool` | `false` | get, set | Whether a gray line under the bar says how much time has passed and - when the percentage is known and the task has been running for a moment - how much is left, as an estimate ("0:12 elapsed · about 0:35 left"). Off by default. |
 | `State` | `ProgressState` | `Running` | get | Whether the task is still running or has ended with `Succeed` or `Fail`. |
 | `Status` | `string` | `""` | get, set | The text above the bar ("Downloading ..."); the window grows or shrinks to it. Can be set from any thread. |
+| `TaskbarProgress` | `bool` | `true` | get, set | Whether the progress is also shown on the program's button in the taskbar (of this window's owner, or of the program's window): running, indeterminate, red after `Fail`. It is taken away when the window closes. On by default. |
 
 | Event | Handler | Description |
 |---|---|---|
@@ -1015,7 +1363,8 @@ The defaults below are those of `UIStyles.Forms.CreateProgressStandard()`: the t
 | Method | Description |
 |---|---|
 | `Fail(string text)` | Ends the task in the window as a failure: the bar stands where it was and is red, the text says what went wrong (so that it can still be read), and the time stops. The button says "Close"; the user can close the window from now on. From any thread. |
-| `Report(int percent)` | Reports how far the task has come (`Percent`). From any thread; also what `IProgress`1` asks for. |
+| `LocalizeCancelButton(Func<string> text)` | Gives the Cancel button a text that follows the language: `text` is asked now and again when the language changes. A later `CancelButtonText` replaces it. |
+| `Report(int percent)` | Reports how far the task has come (`Percent`). From any thread; also what `IProgress` asks for. |
 | `Report(int percent, string status)` | Reports how far the task has come and what it is doing now (`Percent` and `Status`). From any thread. |
 | `Succeed(string text)` | Ends the task in the window: the bar is full and green, the text (when there is one) says how it went, and the time stops. The button now says "Close" and closes the window - the user can close it from now on (the close button, Escape). From any thread. |
 
@@ -1056,8 +1405,8 @@ Made by `UIStyles.Toasts` (see the end of this file).
 
 | Method | Description |
 |---|---|
-| `ShowToast(string message, Form owner, UIColorSet colors, PopupTransparency transparency, PopupDuration duration, PopupDelay delay, ToastIcon icon, string symbol, ToastPosition position, bool durationGrowsWithText)` | Shows a toast in `owner`, at `position`, closing itself after `duration`. If `owner` is not in front, the toast waits until it is. |
-| `ShowToast(InfoPopupSection content, Form owner, UIColorSet colors, PopupTransparency transparency, PopupDuration duration, PopupDelay delay, ToastIcon icon, string symbol, ToastPosition position, bool durationGrowsWithText)` | Like the call with a message, but with a title above the message and, if wanted, own colors for each (`HeaderColor` for the title, `TextColor` for the message). A part left empty is not shown; with neither there is no toast. |
+| `ShowToast(string message, Form owner, UIColorSet colors, PopupTransparency transparency, PopupDuration duration, PopupDelay delay, ToastIcon icon, string symbol, ToastPosition position, bool durationGrowsWithText, ToastButton button)` | Shows a toast in `owner`, at `position`, closing itself after `duration`. If `owner` is not in front, the toast waits until it is. |
+| `ShowToast(InfoPopupSection content, Form owner, UIColorSet colors, PopupTransparency transparency, PopupDuration duration, PopupDelay delay, ToastIcon icon, string symbol, ToastPosition position, bool durationGrowsWithText, ToastButton button)` | Like the call with a message, but with a title above the message and, if wanted, own colors for each (`HeaderColor` for the title, `TextColor` for the message). A part left empty is not shown; with neither there is no toast. |
 
 
 ## UpdateAvailableForm
@@ -1074,7 +1423,7 @@ The defaults below are those of `UIStyles.Forms.CreateUpdateAvailableStandard(""
 |---|---|---|---|---|
 | `AllowSkip` | `bool` | `false` | get, set | Whether the window has a "Skip this version" button (the program then does not ask again for this version). Off by default. |
 | `NotesExpanded` | `bool` | `false` | get, set | Whether the text of `ReleaseNotes` is open (the window is higher then). Closed by default. |
-| `ReleaseNotes` | `string` | `""` | get, set | The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. Plain text; the Markdown of a GitHub release is shown as it is written. |
+| `ReleaseNotes` | `string` | `""` | get, set | The text of the release ("What's new"): with it the window has a "What's new" button that opens the text under the versions. Empty (the default) has no button. The Markdown of a GitHub release is shown as plain text: headings without the hashes, bold and code without the marks, list dashes as bullets, links as their text. |
 | `SkipChosen` | `bool` | `false` | get | Whether the user clicked "Skip this version" (the dialog is closed with `DialogResult.Ignore` then). The button is there only with `AllowSkip`. |
 | `UpdateChosen` | `bool` | `false` | get | Whether the user clicked "Update now" (the dialog is closed with `DialogResult.Yes` then); false for Later, Skip and for closing it. |
 
@@ -1086,30 +1435,49 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | Type | Kind | Namespace | Description |
 |---|---|---|---|
 | `AppCurrencyFormatter` | static class | ErikwnkWFUI | Formats amounts for a chosen currency - deliberately independent of AppLanguage/AppLocalization. Someone reading German text doesn't necessarily want US number formatting just because they picked Dollar, and vice versa, so this only controls the currency symbol and its own number format, not the rest of the UI. |
+| `ButtonExtensions` | static class | ErikwnkWFUI | What a button can do besides being clicked: show that it is busy, and open a menu. |
+| `CornerSettings` | static class | ErikwnkWFUI | Corners of its own for a single control or window. |
+| `Debouncer` | class | ErikwnkWFUI | Runs an action once, a while after the last call of `Schedule`: saving after a number box has settled, searching after the typing has stopped. On the windows' thread. Made by `UIStyles.Debounce`; dispose it with the window that uses it. |
+| `FlowLayoutExtensions` | static class | ErikwnkWFUI | Shorter ways to lay out a row or column of controls (any `FlowLayoutPanel`). |
+| `TableLayoutExtensions` | static class | ErikwnkWFUI | Shorter ways to build a table (any `TableLayoutPanel`). |
 | `UIStyles` | static class | ErikwnkWFUI | The single entry point for ErikwnkWFUI's control factories and styling - start here rather than the individual classes under `Factories`/`Styles` (most of which are internal). Each nested class below (`UIStyles.Buttons`, `UIStyles.Labels`, ...) mirrors one control type with a set of `Create*` factory methods that return a pre-themed, ready-to-add WinForms control. See `UIStyles.Colors` for how to customize the color scheme (accent color and/or full light/dark theme) and `UIStyles.Language`/`UIStyles.SetLanguage` for switching the language of built-in dialog text. |
+| `UITesting` | static class | ErikwnkWFUI | Helpers for looking at windows and controls without showing them: for a test that wants a picture, a check by an assistant, a screenshot for a document. Nothing is shown on the screen, nothing takes the focus and no message loop runs (so the `Shown` event of a window, which is posted, and what it starts do not run). |
+| `CheckGroup` | class | Controls | "Select all": one check box above several others. It is checked when all of them are, unchecked when none is, and shows the dash (`Indeterminate`) when only some are. A click on it checks all, or unchecks all when all are checked already. The boxes do not have to share a parent: `new CheckGroup(all, bold, italic, underline);` |
+| `ComboBoxItemEventArgs` | class | Controls | The entry of a `ComboBox` the user removes by a right click (see `AllowRemoveItems`). |
+| `ItemCheckedEventArgs` | class | Controls | What happened to the check box of an item of a `ListBox`. |
 | `LabelScroll` | class | Controls | How the text of a `ScrollingLabel` moves when it is too long for the label, all in one value to hand to `UIStyles.Labels` (or to `Scroll`): `LabelScroll.Endless()`, `LabelScroll.BackAndForth(LabelScrollSpeed.Fast)`. It cannot be changed; one value can serve any number of labels. |
+| `LoadingOverlay` | class | Controls | A spinner over a control while it is busy, made by `UIStyles.Spinners.ShowOverlay`: the control is seen dimmed behind it and cannot be used; disposing takes it away and gives back what was there (`Enabled` and the focus). Shown again for a control that is covered already, it stays one overlay, which goes when every one that was asked for is disposed. |
 | `PropertyColumn` | class | Controls | Pairs a `Control` (or a null placeholder) with a `TableLayoutPanel` column width, for `PropertyTable`'s multi-column row overloads. Build one with `Auto`, `Absolute`, or `Percent` rather than constructing it directly. |
-| `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` the row is gone and the handle does nothing any more. |
+| `PropertyRow` | class | Controls | A row (or section header) of a `PropertyTable`, as `AddRow` and `AddSection` return it: it can be hidden or disabled later, for an option that depends on another one. After `ClearRows` or `RemoveRow` the row is gone and the handle does nothing any more. |
 | `RadioGroup` | class | Controls | One choice among several radio buttons that do not have to share a parent: the standard grouping works only for buttons in the same container, which is awkward in a table layout or when a choice is spread over several panels. Put the buttons into a group; selecting one clears the others, and `SelectionChanged` tells the new choice once. |
 | `TabAddingEventArgs` | class | Controls | Data for `TabAdding`. |
 | `TabClosingEventArgs` | class | Controls | Data for `TabClosing`. |
+| `TabMovedEventArgs` | class | Controls | The data of `TabMoved`. |
 | `TabRenameStartingEventArgs` | class | Controls | Data for `TabRenameStarting`. |
 | `TabRenamedEventArgs` | class | Controls | Data for `TabRenamed`. |
 | `TabRenamingEventArgs` | class | Controls | Data for `TabRenaming`. |
 | `TabRightClickEventArgs` | class | Controls | Data for `TabRightClick`. |
+| `TableSize` | struct | Controls | The size of one column or row of a table, for `SetColumns` and `SetRows`: a share of the room, a fixed number of pixels, or as large as what is in it. |
 | `UIColumn` (obsolete) | class | Controls | The old name of `PropertyColumn`: `UIColumn.Percent(...)`, `Absolute` and `Auto` still work (and give a `PropertyColumn`); code that declares a variable of the type `UIColumn` has to use `PropertyColumn`. It is removed once the projects that use it have been changed. |
+| `AboutInfo` | class | Forms | What the "About" window says. Name, version and copyright are those of the program unless set; license and link are the program's to give. Show it with `Show`, or give it to a `VersionPanel` (`About`): then a click on the version opens it. |
 | `AppUpdater` | class | Forms | Self-contained "check for update" flow for apps hosting their releases on GitHub. Provides all the UI itself (prompt, progress, failure message) and only needs the repo coordinates and a couple of HttpClients to talk to ErikwnkCore.Updater - the consuming app never touches that library directly. |
+| `DialogService` | class | Forms | The real dialogs: the message box, the input box and the toast of the library. |
 | `FormOptions` | class | Forms | Everything that can be set for an `AppForm`. Start from one of the factory methods and change single properties from there, rather than writing `new FormOptions { ... }`: the presets keep related properties together (a dialog has no maximize button AND cannot be maximized by dragging, and closes with Escape). `CreateStandard` is a resizable window, `CreateDialog` a fixed-size one with only the close button, `CreateSettings` a dialog with the version of the program; the `CreatePrimary...` ones have the frame in the accent. `UIStyles.Forms` makes the window itself from such options. |
 | `FormSizeOption` | struct | Forms | The size of a window or dialog: one of the three `FormSize` values or an own `Size`, one parameter for both - `size: FormSize.Small` or `size: new Size(500, 300)` (both convert by themselves). An own size is for 96 dpi like the ready-made ones. For a dialog whose height follows its content (input box, progress dialog, options window) the width is the one that is given, and the height is the least height: the content decides when it needs more. |
+| `IDialogService` | interface | Forms | What `UIStyles.Dialogs` can show: implemented by `DialogService` and, for tests, `RecordingDialogService`. |
 | `InfoPopupSection` | class | Forms | One block of content for `InfoPopupForm`: a header, a text, or both. A part left null or empty is not shown. |
 | `InputBox` | static class | Forms | The themed replacement for the input box of Visual Basic - call `Show`. It is shown as a dialog and returns what the user typed. |
+| `LoadingToast` | class | Forms | A toast with a turning ring that says that something is being loaded, made by `UIStyles.Toasts.ShowLoading`. It stays until it is closed (`Done`, `Failed`, `Close` or `using`); a click does not close it. It may be used from any thread. The ring turns while the thread of the window is free: it stands still while that thread itself is busy. |
 | `MessageBox` | static class | Forms | ErikwnkWFUI's themed replacement for `MessageBox` - call `Show`. |
 | `PopupFormBase` | abstract class | Forms | What `InfoPopupForm` and `ToastForm` have in common: a borderless window that is never in the taskbar, never takes the activation, has smoothly rounded corners and a thin line around it (and, as Windows 11 would give a window it rounds itself, no shadow), is see-through by a `PopupTransparency` and moves with the window it belongs to. |
 | `ProgressBox` | static class | Forms | Shows a progress dialog while a task runs - call `Run`. It is shown as a dialog and closes by itself when the task is done. |
+| `RecordingDialogService` | class | Forms | A stand-in for tests (`UIStyles.Dialogs.Service = new RecordingDialogService();`): opens nothing, notes what would have been shown in `Shown` and answers with what was set. |
 | `StyledFormOptions` (obsolete) | class | Forms | The old name of `FormOptions`: its factory methods still work (and give a `FormOptions`); code that declares a variable of the type `StyledFormOptions` has to use `FormOptions`. |
+| `ToastButton` | class | Forms | A button in a toast, "Undo" or "Open" say: a click on it runs the action and closes the toast; a click anywhere else only closes it. A toast with a button stays at least six seconds. There is no key for it (a toast never has the focus), so it should not be the only way to do what it does. |
 | `Toaster` | class | Forms | The settings of a toast kept as properties, to show toasts with them again and again (like `InfoPopupForm` keeps its settings): created with `UIStyles.Toasts.CreateStandard` or `CreatePrimary`, changed at any time, used by every toast it shows from then on. A toast that is already up is not changed. It holds no window of its own, so it needs no disposing; the toasts it shows are `ToastForm`s with all their rules (one at a time, waiting for the window). |
 | `UpdatePrompt` | static class | Forms | The windows of an update: the question "a new version is available" and, after "Update now", the progress of the download. Both are modal and have to be shown from the thread of the application's windows (the UI thread). |
 | `BorderlessResizeHandler` | class | Helpers | Restores edge/corner resize cursors and dragging for a borderless (`None`) form, which loses that automatically along with its native frame. `AppForm` already wires this up for you when its Borderless/Resizable options are both true - construct one directly only if you're building a borderless window from scratch instead of deriving from AppForm. |
+| `ControlThreading` | static class | Helpers | Doing something on the thread of a window from another thread (a timer, a download, an event of a library), without the `if (InvokeRequired) { BeginInvoke(...); return; }` every time - and without the exception when the window is already gone. A control that has no window handle yet cannot tell its thread (WinForms says no invoke is required): the action runs at once, on the calling thread. |
 | `OutsideClickFilter` | class | Helpers | Watches the whole application for a mouse button going down and calls back when `isOutside` says it landed somewhere that counts as "elsewhere" for the owner. Never swallows the click. Start it when the owner needs it, stop it (or dispose it) when done. |
 | `TextDragDropHelper` | static class | Helpers | Helper for adding drag and drop support to controls. TextDragDropHelper.EnableTextDragDrop( txtPath, text => txtPath.Text = text); |
 | `ToolTipActivationFix` | static class | Helpers | Works around a WinForms/Windows quirk where a `ToolTip` can silently stop popping up once its owning top-level window has lost and regained focus (e.g. Alt-Tab) - the native tooltip control's internal activation state gets left off and normal mouse hover no longer reactivates it. Toggling `Active` off then on again resets that state; this hooks it automatically to the owning `Form`'s `Activated` event, following the control through reparenting. |
@@ -1127,16 +1495,20 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | Enumeration | Values | Description |
 |---|---|---|
 | `AppCurrency` | `Euro`, `Dollar` | The currencies `AppCurrencyFormatter` writes amounts in. |
+| `UICorners` | `Square`, `Slight`, `Round` | How round the corners of controls and windows are. |
 | `CellBorderLines` | `All`, `OuterOnly`, `InnerOnly` | Which lines of a table with `CellBorderStyle.Single` are shown (`CellBorderLines`). |
 | `CopyConfirmationStyle` | `Toast`, `ToolTip`, `None` | How `ListView` confirms a Ctrl+C/Ctrl+Shift+C copy. |
+| `DropDownDirection` | `Down`, `Up`, `Auto` | Where the list of a `ComboBox` opens. |
 | `LabelScrollDirection` | `Left`, `Right` | Which way the text of a `ScrollingLabel` moves in the endless mode. |
 | `LabelScrollMode` | `None`, `BackAndForth`, `Endless` | Whether and how the text of a `ScrollingLabel` moves when it is too long for the label. |
 | `LabelScrollPause` | `Short`, `Medium`, `Long` | How long the text of a `ScrollingLabel` rests at its start and at its end while it scrolls: 1, 2.2 or 4 seconds. |
 | `LabelScrollSeparator` | `Dot`, `Bar`, `Diamond`, `None` | The sign between the end of the text and its next appearance in the endless mode. |
 | `LabelScrollSpeed` | `Slow`, `Medium`, `Fast` | How fast the text of a `ScrollingLabel` moves while it scrolls: 25, 45 or 90 pixels per second. |
+| `ProgressFillState` | `Normal`, `Error`, `Paused` | What a progress bar or ring says about the task, besides how far it is. |
 | `SlimProgressBarTextPosition` | `Above`, `Below`, `Left`, `Right` | Where the text of a `SlimProgressBar` is placed in relation to the bar. |
 | `SpinnerSpeed` | `Slow`, `Medium`, `Fast` | How fast the arc of a `Spinner` turns: a turn in about 2, 1.2 or 0.7 seconds. |
 | `SpinnerTextPosition` | `Right`, `Left`, `Above`, `Below` | Where the text of a `Spinner` is placed in relation to the ring. |
+| `CloseConfirmation` | `None`, `ClickTwice` | How a window asks before the user closes it (`CloseConfirmation`). |
 | `FormSize` | `Small`, `Medium`, `Large` | The three sizes every window and dialog of the library can have. What a size means depends on the kind of window: a normal window is larger than a dialog, a progress dialog is wider than an input box is high, and so on (see `FormSizeOption`); the sizes are given for 96 dpi and scaled to the screen. |
 | `MessageBoxButtons` | `OK`, `OKCancel`, `YesNo`, `YesNoCancel`, `RetryCancel`, `AbortRetryIgnore` | Which buttons a `MessageBox` shows. |
 | `MessageBoxDefault` | `Safe`, `Button1`, `Button2`, `Button3` | Which button of a `MessageBox` has the focus first (and answers Enter). |
@@ -1148,6 +1520,7 @@ Helpers, static entry points and the like that are not controls. The enumeration
 | `PopupTransparency` | `Opaque`, `Low`, `Medium`, `High` | How see-through a popup (`InfoPopupForm`, `ToastForm`) is. |
 | `ProgressOutcome` | `Completed`, `Cancelled` | How `Run` ended. |
 | `ProgressState` | `Running`, `Succeeded`, `Failed` | Where a `ProgressForm` is: still working, or finished with `Succeed` or `Fail`. |
+| `SaveChangesResult` | `Save`, `Discard`, `Cancel` | The answer to `AskSaveChanges`. |
 | `StyledFormType` (obsolete) | `Standard`, `Dialog`, `Settings` | Only `Settings` did something (the version strip); `CreateSettings` does it now. |
 | `ToastIcon` | `None`, `Success`, `Info`, `Warning`, `Error` | The symbol at the left of a `ToastForm`: it tells at a glance what kind of message it is. |
 | `ToastPosition` | `BelowCenter`, `Center`, `AboveCenter`, `TopCenter`, `BottomCenter`, `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` | Where a `ToastForm` is shown inside the window it belongs to. The positions at an edge or in a corner keep a fixed distance from the edge, they never touch it. |
@@ -1167,11 +1540,20 @@ Flat, themed `Button`s with a caption: `UIStyles.Buttons.CreateStandard` (neutra
 | `CreatePrimary(string text = "", string tooltip = "", Size? size = null, bool isIcon = false)` | The main button of a screen, in the current accent color. |
 | `CreateRed(string text = "", string tooltip = "", Size? size = null, bool isIcon = false)` | A red button, for deleting or other destructive actions. |
 | `CreateStandard(string text = "", string tooltip = "", Size? size = null, bool isIcon = false, UIColorSet colors = null)` | The neutral button. |
-| `CreateSymbol(UIButtonPreset preset, string tooltip = "", Size? size = null)` | Makes a symbol button from a ready-made design - the simplest way. The `preset` already says which symbol the button carries and in which colors; you only add what the button is for (the tooltip) and, if the standard 30 x 30 is not what you want, its size. |
-| `CreateSymbol(string symbol, string tooltip = "", Size? size = null, UIColorSet colors = null)` | Makes a symbol button when you want to choose the symbol and the colors yourself: any symbol from `UIStyles.Symbols` (or a symbol of your own), in the neutral look or in the colors of a color set. |
+| `CreateSymbol(UIButtonPreset preset, string tooltip = "", Size? size = null, bool flat = false)` | Makes a symbol button from a ready-made design - the simplest way. The `preset` already says which symbol the button carries and in which colors; you only add what the button is for (the tooltip) and, if the standard 30 x 30 is not what you want, its size. |
+| `CreateSymbol(UIButtonPreset preset, Func<string> tooltip, Size? size = null, bool flat = false)` | Like the preset overload, with a tooltip that is asked again whenever the language changes (`UIStyles.LocalizeTooltip`): `CreateSymbol(Presets.Add, () => Loc.S("add"))`. |
+| `CreateSymbol(string symbol, Func<string> tooltip, Size? size = null, UIColorSet colors = null, bool flat = false)` | Like the overload with a symbol, with a tooltip that is asked again whenever the language changes. |
+| `CreateSymbol(string symbol, string tooltip = "", Size? size = null, UIColorSet colors = null, bool flat = false)` | Makes a symbol button when you want to choose the symbol and the colors yourself: any symbol from `UIStyles.Symbols` (or a symbol of your own), in the neutral look or in the colors of a color set. |
+| `CreateSymbolTextPrimary(string symbol, string text, string tooltip = "", Size? size = null)` | Like `UIStyles.Buttons.CreateSymbolTextStandard` in the accent color. |
+| `CreateSymbolTextStandard(string symbol, string text, string tooltip = "", Size? size = null, UIColorSet colors = null)` | A button with a symbol in front of its text, such as the logout symbol and "Sign out". |
+| `CreateSymbols(String[] symbols, string tooltip = "", Size? size = null, UIColorSet colors = null, bool flat = false)` | A button with several symbols side by side, each in its own font, evenly spaced: `CreateSymbols(new[] { Symbols.Copy, Symbols.Delete }, "Copy and delete")`. It is one button with one click. Without a size it is 30 high and as wide as the symbols need; colors and flat as in `CreateSymbol`. |
 | `CreateThemeToggle(Size? size = null, UIColorSet colors = null)` | The old name of `UIStyles.Buttons.CreateThemeToggleStandard`; it is removed once the projects that use it have been changed. |
 | `CreateThemeTogglePrimary(Size? size = null)` | The button that switches the theme (see `UIStyles.Buttons.CreateThemeToggleStandard`) in the accent color (it follows a change of the accent). |
 | `CreateThemeToggleStandard(Size? size = null, UIColorSet colors = null)` | A button that switches the theme, and does all of it by itself: it shows the symbol of the theme a click leads to (the sun for the light one, the moon for the dark one), switches the theme with `UIColors.ApplyTheme` when it is clicked, and shows the new state - also when the theme is changed by anything else (the options window, your own code). Its tooltip and its name for the screen reader say what a click does, in the language of the library, and follow a change of it. It takes no focus, like a button of a tool bar. Add a handler to `Click` (it runs after the theme has been switched) to keep the choice, say `UIAppearance.Capture().Save(path)`. |
+| `CreateToggleSymbolPrimary(string symbolOn, string symbolOff = null, Func<string> tooltipOn = null, Func<string> tooltipOff = null, bool isChecked = false, Size? size = null, bool flat = false, UIColorSet colorsOff = null)` | Like `UIStyles.Buttons.CreateToggleSymbolStandard`, but the whole button is in the accent while checked (flat: the symbol). With `colorsOff` the button is in those colors (flat: the symbol) while not checked, instead of the neutral look. |
+| `CreateToggleSymbolStandard(string symbolOn, string symbolOff = null, Func<string> tooltipOn = null, Func<string> tooltipOff = null, bool isChecked = false, Size? size = null, UIColorSet colors = null, bool flat = false, UIColorSet colorsOff = null)` | A symbol button with two states (show / hide, mute, pin): a click changes `Checked` and raises `CheckedChanged`. The state is shown by the symbol alone: while checked `symbolOn` in the color, while not `symbolOff` muted; the button itself looks the same in both. |
+| `SetColors(Button button, UIColorSet colors)` | Gives an existing symbol button other colors - a state color: green for "ok", orange for a warning, red for an error - and keeps its symbol. The hover, pressed and disabled looks come from the new set, as they do for a button made with it. Null is the neutral look. |
+| `SetPreset(Button button, UIButtonPreset preset, string tooltip = null)` | Gives an existing symbol button (made by `CreateSymbol`) the symbol and the colors of another preset, and a new tooltip: a button that switches between two looks (sign in / sign out, edit / save) needs no second button. |
 | `UpdateTooltip(Button button, string tooltip)` | Changes the tooltip text of a button made by this class, for example after a language switch. A button created without a tooltip gets one with the first text that is not empty. |
 
 ### UIStyles.CheckBoxes
@@ -1185,6 +1567,15 @@ Themed `CheckBox`es, drawn by the library: `UIStyles.CheckBoxes.CreateStandard` 
 | `CreateStandard(string text = "", bool isChecked = true, UIColorSet colors = null)` |  |
 | `CreateStandardCompact(bool isChecked = true, UIColorSet colors = null)` | A box without a label, 25 x 25 (for table cells and the like). |
 
+### UIStyles.Clipboard
+
+The clipboard without exceptions: another program (a spreadsheet, a clipboard manager) may hold it for a moment.
+
+| Method | Description |
+|---|---|
+| `TryGetText(String& text, TextDataFormat format = UnicodeText)` | The text on the clipboard. False where there is none, or the clipboard is held by another program. |
+| `TrySetText(string text)` | Puts text on the clipboard, to stay there after the program ends. False where it did not work. |
+
 ### UIStyles.Colors
 
 Read-only access to every color used across ErikwnkWFUI's controls, plus `UIStyles.Colors.SetAccent`/`UIStyles.Colors.ApplyTheme` to customize them. Defaults to a dark gray theme with a blue accent; nothing here needs to be set unless you want to change that.
@@ -1195,6 +1586,9 @@ Read-only access to every color used across ErikwnkWFUI's controls, plus `UIStyl
 | `CreateSet(Color color)` | A color set made from any color: the color is what a control shows while hovered, the fill at rest is a darker shade and pressed a lighter one (a light color such as yellow keeps its look at rest and gets darker instead). Text and disabled colors are worked out so the text stays readable on every fill. Pass the result to a control that takes a `UIColorSet`. |
 | `CreateSet(Color basic, Color hover, Color pressed)` | A color set from the three fills you want (at rest, hovered, pressed); the text and disabled colors are worked out from them. |
 | `CreateSet(Color basic, Color hover, Color pressed, Color text)` | Like `UIStyles.Colors.CreateSet`, but the text has the one color you give in every state (muted when disabled) instead of the best one for each fill - for a look whose text color is fixed. |
+| `Follow(Control control, Action apply)` | Does `apply` now and again every time the theme or the accent changes, on the thread of the control, for as long as the control lives - for what an application colors itself and that must follow the theme (a color copied into a control stays as it was). Read `UIStyles.Colors.IsLight` or the colors of this class inside `apply`. A control that has no window when the theme changes catches up when it gets one. |
+| `FollowBackColor(Control control, Color dark, Color light)` | Gives the control `dark` as its background in a dark theme and `light` in a light one, and changes it when the theme changes - as long as the color still is the one this gave (a color set by hand afterwards stays). |
+| `FollowForeColor(Control control, Color dark, Color light)` | The same for the text color (`ForeColor`). |
 | `SetAccent(Color accent)` | Replaces the blue accent used throughout every built-in control (buttons, toggle switches, selection highlights, ...) with shades computed from a single color. May be called at any time: the controls that exist follow the change by themselves (see `UIStyles.Colors.ThemeChanged`). |
 
 ### UIStyles.ComboBoxes
@@ -1203,6 +1597,10 @@ A themed `ComboBox`: the closed box, the rows and the frame of the open list fol
 
 | Method | Description |
 |---|---|
+| `CreateLanguagePrimary()` | The language choice (see `UIStyles.ComboBoxes.CreateLanguageStandard`) with the selected row in the current accent. |
+| `CreateLanguageStandard(UIColorSet colors = null)` | A choice of the language of the library and of the program's own texts (`UIStyles.Language`): every language with its own name (English, Deutsch), the current one selected. A choice sets the language - every dialog and tooltip of the library follows, and so do the program's own texts that are given as functions or asked for `UIStyles.LanguageChanged` - and a change of the language from elsewhere moves the selection (as the theme button follows the theme). With `UIStyles.RememberAppearance` the choice is kept. `LanguageChosen` is raised for what the user picked only. |
+| `CreateLocalizedPrimary<T>()` | Like `UIStyles.ComboBoxes.CreateLocalizedStandard` with the selected row in the current accent. |
+| `CreateLocalizedStandard<T>(UIColorSet colors = null)` | A choice among values with texts that follow the language: add them with `Add(value, () => text)`, read and set `Value`, and `ValueChanged` is raised for a choice of the user only. |
 | `CreatePrimary(ComboBoxStyle comboBoxStyle = DropDownList)` | Like `UIStyles.ComboBoxes.CreateStandard` but with the selected row in the current accent instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(ComboBoxStyle comboBoxStyle = DropDownList, UIColorSet colors = null)` | A themed combo box; the selected (or hovered) row of the list is the neutral gray. |
 | `ReplaceItems(ComboBox comboBox, IEnumerable<object> items, bool keepSelection = true)` | Clears the items of `comboBox` and fills it from `items` - for example because a language switch changed the texts - and selects again what was selected before, by its POSITION in the list (so the same choices in the same order are assumed, only relabeled). `SelectedIndexChanged` can be raised once by the clearing and once by the selecting. |
@@ -1224,8 +1622,40 @@ A themed `DataGridView` for data bound via `DataSource` - the control to reach f
 |---|---|
 | `CreatePrimary(object dataSource = null)` | Like `UIStyles.DataGridViews.CreateStandard` but framed in the current accent color instead of the fixed neutral border - mirrors `UIStyles.ListViews.CreatePrimary`. |
 | `CreateReadOnlyPrimary(object dataSource = null)` | Like `UIStyles.DataGridViews.CreateReadOnlyStandard` but framed in the current accent color instead of the fixed neutral border - the read-only counterpart to `UIStyles.DataGridViews.CreatePrimary`. |
-| `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
-| `CreateStandard(object dataSource = null, UIColorSet colors = null)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
+| `CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The display-only variant - column-header sorting, but no editing. Use `UIStyles.DataGridViews.CreateStandard` instead for a grid that needs to be editable. |
+| `CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)` | The editable variant - row adding/deleting, an optional delete-row column, clipboard cut/copy/paste, and a right-click context menu. Use `UIStyles.DataGridViews.CreateReadOnlyStandard` instead for a grid that only ever shows data. |
+
+### UIStyles.Dialogs
+
+The questions and messages a program asks most often, in one call each. They go through `UIStyles.Dialogs.Service`, which a test can replace (with a `RecordingDialogService`), so that no window opens.
+
+| Method | Description |
+|---|---|
+| `AskYesNoCancel(string question, string title = null, IWin32Window owner = null)` | A question with Yes, No and Cancel. Enter answers No. |
+| `Confirm(string question, string title = null, IWin32Window owner = null)` | A question with Yes and No; true for Yes. Enter and Escape answer No. |
+| `Error(string message, string title = null, IWin32Window owner = null, string details = null)` | An error with an OK button; `details` (an exception, say) is behind a button. |
+| `Info(string message, string title = null, IWin32Window owner = null)` | A message with an OK button. |
+| `Input(string prompt, string title = null, string text = "", IWin32Window owner = null)` | Asks for a text; null when it was cancelled. |
+| `Notify(string message, IWin32Window owner = null)` | News that needs no answer: a toast over a window of the program that is on the screen, a message box when there is none. |
+| `Warning(string message, string title = null, IWin32Window owner = null)` | A warning with an OK button. |
+
+### UIStyles.Errors
+
+What happens to an exception nobody has caught.
+
+| Method | Description |
+|---|---|
+| `HandleUnhandled(Action beforeShow = null)` | Writes every unhandled exception - of the windows' thread and of others - to the `ErrorLog` and tells the user in a themed box, never a box on top of another one. Call it at the start of `Main`, before the first window: after an error on the windows' thread the program then goes on. |
+
+### UIStyles.FileDrag
+
+Lets the user drag the files of a list into the Explorer or another program. The program says which file belongs to an entry and, where it wants, under which name it arrives (a copy in the temporary folder is made for that, at the start of the drag; it is removed when the program ends). Call `Enable` once per list. Entries without an existing file are left out; the entry that is pressed goes with the rest of the selection.
+
+| Method | Description |
+|---|---|
+| `Enable(ListView list, Func<ListViewItem, string> path, Func<ListViewItem, string> name = null)` | Files out of a list view: the selected items are dragged. |
+| `Enable(ListBox list, Func<object, string> path, Func<object, string> name = null)` | Files out of a list box. A list that can be reordered keeps its handle for that, and check boxes are not dragged by. |
+| `Enable(DataGridView grid, Func<DataGridViewRow, string> path, Func<DataGridViewRow, string> name = null)` | Files out of a table: the rows are dragged by their cells. |
 
 ### UIStyles.FlowLayoutPanels
 
@@ -1233,6 +1663,8 @@ A `FlowLayoutPanel` with no padding/margin, in the elevated background of the th
 
 | Method | Description |
 |---|---|
+| `CreateButtonRow(Control[] right, Control left = null)` | The row of buttons at the foot of a window, docked at the bottom: `right` at the right end in the order given (the last one outermost), `left` alone at the left. Height, spacing and screen scaling are done; a button that grows with its text stays whole. Add it to the window after the content that fills it. |
+| `CreateDark()` | A flow layout panel in the darkest background of the theme (`UIColors.BackgroundDark`, the same as `UIStyles.Panels.CreateDark`), otherwise like `UIStyles.FlowLayoutPanels.CreateStandard`. Follows a change of the theme. |
 | `CreatePrimary()` | A flow layout panel in a very dark shade of the accent (`UIColors.PrimaryDarkDark`, the same as `UIStyles.Panels.CreatePrimary`), otherwise like `UIStyles.FlowLayoutPanels.CreateStandard`. Follows a change of the theme and of the accent. |
 | `CreateStandard(UIColorSet colors = null)` | A flow layout panel in the elevated background of the theme (`UIColors.BackgroundMediumElevated`, the same as `UIStyles.Panels.CreateElevated`) that is as big as its content and does not wrap, without margin and padding. Follows a change of the theme. For a row of controls on a surface, use `UIStyles.FlowLayoutPanels.CreateTransparent`. |
 | `CreateTransparent()` | A flow layout panel without a background of its own (what lies behind it shows through), otherwise like `UIStyles.FlowLayoutPanels.CreateStandard`. |
@@ -1249,6 +1681,8 @@ Windows with the title bar of the library, ready to use: `UIStyles.Forms.CreateS
 
 | Method | Description |
 |---|---|
+| `BringForward(Form form)` | Shows a window to the user: restores it where it is minimized and activates it. |
+| `BringRunningInstanceForward()` | For the second start of a program that runs once (see `SingleInstanceGuard` of ErikwnkCore): brings the window of the running one forward. False where none was found. |
 | `CreateDialogPrimary(string title = "", ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A fixed-size dialog with the title bar in a very dark shade of the accent. |
 | `CreateDialogStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A fixed-size dialog: only the close button, and it cannot be maximized by dragging. |
 | `CreateInputPrimary(string prompt, string title = null, string text = "", bool password = false, string placeholder = "", FormSizeOption? size = null)` | An input box with the title bar in a very dark shade of the accent. |
@@ -1263,8 +1697,11 @@ Windows with the title bar of the library, ready to use: `UIStyles.Forms.CreateS
 | `CreateSettingsPrimary(string title = "", ContentAlignment titleTextAlign = MiddleLeft, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A settings window with the title bar in a very dark shade of the accent. |
 | `CreateSettingsStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleLeft, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A dialog like `UIStyles.Forms.CreateDialogStandard` with the version of the program (the entry assembly) in a strip at the bottom. |
 | `CreateStandard(string title = "", UIColorSet colors = null, ContentAlignment titleTextAlign = MiddleCenter, Image icon = null, Icon windowIcon = null, FormSizeOption? size = null)` | A resizable window with minimize, maximize and close. |
+| `CreateTextPrimary(string text, string title = null, MessageBoxButtons buttons = OK, String[] buttonTexts = null)` | The same with the accent in the title bar. |
+| `CreateTextStandard(string text, string title = null, MessageBoxButtons buttons = OK, String[] buttonTexts = null, UIColorSet colors = null)` | The window of `MessageBox.ShowText`: a text to read, left-aligned, the window fitted to it. |
 | `CreateUpdateAvailablePrimary(string currentVersion, string latestVersion, string title = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there, with the title bar in a very dark shade of the accent. |
 | `CreateUpdateAvailableStandard(string currentVersion, string latestVersion, string title = null, UIColorSet colors = null, FormSizeOption? size = null, string releaseNotes = null, bool allowSkip = false)` | The window that tells the user a new version is there (`UpdateAvailableForm`): the two versions and the buttons "Later" and "Update now". Show it with `ShowDialog`; `UpdateChosen` says whether "Update now" was clicked. `UpdatePrompt.ShowUpdateAvailableAsync` does all of it, with the download that follows. |
+| `DragToMove(Control control, bool allowSnapAndMaximize = false)` | Lets the user move a window by pressing `control` and dragging, the way a title bar does: for a window whose title bar is hidden or has none (a small tool window, a mini player). Controls on top of `control` take their own clicks, so pass every label or panel that should move the window too. Disposing the result stops it. |
 
 ### UIStyles.GroupBoxes
 
@@ -1282,6 +1719,7 @@ ErikwnkWFUI's own bundled icons (Web/Folder/Document/Application), plus `UIStyle
 | Method | Description |
 |---|---|
 | `LoadEmbedded(Assembly assembly, string resourceName)` | An image from an embedded resource of an assembly, a copy that belongs to the caller. See `LoadEmbedded` for the exceptions. |
+| `LoadEmbeddedIcon(Assembly assembly, string resourceName)` | The icon of an embedded `.ico` resource, with all its sizes - for `Form.Icon` and the taskbar. It belongs to the caller. |
 
 ### UIStyles.InfoPopups
 
@@ -1289,8 +1727,9 @@ A small, borderless popup with extra info next to a control or the mouse: blocks
 
 | Method | Description |
 |---|---|
-| `CreatePrimary(Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium)` | Like `UIStyles.InfoPopups.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
-| `CreateStandard(UIColorSet colors = null, Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium)` | A popup in the neutral gray. |
+| `CreatePrimary(Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | Like `UIStyles.InfoPopups.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
+| `CreateStandard(UIColorSet colors = null, Size? fixedSize = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Medium, bool stayWhileHovered = false)` | A popup in the neutral gray. |
+| `TakeOver(ToolTip toolTip)` | Shows the texts of this tooltip as info popups from now on, whatever `UIStyles.InfoPopups.ReplaceToolTips` says. |
 
 ### UIStyles.Labels
 
@@ -1298,9 +1737,14 @@ Themed `Label`s: `UIStyles.Labels.CreateStandard` (body text, gray) and `UIStyle
 
 | Method | Description |
 |---|---|
+| `CreateInfoSymbolPrimary(Func<string> title, Func<string> text, string symbol = null)` | Like `UIStyles.Labels.CreateInfoSymbolStandard` with the symbol in the current accent. Both show their popup also while the window is not in front. |
+| `CreateInfoSymbolStandard(Func<string> title, Func<string> text, string symbol = null, UIColorSet colors = null)` | A small symbol that explains something: hovering shows a popup with `title` and `text`, which hides when the mouse leaves. Both are asked each time the popup is shown, so they follow the language. With `symbol: UIStyles.Symbols.Warning` and `colors: UIStyles.Colors.Sets.Orange` it is a warning. |
+| `CreateLink(string text, string url, UIColorSet colors = null)` | A link to a web page or a mail address: in the accent color, underlined under the mouse, followed with a click or with Tab and Enter. It opens as with `UIStyles.Shell.OpenUrl` (http, https and mailto only). It is as big as its text. |
+| `CreateLink(string text, Action action, UIColorSet colors = null)` | Like `UIStyles.Labels.CreateLink` with an action of your own instead of an address: a link that shows a page of the program, for example. |
 | `CreateMuted(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | De-emphasized text: smaller and dimmer than the standard one. With a color set the text takes its main color, dimmed toward the page behind it, so it stays quiet. |
 | `CreatePrimary(string text = "", LabelScroll scroll = null)` | Like `UIStyles.Labels.CreateStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | Body text in the neutral gray. |
+| `CreateStatus(string text = "")` | A colored dot and a text that show in which state something is. Make the states known with `Add` (a value of your own, a text, a color) and then set `State`: `status.Add(Link.Online, "Connected", UIStyles.Colors.Sets.Green); status.State = Link.Online;`. |
 | `CreateTitle(string text = "", UIColorSet colors = null, LabelScroll scroll = null)` | A heading: bold and larger, centered, on the background it sits on (transparent). |
 
 ### UIStyles.ListBoxes
@@ -1338,8 +1782,10 @@ A themed `NumericUpDown`: `UIStyles.NumericUpDowns.CreateStandard` (neutral gray
 
 | Method | Description |
 |---|---|
+| `CreateOptional(string emptyText = "", decimal minimum = 0, decimal maximum = 100, decimal increment = 1, UIColorSet colors = null)` | A field that may stay without a number: it starts empty, shows `emptyText` ("any") and is read with `NullableValue` (null while empty). An empty field takes its number from the user's typing; an arrow brings the minimum. |
 | `CreatePrimary(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0)` | Like `UIStyles.NumericUpDowns.CreateStandard` but with the arrow fields in the current accent. |
 | `CreateStandard(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0, UIColorSet colors = null)` | A themed numeric up/down with neutral gray arrow fields, or with those of a color set. |
+| `CreateStepper(decimal minimum = 0, decimal maximum = 100, decimal increment = 1, decimal value = 0, UIColorSet colors = null)` | The compact form: "-" at the left, the number, "+" at the right, for a small value that is stepped more often than typed. Set `Suffix` and `DecimalPlaces` on the result for a unit. |
 
 ### UIStyles.Panels
 
@@ -1349,6 +1795,8 @@ Plain `Panel`s pre-filled with one of the theme's background shades - handy as c
 |---|---|
 | `CreateCardPrimary()` | The card (see `UIStyles.Panels.CreateCardStandard`) in the very dark shade of the accent of `UIStyles.Panels.CreatePrimary`, with a line one step lighter (`UIColors.PrimaryDark`). Follows a change of the theme and of the accent. |
 | `CreateCardStandard(UIColorSet colors = null)` | A card: a panel in the elevated background with smoothly rounded corners and a thin line around it, for a group of controls on a page; it shows what is behind it in its corners. With a color set it is in the basic color of the set and its line has the hover color of the set. It does not dock. Cast the result to `ErikwnkWFUI.Controls.CardPanel` for `CornerRadius`, `BorderStyle` (None or FixedSingle) and `BorderColor`; the card keeps the controls inside away from the corners with a padding of its own. |
+| `CreateCentered(Control[] controls)` | A block of controls in the middle of the panel, one under the other, whatever size the panel has; the controls keep their size, their `Margin` is the room between them. The panel fills its parent and shows what is behind it. |
+| `CreateCenteredRow(Control[] controls)` | Like `UIStyles.Panels.CreateCentered` with the controls side by side, from left to right. |
 | `CreateDark()` | A panel in the darkest background of the theme (`UIColors.BackgroundDark`, the page behind the other surfaces). Fills its parent; follows a change of the theme. |
 | `CreateElevated()` | A panel one step lighter than the medium one (`UIColors.BackgroundMediumElevated`, raised against a medium surface). Fills its parent; follows a change of the theme. |
 | `CreateMedium()` | A panel in the medium background of the theme (`UIColors.BackgroundMedium`, the usual surface of a window). Fills its parent; follows a change of the theme. |
@@ -1382,10 +1830,33 @@ Themed `RadioButton`s, drawn by the library: `UIStyles.RadioButtons.CreateStanda
 
 | Method | Description |
 |---|---|
+| `CreateGroupPrimary(String[] texts, int selectedIndex = 0, Orientation orientation = Vertical)` | Like `UIStyles.RadioButtons.CreateGroupStandard` in the current accent. |
+| `CreateGroupPrimary<T>(Func<T, string> text = null, T? selected = null, Orientation orientation = Vertical)` | Like `CreateGroupStandard` for an enum in the current accent. |
+| `CreateGroupStandard(String[] texts, int selectedIndex = 0, Orientation orientation = Vertical, UIColorSet colors = null)` | A whole group from its texts: the buttons one under the other (or side by side), with the group that knows the choice. |
+| `CreateGroupStandard<T>(Func<T, string> text = null, T? selected = null, Orientation orientation = Vertical, UIColorSet colors = null)` | A group with a button for every value of an enum; `SelectedValue` reads and sets the value itself. |
 | `CreatePrimary(string text = "", bool isChecked = false)` | Like `UIStyles.RadioButtons.CreateStandard` but with the button filled in the current accent instead of the neutral gray - mirrors `UIStyles.CheckBoxes.CreatePrimary`. |
 | `CreatePrimaryCompact(bool isChecked = false)` | Like `UIStyles.RadioButtons.CreateStandardCompact` but in the current accent - the compact counterpart to `UIStyles.RadioButtons.CreatePrimary`. |
 | `CreateStandard(string text = "", bool isChecked = false, UIColorSet colors = null)` |  |
 | `CreateStandardCompact(bool isChecked = false, UIColorSet colors = null)` | A button without a label, 25 x 25 (for table cells and the like). |
+
+### UIStyles.SeekBars
+
+A `SeekBar` for audio: the position in a track as a slider with the time beside it ("0:00 / 3:07"). Feed `Duration` and `Position` from the player and react to `PositionChanged` (the user seeks), or couple a player that implements `IAudioPosition` with `Target`.
+
+| Method | Description |
+|---|---|
+| `CreatePrimary(Size? size = null, bool showTime = true, IAudioPosition target = null)` | Same, but the slider and its popup follow the theme accent (`size`, `showTime` and `target` as there). |
+| `CreateStandard(UIColorSet colors = null, Size? size = null, bool showTime = true, IAudioPosition target = null)` | A seek bar with a gray slider, or one in the color of a color set. |
+
+### UIStyles.Shell
+
+Hands a folder or a link to Windows, with a themed error box where that fails.
+
+| Method | Description |
+|---|---|
+| `OpenFile(string path, Form owner = null)` | Opens a file with the program that belongs to its kind (a report, a picture, a table). False where it is missing, is something Windows would run (a program, a script, a shortcut) or cannot be opened; the user has been told. |
+| `OpenFolder(string path, Form owner = null)` | Opens a folder in the Explorer, creating it first where it is missing. False where it could not be opened (the user has been told). |
+| `OpenUrl(string url, Form owner = null)` | Opens a web address (http, https) or a mail address (mailto) with the program of the user. False for anything else or where it fails. |
 
 ### UIStyles.SlimProgressBars
 
@@ -1412,6 +1883,16 @@ A rotating `Spinner` for "loading ..." states. Plain variants are neutral gray, 
 | `CreateProgressStatus(int size = 40, int thickness = 0)` | Shows a percentage in the centre; the arc is a solid color blended red (0) → yellow → green (100) by that value. |
 | `CreateStandard(int size = 24, int thickness = 0, UIColorSet colors = null)` | A neutral-gray spinner, or one in the color of a color set; set `ArcColor` for any other color. |
 | `CreateStatus(int size = 24, int thickness = 0)` | The arc is a solid color blended red (0) → yellow → green (100) by `Value` (starts at 0 - raise it as the load advances); no number in the centre. |
+| `ShowOverlay(Control target, string text = "", UIColorSet colors = null)` | Lays a turning ring over a control (a list, a panel, a whole window) while something is loading: the control is seen dimmed and cannot be used until the result is disposed. `using (UIStyles.Spinners.ShowOverlay(list, "Loading...")) { await LoadAsync(); }` |
+
+### UIStyles.SplitContainers
+
+Two areas with a divider the user can drag, for a list beside its details and the like. The parts are `Panel1` and `Panel2` as in the standard `SplitContainer`; set `FixedPanel` for a part that keeps its size while the window grows.
+
+| Method | Description |
+|---|---|
+| `CreatePrimary(Orientation orientation = Vertical, string rememberKey = null)` | Like `UIStyles.SplitContainers.CreateStandard` with the divider in the current accent under the mouse. |
+| `CreateStandard(Orientation orientation = Vertical, string rememberKey = null, UIColorSet colors = null)` | A divided view that fills its parent, with a neutral divider. |
 
 ### UIStyles.Symbols
 
@@ -1420,6 +1901,7 @@ Ready-made symbols as text characters - plus, trash can, arrows, gear, lock and 
 | Method | Description |
 |---|---|
 | `GetFontName(string symbol)` | The name of the font a symbol has to be drawn in. Most are drawn in `UIStyles.Fonts.Icon`; the ones that come from the Windows icon font (`Delete`, `Print`, `Filter`, `Lightning` ... - every symbol whose character is in the private-use range) need "Segoe MDL2 Assets", which Windows 10 and 11 have; `Copy` uses "Segoe Fluent Icons" where Windows has it (Windows 11). Without the icon font the usual font is returned, so nothing throws - but those symbols then show as boxes. `UIStyles.Buttons.CreateSymbol` picks the right one by itself; use this when you draw a symbol yourself. |
+| `ToImage(string symbol, int size = 16, Color? color = null)` | A symbol as a picture, one color on transparent: for where WinForms wants an `Image` (a menu item, an image list, own drawing). The picture is the caller's to dispose. `item.Image = UIStyles.Symbols.ToImage(UIStyles.Symbols.Warning, 16, Color.Orange);` |
 
 ### UIStyles.TabControls
 
@@ -1449,12 +1931,16 @@ Themed `TextBox`es.
 
 | Method | Description |
 |---|---|
-| `CreateBorderless(string text = "", string placeholder = "")` | A text box without a frame (the fill and the text follow the theme as on `UIStyles.TextBoxes.CreateStandard`). |
+| `CreateBorderless(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box without a frame (the fill and the text follow the theme as on `UIStyles.TextBoxes.CreateStandard`). |
 | `CreateBorderstyleNone(string text = "", string placeholder = "")` | The old name of `UIStyles.TextBoxes.CreateBorderless`; it is removed once the projects that use it have been changed. |
-| `CreateLockable(string text = "", string placeholder = "", bool locked = true, UIColorSet colors = null)` | A text box that is locked (read-only) until the user unlocks it with the pencil in the box: the pencil starts the editing (the box is unlocked, has the focus and has its text selected), the check mark or the Enter key accepts the text and locks it again, the Escape key gives the old text back; F2 or Enter on the locked box start the editing too. `IsLocked`, `LockedChanged`, `EditAccepted` and `EditCancelled` tell the application what happens. |
+| `CreateLockable(string text = "", string placeholder = "", bool locked = true, UIColorSet colors = null, bool password = false)` | A text box that is locked (read-only) until the user unlocks it with the pencil in the box: the pencil starts the editing (the box is unlocked, has the focus and has its text selected), the check mark or the Enter key accepts the text and locks it again, the Escape key gives the old text back; F2 or Enter on the locked box start the editing too. `IsLocked`, `LockedChanged`, `EditAccepted` and `EditCancelled` tell the application what happens. |
+| `CreateLockableMultiline(string text = "", string placeholder = "", int lines = 3, bool locked = true, UIColorSet colors = null)` | A `UIStyles.TextBoxes.CreateLockable` of several lines, for a description or a note: a vertical scroll bar, lines that wrap, Enter for a new line, Ctrl+Enter for the check mark. The pencil and the check mark stay at the top right corner, however high the box is. In a `PropertyTable` row it keeps its lines (a box that is multi-line is left as it is there). |
 | `CreatePassword(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box for a password: what is typed is hidden, and an eye in the box (or the keys Alt+F8) shows it with a click and hides it again with the next one (the tooltip with the whole text of a box that is too narrow only appears while the password is shown). |
+| `CreatePath(string path = "", string placeholder = "", bool folder = false, string filter = "", UIColorSet colors = null)` | A text box for the path of a file or a folder: the folder symbol in it (or F4) opens the dialog of Windows, which starts where the path points to. |
 | `CreatePrimary(string text = "", string placeholder = "")` | Same, but the frame has the theme accent while the box has the focus (the other parameters as there). |
+| `CreateSearch(string placeholder = "", UIColorSet colors = null)` | The box of a search: a magnifier and an x at its right end; `SearchRequested` comes once the user stops typing for a moment, at once with Enter or the magnifier. |
 | `CreateStandard(string text = "", string placeholder = "", UIColorSet colors = null)` | A text box with a quiet frame that has the text color while the box has the focus, or the color of a color set. |
+| `CreateTransparent(string text = "", string placeholder = "")` | A text box without a frame and without a fill of its own: it has the color of the surface it stands on (a cell of a `PropertyTable`, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there. |
 
 ### UIStyles.TitledListBoxes
 
@@ -1473,10 +1959,11 @@ A small message that closes itself, shown in a window (below the middle by defau
 |---|---|
 | `CreatePrimary(PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Like `UIStyles.Toasts.CreateStandard` but in the current accent color - mirrors `UIStyles.Buttons.CreatePrimary`. |
 | `CreateStandard(UIColorSet colors = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Creates the settings of a toast as properties, to show toasts with them again and again (`Show`); in the neutral gray unless `colors` says otherwise. |
-| `ShowPrimary(string message, Form owner, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Like `UIStyles.Toasts.ShowStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
-| `ShowPrimary(InfoPopupSection content, Form owner, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Like `UIStyles.Toasts.ShowPrimary`, with a title and, if wanted, own colors for the title and the message. |
-| `ShowStandard(string message, Form owner, UIColorSet colors = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Shows a toast in the neutral gray. |
-| `ShowStandard(InfoPopupSection content, Form owner, UIColorSet colors = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter)` | Shows a toast in the neutral gray with a title above the message and, if wanted, own colors for each (see `InfoPopupSection`). |
+| `ShowLoading(Form owner, string text = null, string title = null, UIColorSet colors = null, ToastPosition position = BottomRight, PopupDelay delay = Short, int size = 0)` | A toast with a turning ring while something is loaded; it stays until the returned `LoadingToast` is closed: `using (var loading = UIStyles.Toasts.ShowLoading(this, "Loading...")) { await LoadAsync(); loading.Done("Loaded"); }`. Without `text` it is only the ring, with a text a low line, with a `title` as large as a toast. It has a place of its own (bottom right), appears only when the work takes longer than the `delay` and waits for its window to be in front. The ring stands still while the thread of the window itself is busy. |
+| `ShowPrimary(string message, Form owner, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter, ToastButton button = null)` | Like `UIStyles.Toasts.ShowStandard` but in the current accent color instead of the neutral gray - mirrors `UIStyles.Buttons.CreatePrimary`. |
+| `ShowPrimary(InfoPopupSection content, Form owner, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter, ToastButton button = null)` | Like `UIStyles.Toasts.ShowPrimary`, with a title and, if wanted, own colors for the title and the message. |
+| `ShowStandard(string message, Form owner, UIColorSet colors = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter, ToastButton button = null)` | Shows a toast in the neutral gray. |
+| `ShowStandard(InfoPopupSection content, Form owner, UIColorSet colors = null, PopupTransparency transparency = Medium, PopupDuration duration = Medium, PopupDelay delay = Instant, ToastIcon icon = None, string symbol = null, ToastPosition position = BelowCenter, ToastButton button = null)` | Shows a toast in the neutral gray with a title above the message and, if wanted, own colors for each (see `InfoPopupSection`). |
 
 ### UIStyles.ToggleSwitches
 
@@ -1484,8 +1971,10 @@ iOS-style on/off `ToggleSwitch`es: `CreateStandard` is gray while it is on, `Cre
 
 | Method | Description |
 |---|---|
+| `CreatePrimary(bool isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, Size? size = null)` | Same, in the accent while on, with tooltips that follow the language. |
 | `CreatePrimary(bool isChecked = true, string tooltipChecked = null, string tooltipUnchecked = null, Size? size = null)` | Same, but the switch follows the theme accent while it is on (the other parameters as there). |
 | `CreateStandard(bool isChecked = true, string tooltipChecked = null, string tooltipUnchecked = null, UIColorSet colors = null, Size? size = null)` | A switch that is gray while it is on, or in the colors of a color set. |
+| `CreateStandard(bool isChecked, Func<string> tooltipChecked, Func<string> tooltipUnchecked, UIColorSet colors = null, Size? size = null)` | A switch with tooltips that are asked again whenever the language changes (`UIStyles.LocalizeTooltip`), gray while on or in the colors of a set. |
 
 ### UIStyles.ToolTips
 
@@ -1510,6 +1999,7 @@ A narrow strip with the version of the program (the entry assembly, like "v1.2.3
 
 | Method | Description |
 |---|---|
+| `CreateElevated()` | The strip in the surface of the panels of a page (the dark gray of a button panel, `BackgroundDarkElevated`) instead of the darkest background; it follows the theme. |
 | `CreatePrimary()` | The strip in a very dark shade of the accent, the same as `UIStyles.Panels.CreatePrimary`. |
 | `CreateStandard(UIColorSet colors = null)` | The strip in the darkest background of the theme (the same as the version strip of a settings window), or with a color set in its basic color. |
 

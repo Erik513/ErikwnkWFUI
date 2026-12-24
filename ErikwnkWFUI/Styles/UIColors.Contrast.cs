@@ -97,6 +97,16 @@ namespace ErikwnkWFUI.Styles
         }
 
         /// <summary>
+        /// The resting frame of a field that carries a color: <paramref name="focusFrame"/> - the color of its frame with the focus - at a little over
+        /// half its strength on <paramref name="page"/> (the same color, less opaque), and at least 2:1 against the page so that it is seen. The frame
+        /// with the focus is the full color, so it stands out of the resting one in both themes.
+        /// </summary>
+        internal static Color GetTintedOutline(Color focusFrame, Color page)
+        {
+            return EnsureContrast(BlendToward(focusFrame, page, 0.45), page, 2.0);
+        }
+
+        /// <summary>
         /// The quiet line of a panel (frame, lines of a table or a card) on <paramref name="surface"/>: the theme's
         /// <see cref="BorderMedium"/>, moved only as far as needed to keep a ratio of 1.5:1 against the surface - on a color (green,
         /// accent) the gray of the theme can be as dark as the surface itself.
@@ -107,6 +117,26 @@ namespace ErikwnkWFUI.Styles
         }
 
         private const double QuietLineContrast = 1.5;
+        private const double QuietFrameContrast = 1.3;
+
+        /// <summary>
+        /// The quietest frame that is still seen on <paramref name="surface"/>: the surface moved toward the best text color just far enough
+        /// for a ratio of 1.3:1 (the frame of a list, which has no fill of its own that sets it apart).
+        /// </summary>
+        internal static Color GetQuietFrameColor(Color surface)
+        {
+            Color text = GetBestTextColor(surface);
+
+            for (double amount = 0.02; amount < 1.0; amount += 0.02)
+            {
+                Color frame = BlendToward(surface, text, amount);
+
+                if (GetContrastRatio(frame, surface) >= QuietFrameContrast)
+                    return frame;
+            }
+
+            return text;
+        }
 
         /// <summary>
         /// <paramref name="color"/> moved lighter (on a dark page) or darker (on a light one), in

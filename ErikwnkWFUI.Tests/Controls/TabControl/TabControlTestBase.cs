@@ -5,6 +5,7 @@ using ErikwnkWFUI.Factories;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiTabControl = ErikwnkWFUI.Controls.ReadOnlyTabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -53,13 +54,7 @@ public abstract class TabControlTestBase
         return Color.FromArgb(color.R, color.G, color.B);
     }
 
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    protected static extern int GetWindowLong(System.IntPtr hWnd, int index);
-
-    protected const int GWL_STYLE = -16;
+            protected const int GWL_STYLE = -16;
 
     protected const int TCS_BUTTONS = 0x0100;
 

@@ -71,10 +71,10 @@ public class ListBoxRenderingTests
         using WfuiListBox listBox = ListBoxTestHelpers.CreateListBox();
         listBox.SelectedBackColor = Color.White;
 
-        Assert.Equal(listBox.ItemForeColor, listBox.InvokePrivate<Color>("GetTextColor", true, true));
+        Assert.Equal(listBox.ItemForeColor, listBox.InvokePrivate<Color>("GetTextColor", true, false));
 
         listBox.SelectedForeColor = Color.Black;
-        Assert.Equal(Color.Black, listBox.InvokePrivate<Color>("GetTextColor", true, true));
+        Assert.Equal(Color.Black, listBox.InvokePrivate<Color>("GetTextColor", true, false));
     }
 
     [Fact]

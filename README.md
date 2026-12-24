@@ -7,13 +7,18 @@ system (accent color + light/dark base palette). Targets `net48` and
 
 ## Adding it to a project
 
-Reference `ErikwnkWFUI.dll` (built from `ErikwnkWFUI/ErikwnkWFUI.csproj`) the
-same way as any other library - project reference if you have the source
-checked out alongside your app, or copy the built DLL (see
-`ErikwnkWFUI/bin/<Debug|Release>/<net48|net8.0-windows>/ErikwnkWFUI.dll`)
-into your own project and add a plain assembly reference. IntelliSense
-tooltips come from `ErikwnkWFUI.xml`, built next to the DLL - keep the two
-together.
+The library builds on the non-UI library `ErikwnkCore`: its repository has to
+lie next to this one (`..\ErikwnkCore`), otherwise the build fails.
+
+With the source checked out alongside your app, add a project reference to
+`ErikwnkWFUI/ErikwnkWFUI.csproj`; everything it needs comes along. Without
+the source, copy the whole content of
+`ErikwnkWFUI/bin/<Debug|Release>/<net48|net8.0-windows>/` and add a plain
+assembly reference: `ErikwnkWFUI.dll` does not run without `ErikwnkCore.dll`,
+and on net48 it also needs the `System.*.dll` and `Microsoft.Bcl.*.dll` files
+built next to it. IntelliSense tooltips come from `ErikwnkWFUI.xml` - keep it
+next to the DLL. Both libraries are MIT licensed; keep the license notice with
+copies you pass on.
 
 ## Quick start
 
@@ -94,18 +99,86 @@ var ticker = UIStyles.Labels.CreateStandard(text,
 var banner = UIStyles.Labels.CreatePrimary("", scroll: LabelScroll.Endless(new[] { "News", "Sale", "Closed on Monday" }));
 ```
 
+`CreateLink("Web page", "https://...")` is a link (or `CreateLink(text, () => ...)` for an action of your own): accent color, underlined under
+the mouse, reached with Tab and followed with Enter. A text that ends in an ellipsis shows the whole of it in a tooltip.
+
+`CreateStatus()` is a colored dot with a text for the state of something. The program says which states there are, then only sets the state
+(also from a background thread); a state without a color has a gray dot:
+
+```csharp
+var status = UIStyles.Labels.CreateStatus("Not connected");
+status.Add(Link.Online, "Connected", UIStyles.Colors.Sets.Green);
+status.Add(Link.Lost, "Connection lost", Color.OrangeRed);
+status.State = Link.Online;
+```
+
 The text moves smoothly on the beat of the display, back and forth stands still when the text fits (endless keeps going, a short text
 keeps the room of the label), and not at
 all where Windows has the animations switched off.
 
+## List boxes
+
+`UIStyles.ListBoxes` and `UIStyles.TitledListBoxes` make lists with icons, numbers and reordering by dragging. Beyond that:
+
+```csharp
+list.EmptyText = "No entries";                 // while there are no items
+list.ShowCheckBoxes = true;                    // click the box, or Space
+var chosen = list.CheckedItems;                // also: IsChecked, SetChecked, SetAllChecked, ItemCheckedChanged
+list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()) };   // about the item under the mouse
+titled.ShowItemCount = true;                   // TitledListBox: "Files (12)"
+titled.AddHeaderButton(UIStyles.Symbols.Add, "Add", AddFile);   // a small button in the title bar
+```
+
+A check mark belongs to its item, not to its place: it stays when the list is reordered, sorted or filled again with the same objects.
+A screen reader is not told about the check marks.
+
+## Files out of lists
+
+```csharp
+UIStyles.FileDrag.Enable(listView, item => (string)item.Tag, item => item.Text);   // also for a ListBox or a DataGridView
+```
+
+The user drags an entry, or the selection with it, into the Explorer or another program. The second function says which file belongs to
+an entry, the third, optional, under which name it arrives: for that a copy is made in the temporary folder when the drag starts (a very
+large file makes it wait a moment) and removed when the program ends.
+
+## Number fields
+
+`UIStyles.NumericUpDowns.CreateOptional("any", 0, 100)` is a field that may stay without a number: it starts empty with the hint, and
+`box.NullableValue` is null until a number is there (`NullableValueChanged` tells). Every number field steps ten times as far while Shift is held.
+
+`UIStyles.NumericUpDowns.CreateStepper(min, max, increment, value)` is the compact form for a small value that is stepped more often than typed: "-" at the left, the number, "+" at the right. Everything else (limits, `Suffix`, the wheel, a held button) works as in the usual field.
+
+## Combo boxes
+
+`UIStyles.ComboBoxes.CreateStandard()` is a drop-down list, `CreateStandard(ComboBoxStyle.DropDown)` also takes free text.
+
+```csharp
+box.Placeholder = "Please choose ...";   // pale, while nothing is chosen - also in a drop-down list
+box.SearchAsYouType = true;              // typing shows the entries that contain the text anywhere
+box.AllowRemoveItems = true;             // a right click on an entry of the open list offers "Remove"
+box.ItemRemoved += (s, e) => Save(box.Items);
+```
+
+With `SearchAsYouType` a drop-down list gets a text field to type in but still takes only its entries: anything else goes back to the last choice when
+the box is left. `ItemRemoving` can keep an entry (`e.Cancel = true`). Also: `AutoDropDownWidth`, `ShowClippedTooltip`, `WheelChangesSelection`,
+`DropDownDirection`.
+
 ## Text boxes
 
 `UIStyles.TextBoxes` makes the standard `TextBox`, with a quiet frame of the library: `CreateStandard` (the frame has the text color while the box has the
-focus), `CreatePrimary` (the accent), `CreateStandard(colors: ...)` (a color set or a single color) and `CreateBorderless` (no frame). The fill and the
+focus), `CreatePrimary` (the accent), `CreateStandard(colors: ...)` (a color set or a single color) and `CreateBorderless` (no frame; `colors:` colors its text). The fill and the
 text follow the theme; a box that is `ReadOnly` has a slightly dimmed fill (less than a disabled one). A placeholder is passed to the factory
 (`CreateStandard("", "Search")`); it is painted over the box and never is its `Text`, so a `PasswordChar` does not mask it and no `TextChanged`
 comes for it (the `PlaceholderText` of .NET 5 and later is the same placeholder). A text that is wider than the box is the tooltip of the box
 (`ToolTipWhenCut` of the `TextField`, on by default).
+
+- `CreateSearch(placeholder)` is the box of a search (`SearchTextBox`): a magnifier and an x. `SearchRequested` comes once the user stops
+  typing for a moment (`SearchDelay`), at once with Enter or the magnifier; Escape empties the box.
+- `ShowClearButton = true` gives any box of the library the x that empties it, `SelectAllOnClick = true` marks the whole text with a click
+  (for a read-only field that is there to be copied from).
+
+The frames of text boxes, combo boxes and number fields follow `UIStyles.Corners` (and `SetCorners` for a single one), like the buttons.
 
 Two boxes have a button inside the frame, at the right end:
 
@@ -123,16 +196,22 @@ var password = UIStyles.TextBoxes.CreatePassword(placeholder: "Password", colors
 
 ## Check boxes, radio buttons and group boxes
 
-`UIStyles.CheckBoxes` and `UIStyles.RadioButtons` make a box that the library draws itself (a rounded box with a check mark, a round one with a dot),
+`UIStyles.CheckBoxes` and `UIStyles.RadioButtons` make a box that the library draws itself (a box with a check mark, a round one with a dot),
 with the look of a button for hovered, pressed, keyboard focus and disabled: `CreateStandard` is gray when it is checked, `CreatePrimary` follows the
 accent, `colors:` takes a color set or a single color, and `CreateStandardCompact` / `CreatePrimaryCompact` make just the box (25 x 25 at 96 dpi, for table
 cells). Both boxes are as large as each other, so they line up in one column. A check box also has a third state (`ThreeState`, `CheckState.Indeterminate`).
 They keep what is not looks from the standard controls: `Checked`, `AutoCheck`, the events, the keyboard and the mnemonic.
 
+- "Select all": `new CheckGroup(all, bold, italic, underline)` puts one box above several others. It is checked when all of them are and shows the
+  dash when only some are; a click on it checks all, or unchecks all. `CheckedBoxes` and `SelectionChanged` tell the choice.
+- The corners of the box follow `UIStyles.Corners` and `SetCorners` (square by default; `Slight` is the gently rounded look).
 - `CheckAlign` puts the box on the right edge with one of the right-hand values (`MiddleRight` ...), the label staying on the left; the box is always
   centered vertically. The other properties that only change how the standard control draws (`TextAlign`, `Appearance`, `Image`, `FlatStyle` ...) are ignored.
 - `ForeColor` colors the label when you set it (it is then the color as you chose it, dimmed when the box is disabled; `Color.Empty` gives the color of the library back). Without one the label has the color of the theme, moved lighter or darker where the page behind it would leave it unread. The box and its mark keep the colors of the set (`colors:`).
 - `AutoSize = true` works: the size follows `Text` and `Font`. The factories leave it off and size the control once for the text they are given.
+- A whole group at once: `UIStyles.RadioButtons.CreateGroupStandard(new[] { "Small", "Large" })` (or `CreateGroupPrimary`, side by side with
+  `orientation: Orientation.Horizontal`) gives a panel with the buttons; read `SelectedIndex`, react to `SelectionChanged`. For an enum,
+  `CreateGroupStandard<Quality>(value => Text(value))` has `SelectedValue` instead of an index, and its texts follow the language.
 - Radio buttons with the same parent are one group, as in WinForms: put every group in a panel or a group box of its own. A `RadioGroup` makes one
   choice of buttons in different parents (for example in the cells of a table): add the buttons, read `SelectedButton` / `SelectedIndex` (-1 clears it) and
   listen to `SelectionChanged`. It is not a control and draws nothing.
@@ -144,9 +223,38 @@ var size = new RadioGroup(small, large);
 size.SelectionChanged += (s, e) => Apply(size.SelectedButton.Text);
 ```
 
-`UIStyles.GroupBoxes` is a thin rounded frame with the title in a gap of its upper edge: `CreateStandard` has the quiet line of the theme (or the color of a
+`UIStyles.GroupBoxes` is a thin frame (rounded as `UIStyles.Corners` says) with the title in a gap of its upper edge: `CreateStandard` has the quiet line of the theme (or the color of a
 set: `CreateStandard("Options", colors)`), `CreatePrimary` a frame in the accent. `BorderColor` and `TitleColor` set the colors by hand (`Color.Empty` gives the
 theme's back). The surface is the one of the parent, and the children are added and laid out as in a standard group box.
+
+## Tabs
+
+`UIStyles.TabControls` makes the tab control: `CreateStandard` / `CreatePrimary` let the user add, rename, move and close tabs,
+`CreateReadOnly...` only switch between them. A double-click renames a tab, dragging moves it (`AllowUserToReorderTabs`, the event
+`TabMoved`, `MoveTab` to restore a saved order) and a middle click closes it (`CloseTabOnMiddleClick`; `TabClosing` can refuse).
+`SortTabs()` orders them by name ("Tab 2" before "Tab 10") or by a comparison of yours; `AllowUserToSortTabs` puts that into the
+right-click menu (`TabsSorted` to save the new order).
+
+## Tables
+
+`UIStyles.DataGridViews` and `UIStyles.ListViews` make the grid and the list. Two things they add to the standard ones:
+
+```csharp
+grid.EmptyText = "No entries";           // in the middle of a grid without rows
+grid.RememberColumnsKey = "orders";      // widths, order and sorting come back at the next start (also list.RememberColumnsKey)
+```
+
+A column as wide as its content, and a symbol in every row that does something for it (`grid` is the
+`ErikwnkWFUI.Controls.ReadOnlyDataGridView` or `DataGridView` the factory made):
+
+```csharp
+grid.FitColumn(timeColumn, "00:00:00", "Running");   // header and the longest text; no texts: the cells
+grid.AddSymbolColumn(UIStyles.Symbols.Folder, "Open folder", row => Open(row.DataBoundItem),
+    isEnabled: row => HasFolder(row.DataBoundItem));
+```
+
+Set the key before the table is shown, one per table. The columns are saved when the window closes, to
+`%AppData%\ErikwnkWFUI\<program>\`. Rows that arrive later (loaded in the background) are sorted by calling `RestoreColumns()` after filling.
 
 ## Property table
 
@@ -165,12 +273,16 @@ its size at the left, a number box is as wide as it is, and the others (text box
   option that depends on another one.
 - `ClearRows()` removes all rows. The editors are only detached, not disposed, so they keep their state and can be added again - this is how a table
   is rebuilt after a language switch.
+- `CollapsibleSections = true` lets the user fold a section away with a click on its header (or Space, Enter and the arrow keys); the program sets
+  `Collapsed` on the handle of the section and hears `CollapsedChanged`, to remember it.
+- The texts of the left column can be selected and copied (Ctrl+C or the right-click menu); `SelectableLabels = false` switches that off.
+- `Description` on the handle of a row writes a quiet line under its editors that says what the setting does (`DescriptionSource` follows the language).
 
 ```csharp
 var table = UIStyles.PropertyTables.CreatePrimary();
 table.LabelWidth = 160;
 table.AddSection("General");
-table.AddRow("Name", UIStyles.TextBoxes.CreateStandard("My playlist"));
+table.AddRow("Name", UIStyles.TextBoxes.CreateStandard("My playlist")).Description = "Shown in the title bar.";
 var advanced = UIStyles.ToggleSwitches.CreateStandard(isChecked: false);
 table.AddRow("Advanced", advanced);
 PropertyRow details = table.AddRow("Details", UIStyles.TextBoxes.CreateStandard());
@@ -265,12 +377,65 @@ The safe button has the focus first and answers Enter from anywhere in the windo
 scrolls; the window gets wider when help, details and the buttons do not fit side by side. Ctrl+C copies the text of the box in the form the box of
 Windows uses. A `&` in an own button text makes the next letter its access key (`&&` is a letter). The texts follow a change of the language while
 the box is open; a title or button text that was given stays as it is.
+## Dialogs in one call, text dialog, About
+
+```csharp
+if (UIStyles.Dialogs.Confirm("Delete it?", owner: this))        // Yes / No; Enter answers No
+    UIStyles.Dialogs.Notify("Deleted", this);                   // a toast over the window, a box when none is visible
+UIStyles.Dialogs.Error("Could not save.", details: ex.ToString());   // also Info, Warning, AskYesNoCancel, Input
+
+UIStyles.Dialogs.Service = new RecordingDialogService { ConfirmAnswer = true };   // in a test: no window opens, Shown lists them
+
+MessageBox.ShowText(helpText, "How to get a client id", this);  // a longer text: left-aligned, the window fitted to it
+versionPanel.About = new AboutInfo { License = "MIT License", Link = "https://github.com/..." };   // a click on the version
+```
+
+A `ProgressForm` also shows its progress on the program's button in the taskbar (`TaskbarProgress = false` switches it off). The release notes of
+the update window are shown formatted (headings, lists, bold, code, links).
+
+A window can ask for a second click instead of a box: the first click leaves the close button red with a note, the second one closes.
+
+```csharp
+window.CloseConfirmation = CloseConfirmation.ClickTwice;   // with BusyReason set, the note says the reason
+```
+
+A group box can carry a check box in its title that locks its contents or frees them:
+
+```csharp
+group.ShowCheckBox = true;
+group.Checked = false;                       // the contents are greyed out
+group.CheckedChanged += (s, e) => Save();    // click, Space or the title's access key
+```
+
+The info popup can stand in for the tooltips:
+
+```csharp
+UIStyles.InfoPopups.ReplaceToolTips = true;   // every tooltip the library shows (set at the start of the program)
+UIStyles.InfoPopups.TakeOver(myToolTip);      // a ToolTip the program made itself
+```
+
 ## Panels
+
+A block of controls in the middle of a page, one under the other or side by side:
+
+```csharp
+page.Controls.Add(UIStyles.Panels.CreateCentered(title, startButton));
+page.Controls.Add(UIStyles.Panels.CreateCenteredRow(backButton, nextButton));
+```
+
+Two areas with a divider the user can drag, kept over restarts when it has a name:
+
+```csharp
+var view = UIStyles.SplitContainers.CreateStandard(rememberKey: "main.split");
+view.FixedPanel = FixedPanel.Panel1;   // the list keeps its width when the window grows
+view.Panel1.Controls.Add(list);
+view.Panel2.Controls.Add(details);
+```
 
 `UIStyles.Panels` are the surfaces a layout is built from: `CreateStandard` (the usual
 background), `CreatePrimary` (a very dark shade of the accent), `CreateStandard(colors)`,
 `CreateDark`, `CreateMedium`, `CreateElevated`, `CreateTransparent`, and cards
-(`CreateCardStandard`, `CreateCardPrimary`) with rounded corners and a thin line.
+(`CreateCardStandard`, `CreateCardPrimary`) with a thin line; their corners are those of `UIStyles.Corners`.
 `UIStyles.TableLayoutPanels` and `UIStyles.FlowLayoutPanels` have the same surfaces for
 tables and rows of controls (a flow panel with a background is as big as its content).
 
@@ -288,6 +453,10 @@ var card = UIStyles.Panels.CreateCardStandard();
 var table = (ErikwnkWFUI.Controls.TableLayoutPanel)UIStyles.TableLayoutPanels.CreateStandard(3, 2);   // the factories hand back the standard type; the cast reaches CellBorderLines
 table.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
 table.CellBorderLines = CellBorderLines.InnerOnly;
+table.SetColumns(TableSize.Percent(100), TableSize.Pixels(200), TableSize.Auto);   // on any TableLayoutPanel; SetRows alike
+table.SetRows(TableSize.Auto, TableSize.Percent(100));
+table.Add(new Button(), 0, 1, columnSpan: 3);                                      // control, column, row
+UIStyles.FlowLayoutPanels.CreateDark().SetSpacing(8);                              // the same room between its controls
 ```
 
 `UIStyles.MultiPanels` has several pages of which one is shown at a time, like a book
@@ -307,6 +476,18 @@ var version = UIStyles.VersionPanels.CreateStandard();
 await version.CheckForUpdateAsync(appUpdater, TimeSpan.FromSeconds(5));
 ```
 
+## Context menus
+
+`UIStyles.ContextMenuStrips.CreateStandard()` / `CreatePrimary()` make a `ContextMenuStrip` in the theme; everything of the standard one works as before.
+An entry with a symbol and an action is one line, the symbol in the color of the entry's text:
+
+```csharp
+var menu = UIStyles.ContextMenuStrips.CreateStandard();
+menu.Add("Edit", UIStyles.Symbols.Edit, Edit);
+menu.Add("Delete", UIStyles.Symbols.Delete, Delete);
+list.ContextMenuStrip = menu;
+```
+
 ## Popups
 
 - **`UIStyles.Toasts`** (`ToastForm.ShowToast(message, window)`) - a small message
@@ -318,10 +499,13 @@ await version.CheckForUpdateAsync(appUpdater, TimeSpan.FromSeconds(5));
   (`ToastIcon`: check mark, info, warning, error, or any `UIStyles.Symbols`
   symbol), a place in the window (`ToastPosition`, below the middle by default),
   transparency, duration and delay. A click closes it, and it stays while the mouse
-  is on it. `UIStyles.Toasts.CreateStandard` keeps all these settings as
+  is on it. A button (`ToastButton`, "Undo" say) runs an action of the program.
+  While something is loaded, `UIStyles.Toasts.ShowLoading(window, text, title)` shows a toast with a turning ring
+  (the ring alone, a low line or a large one); what it returns, a `LoadingToast`, closes it (`Done`, `Failed`, `using`).
+  `UIStyles.Toasts.CreateStandard` keeps all these settings as
   properties for repeated use.
 - **`UIStyles.InfoPopups`** - a popup with blocks of a header and a text, as a
-  replacement for the standard tooltip. `popup.AttachTo(control, "Text")` makes it
+  replacement for the standard tooltip (it also shows when Tab brings the focus to the control). `popup.AttachTo(control, "Text")` makes it
   the tooltip of a control (one popup can serve many); or set the content with
   `SetContent` and show it where you want (`ShowNextTo`, `ShowAtMouse`,
   `ShowCenteredAbove`). Transparency, how long it stays and the delay before it
@@ -346,6 +530,14 @@ bar.Value = 42;
 var strip = UIStyles.SlimProgressBars.CreateStatus();   // under a text, as thin as it is
 ```
 
+Both bars and the ring can glide to a greater value (`Animated`, off by default) and can say that something is wrong or
+waits: `State = ProgressFillState.Error` fills red, `ProgressFillState.Paused` yellow, `ProgressFillState.Normal` gives the own color back.
+
+```csharp
+bar.Animated = true;
+bar.State = ProgressFillState.Paused;
+```
+
 `UIStyles.Spinners` are loading circles: `CreateStandard(size, thickness, colors)`, `CreatePrimary`, `CreateGreen` and
 `CreateStatus`, and the `CreateProgress*` versions (40 px by default) that also write the `Value` in the centre.
 The size and the stroke width are the first two parameters of every method. The arc turns while the load is unknown;
@@ -359,6 +551,17 @@ wait.Width = 200;
 
 var load = UIStyles.Spinners.CreateProgressStatus();
 load.Value = 73;
+```
+
+While something is loading, a ring can lie over a control, a page or the whole window; the control is seen dimmed behind it and cannot be
+used until the block ends (a window keeps its title bar). `ShowOverlay` returns a `LoadingOverlay`, whose `Text` can be changed:
+
+```csharp
+using (var overlay = UIStyles.Spinners.ShowOverlay(list, "Loading..."))
+{
+    await LoadAsync();
+    overlay.Text = "Sorting...";
+}
 ```
 
 `UIStyles.VolumeControls` is a ready-made volume control for audio: a mute button (a loudspeaker, crossed out while muted) with a
@@ -379,7 +582,7 @@ volume.VolumeChanged += (s, e) => player.Volume = (float)volume.EffectiveVolume;
 People do not hear loudness linearly (a plain linear gain at 50 % already sounds almost as loud as at 100 %), so an audio output usually gets a
 curve of the slider: `AudioVolumeState.ToGain(volume)` (or `state.Gain()`) squares it, `ToGain(volume, 3)` makes a cube.
 
-`UIStyles.TrackBars` is the slider alone (any range, steps, keys, wheel, a popup with the value).
+`UIStyles.TrackBars` is the slider alone (any range, fixed steps with `Step`, keys, wheel, a popup with the value).
 
 `UIStyles.ToggleSwitches` is an on/off switch, an alternative to a check box: `CreateStandard` is gray while it is on, `CreatePrimary` follows
 the accent, and `colors:` takes a color set or a single color (`Color.Red` for a switch that is always a danger); `size:` makes it smaller or
@@ -396,7 +599,25 @@ dark.CheckedChanged += (s, e) => UIStyles.Colors.ApplyTheme(dark.Checked ? UIThe
 Everything that moves runs on one beat of the display (as the moving text of a label) and stands still where
 Windows has the animations switched off or while the control is disabled; it starts again when they are switched on.
 
+## Busy buttons, menu buttons, corners
+
+```csharp
+save.Click += async (s, e) => await save.RunBusy(SaveAsync);   // a spinner turns, the button cannot be clicked until it is done
+
+export.AttachMenu(menu);                                       // a small arrow; a click (F4, Alt+Down) opens the menu below
+
+UIStyles.Corners = UICorners.Slight;                           // all of the library, or one control:
+save.SetCorners(UICorners.Round);
+```
+
+Several symbols side by side on one button: `UIStyles.Buttons.CreateSymbols(new[] { Symbols.Copy, Symbols.Delete }, "Copy and delete")`.
+
+`IsBusy()` says whether work is running; a second `RunBusy` meanwhile does nothing. A failure of the work reaches the caller, and the button is usable again.
+
 ## Symbol buttons
+
+Where WinForms wants a picture (a menu item, an image list, own drawing), `UIStyles.Symbols.ToImage(symbol, size, color)` gives a symbol
+as a bitmap: one color on transparent, without a color the text color of the theme at that moment. Dispose it when you are done with it.
 
 A button that shows a symbol instead of a caption always comes from
 `UIStyles.Buttons.CreateSymbol`, in one of two ways.
@@ -447,6 +668,37 @@ var yellow = UIStyles.Buttons.CreateThemeToggleStandard(colors: UIStyles.Colors.
 toggle.Click += (s, e) => UIAppearance.Capture().Save(appearancePath);
 ```
 
+## Updates
+
+```csharp
+var updater = new AppUpdater("owner", "repository");   // releases of a GitHub repository
+updater.PromptOncePerVersion = true;                   // ask about a version only once
+await updater.CheckOnStartupAsync(window);             // silent check, update button in the window, the question
+```
+
+`AskOnStartup = false` shows the button only; `LastResult` keeps what was found, for a button elsewhere
+(`window.AddUpdateButton(updater, updater.LastResult)`); a `VersionPanel` has `CheckOnStartupAsync(updater)`.
+`BeforeUpdate` can hold an update back. The question shows the notes of the release, their Markdown (headings, lists, bold) formatted.
+
+## Small helpers
+
+| What | How |
+|---|---|
+| Rounded corners | `UIStyles.Corners = UICorners.Round` for the whole program, `control.SetCorners(...)` / `FormOptions.Corners` for one (windows on Windows 11; controls as they learn it) |
+| "Save the changes?" with three answers | `MessageBox.AskSaveChanges(window)` (`saveText:`, `discardText:` for own texts) |
+| Run on the thread of a control | `control.InvokeIfRequired(...)`, `control.BeginInvokeIfRequired(...)` (`ErikwnkWFUI.Helpers`) |
+| Text or links dropped on a control | `TextDragDropHelper.EnableTextDragDrop(control, dropped, acceptLinks: true)` |
+| A box for a file or folder path | `UIStyles.TextBoxes.CreatePath(...)` |
+| Combo box: wheel, long entries | `WheelChangesSelection`, `AutoDropDownWidth`, `ShowClippedTooltip` |
+| Grid selection in the accent | `UIStyles.DataGridViews.CreateStandard(accentSelection: true)` |
+| A size of its own per view | `window.UseSizeFor("preview", new Size(1400, 900))`, `window.UseSizeFor(null)` |
+| Busy: ask before closing, no update meanwhile | `window.BusyReason = () => running ? "Still working." : null` |
+| Own buttons in the title bar | `window.AddTitleBarButton(UIStyles.Symbols.Settings, "Settings", click, atLeft: true)` |
+| Window height that fits its table | `window.FitHeightTo(table)` |
+| Stutter while an edge is dragged | `FormOptions.HideContentWhileResizing = true` |
+
+Settings files, atomic writing, web address checks and text comparison are in the sibling library `ErikwnkCore`.
+
 ## Theming
 
 Two independent knobs. Both can be changed **at any time, also while windows
@@ -493,6 +745,14 @@ AppLocalization.Register(AppLanguage.German, new Dictionary<string, string> { ["
 table.AddRow(() => AppLocalization.Get("deck.mode"), combo);            // a row of a property table (also AddSection(() => ...))
 UIStyles.Localize(label, () => AppLocalization.Get("deck.mode"));       // any control: its Text now and at every change
 UIStyles.Localize(button, b => b.AccessibleName = AppLocalization.Get("deck.tip"));   // anything else it shows
+UIStyles.LocalizeTooltip(button, () => AppLocalization.Get("deck.tip"));              // its tooltip
+UIStyles.LocalizeTooltip(toggle, () => Loc.S("on"), () => Loc.S("off"));              // a switch: a text for each state
+
+var quality = UIStyles.ComboBoxes.CreateLocalizedStandard<Quality>()                  // values, not positions
+    .Add(Quality.Low, () => Loc.S("low"))
+    .Add(Quality.High, () => Loc.S("high"));
+quality.Value = settings.Quality;                                                     // silent
+quality.ValueChanged += (s, e) => settings.Quality = quality.Value;                   // the user only
 ```
 
 The function can ask any source (`AppLocalization.Get`, a class of your own, ...). The table and the control listen themselves and stop when they
@@ -551,3 +811,7 @@ project.) Pass the result to `FormOptions.Icon` or
 - [CHANGELOG.md](CHANGELOG.md) - what changed.
 - [docs/MIGRATION.md](docs/MIGRATION.md) - how to move a project to this version.
 - [docs/CONTROLS.md](docs/CONTROLS.md) - every control, property and default (made by `tools\Update-ControlTable.ps1`).
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 Erik Wink.

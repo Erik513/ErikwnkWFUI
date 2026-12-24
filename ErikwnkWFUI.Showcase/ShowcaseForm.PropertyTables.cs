@@ -20,13 +20,17 @@ namespace ErikwnkWFUI.Showcase
             AddSampleRow(table, "CreatePrimary", CreateSample(UIStyles.PropertyTables.CreatePrimary()));
             AddSampleRow(table, "CreateStandard(colors: Yellow)", CreateSample(UIStyles.PropertyTables.CreateStandard(UIStyles.Colors.Sets.Yellow)));
 
-            table.AddSection("Labels and rows: LabelWidth | long label | rowHeight | columns");
+            table.AddSection("Labels and rows: LabelWidth | long label | rowHeight | columns | SelectableLabels (select a label and copy it)");
 
             AddSampleRow(table, "LabelWidth = 220 (130 by default)", CreateWideLabelSample());
             AddSampleRow(table, "A long label wraps; what does not fit has a tooltip", CreateLongLabelSample());
             AddSampleRow(table, "AddRow(label, rowHeight, ...) | PropertyColumn.Absolute | Percent | Auto", CreateColumnsSample());
 
             AddSampleRow(table, "A tall editor makes its row higher (here a list of 120 px)", CreateTallEditorSample());
+
+            table.AddSection("Folding sections and descriptions");
+
+            AddSampleRow(table, "CollapsibleSections (click a header) | Description", CreateSectionsSample());
 
             table.AddSection("The handle of a row (PropertyRow) and ClearRows");
 
@@ -45,6 +49,15 @@ namespace ErikwnkWFUI.Showcase
             sample.AddRow("Notifications", UIStyles.ToggleSwitches.CreateStandard());
             sample.AddSection("Advanced");
             sample.AddRow("Mode", UIStyles.ToggleSwitches.CreatePrimary(false));
+
+            return sample;
+        }
+
+        private static PropertyTable CreateSectionsSample()
+        {
+            PropertyTable sample = CreateSample(UIStyles.PropertyTables.CreatePrimary());
+            sample.CollapsibleSections = true;
+            sample.AddRow("Language", UIStyles.TextBoxes.CreateStandard("English")).Description = "Applies after a restart.";
 
             return sample;
         }

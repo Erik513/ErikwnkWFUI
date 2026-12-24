@@ -22,7 +22,19 @@ namespace ErikwnkWFUI.Showcase
             table.AddRow(
                 "CreateStandard",
                 140,
-                CreateTabControlDemo(UIStyles.TabControls.CreateStandard(), 3, "Right-click a tab to add, rename or close tabs (double-click renames)"));
+                CreateTabControlDemo(UIStyles.TabControls.CreateStandard(), 3, "Right-click: add, rename, close. Double-click renames, drag moves a tab, middle click closes it"));
+
+            var sortable = UIStyles.TabControls.CreateStandard();
+            CreateTabControlDemo(sortable, 4, "Right-click a tab: Sort tabs by name");
+            sortable.AllowUserToSortTabs = true;
+            sortable.TabPages[0].Text = "Tab 10";
+            sortable.TabPages[1].Text = "Tab 2";
+            table.AddRow("AllowUserToSortTabs = true", 140, sortable);
+
+            var equal = UIStyles.TabControls.CreateStandard();
+            CreateTabControlDemo(equal, 3, "The tabs share the width");
+            equal.EqualTabWidths = true;
+            table.AddRow("EqualTabWidths = true", 140, equal);
 
             // The first tab is locked: it can be neither renamed nor closed.
             Controls.TabControl lockedFirst = UIStyles.TabControls.CreatePrimary();

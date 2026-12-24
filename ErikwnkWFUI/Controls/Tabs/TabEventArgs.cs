@@ -106,4 +106,25 @@ namespace ErikwnkWFUI.Controls
         /// <summary>The index of that tab.</summary>
         public int TabIndex { get; }
     }
+
+    /// <summary>The data of <see cref="TabControl.TabMoved"/>.</summary>
+    public class TabMovedEventArgs : EventArgs
+    {
+        /// <summary>For the page that was moved.</summary>
+        public TabMovedEventArgs(System.Windows.Forms.TabPage tabPage, int oldIndex, int newIndex)
+        {
+            TabPage = tabPage;
+            OldIndex = oldIndex;
+            NewIndex = newIndex;
+        }
+
+        /// <summary>The page that was moved.</summary>
+        public System.Windows.Forms.TabPage TabPage { get; }
+
+        /// <summary>Where it was before the drag.</summary>
+        public int OldIndex { get; }
+
+        /// <summary>Where it is now.</summary>
+        public int NewIndex { get; }
+    }
 }

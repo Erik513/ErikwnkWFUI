@@ -13,13 +13,19 @@ namespace ErikwnkWFUI.Controls
         /// mark - for the controls that show check boxes (the list view, and the check box itself). The colors are the
         /// caller's; the measures follow the screen's scaling.
         /// </summary>
-        internal static void Draw(Graphics g, Rectangle box, CheckState state, Color outline, Color fill, Color mark, int dpi)
+        // The corners of a box this small: Slight is the gentle rounding, Round a clearly rounder one (not a circle - that is a radio button).
+        internal static int GetRadius(UICorners corners, CheckBox.Metrics metrics)
+        {
+            return corners == UICorners.Square ? 0 : metrics.Scale(corners == UICorners.Slight ? 3 : 5);
+        }
+
+        internal static void Draw(Graphics g, Rectangle box, CheckState state, Color outline, Color fill, Color mark, int dpi, UICorners corners = UICorners.Slight)
         {
             CheckBox.Metrics metrics = new CheckBox.Metrics(dpi);
             SmoothingMode previous = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            using (GraphicsPath path = RoundedRectangle.CreatePath(box, metrics.Scale(3)))
+            using (GraphicsPath path = RoundedRectangle.CreatePath(box, GetRadius(corners, metrics)))
             {
                 if (state != CheckState.Unchecked)
                 {

@@ -9,6 +9,7 @@ using ErikwnkWFUI.Tests.Infrastructure;
 using ErikwnkWFUI.Localization;
 using WfuiContextMenuStrip = ErikwnkWFUI.Controls.ContextMenuStrip;
 using WfuiTabControl = ErikwnkWFUI.Controls.TabControl;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.TabControl;
 
@@ -54,6 +55,4 @@ public abstract class TabControlContextMenuTestBase
         Menu(tabs).InvokePrivate("OnOpening", new CancelEventArgs());
     }
 
-    [DllImport("user32.dll")]
-    protected static extern System.IntPtr SendMessage(System.IntPtr hWnd, int message, System.IntPtr wParam, System.IntPtr lParam);
-}
+    }

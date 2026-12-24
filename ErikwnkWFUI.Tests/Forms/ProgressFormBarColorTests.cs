@@ -56,16 +56,16 @@ public class ProgressFormBarColorTests : IDisposable
         ProgressForm failed = _host.Show(UIStyles.Forms.CreateProgressPrimary("x"));
         failed.BarColors = UIStyles.Colors.Sets.Green;
         failed.Fail("it did not work");
-        Assert.Equal(UIStyles.Colors.Sets.Red.Basic.ToArgb(), BarColor(failed).ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Red)().ToArgb(), BarColor(failed).ToArgb());
 
         // (A color asked for after the end changes nothing either.)
         failed.BarColors = UIStyles.Colors.Sets.Yellow;
-        Assert.Equal(UIStyles.Colors.Sets.Red.Basic.ToArgb(), BarColor(failed).ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Red)().ToArgb(), BarColor(failed).ToArgb());
 
         ProgressForm succeeded = _host.Show(UIStyles.Forms.CreateProgressPrimary("x"));
         succeeded.BarColors = UIStyles.Colors.Sets.Yellow;
         succeeded.Succeed("done");
-        Assert.Equal(UIStyles.Colors.Sets.Green.Basic.ToArgb(), BarColor(succeeded).ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Green)().ToArgb(), BarColor(succeeded).ToArgb());
     }
 
     [Fact]

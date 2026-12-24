@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ErikwnkWFUI.Styles;
 using ErikwnkWFUI.Tests.Infrastructure;
 using WfuiNumericUpDown = ErikwnkWFUI.Controls.NumericUpDown;
+using static ErikwnkWFUI.Tests.Infrastructure.NativeCalls;
 
 namespace ErikwnkWFUI.Tests.Controls.NumericUpDown;
 
@@ -28,10 +29,7 @@ public class NumericUpDownEdgeCaseTests : IDisposable
     private const int WM_MOUSELEAVE = 0x02A3;
     private const int WM_CAPTURECHANGED = 0x0215;
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    private readonly List<Form> _forms = new List<Form>();
+        private readonly List<Form> _forms = new List<Form>();
 
     public void Dispose()
     {

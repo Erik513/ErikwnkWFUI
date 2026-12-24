@@ -100,10 +100,45 @@ namespace ErikwnkWFUI.Controls
             // The border of BorderStyle.FixedSingle (the factory's) is part of the window outside its client area, in the
             // system's gray: the library paints its own frame over it - a quiet outline, with the focus the color of the
             // set.
-            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, () => InputField.GetFrameColor(this, Colors, ContainsFocus));
+            InputField.AttachFrame(this, () => BorderStyle == BorderStyle.FixedSingle, GetFrameColorNow);
 
             // The colors are read while painting: a change of the theme only needs a repaint.
             ThemeWatcher.Attach(this, RepaintAll);
+        }
+
+        private Color _borderColor = Color.Empty;
+        private Color _focusBorderColor = Color.Empty;
+
+        /// <summary>
+        /// The color of the frame while the box has no focus. Empty (the default) is the quiet outline of the theme - in the tint of the color set
+        /// for a box that has one (<c>CreatePrimary</c>: the accent); a color set here stays as it is whatever the theme does.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color BorderColor
+        {
+            get { return _borderColor; }
+            set
+            {
+                _borderColor = value;
+                RepaintAll();
+            }
+        }
+
+        /// <summary>
+        /// The color of the frame while the box has the focus (also of the frame of the arrow fields). Empty (the default) is the color of the set
+        /// for a box that has one, and a lighter gray than the quiet outline for one that has none.
+        /// </summary>
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "")]
+        public Color FocusBorderColor
+        {
+            get { return _focusBorderColor; }
+            set
+            {
+                _focusBorderColor = value;
+                RepaintAll();
+            }
         }
 
         /// <summary>
@@ -163,10 +198,28 @@ namespace ErikwnkWFUI.Controls
             using (SolidBrush back = new SolidBrush(BackColor))
             {
                 foreach (Control child in Controls)
-                    ring.Exclude(child.Bounds);
+                {
+                    if (!_buttonsAtSides || child != _buttons)
+                        ring.Exclude(child.Bounds);
+                }
 
                 e.Graphics.FillRegion(back, ring);
             }
+
+            PaintSides(e.Graphics);
+            PaintCorners(e.Graphics, this);
+        }
+
+        private Color GetFrameColorNow()
+        {
+            return InputField.GetFrameColor(this, Colors, ContainsFocus, _borderColor, _focusBorderColor);
+        }
+
+        // The rounded corners of the frame, as far as they reach into the control or into the window of the arrows.
+        private void PaintCorners(Graphics graphics, Control part)
+        {
+            if (BorderStyle == BorderStyle.FixedSingle)
+                Helpers.FieldCorners.PaintPart(graphics, this, part, BackColor, GetFrameColorNow());
         }
 
         /// <inheritdoc/>
@@ -174,6 +227,7 @@ namespace ErikwnkWFUI.Controls
         {
             base.OnEnabledChanged(e);
 
+            _repeat?.Stop();
             _hotField = -1;
             _pressedField = -1;
 
@@ -212,6 +266,28 @@ namespace ErikwnkWFUI.Controls
         // for 8 to 24 points: one pixel too high up to a line height of 16, centered from 18 to 25, then more and more
         // too low). The field is moved by that much. The standard control places it again whenever the size or the
         // font changes, which is why this follows the field's own location (and remembers what it moved it by).
+        // Takes the move back before the standard control places the field again (a new font, a new window as for another
+        // border style): a new place that happens to be the moved one would otherwise be taken for it and not be moved.
+        private void UndoCentering()
+        {
+            if (_edit == null || _appliedShift == 0 || _edit.Top != _shiftedTop)
+                return;
+
+            _centering = true;
+
+            try
+            {
+                _edit.Top -= _appliedShift;
+            }
+            finally
+            {
+                _centering = false;
+            }
+
+            _appliedShift = 0;
+            _shiftedTop = int.MinValue;
+        }
+
         private void CenterNumber()
         {
             if (_centering || _edit == null)
@@ -230,11 +306,17 @@ namespace ErikwnkWFUI.Controls
                 // pixel higher without a border and one lower with the 3D one.
                 shift += BorderStyle == BorderStyle.None ? 1 : BorderStyle == BorderStyle.Fixed3D ? -1 : 0;
 
+                // With visual styles (every program that turns them on) the field of a box with a border is placed higher still.
+                if (Application.RenderWithVisualStyles)
+                    shift += BorderStyle == BorderStyle.None ? 0 : BorderStyle == BorderStyle.Fixed3D ? 2 : 1;
+
                 _appliedShift = shift;
                 _shiftedTop = baseTop + shift;
 
                 if (_edit.Top != _shiftedTop)
                     _edit.Top = _shiftedTop;
+
+                PlaceBetweenSides();
             }
             finally
             {

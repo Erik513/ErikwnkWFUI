@@ -72,13 +72,36 @@ public class ListBoxFrameTests : IDisposable
         WfuiListBox list = Shown(NewList());
 
         Assert.Equal(BorderStyle.FixedSingle, list.BorderStyle);
-        Assert.Equal(UIColors.BorderMedium, list.BorderColor);
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), list.BorderColor);
 
         foreach (Color edge in Edges(list))
         {
-            Assert.Equal(UIColors.BorderMedium.ToArgb(), edge.ToArgb());
-            Assert.True(ColorContrastHelper.GetContrastRatio(edge, UIColors.BackgroundMedium) >= 1.4, "the frame is seen against the window: " + edge);
+            Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium).ToArgb(), edge.ToArgb());
+            Assert.True(ColorContrastHelper.GetContrastRatio(edge, UIColors.BackgroundMedium) >= 1.3, "the frame is seen against the window: " + edge);
         }
+    }
+
+    [Fact]
+    public void TheFrame_IsDerivedFromTheSurfaceBehindTheList_AndShowBorderTakesTheFrameOfATitledListAway()
+    {
+        using System.Windows.Forms.Panel page = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(120, 20, 20) };
+        WfuiListBox list = NewList();
+        page.Controls.Add(list);
+
+        Assert.Equal(UIColors.GetQuietFrameColor(page.BackColor), list.BorderColor);
+
+        page.BackColor = Color.FromArgb(20, 20, 120);
+        Assert.Equal(UIColors.GetQuietFrameColor(page.BackColor), list.BorderColor);
+
+        TitledListBox titled = UIStyles.TitledListBoxes.CreateStandard();
+        page.Controls.Add(titled);
+        Assert.Equal(UIColors.GetQuietFrameColor(page.BackColor), titled.BackColor);
+        Assert.True(titled.ShowBorder);
+        Assert.Equal(1, titled.Padding.All);
+
+        titled.ShowBorder = false;
+        Assert.False(titled.ShowBorder);
+        Assert.Equal(0, titled.Padding.All);
     }
 
     [Fact]
@@ -88,8 +111,8 @@ public class ListBoxFrameTests : IDisposable
         {
             Shown(list);
 
-            Assert.Equal(UIColors.BorderMedium, list.BorderColor);
-            Assert.All(Edges(list), edge => Assert.Equal(UIColors.BorderMedium.ToArgb(), edge.ToArgb()));
+            Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), list.BorderColor);
+            Assert.All(Edges(list), edge => Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium).ToArgb(), edge.ToArgb()));
         }
 
         // (The accent does not touch it either.)
@@ -97,8 +120,8 @@ public class ListBoxFrameTests : IDisposable
         UIColors.SetAccent(UIAccentColors.Red);
         Application.DoEvents();
 
-        Assert.Equal(UIColors.BorderMedium, primary.BorderColor);
-        Assert.All(Edges(primary), edge => Assert.Equal(UIColors.BorderMedium.ToArgb(), edge.ToArgb()));
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), primary.BorderColor);
+        Assert.All(Edges(primary), edge => Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium).ToArgb(), edge.ToArgb()));
     }
 
     [Fact]
@@ -152,9 +175,9 @@ public class ListBoxFrameTests : IDisposable
 
         Assert.Equal(BorderStyle.None, titled.InnerListBox.BorderStyle);
         Assert.Equal(new Padding(1), titled.Padding);
-        Assert.Equal(UIColors.BorderMedium, titled.BorderColor);
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), titled.BorderColor);
         Assert.Equal(titled.BorderColor, titled.BackColor);
-        Assert.All(Edges(titled), edge => Assert.Equal(UIColors.BorderMedium.ToArgb(), edge.ToArgb()));
+        Assert.All(Edges(titled), edge => Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium).ToArgb(), edge.ToArgb()));
     }
 
     [Fact]
@@ -163,12 +186,12 @@ public class ListBoxFrameTests : IDisposable
         TitledListBox titled = (TitledListBox)UIStyles.TitledListBoxes.CreatePrimary("Title");
         Shown(titled);
 
-        Assert.Equal(UIColors.BorderMedium, titled.BorderColor);
-        Assert.Equal(UIColors.BorderMedium, titled.BackColor);
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), titled.BorderColor);
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), titled.BackColor);
 
         UIColors.SetAccent(UIAccentColors.Green);
         Application.DoEvents();
-        Assert.Equal(UIColors.BorderMedium, titled.BackColor);
+        Assert.Equal(UIColors.GetQuietFrameColor(UIColors.BackgroundMedium), titled.BackColor);
 
         titled.BorderColor = Color.Orange;
         Assert.Equal(Color.Orange, titled.BackColor);

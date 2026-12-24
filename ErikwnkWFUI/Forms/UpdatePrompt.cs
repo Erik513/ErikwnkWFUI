@@ -19,10 +19,9 @@ namespace ErikwnkWFUI.Forms
             if (owner == null || owner.IsDisposed || message == string.Empty)
                 return;
 
-            UIStyles.Toasts.ShowStandard(
+            UIStyles.Toasts.ShowPrimary(
                 message ?? UIStrings.Get("Update.Ready"),
                 owner,
-                UIStyles.Colors.Sets.Green,
                 icon: ToastIcon.Success);
         }
 
@@ -110,6 +109,26 @@ namespace ErikwnkWFUI.Forms
             string failureMessage = null,
             string successMessage = null)
         {
+            return ShowAsync(null, currentVersion, latestVersion, applyUpdateAsync, owner, title, colors, size, releaseNotes, allowSkip, cancelable,
+                failureMessage, successMessage);
+        }
+
+        // The same with a question of the program between "Update now" and the download (AppUpdater.BeforeUpdate): false ends it as cancelled.
+        internal static Task<UpdateOutcome> ShowAsync(
+            Func<Form, bool> beforeApply,
+            string currentVersion,
+            string latestVersion,
+            Func<IProgress<int>, CancellationToken, Task<bool>> applyUpdateAsync,
+            Form owner,
+            string title,
+            UIColorSet colors,
+            FormSizeOption? size,
+            string releaseNotes,
+            bool allowSkip,
+            bool cancelable,
+            string failureMessage,
+            string successMessage)
+        {
             if (applyUpdateAsync == null)
                 throw new ArgumentNullException(nameof(applyUpdateAsync));
 
@@ -141,6 +160,9 @@ namespace ErikwnkWFUI.Forms
                 if (!form.UpdateChosen)
                     return Task.FromResult(UpdateOutcome.Declined);
             }
+
+            if (beforeApply != null && !beforeApply(owner != null && !owner.IsDisposed ? owner : null))
+                return Task.FromResult(UpdateOutcome.Cancelled);
 
             bool applied = false;
             string message = string.IsNullOrEmpty(failureMessage) ? UIStrings.Get("Update.DownloadFailed") : failureMessage;

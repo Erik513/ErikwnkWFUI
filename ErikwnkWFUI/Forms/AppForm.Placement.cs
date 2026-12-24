@@ -23,15 +23,34 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnLoad(e);
 
+            // (Over a window that is always on top, a window whose handle was there before its owner was set lay behind it.)
+            if (PopupSupport.ShouldBeTopMost(this))
+                TopMost = true;
+
+            // A place learned for the monitors as they are now (it is that of the home, also when the window was closed on another monitor).
+            StartMonitorMemory();
+
+            WindowHomeMemory.Place home;
+
+            if (RestorePlaceAfterMonitorChange && !string.IsNullOrEmpty(RememberBoundsKey) && _home.TryGet(WindowHomeMemory.GetMonitors(), out home))
+            {
+                RestorePlacement(new WindowPlacementStore.Placement { Bounds = home.Bounds, Maximized = home.Maximized });
+                StartViewSize();
+
+                return;
+            }
+
             if (!string.IsNullOrEmpty(RememberBoundsKey)
                 && WindowPlacementStore.TryLoad(RememberBoundsKey, WindowPlacementStore.GetWorkingAreas(), out WindowPlacementStore.Placement placement))
             {
                 RestorePlacement(placement);
+                StartViewSize();
 
                 return;
             }
 
             CenterOverOwner();
+            StartViewSize();
         }
 
         // A window that opens over another one (Show(owner), ShowDialog(owner)) is centred over it, not on the screen.
@@ -70,13 +89,21 @@ namespace ErikwnkWFUI.Forms
         {
             base.OnFormClosed(e);
 
+            // A view that is shown at the close keeps what the user made of it.
+            if (_viewName != null)
+                LeaveViewSize();
+
             if (string.IsNullOrEmpty(RememberBoundsKey))
                 return;
 
-            bool maximized = WindowState == FormWindowState.Maximized;
-            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            // Not while the monitors have just changed: the window lies where the system put it, not where its place is.
+            if (RestorePlaceAfterMonitorChange && !_home.IsSettled(WindowHomeMemory.Now(), MonitorSettleTime))
+                return;
+
+            GetOwnPlace(out Rectangle bounds, out bool maximized);
 
             WindowPlacementStore.Save(RememberBoundsKey, bounds, maximized);
+            RememberPlaceAtClose();
         }
     }
 }

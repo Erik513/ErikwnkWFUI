@@ -45,6 +45,7 @@ namespace ErikwnkWFUI.Controls
         // The level when a slide began: a slide down to 0 mutes, and what the button brings back is this, not the sliver the thumb passed last.
         private double _volumeBeforeDrag = 1.0;
         private bool _muted;
+        private Func<UIColorSet> _buttonColors;
         private IAudioVolume _target;
 
         // True while the control sets the player: the event the player raises for that is not an answer to follow.
@@ -61,6 +62,7 @@ namespace ErikwnkWFUI.Controls
             Size = new Size(Dpi.Scale(this, Width96), Dpi.Scale(this, Height96));
 
             _slider = new TrackBar { Maximum = 1.0, Value = 1.0, ShowValuePopup = true, FormatValue = TrackBar.FormatPercent };
+            _slider.HoverHeld = IsMouseOver;
             _slider.DragStarted += (sender, e) => _volumeBeforeDrag = _volume;
             _slider.ValueChanged += OnSliderChanged;
             _slider.KeyDown += OnSliderKeyDown;
@@ -155,7 +157,7 @@ namespace ErikwnkWFUI.Controls
         }
 
         /// <summary>
-        /// The colors of the slider and its popup (a color set, or simply a color; the mute button has the neutral look). Null (the
+        /// The colors of the slider, its popup and the mute button (a color set, or simply a color). Null (the
         /// default) is gray; <c>UIStyles.VolumeControls.CreatePrimary</c> makes one that follows the accent. Not written by the designer.
         /// </summary>
         [Browsable(false)]
@@ -163,12 +165,26 @@ namespace ErikwnkWFUI.Controls
         public UIColorSet Colors
         {
             get { return _slider.Colors; }
-            set { _slider.Colors = value; }
+            set
+            {
+                _slider.Colors = value;
+                SetButtonColors(value == null ? (Func<UIColorSet>)null : () => value);
+            }
         }
 
         internal void FollowColors(Func<UIColorSet> source)
         {
             _slider.FollowColors(source);
+            SetButtonColors(source);
+        }
+
+        // The mute button has the colors of the slider; they are kept for the button that is made again when the height changes.
+        private void SetButtonColors(Func<UIColorSet> source)
+        {
+            _buttonColors = source;
+
+            if (_button != null)
+                UIButtonFactory.SetSymbolColors(_button, source);
         }
 
         /// <summary>The slider, for what the control does not offer by itself (the popup, the steps of the keys, its own events).</summary>
@@ -185,17 +201,19 @@ namespace ErikwnkWFUI.Controls
             get { return _button; }
         }
 
-        // The mute button: a symbol button the size of the height, in the neutral look. It takes no focus (the focus stays on the slider,
+        // The mute button: a symbol button the size of the height, in the look of the slider (neutral without colors). It takes no focus (the focus stays on the slider,
         // where the key M does the same); it is made again when the control gets another height, because the symbol grows with the button.
         private void BuildButton(int height)
         {
             Button old = _button;
             int size = Math.Max(1, Math.Min(height, Math.Max(1, ClientSize.Width / 2)));
 
-            _button = UIButtonFactory.CreateSymbol(GetSymbol(), string.Empty, new Size(size, size), (UIColorSet)null);
+            _button = UIButtonFactory.CreateSymbol(GetSymbol(), string.Empty, new Size(size, size), _buttonColors);
             _buttonHeight = size;
             ((SymbolButton)_button).TakeNoFocus();
             _button.Click += OnButtonClick;
+            _button.MouseEnter += OnHoverPart;
+            _button.MouseLeave += OnHoverPart;
             _button.MouseWheel += OnWheelOverPart;
             Controls.Add(_button);
 
@@ -209,9 +227,42 @@ namespace ErikwnkWFUI.Controls
             UpdateParts();
         }
 
+        // The button, the slider and the gap between them are one control: the slider's popup is shown while the mouse is on any of them.
+        private bool IsMouseOver()
+        {
+            return Visible && IsHandleCreated && ClientRectangle.Contains(PointToClient(_slider.CursorPosition()));
+        }
+
+        private void OnHoverPart(object sender, EventArgs e)
+        {
+            _slider.HoverFromOutside();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _slider.HoverFromOutside();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _slider.HoverFromOutside();
+        }
+
         private string GetSymbol()
         {
-            return EffectiveVolume <= 0 ? UIStyles.Symbols.Mute : UIStyles.Symbols.Volume;
+            double volume = EffectiveVolume;
+
+            if (volume <= 0)
+                return UIStyles.Symbols.Mute;
+
+            if (volume <= 1.0 / 3)
+                return UIStyles.Symbols.VolumeLow;
+
+            return volume <= 2.0 / 3 ? UIStyles.Symbols.VolumeMedium : UIStyles.Symbols.Volume;
         }
 
         // The slider, the symbol and the tooltip show what the state is.
@@ -237,6 +288,8 @@ namespace ErikwnkWFUI.Controls
 
             if (_percent != null)
                 _percent.Text = TrackBar.FormatPercent(EffectiveVolume);
+
+            _slider.RefreshHoverPopup();
         }
 
         // The wheel over the button (or the gap beside it) turns the volume like the wheel over the slider.
@@ -287,6 +340,9 @@ namespace ErikwnkWFUI.Controls
             // The button takes no focus, so the slider gets it: the key M (named in the tooltip) and the arrow keys work right after the click.
             if (_slider.CanFocus)
                 _slider.Focus();
+
+            // (The focus going there takes the popup away; the mouse is still on the control.)
+            _slider.RefreshHoverPopup();
         }
 
         private void OnSliderKeyDown(object sender, KeyEventArgs e)

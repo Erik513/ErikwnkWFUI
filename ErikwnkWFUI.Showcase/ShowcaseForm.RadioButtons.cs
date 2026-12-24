@@ -117,6 +117,14 @@ namespace ErikwnkWFUI.Showcase
             }
 
             table.AddRow("In a group box (one group each)", 128, box, second);
+
+            // A whole group from its texts, or from the values of an enum.
+            table.AddRow("CreateGroupStandard(texts) | CreateGroupPrimary<enum>",
+                UIStyles.RadioButtons.CreateGroupStandard(new[] { "Small", "Medium", "Large" }, 1),
+                UIStyles.RadioButtons.CreateGroupPrimary<DayOfWeek>(selected: DayOfWeek.Friday, orientation: Orientation.Vertical));
+
+            table.AddRow("CreateGroupStandard(texts, Horizontal, Yellow)",
+                UIStyles.RadioButtons.CreateGroupStandard(new[] { "Left", "Center", "Right" }, 0, Orientation.Horizontal, UIStyles.Colors.Sets.Yellow));
         }
     }
 }

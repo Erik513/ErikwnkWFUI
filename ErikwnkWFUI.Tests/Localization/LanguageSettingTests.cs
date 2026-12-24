@@ -26,9 +26,7 @@ public class LanguageSettingTests : IDisposable
 
     private static int Listeners()
     {
-        FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", BindingFlags.NonPublic | BindingFlags.Static);
-
-        return ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        return LanguageTestHelper.ListenerCount();
     }
 
     // ---- one setting

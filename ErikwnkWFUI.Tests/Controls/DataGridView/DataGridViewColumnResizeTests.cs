@@ -47,6 +47,22 @@ public class DataGridViewColumnResizeTests
     }
 
     [Fact]
+    public void TheStandardFlagOfAColumn_Resizable_False_IsHonored()
+    {
+        // Code written for the standard grid locks a column this way (found in ReleaseUpdaterGui); it keeps working without a change.
+        BindingList<TestItem> items = GridTestHelpers.CreateItems(("A", 1));
+        using WfuiReadOnlyDataGridView grid = GridTestHelpers.CreateReadOnlyGrid(items);
+
+        grid.Columns[0].Resizable = DataGridViewTriState.False;
+
+        Assert.False(grid.IsColumnResizable(0));
+        Assert.True(grid.IsColumnResizable(1));
+
+        grid.Columns[0].Resizable = DataGridViewTriState.NotSet;
+        Assert.True(grid.IsColumnResizable(0));
+    }
+
+    [Fact]
     public void NativeAllowUserToResizeColumns_StaysFalse()
     {
         // Resizing is entirely hand-rolled so it can repaint live while
@@ -84,6 +100,26 @@ public class DataGridViewColumnResizeTests
         // The flag is consumed by the one click it was meant to suppress -
         // an unrelated later click must still sort normally.
         Assert.False(grid.GetPrivateField<bool>("_suppressNextHeaderClickSort"));
+    }
+
+    [Fact]
+    public void PressOnColumnBorder_DoesNotRaiseColumnHeaderMouseClick()
+    {
+        // A project that sorts by itself in ColumnHeaderMouseClick must not
+        // re-sort when the user lets go of a column border.
+        BindingList<TestItem> items = GridTestHelpers.CreateItems(("B", 2), ("A", 1));
+        using WfuiReadOnlyDataGridView grid = GridTestHelpers.CreateReadOnlyGrid(items);
+        int raised = 0;
+        grid.ColumnHeaderMouseClick += (_, _) => raised++;
+        DataGridViewCellMouseEventArgs click =
+            new(0, -1, 0, 0, new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0));
+
+        grid.SetPrivateField("_suppressNextHeaderClickSort", true);
+        grid.InvokePrivate("OnColumnHeaderMouseClick", click);
+        Assert.Equal(0, raised);
+
+        grid.InvokePrivate("OnColumnHeaderMouseClick", click);
+        Assert.Equal(1, raised);
     }
 
     [Fact]

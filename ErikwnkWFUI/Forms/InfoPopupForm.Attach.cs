@@ -18,6 +18,8 @@ namespace ErikwnkWFUI.Forms
             public Control Parent;
             public bool Inside;
             public bool Shown;
+            public EventHandler OnFocus;
+            public EventHandler OnBlur;
             public MouseEventHandler OnMove;
             public EventHandler OnLeave;
             public MouseEventHandler OnDown;
@@ -71,6 +73,8 @@ namespace ErikwnkWFUI.Forms
             binding.OnMove = (sender, e) => StartHover(binding, Control.MousePosition);
             binding.OnLeave = (sender, e) => StopHover(binding);
             binding.OnDown = (sender, e) => StopHover(binding);
+            binding.OnFocus = (sender, e) => StartFocus(binding);
+            binding.OnBlur = (sender, e) => StopHover(binding);
             binding.OnKey = (sender, e) => StopHover(binding);
             binding.OnHidden = (sender, e) =>
             {
@@ -78,7 +82,14 @@ namespace ErikwnkWFUI.Forms
                     StopHover(binding);
             };
             binding.OnDisposed = (sender, e) => Detach(control);
-            binding.OnParentChanged = (sender, e) => HookParent(binding);
+            binding.OnParentChanged = (sender, e) =>
+            {
+                HookParent(binding);
+
+                // (A control that was taken out gets no MouseLeave: a popup that waits for it would stay.)
+                if (StayWhileHovered && control.Parent == null)
+                    StopHover(binding);
+            };
 
             // A disabled control gets no mouse events of its own: its parent sees the mouse and
             // the control is found by where it is.
@@ -98,6 +109,8 @@ namespace ErikwnkWFUI.Forms
             control.MouseMove += binding.OnMove;
             control.MouseLeave += binding.OnLeave;
             control.MouseDown += binding.OnDown;
+            control.GotFocus += binding.OnFocus;
+            control.LostFocus += binding.OnBlur;
             control.KeyDown += binding.OnKey;
             control.VisibleChanged += binding.OnHidden;
             control.Disposed += binding.OnDisposed;
@@ -121,6 +134,8 @@ namespace ErikwnkWFUI.Forms
             control.MouseMove -= binding.OnMove;
             control.MouseLeave -= binding.OnLeave;
             control.MouseDown -= binding.OnDown;
+            control.GotFocus -= binding.OnFocus;
+            control.LostFocus -= binding.OnBlur;
             control.KeyDown -= binding.OnKey;
             control.VisibleChanged -= binding.OnHidden;
             control.Disposed -= binding.OnDisposed;
@@ -163,6 +178,25 @@ namespace ErikwnkWFUI.Forms
             ShowAtMouseDelayed(binding.Control, mouseScreenPosition, binding.Content);
         }
 
+        // The keyboard brought the focus here (not a click, not the program): the popup comes as for the mouse, next to the control.
+        private void StartFocus(Binding binding)
+        {
+            if (!binding.Shown && FocusByKeyboard())
+                ShowDelayed(binding.Control, Point.Empty, binding.Content, nextTo: true);
+        }
+
+        // Tab or an arrow key is down while the focus arrives, or Alt (an access key).
+        internal static Func<bool> FocusByKeyboard = () =>
+            IsDown(Keys.Tab) || IsDown(Keys.Left) || IsDown(Keys.Right) || IsDown(Keys.Up) || IsDown(Keys.Down) || (Control.ModifierKeys & Keys.Alt) != 0;
+
+        private static bool IsDown(Keys key)
+        {
+            return GetKeyState((int)key) < 0;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern short GetKeyState(int key);
+
         private void StopHover(Binding binding)
         {
             binding.Inside = false;
@@ -174,6 +208,17 @@ namespace ErikwnkWFUI.Forms
 
             if (Visible && _lastAnchor == binding.Control)
                 Hide();
+        }
+
+        // The popup that is up belongs to an attached control the mouse is still on.
+        private bool IsHeldByHover
+        {
+            get
+            {
+                Binding binding;
+
+                return StayWhileHovered && _lastAnchor != null && _bindings.TryGetValue(_lastAnchor, out binding) && binding.Inside;
+            }
         }
 
         private void NoteShownFor(Control anchor)

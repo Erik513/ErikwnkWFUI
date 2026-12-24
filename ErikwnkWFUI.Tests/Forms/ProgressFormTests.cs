@@ -295,14 +295,13 @@ public class ProgressFormTests : IDisposable
     [Fact]
     public void ADisposedWindow_ListensToTheLanguageNoMore_AndDisposingTwiceIsNoProblem()
     {
-        System.Reflection.FieldInfo? field = typeof(UIStrings).GetField("LanguageChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        int before = ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0;
+        int before = LanguageTestHelper.ListenerCount();
 
         ProgressForm form = UIStyles.Forms.CreateProgressStandard("x", cancelable: true);
         form.Dispose();
         form.Dispose();
 
-        Assert.Equal(before, ((Delegate?)field?.GetValue(null))?.GetInvocationList().Length ?? 0);
+        Assert.Equal(before, LanguageTestHelper.ListenerCount());
     }
 
     // ---- the end is final
@@ -323,7 +322,7 @@ public class ProgressFormTests : IDisposable
         Assert.Equal(100, Bar(form).Value);
         Assert.Equal("Done.", StatusLabel(form).Text);
         Assert.Equal(ProgressBarStyle.Continuous, Bar(form).Style);
-        Assert.Equal(UIStyles.Colors.Sets.Green.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Green)().ToArgb(), Bar(form).ForeColor.ToArgb());
 
         ProgressForm failed = _host.Show(UIStyles.Forms.CreateProgressStandard("Loading"));
         failed.Percent = 35;
@@ -662,7 +661,7 @@ public class ProgressFormTests : IDisposable
 
         Assert.Equal(ProgressState.Succeeded, form.State);
         Assert.Equal(100, Bar(form).Value);
-        Assert.Equal(UIStyles.Colors.Sets.Green.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Green)().ToArgb(), Bar(form).ForeColor.ToArgb());
         Assert.Equal("All done.", StatusLabel(form).Text);
         Assert.True(form.CloseEnabled);
         Assert.True(CancelButton(form).Visible);
@@ -680,7 +679,7 @@ public class ProgressFormTests : IDisposable
 
         Assert.Equal(ProgressState.Failed, form.State);
         Assert.Equal(40, Bar(form).Value);
-        Assert.Equal(UIStyles.Colors.Sets.Red.Basic.ToArgb(), Bar(form).ForeColor.ToArgb());
+        Assert.Equal(ErikwnkWFUI.Factories.UIProgressBarFactory.FillOf(() => UIStyles.Colors.Sets.Red)().ToArgb(), Bar(form).ForeColor.ToArgb());
         Assert.Equal("The server did not answer.", StatusLabel(form).Text);
         Assert.True(form.CloseEnabled);
         Assert.Equal("Close", CancelButton(form).Text);

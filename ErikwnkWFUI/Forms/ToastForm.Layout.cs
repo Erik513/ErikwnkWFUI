@@ -67,6 +67,7 @@ namespace ErikwnkWFUI.Forms
             _contentPanel.Padding = new Padding(_contentPanel.Padding.Left, vertical, _contentPanel.Padding.Right, vertical);
             _iconLabel.Location = new Point(Dpi.Scale(IconLeft96, _dpi), (height - _iconLabel.Height) / 2);
             _closeLabel.Location = new Point(width - _closeLabel.Width - Dpi.Scale(CloseInset96, _dpi), Dpi.Scale(CloseInset96, _dpi));
+            PlaceButton(width, height);
 
             // The picture of the window is made again (the controls in it are not the window itself, see PopupFormBase).
             Invalidate();
@@ -74,7 +75,7 @@ namespace ErikwnkWFUI.Forms
 
         // The part of the window the toast is placed in: its inside (without the title bar and
         // the frame), as far as the screen shows it.
-        private static Rectangle GetClientArea(Form owner)
+        internal static Rectangle GetClientArea(Form owner)
         {
             Rectangle client = owner.RectangleToScreen(owner.ClientRectangle);
             Rectangle visible = Rectangle.Intersect(client, Screen.FromControl(owner).WorkingArea);
