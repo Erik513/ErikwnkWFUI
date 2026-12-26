@@ -181,6 +181,6 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 | LyricsSync | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; square look taken over, library `SplitContainer`, `RunBusy`, `AboutInfo`; `SettingsFile` later |
 | SmartRoutine | `1add6b0` | 2026-12-26 | UseSizeFor, Dialogs, EmptyText, About; corners square; ItemPopup not usable in the background (ErikwnkCore `a8ed78b`) |
 | ReleaseUpdaterGui | `523462f` | 2026-12-26 | typed factories, casts removed; ErikwnkCore `a8ed78b` |
-| ViewerForTelegram | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; FileDrag, FitColumn, ShowText, CreateSearch, EmptyText, SearchAsYouType, BusyReason; corners left square |
+| ViewerForTelegram | `523462f` | 2026-12-26 | ErikwnkCore `a8ed78b`; About on the window, typed factories; chat box checked (24 px, text in line); ShowText colors not used |
 | DealOrNoDeal | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; BusyReason during a game, About window on the version, Dialogs.Confirm; own resize workaround kept |
 | WViewer | `1add6b0` | 2026-12-26 | gear in the title bar, About window, loading toast, clear button, placeholder; real monitor test still open |

@@ -181,19 +181,13 @@ Deliberately kept as own code (nothing to do in the library, so that a later che
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0; checked up to `1add6b0` (2026-12-26); 1.4.0 released, what came after is not. Open for the library: the audio session identity above (also WViewer) and:
+Migrated, released as 1.3.0; checked up to `523462f` (2026-12-26); 1.4.0 released, what came after is not. Open for the library: the audio session identity above (also WViewer) and:
 
 - **Taken over on 2026-12-22, own code removed:** language choice (`CreateLanguagePrimary`), `PropertyTable.RowHeight`, `AddHeaderButton(atLeft: true)`, `AddUpdateButton`, tooltips as functions, grid focus frame and hanging tooltip, `AutoDropDownWidth` / `ShowClippedTooltip`, `BeginInvokeIfRequired`, `KnownFolders.Downloads`, `AtomicFile` (with `KeepDamaged` for the config), `AppLocalization.FindProblems`; then the own start check and `UpdateNotificationStore` (`CheckOnStartupAsync`, `PromptOncePerVersion`, `LastResult`), the combo box cast and the own `SelectionBackColor` line (`accentSelection`).
 - **`SettingsFile` and `AppData.Folder` not used** (`Data/`): the stores hold whole typed objects in files that users already have, and `AppData.Folder` takes the name of the entry assembly, which is the test host when a test touches `AppPaths`.
 - **Taken over on 2026-12-26, own code removed:** `UIStyles.FileDrag` (own drag code and temporary copies), `FitColumn` (three width measurements), `MessageBox.ShowText` (`TelegramApiHelpForm`), `CreateSearch` (own debouncer), `SelectAllOnClick`, the own tooltip of a cut label; new in use: `EmptyText`, `SearchAsYouType`, `BusyReason`.
-- **`ComboBox.SearchAsYouType` changes the look of a drop-down list box**: it turns it into an editable one, which is a little lower than the list boxes beside it and has its text higher up (main window, chat box next to the range box). Wish: the same height and text position. S.
-  **2026-12-26:** the text now stands where a list box has it. A difference in height could not be reproduced (both 24 px at 100 %); if it is still there, say the DPI scale and how the two boxes are placed.
 - **A button of `MessageBox.ShowText` that leaves the window open**: the guide has "Open my.telegram.org" and should stay while the user follows the steps; the program shows the box again in a loop. Idea: a link or action button that does not close. S.
   **Later:** one program needs it so far.
-- **The buttons of `MessageBox.ShowText` are green / red** like those of a message box, `colors` only colors the title bar: a guide is no confirmation, and the program's own buttons are in the accent. Wish: `colors` also for the buttons of a text dialog. S.
-  **Done 2026-12-26:** `colors` colors the button that goes on, the others are neutral.
-- **`BusyReason` and a `FormClosing` handler**: the event is raised also when the user answered "No", so a handler that cleans up there has to look at `e.Cancel`. Worth a sentence at `BusyReason` (it says so for `OnFormClosing` only).
-  **Done 2026-12-26:** the comment of `BusyReason` says it.
 - **Retry with a pause and a general failure classifier** (`MainForm.RunWithRetryAsync`, `Logic/FailureClassifier.cs`, `UI/FailureText.cs`): a few tries with a growing pause on a transient error, not on a rate limit or a cancel; and the sorting of an exception into file missing / access denied / disk full / network with a text in the language of the UI (the exception text is English). The Telegram parts stay in the project. Idea: `ErikwnkCore` `Retry.RunAsync(op, tries, isTransient)` and a classifier of the general kinds. M.
 - **Follow the theme** (`UI/AppSurfaces.cs`, `Follow`): set a color now and again at every theme change while the control lives; `ThemeWatcher.Attach` does the same. Idea: make it reachable, e.g. `UIStyles.Colors.Follow(control, apply)`. S.
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
