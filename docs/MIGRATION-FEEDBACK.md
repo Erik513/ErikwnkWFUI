@@ -41,8 +41,6 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 ### DealOrNoDeal
 
-
-
 #### Taken over on 2026-12-22 (library `e91f0cd`)
 
 **Removed from the project:** `AppDataStore.cs` (`AtomicFile`, `AppData.Folder`, `AppData.Root` in the tests); the reading and writing of `settings.txt` by hand (`SettingsFile`; the old files are read as they are);
@@ -56,16 +54,10 @@ With the 2026-12-22 additions also the own `SettingsFile` object (`SettingsFile.
 
 #### Taken over on 2026-12-26 (library `1add6b0`, ErikwnkCore `a8ed78b`)
 
-**In use now:** `AppForm.BusyReason` (a game in progress), `AboutInfo` (click on the version), `UIStyles.Dialogs.Confirm`.
+**In use now:** `AppForm.BusyReason` (a game in progress), `FormOptions.About` (library `523462f`), `UIStyles.Dialogs.Confirm`.
 
-**Does not fit, or is missing:**
+**Deliberately kept:** the own `OnResizeBegin` / `OnResizeEnd` (`HideContentWhileResizing` would stop a running count-up).
 
-- **`HideContentWhileResizing` not used:** hiding raises `VisibleChanged`, and views of the game stop their running count-up there; the own
-  `OnResizeBegin` / `OnResizeEnd` stays (the content stays visible while dragging).
-  **2026-12-26:** as intended: hiding raises `VisibleChanged` (the comment of the property says it). Nothing changed.
-- **No About hook on the version strip of `AppForm`:** `About` exists on `VersionPanel` only; with `FormOptions.ShowVersion` the program sets the
-  **Done 2026-12-26:** `FormOptions.About` / `AppForm.About`.
-  hand cursor and the `Click` of `VersionLabel` itself. Wish: `FormOptions.About`. S.
 - `CreateCentered` not used: the two views keep their tables (the confetti is painted on one of them).
 
 ### LyricsSync
