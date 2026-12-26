@@ -387,7 +387,8 @@ UIStyles.Dialogs.Error("Could not save.", details: ex.ToString());   // also Inf
 UIStyles.Dialogs.Service = new RecordingDialogService { ConfirmAnswer = true };   // in a test: no window opens, Shown lists them
 
 MessageBox.ShowText(helpText, "How to get a client id", this);  // a longer text: left-aligned, the window fitted to it
-versionPanel.About = new AboutInfo { License = "MIT License", Link = "https://github.com/..." };   // a click on the version
+options.About = new AboutInfo { License = "MIT License", Link = "https://github.com/..." };   // a click on the version of the window
+versionPanel.About = options.About;                             // the same on a VersionPanel
 ```
 
 A `ProgressForm` also shows its progress on the program's button in the taskbar (`TaskbarProgress = false` switches it off). The release notes of
@@ -522,7 +523,7 @@ action of unknown duration) and more: a `Text` (a message about the state) and `
 move them). A text that is too long ends in an ellipsis or moves with `TextScroll` (as in a label); a tooltip shows it whole.
 
 ```csharp
-var bar = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();   // the factories hand back the standard type; the cast reaches Text and ShowPercentage
+var bar = UIStyles.ProgressBars.CreatePrimary();   // the factory hands back the library type, with Text and ShowPercentage
 bar.Text = "Uploading";
 bar.ShowPercentage = true;
 bar.Value = 42;

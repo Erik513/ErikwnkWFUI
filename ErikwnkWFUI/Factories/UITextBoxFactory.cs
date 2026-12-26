@@ -6,7 +6,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UITextBoxFactory
     {
-        public static TextBox CreateStandard(
+        public static ErikwnkWFUI.Controls.TextField CreateStandard(
             string text = "",
             string placeholder = "",
             UIColorSet colors = null)
@@ -18,7 +18,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The set is asked for again each time: the primary set follows the accent.
-        public static TextBox CreatePrimary(
+        public static ErikwnkWFUI.Controls.TextField CreatePrimary(
             string text = "",
             string placeholder = "")
         {
@@ -29,7 +29,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // A box without a frame has nothing but its text to carry a color set.
-        public static TextBox CreateBorderless(
+        public static ErikwnkWFUI.Controls.TextField CreateBorderless(
             string text = "",
             string placeholder = "",
             UIColorSet colors = null)
@@ -71,7 +71,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // Without a frame, and with the color of the page it stands on instead of the field color.
-        public static TextBox CreateTransparent(
+        public static ErikwnkWFUI.Controls.TextField CreateTransparent(
             string text = "",
             string placeholder = "")
         {
@@ -133,7 +133,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // What is typed is hidden; the eye in the box shows it.
-        public static TextBox CreatePassword(
+        public static ErikwnkWFUI.Controls.TextField CreatePassword(
             string text = "",
             string placeholder = "",
             UIColorSet colors = null)

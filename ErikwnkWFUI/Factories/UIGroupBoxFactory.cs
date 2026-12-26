@@ -5,7 +5,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UIGroupBoxFactory
     {
-        public static GroupBox CreateStandard(
+        public static ErikwnkWFUI.Controls.GroupBox CreateStandard(
             string text = "",
             UIColorSet colors = null)
         {
@@ -13,7 +13,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The Standard one in the current accent - the primary color set colors the frame.
-        public static GroupBox CreatePrimary(
+        public static ErikwnkWFUI.Controls.GroupBox CreatePrimary(
             string text = "")
         {
             Controls.GroupBox groupBox = Create(text, null);

@@ -42,13 +42,10 @@ Search the project for each old name (`grep -rn "StyledForm\|UIColumn\|CreateBor
 
 ### Factories that return the standard types
 
-`UIStyles.TableLayoutPanels.Create...` and `UIStyles.FlowLayoutPanels.Create...` (and `UIStyles.Panels`),
-`UIStyles.ProgressBars.Create...`, `UIStyles.NumericUpDowns.Create...`, `UIStyles.ComboBoxes.Create...`,
-`UIStyles.ListBoxes.Create...` and the text boxes return the types of `System.Windows.Forms` (the objects are the library
-ones, but the declared type is the standard one). A field or variable written with an alias to the library type does not
-compile (CS0266): point the alias at `System.Windows.Forms` (`using TableLayoutPanel = System.Windows.Forms.TableLayoutPanel;`),
-or take `var`. To reach a property that only the library control has (`ProgressBar.ShowPercentage`, `ComboBox.DropDownDirection`),
-cast the result: `(ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard()`.
+`UIStyles.TableLayoutPanels.Create...`, `UIStyles.FlowLayoutPanels.Create...`, `UIStyles.Panels` and `UIStyles.Buttons` return the types of
+`System.Windows.Forms`. All other factories return the types of the library (since 2026-12-26 also the text boxes, progress bars, number fields,
+check boxes, radio buttons, group boxes, grids and list views), so their own properties need no cast. An alias to the library type of a table or
+flow panel does not compile (CS0266): point it at `System.Windows.Forms` or take `var`.
 
 Some factories also set a layout the standard constructor does not: the panels of `UIStyles.Panels` dock themselves to fill (except the
 variants that say otherwise) and `UIStyles.FlowLayoutPanels` size themselves to their content. A project that places controls by `Bounds`

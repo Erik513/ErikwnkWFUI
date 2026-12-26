@@ -78,8 +78,17 @@ namespace ErikwnkWFUI.Showcase
         private Timer _progressBarAnimationTimer;
         private int _progressBarAnimationPercent;
 
+        // The window itself shows the "About" window on its version.
+        private static FormOptions Options()
+        {
+            FormOptions options = FormOptions.CreateStandard("ErikwnkWFUI Showcase");
+            options.About = new AboutInfo { License = "MIT License", Link = "https://github.com/Erik513" };
+
+            return options;
+        }
+
         public ShowcaseForm()
-            : base(FormOptions.CreateStandard("ErikwnkWFUI Showcase"))
+            : base(Options())
         {
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(1320, 900);

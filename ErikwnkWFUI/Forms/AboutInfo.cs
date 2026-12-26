@@ -9,7 +9,7 @@ namespace ErikwnkWFUI.Forms
 {
     /// <summary>
     /// What the "About" window says. Name, version and copyright are those of the program unless set; license and link are the program's to
-    /// give. Show it with <see cref="Show"/>, or give it to a <c>VersionPanel</c> (<c>About</c>): then a click on the version opens it.
+    /// give. Show it with <see cref="Show"/>, or give it to a <c>VersionPanel</c> or an <c>AppForm</c> (<c>About</c>): then a click on the version opens it.
     /// </summary>
     public class AboutInfo
     {
@@ -27,6 +27,12 @@ namespace ErikwnkWFUI.Forms
 
         /// <summary>The address of the program's page; adds a button that opens it.</summary>
         public string Link { get; set; }
+
+        // A copy with the version of the strip it was opened from, unless a version was given.
+        internal AboutInfo WithVersion(string version)
+        {
+            return new AboutInfo { Name = Name, Version = Version ?? version, Copyright = Copyright, License = License, Link = Link };
+        }
 
         /// <summary>The window, on <paramref name="owner"/>.</summary>
         public void Show(IWin32Window owner = null)

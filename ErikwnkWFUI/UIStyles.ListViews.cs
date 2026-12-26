@@ -16,13 +16,13 @@ namespace ErikwnkWFUI
             /// <see cref="Color"/>. The border, the selection, the column drag line and the
             /// context menu's selection then use its color.
             /// </param>
-            public static System.Windows.Forms.ListView CreateStandard(UIColorSet colors = null)
+            public static ErikwnkWFUI.Controls.ListView CreateStandard(UIColorSet colors = null)
             {
                 return UIListViewFactory.CreateStandard(colors);
             }
 
             /// <summary>Like <see cref="CreateStandard"/>, but the border, the selection, the column drag line and the selection of the context menu follow the accent.</summary>
-            public static System.Windows.Forms.ListView CreatePrimary()
+            public static ErikwnkWFUI.Controls.ListView CreatePrimary()
             {
                 return UIListViewFactory.CreatePrimary();
             }

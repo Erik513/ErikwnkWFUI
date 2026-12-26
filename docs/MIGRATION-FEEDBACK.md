@@ -41,10 +41,7 @@ What each project did with the library is in `WHATS-NEW.md` (table at its end); 
 
 ### DealOrNoDeal
 
-Migrated and finished. Proposals for the library from a look at the project (2026-12-21; none is needed for the project to work):
 
-- **Keep the layout still while an edge is dragged** (S): `DealOrNoDeal.cs:375-401` (`OnResizeBegin` / `OnResizeEnd`, a recursive `SetLayoutSuspended`, `PerformLayout`, `Invalidate`) is the workaround for a heavy stutter: about 90 controls in nested tables were laid out again on every `WM_SIZE`. **Library (2026-12-22):** built as `FormOptions.HideContentWhileResizing` (see WHATS-NEW); try it in place of the workaround. Evidence for the "resize flicker" round; idea: `FormOptions.SuspendLayoutWhileResizing` (or on by default for a window with many controls).
-- **A content block centered in the middle** (S): the same table of rows 100 % / auto / 100 % with `Anchor = None` children, four times: `ucGameOver.cs:42-53`, `ucBankerOffer.cs:111-121` and `:168-176`, and the `Anchor = None` flow panels for the button pairs (`ucGameOver.cs:91-93`, `ucFinalChoice.cs:48-50`). Idea: `UIStyles.Panels.CreateCenteredStack(params Control[])` (vertical, horizontal or both).
 
 #### Taken over on 2026-12-22 (library `e91f0cd`)
 
@@ -57,11 +54,28 @@ With the 2026-12-22 additions also the own `SettingsFile` object (`SettingsFile.
 
 - **The default timeout of `CheckOnStartupAsync` is 10 s** (the project had 5 s); no difference in use, the check does not block.
 
+#### Taken over on 2026-12-26 (library `1add6b0`, ErikwnkCore `a8ed78b`)
+
+**In use now:** `AppForm.BusyReason` (a game in progress), `AboutInfo` (click on the version), `UIStyles.Dialogs.Confirm`.
+
+**Does not fit, or is missing:**
+
+- **`HideContentWhileResizing` not used:** hiding raises `VisibleChanged`, and views of the game stop their running count-up there; the own
+  `OnResizeBegin` / `OnResizeEnd` stays (the content stays visible while dragging).
+  **2026-12-26:** as intended: hiding raises `VisibleChanged` (the comment of the property says it). Nothing changed.
+- **No About hook on the version strip of `AppForm`:** `About` exists on `VersionPanel` only; with `FormOptions.ShowVersion` the program sets the
+  **Done 2026-12-26:** `FormOptions.About` / `AppForm.About`.
+  hand cursor and the `Click` of `VersionLabel` itself. Wish: `FormOptions.About`. S.
+- `CreateCentered` not used: the two views keep their tables (the confetti is painted on one of them).
+
 ### LyricsSync
 
 State 2026-12-22 (library `6d254d0`). Open: the block below.
 
 Adopted on 2026-12-22, own code removed: `TextSimilarity.cs` (`SimilarityRatio(..., normalize: false)`), the four `InvokeRequired` blocks (`BeginInvokeIfRequired`), the own update check with its "once per version" setting (`PromptOncePerVersion`, `CheckOnStartupAsync`, `LastResult`, `AddUpdateButton`), the own window sizing of the settings window (`FitHeightTo(table, lockHeight: true)`), `table.RowHeight`, the temp-file code of `WriteAtomic` (`AtomicFile`, now also for blocklist, timing store and lyrics cache), the separate `LocalizeTooltip` calls (tooltip as a function in `CreateSymbol`). Not adopted: `SettingsFile` for `AppSettings` (the existing settings file would have to be carried over; later). Nothing does not fit or is missing from the 2026-12-22 entries.
+
+- **About window from the version strip of an `AppForm`** (2026-12-26): only `VersionPanel` has `About`; the version number in the strip of an `AppForm` (the settings window, `LyricsSync.WinForms/SettingsForm.cs` `AddAboutButton`) cannot open it, so LyricsSync puts its own info button beside the number. Idea: `AppForm.About` (or `FormOptions.About`).
+  **Done 2026-12-26:** `FormOptions.About` / `AppForm.About`.
 
 #### Proposals for simplifications (2026-12-21)
 
@@ -91,15 +105,12 @@ What it took to get them clean (worth building in):
 
 ### ReleaseUpdaterGui
 
-Migrated and checked on the real window. Nothing open for the project; open for the library: the dialog service and the items from ReleaseUpdaterGui above.
+Migrated and checked on the real window. Nothing open for the project.
 
 #### Simplifications the library could take over (2026-12-21)
 
 Paths in `ReleaseUpdaterGui/` unless stated. Effort S / M / L. Where another program has the same code, its file is named (seen, not compared line by line).
 
-- **A reason from `AppUpdater.BeforeUpdate`** - `MainForm.cs` (`PrepareForUpdate`): the hook returns `bool`, so the program shows its own box and has its own translation (`MainFormUpdateNotNow`). Idea: `Func<Form, string>` that returns the reason (null: go on), shown by the updater in its themed box and its language. S. Recommended.
-- **One "busy" for closing and for updating** (**done 2026-12-23:** `AppForm.BusyReason`) - `MainForm.cs` (`OnFormClosing` with `ConfirmCloseWhileRunning`, and `PrepareForUpdate`): the same condition (a run, an open edit) is wired twice by hand, and the question of `OnFormClosing` does not work at the end of an update. Idea: `AppForm.BusyReason` (a `Func<string>`): the window asks before closing, and the updater refuses by itself with the same text. Would replace the point above in part. S-M. Recommended together with it.
-- **Detail for the dialog service above** - `Dialogs.cs`: the program wraps `MessageBox.Show` in `Info` / `Warning` / `Error(owner, message, title)` (fixed `FormSize`) and `AskYesNoCancel` (Enter answers No, the button that loses nothing). `UIStyles.Dialogs` should offer these shapes with a default button.
 - **Later: sign-in with PKCE and a loopback callback in `ErikwnkCore`** - `ReleaseUpdater.Spotify/Auth/SpotifyAuthService.cs`, `ReleaseUpdater.Data/Storage/FileTokenStore.cs`: code challenge, a local listener for the one redirect, exchange and renewal of the token, the token file. LyricsSync does the same in `LyricsSync.Spotify/SpotifyAuth.cs`. Only the provider-independent part. M-L.
 - **Not proposed, only so that nobody asks again:** a request pacer with a budget per window and a slow mode after a 429 (`ReleaseUpdater.Spotify/Api/SpotifyApiRateLimiter.cs`), a label for the elapsed time of a run (`MainForm.cs`, `elapsedTimeTimer`), a log text box (`MainForm.Layout.cs`, `txtOutput`), file dialogs with filters (`UnreleasedFileDialogs.cs`), an HTML report writer (`HtmlReportWriter.cs`, `ReportTheme.cs`) - one program needs each of them. `VersionRules.cs` (remixes), `PlaylistValidator` and the Spotify calls are knowledge of this program and stay.
 
@@ -111,9 +122,20 @@ Paths in `ReleaseUpdaterGui/` unless stated. Effort S / M / L. Where another pro
 
 **Not checked by eye:** the computer-use tools block the program by policy; windows were compared as `UITesting.Render` pictures, the program was started and closed without an error.
 
+#### Taken over on 2026-12-26 (library `1add6b0`, ErikwnkCore `a8ed78b`)
+
+**Removed from the program:** `ConfirmCloseWhileRunning` and the box in `PrepareForUpdate` (`AppForm.BusyReason`); `Dialogs.cs` (`UIStyles.Dialogs`). Also in use now: `ToastButton`, `ProgressBar.State`, `VersionPanel.About`.
+
+**Does not fit:**
+
+- **`AddSymbolColumn` not used** for the link column: it acts on a single click and has one tooltip for the whole column; the program opens on a double click, changes on Ctrl + double click, says in each row what that does, dims the symbol of a row without a link and keeps the link as the value of the cell (copying).
+- **`RememberColumnsKey` not used:** the widths of this list are fixed, the order of its two columns is a setting of the program, and sorting reorders the songs themselves, which are saved.
+- **`UIStyles.ProgressBars.CreateGreen()` is typed as the system `ProgressBar`:** `State` needs a cast to `ErikwnkWFUI.Controls.ProgressBar` (as the combo boxes did). Wish: return the library type. S.
+  **Done 2026-12-26:** the factories return the library types.
+
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); checked up to `6d254d0` (2026-12-22), not released since. Open for the library: the wishes above and the points below.
+Migrated, released as v1.2.0 (2026-11-05); checked up to `1add6b0` (2026-12-26, ErikwnkCore `a8ed78b`), not released since. Open for the library: the wishes above and the points below.
 
 Taken over from the 2026-12-21 list (own code deleted; build 0 warnings, 246 tests, lists and editor rendered off-screen, no real mouse test):
 
@@ -130,6 +152,14 @@ Taken over from the 2026-12-22 list (build 0 warnings, 246 tests, looked at in a
 - `SettingsFile` number arrays: `PageSizeStore` no longer splits and parses its `"w;h;max"` text; an old line is read as it is (checked).
 - `FindProblems` with no tables is a problem now: nothing to remove (the test touches `Loc` first anyway).
 
+Taken over on 2026-12-26 (build 0 warnings, 242 tests, empty lists rendered off-screen):
+
+- `AppForm.UseSizeFor`: `PageSizeStore.cs`, `ExecutionForm.PageSize.cs` and their tests are deleted, also the own save-on-close. Works (own size and page size come back, checked).
+- `UIStyles.Dialogs.Confirm` / `Warning` for the delete questions and the validation warnings; the test switch `AutoConfirmDialogs` is gone, tests use `RecordingDialogService`.
+- `TitledListBox.EmptyText` in the routine and the step list.
+- `VersionPanel.About` with license and link (the window itself not looked at).
+- Corners stay square (the default).
+
 Does not fit / missing / different from the description:
 
 - **`WebAddress.TryNormalize` does not replace `UrlValidationService`, so it stays.** The note says it replaces it, but the service also: repairs typos of the scheme (`htps://`, `http//`, `ttp://`), strips quotes and `<...>`, turns a bare e-mail address into `mailto:`, turns a local path into `file:///`, accepts a bare IP with port as `http://`, and says why an address is wrong (spaces / e-mail / Windows path) in the message. `TryNormalize` gives only true/false, takes `https` for a typed IP, and refuses a path. Idea: `WebAddress.Repair(text)` for the typo and quote cases and a reason (`out WebAddressProblem`) instead of only false. S / M.
@@ -138,8 +168,8 @@ Does not fit / missing / different from the description:
 
 Proposals (2026-12-21, from a search of the project for code the library could offer; paths in `SmartRoutine/`). Effort S / M.
 
-- **A popup per list item on hover** - `UI/Controls/RoutinesViewUC.cs` (`LstRoutines_MouseMove`, `_lastHoveredRoutineIndex`, delayed show, `CancelPendingShow`): details of the item under the mouse. Idea: `ListBox.ItemPopup = index => (title, text)` with delay and hiding built in. S-M. Recommended.
-- **A size per name that changes while the window lives** (**done 2026-12-23:** `AppForm.UseSizeFor`) - `UI/Forms/ExecutionForm.PageSize.cs`, `Logic/Services/PageSizeStore.cs`: the window has its own size for each web page step, kept in a second store because `WindowPlacementStore` is internal. Idea: `AppForm.SwitchBoundsKey(key)` - saves under the old key, restores under the new. M. Only if the store is opened anyway; otherwise the second store stays.
+- **`ListBox.ItemPopup` does not show while another program is in front** - `ItemPopup` uses a popup without `ShowAlways`, and there is no way to set it. `UI/Controls/RoutinesViewUC.cs` needs that (hover in a background window), so its own hover code stays. Wish: `ListBox.ItemPopupShowAlways` (or `ItemPopup` doing what `InfoPopupForm.ShowAlways` does). S.
+  **Done 2026-12-26:** `ItemPopupShowAlways = true`.
 
 Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
 
@@ -151,20 +181,26 @@ Deliberately kept as own code (nothing to do in the library, so that a later che
 
 ### ViewerForTelegram
 
-Migrated, released as 1.3.0; checked up to `6d254d0` (2026-12-22), not released since. Open for the library: the audio session identity above (also WViewer) and:
+Migrated, released as 1.3.0; checked up to `1add6b0` (2026-12-26); 1.4.0 released, what came after is not. Open for the library: the audio session identity above (also WViewer) and:
 
 - **Taken over on 2026-12-22, own code removed:** language choice (`CreateLanguagePrimary`), `PropertyTable.RowHeight`, `AddHeaderButton(atLeft: true)`, `AddUpdateButton`, tooltips as functions, grid focus frame and hanging tooltip, `AutoDropDownWidth` / `ShowClippedTooltip`, `BeginInvokeIfRequired`, `KnownFolders.Downloads`, `AtomicFile` (with `KeepDamaged` for the config), `AppLocalization.FindProblems`; then the own start check and `UpdateNotificationStore` (`CheckOnStartupAsync`, `PromptOncePerVersion`, `LastResult`), the combo box cast and the own `SelectionBackColor` line (`accentSelection`).
 - **`SettingsFile` and `AppData.Folder` not used** (`Data/`): the stores hold whole typed objects in files that users already have, and `AppData.Folder` takes the name of the entry assembly, which is the test host when a test touches `AppPaths`.
-- **A text dialog that fits its text** (`UI/Forms/TelegramApiHelpForm.cs`): a guess in the constructor, measuring in `OnLoad`, growing the window, centering again on the owner, a button row. The same pattern in ReleaseUpdaterGui (`SpotifyClientIdHelpForm`). Idea: `UIStyles.Forms.CreateTextDialog(title, text, buttons)`. M.
+- **Taken over on 2026-12-26, own code removed:** `UIStyles.FileDrag` (own drag code and temporary copies), `FitColumn` (three width measurements), `MessageBox.ShowText` (`TelegramApiHelpForm`), `CreateSearch` (own debouncer), `SelectAllOnClick`, the own tooltip of a cut label; new in use: `EmptyText`, `SearchAsYouType`, `BusyReason`.
+- **`ComboBox.SearchAsYouType` changes the look of a drop-down list box**: it turns it into an editable one, which is a little lower than the list boxes beside it and has its text higher up (main window, chat box next to the range box). Wish: the same height and text position. S.
+  **2026-12-26:** the text now stands where a list box has it. A difference in height could not be reproduced (both 24 px at 100 %); if it is still there, say the DPI scale and how the two boxes are placed.
+- **A button of `MessageBox.ShowText` that leaves the window open**: the guide has "Open my.telegram.org" and should stay while the user follows the steps; the program shows the box again in a loop. Idea: a link or action button that does not close. S.
+  **Later:** one program needs it so far.
+- **The buttons of `MessageBox.ShowText` are green / red** like those of a message box, `colors` only colors the title bar: a guide is no confirmation, and the program's own buttons are in the accent. Wish: `colors` also for the buttons of a text dialog. S.
+  **Done 2026-12-26:** `colors` colors the button that goes on, the others are neutral.
+- **`BusyReason` and a `FormClosing` handler**: the event is raised also when the user answered "No", so a handler that cleans up there has to look at `e.Cancel`. Worth a sentence at `BusyReason` (it says so for `OnFormClosing` only).
+  **Done 2026-12-26:** the comment of `BusyReason` says it.
 - **Retry with a pause and a general failure classifier** (`MainForm.RunWithRetryAsync`, `Logic/FailureClassifier.cs`, `UI/FailureText.cs`): a few tries with a growing pause on a transient error, not on a rate limit or a cancel; and the sorting of an exception into file missing / access denied / disk full / network with a text in the language of the UI (the exception text is English). The Telegram parts stay in the project. Idea: `ErikwnkCore` `Retry.RunAsync(op, tries, isTransient)` and a classifier of the general kinds. M.
-- **Drag a file out of a list** (`MainForm.OnListMouseDown` / `OnListMouseMove`, `PrepareDragFile`, `CleanFileName`): drag threshold, a copy under a clean name in `%TEMP%`, wiped when the window closes. Idea: `UIStyles.Files.BeginFileDrag(control, path, cleanName)`. S-M. (Related: the wish to drag a text out of a text box.)
-- **Fixed columns of the grid** (`MainForm.AddColumn`, `HeaderWidth`, `FormatColumnWidth`, `SizeColumnWidth`): a width from the header with room for the sort arrow, or from the widest text the column can show (measured, follows font and DPI), fill weights, right alignment with padding. Idea: `StyledGrid.AddTextColumn(header, fill / width / fitHeader / fitText, alignRight)`. M.
 - **Follow the theme** (`UI/AppSurfaces.cs`, `Follow`): set a color now and again at every theme change while the control lives; `ThemeWatcher.Attach` does the same. Idea: make it reachable, e.g. `UIStyles.Colors.Follow(control, apply)`. S.
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
 
 ### WViewer
 
-Migrated, checked up to `6d254d0` (2026-12-22). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
+Migrated, checked up to `1add6b0` (2026-12-26). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
 
 Deliberately not taken over (so that a later check need not ask again):
 
@@ -191,8 +227,6 @@ Taken over 2026-12-22 (WFUI `e91f0cd`; build and 184 tests pass, windows checked
 Does not fit / missing:
 
 - `WebAddress.TryNormalize` refuses a host without a dot (`http://intranet/`), which WViewer accepted before; taken as it is.
-- Own buttons in the title bar of an `AppForm` (the library's second wave): the gear next to the logo stays own code until then (`MainForm.CreateTitleSettingsButton`).
-  **Done 2026-12-22:** `window.AddTitleBarButton(UIStyles.Symbols.Settings, () => Loc.S("Settings"), (s, e) => ToggleSettingsSidebar(), atLeft: true)`.
 - Windows opened by a preset keep `RememberBoundsKey = null` on purpose (the preset decides their size; one key per window would override it).
 
 Taken over 2026-12-22, second round (WFUI `6d254d0`; build and 184 tests pass, the pages and the save question checked in offscreen renders, English and German):
@@ -200,3 +234,12 @@ Taken over 2026-12-22, second round (WFUI `6d254d0`; build and 184 tests pass, t
 - **Removed:** the own update check (`pendingUpdateResult`, ask / skip logic -> `CheckOnStartupAsync` and `LastResult`; the button stays in the sidebar's `VersionPanel`), the casts to
   the library `ComboBox`, the own Yes/No/Cancel box of `ErrorNotification.AskToSave` (-> `AskSaveChanges` with `saveText` / `discardText`); the address box of a view takes no files
   again (`includeFiles: false`).
+
+Taken over 2026-12-26 (WFUI `1add6b0`; build and 184 tests pass, the changes checked in offscreen renders):
+
+- **Removed:** the own gear button in the title bar (-> `AddTitleBarButton(..., atLeft: true)`), the prompt as first entry of the quick-link list of a view (-> `ComboBox.Placeholder`).
+  **Added:** the About window behind the version number (`VersionPanel.About`), a loading toast while the ad blocker is downloaded (`ShowLoading`), `ShowClearButton` on the search fields.
+  The square default corners are taken as they are.
+- **Does not fit:** `UIStyles.TextBoxes.CreateStandard` is declared as `TextBox`, so `ShowClearButton` and `Placeholder` need a cast to `TextField` (as the combo box factories did
+  before `f30eeab`). Wish: return the library type. S.
+  **Done 2026-12-26:** the factories return the library types.

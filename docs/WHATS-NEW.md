@@ -20,6 +20,14 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ## Since the reset
 
+### 2026-12-26 (Saturday)
+
+- **About on the window:** `options.About = new AboutInfo { License = "...", Link = "..." }` (or `window.About`) makes the version at the bottom a link; own info buttons and `VersionLabel.Click` code can go (LyricsSync, DealOrNoDeal).
+- **Factories return the library types** (text boxes, progress bars, number fields, check boxes, radio buttons, group boxes, grids, list views): casts such as `(TextField)` or `(ErikwnkWFUI.Controls.ProgressBar)` can go (ReleaseUpdaterGui, WViewer).
+- **`ListBox.ItemPopupShowAlways = true`:** the popup of an item also while another program is in front; own hover code can go (SmartRoutine).
+- **`MessageBox.ShowText(..., colors: ...)`:** the button that goes on has the color, the others are neutral (ViewerForTelegram).
+- **Editable combo boxes** (also `SearchAsYouType`): the text stands where a drop-down list has it; nothing to change (ViewerForTelegram).
+
 ### 2026-12-24 (Thursday)
 
 - **Version 2.0.0:** a program that copies the DLLs instead of referencing the project takes the whole output folder of the library (`ErikwnkCore.dll` belongs to it).
@@ -170,9 +178,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; self-review fixes, nothing to change; `SettingsFile` later |
-| SmartRoutine | `1ae897d` | 2026-12-22 | self-review fixes checked, no change needed (ErikwnkCore `bd7bd0b`); WebAddress still not usable (see MIGRATION-FEEDBACK) |
-| ReleaseUpdaterGui | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; nothing to change in the project |
-| ViewerForTelegram | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; self-review fixes, nothing to change; SettingsFile not taken over |
-| DealOrNoDeal | `1ae897d` | 2026-12-22 | ErikwnkCore `bd7bd0b`; own save no longer removes the best after a locked settings file |
-| WViewer | `1ae897d` | 2026-12-22 | self-review fixes checked, nothing relied on the old behavior; real monitor test still open |
+| LyricsSync | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; square look taken over, library `SplitContainer`, `RunBusy`, `AboutInfo`; `SettingsFile` later |
+| SmartRoutine | `1add6b0` | 2026-12-26 | UseSizeFor, Dialogs, EmptyText, About; corners square; ItemPopup not usable in the background (ErikwnkCore `a8ed78b`) |
+| ReleaseUpdaterGui | `1add6b0` | 2026-12-26 | BusyReason, dialog service, toast button, error state of the bar, About; ErikwnkCore `a8ed78b` |
+| ViewerForTelegram | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; FileDrag, FitColumn, ShowText, CreateSearch, EmptyText, SearchAsYouType, BusyReason; corners left square |
+| DealOrNoDeal | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; BusyReason during a game, About window on the version, Dialogs.Confirm; own resize workaround kept |
+| WViewer | `1add6b0` | 2026-12-26 | gear in the title bar, About window, loading toast, clear button, placeholder; real monitor test still open |

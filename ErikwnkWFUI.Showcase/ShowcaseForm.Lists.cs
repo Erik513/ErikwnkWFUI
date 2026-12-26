@@ -157,7 +157,7 @@ namespace ErikwnkWFUI.Showcase
 
             // As big as its items, up to a maximum height (150): beyond it the list scrolls, and its scroll bar
             // gets room of its own next to the columns instead of covering them.
-            var autoListView = UIStyles.ListViews.CreateStandard() as ErikwnkWFUI.Controls.ListView;
+            var autoListView = UIStyles.ListViews.CreateStandard();
             autoListView.AutoSizeToContent = true;
             autoListView.MaximumSize = new Size(0, 150);
             autoListView.Columns.Add("Item", 180);

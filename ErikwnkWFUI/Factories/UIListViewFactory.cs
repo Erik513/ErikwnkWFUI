@@ -9,7 +9,7 @@ namespace ErikwnkWFUI.Factories
     // in most consuming files).
     internal static class UIListViewFactory
     {
-        public static ListView CreateStandard(UIColorSet colors = null)
+        public static ErikwnkWFUI.Controls.ListView CreateStandard(UIColorSet colors = null)
         {
             Controls.ListView listView = new Controls.ListView();
 
@@ -21,7 +21,7 @@ namespace ErikwnkWFUI.Factories
         // Same control, framed/selection-highlighted/reorder-line-colored
         // in the current accent instead of the neutral gray CreateStandard
         // keeps - including this ListView's own built-in right-click menu.
-        public static ListView CreatePrimary()
+        public static ErikwnkWFUI.Controls.ListView CreatePrimary()
         {
             Controls.ListView listView = new Controls.ListView();
             listView.FollowColors(() => UIColors.PrimarySet);

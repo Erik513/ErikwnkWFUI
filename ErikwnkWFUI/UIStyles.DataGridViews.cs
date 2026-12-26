@@ -18,7 +18,7 @@ namespace ErikwnkWFUI
             /// context menu's selection then use its color.
             /// </param>
             /// <param name="accentSelection">True marks the selection in the accent color (and follows it), while frame and header stay as they are.</param>
-            public static System.Windows.Forms.DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
+            public static ErikwnkWFUI.Controls.DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
             {
                 return UIDataGridViewFactory.CreateStandard(dataSource, colors, accentSelection);
             }
@@ -27,19 +27,19 @@ namespace ErikwnkWFUI
             /// <param name="dataSource">The data to bind, or none.</param>
             /// <param name="colors">A color set for the border, selection and menu instead of the neutral gray; see <see cref="CreateStandard"/>.</param>
             /// <param name="accentSelection">True marks the selection in the accent color; see <see cref="CreateStandard"/>.</param>
-            public static System.Windows.Forms.DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
+            public static ErikwnkWFUI.Controls.ReadOnlyDataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
             {
                 return UIDataGridViewFactory.CreateReadOnlyStandard(dataSource, colors, accentSelection);
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but framed in the current accent color instead of the fixed neutral border - mirrors <see cref="ListViews.CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.DataGridView CreatePrimary(object dataSource = null)
+            public static ErikwnkWFUI.Controls.DataGridView CreatePrimary(object dataSource = null)
             {
                 return UIDataGridViewFactory.CreatePrimary(dataSource);
             }
 
             /// <summary>Like <see cref="CreateReadOnlyStandard"/> but framed in the current accent color instead of the fixed neutral border - the read-only counterpart to <see cref="CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.DataGridView CreateReadOnlyPrimary(object dataSource = null)
+            public static ErikwnkWFUI.Controls.ReadOnlyDataGridView CreateReadOnlyPrimary(object dataSource = null)
             {
                 return UIDataGridViewFactory.CreateReadOnlyPrimary(dataSource);
             }

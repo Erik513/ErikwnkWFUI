@@ -46,20 +46,20 @@ namespace ErikwnkWFUI.Showcase
             // Several variants of one property side by side, in two columns: the label names them from left to right.
             // Border and track are two properties, independent of each other: the border (BorderStyle) and the track (BackColor;
             // Transparent takes the color of the panel the bar lies on, in both themes).
-            ErikwnkWFUI.Controls.ProgressBar withoutBorder = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard();
+            ErikwnkWFUI.Controls.ProgressBar withoutBorder = UIStyles.ProgressBars.CreateStandard();
             withoutBorder.BorderStyle = BorderStyle.None;
 
-            ErikwnkWFUI.Controls.ProgressBar withoutBorderTransparent = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard();
+            ErikwnkWFUI.Controls.ProgressBar withoutBorderTransparent = UIStyles.ProgressBars.CreateStandard();
             withoutBorderTransparent.BorderStyle = BorderStyle.None;
             withoutBorderTransparent.BackColor = Color.Transparent;
 
             AddBarPair(table, "BorderStyle None | + Transparent track", withoutBorder, withoutBorderTransparent);
 
             // Every color on its own: the border (BorderColor), and - on the right - the fill, the track, the border and the text together.
-            ErikwnkWFUI.Controls.ProgressBar borderColor = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard();
+            ErikwnkWFUI.Controls.ProgressBar borderColor = UIStyles.ProgressBars.CreateStandard();
             borderColor.BorderColor = UIColors.Primary;
 
-            ErikwnkWFUI.Controls.ProgressBar byHand = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard();
+            ErikwnkWFUI.Controls.ProgressBar byHand = UIStyles.ProgressBars.CreateStandard();
             byHand.ForeColor = Color.FromArgb(230, 120, 30);
             byHand.BackColor = Color.FromArgb(70, 40, 20);
             byHand.BorderColor = Color.FromArgb(230, 120, 30);
@@ -91,7 +91,7 @@ namespace ErikwnkWFUI.Showcase
                 CreateTextBar(text: false, percentage: true));
 
             // ... together they stand apart as well, and the letters stay readable on the fill and on the track, also on a light one.
-            ErikwnkWFUI.Controls.ProgressBar light = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreateStandard(UIStyles.Colors.Sets.Yellow);
+            ErikwnkWFUI.Controls.ProgressBar light = UIStyles.ProgressBars.CreateStandard(UIStyles.Colors.Sets.Yellow);
             light.Text = "Uploading";
             light.ShowPercentage = true;
 
@@ -135,7 +135,7 @@ namespace ErikwnkWFUI.Showcase
             table.AddSection("Progress bars: gliding, error and paused");
 
             // A value that jumps in steps, to see the fill glide to it; at 100 % it starts again (which jumps).
-            ErikwnkWFUI.Controls.ProgressBar gliding = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();
+            ErikwnkWFUI.Controls.ProgressBar gliding = UIStyles.ProgressBars.CreatePrimary();
             gliding.Animated = true;
             gliding.ShowPercentage = true;
 
@@ -166,7 +166,7 @@ namespace ErikwnkWFUI.Showcase
 
         private static ErikwnkWFUI.Controls.ProgressBar CreateTextBar(bool text, bool percentage)
         {
-            ErikwnkWFUI.Controls.ProgressBar bar = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();
+            ErikwnkWFUI.Controls.ProgressBar bar = UIStyles.ProgressBars.CreatePrimary();
 
             if (text)
                 bar.Text = "Uploading";
@@ -178,7 +178,7 @@ namespace ErikwnkWFUI.Showcase
 
         private static ErikwnkWFUI.Controls.ProgressBar CreateLongTextBar(LabelScroll scroll)
         {
-            ErikwnkWFUI.Controls.ProgressBar bar = (ErikwnkWFUI.Controls.ProgressBar)UIStyles.ProgressBars.CreatePrimary();
+            ErikwnkWFUI.Controls.ProgressBar bar = UIStyles.ProgressBars.CreatePrimary();
             bar.Text = LongProgressText;
             bar.ShowPercentage = true;
             bar.TextScroll = scroll;

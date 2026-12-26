@@ -432,14 +432,20 @@ namespace ErikwnkWFUI.Factories
         }
 
         // A button in the colors of a set that is asked for again each time; none (null) is the standard look.
-        public static Button CreateStandardOrColored(string text, Func<UIColorSet> colors)
+        public static Button CreateStandardOrColored(string text, Func<UIColorSet> colors, Size? size = null)
         {
-            return CreateButton<Button>(text, "", null, false, () =>
+            return CreateButton<Button>(text, "", size, false, () =>
             {
                 UIColorSet set = colors();
 
                 return set == null ? GetStandardLook() : GetColoredLook(() => set, 1)();
             });
+        }
+
+        // After what a CreateStandardOrColored button asks has changed.
+        internal static void RefreshLook(Button button)
+        {
+            ButtonLookBehavior.Refresh(button);
         }
 
         // The look of a color set. The set is asked for again whenever the theme or the accent changes (the primary set

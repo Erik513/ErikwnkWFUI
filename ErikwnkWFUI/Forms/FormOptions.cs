@@ -147,6 +147,12 @@ namespace ErikwnkWFUI.Forms
         public bool ShowVersion { get; set; }
 
         /// <summary>
+        /// Sets <see cref="AppForm.About"/>: a click on the version at the bottom opens the "About" window with these texts. The strip with the
+        /// version is there then, also without <see cref="ShowVersion"/>. Null (the default): the version is only a text.
+        /// </summary>
+        public AboutInfo About { get; set; }
+
+        /// <summary>
         /// Sets <see cref="AppForm.HideContentWhileResizing"/>: the content is hidden while an edge is dragged and comes back when the mouse is let
         /// go, for a window with many controls. False by default.
         /// </summary>

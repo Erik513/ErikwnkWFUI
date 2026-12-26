@@ -19,25 +19,25 @@ namespace ErikwnkWFUI
         {
             /// <summary>Neutral gray fill by default, or the color of a color set; set <see cref="Control.ForeColor"/> for any other color.</summary>
             /// <param name="colors">A color set for the fill: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="System.Drawing.Color"/>. The bar is filled in the main color of the set (its <c>Hover</c> color: Green is the usual green, Primary the accent, a set made of a color has that color); null (the default) is the neutral gray.</param>
-            public static ProgressBar CreateStandard(UIColorSet colors = null)
+            public static ErikwnkWFUI.Controls.ProgressBar CreateStandard(UIColorSet colors = null)
             {
                 return UIProgressBarFactory.CreateStandard(colors);
             }
 
             /// <summary>The same as <c>CreateStandard(UIStyles.Colors.Sets.Green)</c>: a fixed green fill.</summary>
-            public static ProgressBar CreateGreen()
+            public static ErikwnkWFUI.Controls.ProgressBar CreateGreen()
             {
                 return UIProgressBarFactory.CreateGreen();
             }
 
             /// <summary>The same as <c>CreateStandard(UIStyles.Colors.Sets.Primary)</c>: the fill follows the app-wide accent.</summary>
-            public static ProgressBar CreatePrimary()
+            public static ErikwnkWFUI.Controls.ProgressBar CreatePrimary()
             {
                 return UIProgressBarFactory.CreatePrimary();
             }
 
             /// <summary>Fill color follows Value instead of being fixed - red at Minimum, yellow at the midpoint, green at Maximum, blending smoothly between them. For a "status/health" bar where color communicates good/bad.</summary>
-            public static ProgressBar CreateStatus()
+            public static ErikwnkWFUI.Controls.ProgressBar CreateStatus()
             {
                 return UIProgressBarFactory.CreateStatus();
             }

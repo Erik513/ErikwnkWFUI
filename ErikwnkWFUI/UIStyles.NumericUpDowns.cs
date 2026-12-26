@@ -20,7 +20,7 @@ namespace ErikwnkWFUI
             /// <param name="increment">How much an arrow or the wheel changes the value.</param>
             /// <param name="value">The value it starts with.</param>
             /// <param name="colors">A color set for the frame and the arrow fields instead of the neutral gray (see <c>UIStyles.Colors.Sets</c>).</param>
-            public static System.Windows.Forms.NumericUpDown CreateStandard(
+            public static ErikwnkWFUI.Controls.NumericUpDown CreateStandard(
                 decimal minimum = 0,
                 decimal maximum = 100,
                 decimal increment = 1,
@@ -74,7 +74,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but with the arrow fields in the current accent.</summary>
-            public static System.Windows.Forms.NumericUpDown CreatePrimary(
+            public static ErikwnkWFUI.Controls.NumericUpDown CreatePrimary(
                 decimal minimum = 0,
                 decimal maximum = 100,
                 decimal increment = 1,

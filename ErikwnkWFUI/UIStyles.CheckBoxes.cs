@@ -23,7 +23,7 @@ namespace ErikwnkWFUI
             /// <c>UIStyles.Colors.Sets</c>; left out, the neutral gray. The mark and the
             /// hover and pressed looks follow from the set.
             /// </param>
-            public static System.Windows.Forms.CheckBox CreateStandard(
+            public static ErikwnkWFUI.Controls.CheckBox CreateStandard(
                 string text = "",
                 bool isChecked = true,
                 UIColorSet colors = null)
@@ -35,7 +35,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but with the box filled in the current accent instead of the neutral gray - mirrors <see cref="Buttons.CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.CheckBox CreatePrimary(
+            public static ErikwnkWFUI.Controls.CheckBox CreatePrimary(
                 string text = "",
                 bool isChecked = true)
             {
@@ -46,7 +46,7 @@ namespace ErikwnkWFUI
 
             /// <summary>A box without a label, 25 x 25 (for table cells and the like).</summary>
             /// <inheritdoc cref="CreateStandard"/>
-            public static System.Windows.Forms.CheckBox CreateStandardCompact(
+            public static ErikwnkWFUI.Controls.CheckBox CreateStandardCompact(
                 bool isChecked = true,
                 UIColorSet colors = null)
             {
@@ -56,7 +56,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandardCompact"/> but with the box filled in the current accent instead of the neutral gray - the compact counterpart to <see cref="CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.CheckBox CreatePrimaryCompact(
+            public static ErikwnkWFUI.Controls.CheckBox CreatePrimaryCompact(
                 bool isChecked = true)
             {
                 return UICheckBoxFactory.CreatePrimaryCompact(

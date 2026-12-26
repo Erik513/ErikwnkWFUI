@@ -91,14 +91,7 @@ namespace ErikwnkWFUI.Controls
         // The window with the texts of About and the version of the strip.
         internal AboutInfo AboutShown()
         {
-            return new AboutInfo
-            {
-                Name = About.Name,
-                Version = About.Version ?? _versionText,
-                Copyright = About.Copyright,
-                License = About.License,
-                Link = About.Link
-            };
+            return About.WithVersion(_versionText);
         }
 
         private void ShowAbout()

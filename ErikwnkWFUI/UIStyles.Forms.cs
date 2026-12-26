@@ -194,14 +194,18 @@ namespace ErikwnkWFUI
                 ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessageStandard(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, colors, buttonTexts: buttonTexts);
                 form.FitText = true;
 
+                if (colors != null)
+                    form.UseButtonColors(() => colors);
+
                 return form;
             }
 
-            /// <summary>The same with the accent in the title bar.</summary>
+            /// <summary>The same with the accent in the title bar and on the button that goes on.</summary>
             public static ErikwnkWFUI.Forms.MessageBoxForm CreateTextPrimary(string text, string title = null, ErikwnkWFUI.Forms.MessageBoxButtons buttons = ErikwnkWFUI.Forms.MessageBoxButtons.OK, string[] buttonTexts = null)
             {
                 ErikwnkWFUI.Forms.MessageBoxForm form = CreateMessagePrimary(text, title, buttons, ErikwnkWFUI.Forms.MessageBoxIcon.None, buttonTexts: buttonTexts);
                 form.FitText = true;
+                form.UseButtonColors(() => Styles.UIColors.PrimarySet);
 
                 return form;
             }

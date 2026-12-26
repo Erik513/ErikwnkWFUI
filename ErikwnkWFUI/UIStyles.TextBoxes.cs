@@ -14,7 +14,7 @@ namespace ErikwnkWFUI
             /// <param name="text">The text it starts with.</param>
             /// <param name="placeholder">A hint that is shown, in the muted color, while the box is empty and has not the focus (a text that is given stays).</param>
             /// <param name="colors">The color of the frame while the box has the focus: one of <c>UIStyles.Colors.Sets</c>, <c>UIStyles.Colors.CreateSet(color)</c> or simply a <see cref="System.Drawing.Color"/>; its <c>Hover</c> color is the main color. Null (the default) is the text color. The fill and the text stay those of the theme.</param>
-            public static TextBox CreateStandard(
+            public static ErikwnkWFUI.Controls.TextField CreateStandard(
                 string text = "",
                 string placeholder = "",
                 UIColorSet colors = null)
@@ -44,7 +44,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Same, but the frame has the theme accent while the box has the focus (the other parameters as there).</summary>
-            public static TextBox CreatePrimary(
+            public static ErikwnkWFUI.Controls.TextField CreatePrimary(
                 string text = "",
                 string placeholder = "")
             {
@@ -54,7 +54,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>A text box without a frame (the fill and the text follow the theme as on <see cref="CreateStandard"/>).</summary>
-            public static TextBox CreateBorderless(
+            public static ErikwnkWFUI.Controls.TextField CreateBorderless(
                 string text = "",
                 string placeholder = "",
                 UIColorSet colors = null)
@@ -81,7 +81,7 @@ namespace ErikwnkWFUI
             /// <see cref="PropertyTable"/>, a card, a bar of another color), in every theme, and follows it when that changes. A text box cannot be
             /// transparent, so it takes the color of the first opaque parent. A box that is read-only or disabled is dimmed a little from there.
             /// </summary>
-            public static TextBox CreateTransparent(
+            public static ErikwnkWFUI.Controls.TextField CreateTransparent(
                 string text = "",
                 string placeholder = "")
             {
@@ -149,7 +149,7 @@ namespace ErikwnkWFUI
             /// <param name="text">The text it starts with.</param>
             /// <param name="placeholder">A hint that is shown while the box is empty and has not the focus.</param>
             /// <param name="colors">The color of the frame while the box has the focus, as on <see cref="CreateStandard"/>.</param>
-            public static TextBox CreatePassword(
+            public static ErikwnkWFUI.Controls.TextField CreatePassword(
                 string text = "",
                 string placeholder = "",
                 UIColorSet colors = null)
@@ -162,7 +162,7 @@ namespace ErikwnkWFUI
 
             /// <summary>The old name of <see cref="CreateBorderless"/>; it is removed once the projects that use it have been changed.</summary>
             [System.Obsolete("Use CreateBorderless (the same text box, a name that says what it is).")]
-            public static TextBox CreateBorderstyleNone(
+            public static ErikwnkWFUI.Controls.TextField CreateBorderstyleNone(
                 string text = "",
                 string placeholder = "")
             {

@@ -19,7 +19,7 @@ namespace ErikwnkWFUI
             /// The color of the frame, for example one of <c>UIStyles.Colors.Sets</c> (its hover color, moved until it is seen against the
             /// surface); left out, the quiet line of the theme.
             /// </param>
-            public static System.Windows.Forms.GroupBox CreateStandard(
+            public static ErikwnkWFUI.Controls.GroupBox CreateStandard(
                 string text = "",
                 UIColorSet colors = null)
             {
@@ -27,7 +27,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but with the frame in the current accent - mirrors <see cref="CheckBoxes.CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.GroupBox CreatePrimary(
+            public static ErikwnkWFUI.Controls.GroupBox CreatePrimary(
                 string text = "")
             {
                 return UIGroupBoxFactory.CreatePrimary(text);

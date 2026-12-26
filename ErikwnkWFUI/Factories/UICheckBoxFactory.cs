@@ -7,7 +7,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UICheckBoxFactory
     {
-        public static CheckBox CreateStandard(
+        public static ErikwnkWFUI.Controls.CheckBox CreateStandard(
             string text = "",
             bool isChecked = true,
             UIColorSet colors = null)
@@ -16,7 +16,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The Standard one in the current accent - the primary color set.
-        public static CheckBox CreatePrimary(
+        public static ErikwnkWFUI.Controls.CheckBox CreatePrimary(
             string text = "",
             bool isChecked = true)
         {
@@ -26,7 +26,7 @@ namespace ErikwnkWFUI.Factories
             return checkBox;
         }
 
-        public static CheckBox CreateStandardCompact(
+        public static ErikwnkWFUI.Controls.CheckBox CreateStandardCompact(
             bool isChecked = true,
             UIColorSet colors = null)
         {
@@ -34,7 +34,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The compact one in the current accent - the primary color set.
-        public static CheckBox CreatePrimaryCompact(
+        public static ErikwnkWFUI.Controls.CheckBox CreatePrimaryCompact(
             bool isChecked = true)
         {
             Controls.CheckBox checkBox = CreateCompact(isChecked, null);

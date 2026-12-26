@@ -6,7 +6,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UINumericUpDownFactory
     {
-        public static System.Windows.Forms.NumericUpDown CreateStandard(
+        public static ErikwnkWFUI.Controls.NumericUpDown CreateStandard(
             decimal minimum = 0,
             decimal maximum = 100,
             decimal increment = 1,
@@ -20,7 +20,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The Standard one with the accent: the arrow fields in the primary color set.
-        public static System.Windows.Forms.NumericUpDown CreatePrimary(
+        public static ErikwnkWFUI.Controls.NumericUpDown CreatePrimary(
             decimal minimum = 0,
             decimal maximum = 100,
             decimal increment = 1,

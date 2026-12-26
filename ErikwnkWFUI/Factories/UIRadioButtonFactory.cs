@@ -7,7 +7,7 @@ namespace ErikwnkWFUI.Factories
 {
     internal static class UIRadioButtonFactory
     {
-        public static RadioButton CreateStandard(
+        public static ErikwnkWFUI.Controls.RadioButton CreateStandard(
             string text = "",
             bool isChecked = false,
             UIColorSet colors = null)
@@ -16,7 +16,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The Standard one in the current accent - the primary color set.
-        public static RadioButton CreatePrimary(
+        public static ErikwnkWFUI.Controls.RadioButton CreatePrimary(
             string text = "",
             bool isChecked = false)
         {
@@ -26,7 +26,7 @@ namespace ErikwnkWFUI.Factories
             return radioButton;
         }
 
-        public static RadioButton CreateStandardCompact(
+        public static ErikwnkWFUI.Controls.RadioButton CreateStandardCompact(
             bool isChecked = false,
             UIColorSet colors = null)
         {
@@ -34,7 +34,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The compact one in the current accent - the primary color set.
-        public static RadioButton CreatePrimaryCompact(
+        public static ErikwnkWFUI.Controls.RadioButton CreatePrimaryCompact(
             bool isChecked = false)
         {
             Controls.RadioButton radioButton = CreateCompact(isChecked, null);

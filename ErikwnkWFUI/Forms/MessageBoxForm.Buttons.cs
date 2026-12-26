@@ -182,13 +182,27 @@ namespace ErikwnkWFUI.Forms
                 preset.ButtonWidth,
                 preset.ButtonHeight);
 
+            return UIButtonFactory.CreateStandardOrColored(text, () => ButtonColors(result), size);
+        }
+
+        // Green for yes, red for no - or, in a text dialog with a color of its own, that color for the button that goes on and the rest neutral.
+        private UIColorSet ButtonColors(DialogResult result)
+        {
+            if (_textButtonColors != null)
+                return result == DialogResult.OK || result == DialogResult.Yes || result == DialogResult.Retry ? _textButtonColors() : null;
+
             if (result == DialogResult.OK || result == DialogResult.Yes)
-                return UIButtonFactory.CreateGreen(text, "", size);
+                return UIStyles.Colors.Sets.Green;
 
-            if (result == DialogResult.No || result == DialogResult.Abort)
-                return UIButtonFactory.CreateRed(text, "", size);
+            return result == DialogResult.No || result == DialogResult.Abort ? UIStyles.Colors.Sets.Red : null;
+        }
 
-            return UIButtonFactory.CreateStandard(text, "", size);
+        internal void UseButtonColors(Func<UIColorSet> colors)
+        {
+            _textButtonColors = colors;
+
+            foreach (Button button in _dialogButtons)
+                UIButtonFactory.RefreshLook(button);
         }
 
         private void ConfigureAcceptCancelButton(Button button, DialogResult result)

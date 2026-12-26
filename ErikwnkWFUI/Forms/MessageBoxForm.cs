@@ -45,6 +45,7 @@ namespace ErikwnkWFUI.Forms
         private Button _helpButton;
         private bool _helpShown;
         private bool _fitText;
+        private Func<UIColorSet> _textButtonColors;
 
         // A dialog for a longer text (MessageBox.ShowText): left-aligned, the window as wide and as high as the text wants.
         internal bool FitText

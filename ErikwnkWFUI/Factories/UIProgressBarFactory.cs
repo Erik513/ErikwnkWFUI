@@ -16,7 +16,7 @@ namespace ErikwnkWFUI.Factories
         // meaning "Standard" has for buttons and sliders; with a color set the
         // bar is filled in the main color of the set (see FillOf). CreateGreen/
         // CreatePrimary are CreateStandard with the green and the accent set.
-        public static ProgressBar CreateStandard(UIColorSet colors = null)
+        public static ErikwnkWFUI.Controls.ProgressBar CreateStandard(UIColorSet colors = null)
         {
             return Create(FillOf(ColorSetSource.Of(colors)));
         }
@@ -43,7 +43,7 @@ namespace ErikwnkWFUI.Factories
             return () => colors().Hover;
         }
 
-        public static ProgressBar CreateGreen()
+        public static ErikwnkWFUI.Controls.ProgressBar CreateGreen()
         {
             return CreateStandard(UIStyles.Colors.Sets.Green);
         }
@@ -52,7 +52,7 @@ namespace ErikwnkWFUI.Factories
         // (UIColors.Primary, the same color CreatePrimary buttons use)
         // instead of the fixed green - for progress bars that should read
         // as "this app's own accent", not "success/in-progress" specifically.
-        public static ProgressBar CreatePrimary()
+        public static ErikwnkWFUI.Controls.ProgressBar CreatePrimary()
         {
             return Create(FillOf(() => UIColors.PrimarySet));
         }
@@ -60,14 +60,14 @@ namespace ErikwnkWFUI.Factories
         // The fill follows Value: red at Minimum, yellow at the midpoint, green at Maximum, blended in between (a "status/health" bar,
         // where the color says good or bad). The bar works the color out at every paint (from Value when enabled, DisabledGray when
         // not), so there is no fixed fill color to save and restore as in SetEnabledStyle.
-        public static ProgressBar CreateStatus()
+        public static ErikwnkWFUI.Controls.ProgressBar CreateStatus()
         {
             return CreateStatusBar();
         }
 
-        private static ProgressBar CreateStatusBar()
+        private static ErikwnkWFUI.Controls.ProgressBar CreateStatusBar()
         {
-            ProgressBar progressBar = new Controls.ProgressBar(useStatusGradient: true)
+            ErikwnkWFUI.Controls.ProgressBar progressBar = new Controls.ProgressBar(useStatusGradient: true)
             {
                 Minimum = 0,
                 Maximum = 100,
@@ -78,9 +78,9 @@ namespace ErikwnkWFUI.Factories
             return progressBar;
         }
 
-        private static ProgressBar Create(Func<Color> foreColor)
+        private static ErikwnkWFUI.Controls.ProgressBar Create(Func<Color> foreColor)
         {
-            ProgressBar progressBar = new Controls.ProgressBar()
+            ErikwnkWFUI.Controls.ProgressBar progressBar = new Controls.ProgressBar()
             {
                 Minimum = 0,
                 Style = ProgressBarStyle.Continuous,

@@ -207,7 +207,7 @@ namespace ErikwnkWFUI.Forms
 
             string versionText = options.VersionText;
 
-            if (string.IsNullOrEmpty(versionText) && options.ShowVersion)
+            if (string.IsNullOrEmpty(versionText) && (options.ShowVersion || options.About != null))
                 versionText = EntryAssemblyVersion.GetText();
 
             if (!string.IsNullOrEmpty(versionText))
@@ -217,6 +217,8 @@ namespace ErikwnkWFUI.Forms
                 _versionLabel.TextAlign = ContentAlignment.MiddleRight;
                 _versionStrip = CreateVersionStrip(_versionLabel);
             }
+
+            About = options.About;
 
             Controls.Add(_contentPanel);
 

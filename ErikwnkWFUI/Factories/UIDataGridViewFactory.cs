@@ -10,7 +10,7 @@ namespace ErikwnkWFUI.Factories
     // "using System.Windows.Forms;" in most consuming files).
     internal static class UIDataGridViewFactory
     {
-        public static DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
+        public static ErikwnkWFUI.Controls.DataGridView CreateStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
         {
             Controls.DataGridView grid = new Controls.DataGridView
             {
@@ -25,7 +25,7 @@ namespace ErikwnkWFUI.Factories
             return grid;
         }
 
-        public static DataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
+        public static ErikwnkWFUI.Controls.ReadOnlyDataGridView CreateReadOnlyStandard(object dataSource = null, UIColorSet colors = null, bool accentSelection = false)
         {
             Controls.ReadOnlyDataGridView grid = new Controls.ReadOnlyDataGridView
             {
@@ -45,7 +45,7 @@ namespace ErikwnkWFUI.Factories
         // reorder-line-colored in the current accent instead of the neutral
         // gray - including its own right-click menu. Mirrors
         // UIListViewFactory.CreatePrimary.
-        public static DataGridView CreatePrimary(object dataSource = null)
+        public static ErikwnkWFUI.Controls.DataGridView CreatePrimary(object dataSource = null)
         {
             Controls.DataGridView grid = new Controls.DataGridView
             {
@@ -58,7 +58,7 @@ namespace ErikwnkWFUI.Factories
         }
 
         // The read-only counterpart to CreatePrimary.
-        public static DataGridView CreateReadOnlyPrimary(object dataSource = null)
+        public static ErikwnkWFUI.Controls.ReadOnlyDataGridView CreateReadOnlyPrimary(object dataSource = null)
         {
             Controls.ReadOnlyDataGridView grid = new Controls.ReadOnlyDataGridView
             {

@@ -12,7 +12,8 @@ namespace ErikwnkWFUI.Forms
         /// While there is a reason, closing the window shows it and asks "Close anyway?" (No is chosen), and an <see cref="AppUpdater"/> does not
         /// update: it shows the reason instead. Closing is asked about when the user closes the window or the program calls <see cref="Form.Close"/>,
         /// not when Windows shuts down or the application exits. A window that does its own work in <see cref="Form.OnFormClosing"/> calls the base
-        /// method first and returns when <c>e.Cancel</c> is set.
+        /// method first and returns when <c>e.Cancel</c> is set; a handler of <see cref="Form.FormClosing"/> looks at <c>e.Cancel</c> too, since the
+        /// event is raised also when the user answered "No".
         /// </summary>
         public Func<string> BusyReason { get; set; }
 

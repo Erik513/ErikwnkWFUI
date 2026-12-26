@@ -667,7 +667,7 @@ namespace ErikwnkWFUI.Showcase
             AddSingleRow(table, "CreateBorderless(colors: Yellow)", UIStyles.TextBoxes.CreateBorderless("Borderless text", "", UIStyles.Colors.Sets.Yellow));
             AddSingleRow(table, "CreateTransparent", UIStyles.TextBoxes.CreateTransparent("Text on the surface behind it"));
 
-            var clearable = (ErikwnkWFUI.Controls.TextField)UIStyles.TextBoxes.CreateStandard("Click the x to empty me");
+            var clearable = UIStyles.TextBoxes.CreateStandard("Click the x to empty me");
             clearable.ShowClearButton = true;
             AddSingleRow(table, "ShowClearButton = true", Framed(clearable));
 
@@ -677,7 +677,7 @@ namespace ErikwnkWFUI.Showcase
             AddSingleRow(table, "CreateSearch", Framed(search));
             table.AddRow("SearchRequested", searched);
 
-            var link = (ErikwnkWFUI.Controls.TextField)UIStyles.TextBoxes.CreateStandard("https://example.org/a-link-to-copy");
+            var link = UIStyles.TextBoxes.CreateStandard("https://example.org/a-link-to-copy");
             link.ReadOnly = true;
             link.SelectAllOnClick = true;
             AddSingleRow(table, "ReadOnly, SelectAllOnClick", Framed(link));

@@ -18,6 +18,7 @@ namespace ErikwnkWFUI.Controls
 
             StartWatchingClicks();
             AttachEditPainter();
+            PlaceTextField();
 
             // Even flat, Windows paints a themed focus and hover border in the system's accent
             // around the box; it comes from the visual-styles engine and ignores every color
@@ -130,6 +131,9 @@ namespace ErikwnkWFUI.Controls
 
                 if (m.Msg == WM_PAINT)
                 {
+                    // (The system places the field anew after some changes, without a message of its own.)
+                    PlaceTextField();
+
                     NativePaintStruct paint;
                     IntPtr hdc = BeginPaint(Handle, out paint);
 
@@ -175,7 +179,63 @@ namespace ErikwnkWFUI.Controls
             if (!GetComboBoxInfo(Handle, ref info) || info.hwndEdit == IntPtr.Zero)
                 return Rectangle.Empty;
 
-            return Rectangle.FromLTRB(info.rcItem.Left, info.rcItem.Top, info.rcItem.Right, info.rcItem.Bottom);
+            return GetTextFieldBounds(info);
+        }
+
+        // Where the text field of the editable style stands: its text at the same place as the text of a drop-down list, so that boxes of both
+        // kinds line up (the system puts the field into the top left corner of the box).
+        private Rectangle GetTextFieldBounds(NativeComboBoxInfo info)
+        {
+            Rectangle area = Rectangle.FromLTRB(info.rcItem.Left, info.rcItem.Top, info.rcItem.Right, info.rcItem.Bottom);
+
+            // (The 2 are the room a text drawn by TextRenderer has at its left side, which the field has not.)
+            int left = Scale(2) + Scale(TextPadding96) + Scale(2);
+            int top = (Height - Font.Height) / 2;
+
+            if (RightToLeft == RightToLeft.Yes || left >= area.Right || top < area.Top)
+                return area;
+
+            return new Rectangle(left, top, area.Right - left, Math.Min(Font.Height, area.Bottom - top));
+        }
+
+        // Done after every change the system places the field anew for.
+        private void PlaceTextField()
+        {
+            if (!IsHandleCreated || !OwnsEditableFramePainting)
+                return;
+
+            NativeComboBoxInfo info = new NativeComboBoxInfo { cbSize = Marshal.SizeOf(typeof(NativeComboBoxInfo)) };
+
+            if (!GetComboBoxInfo(Handle, ref info) || info.hwndEdit == IntPtr.Zero)
+                return;
+
+            Rectangle field = GetTextFieldBounds(info);
+            NativeRect now;
+
+            if (!GetWindowRect(info.hwndEdit, out now))
+                return;
+
+            MapWindowPoints(IntPtr.Zero, Handle, ref now, 2);
+
+            if (now.Left == field.Left && now.Top == field.Top && now.Right == field.Right && now.Bottom == field.Bottom)
+                return;
+
+            SetWindowPos(info.hwndEdit, IntPtr.Zero, field.X, field.Y, field.Width, field.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            PlaceTextField();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            PlaceTextField();
+            Invalidate();
         }
     }
 }

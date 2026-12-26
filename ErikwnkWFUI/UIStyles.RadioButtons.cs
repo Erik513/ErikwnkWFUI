@@ -23,7 +23,7 @@ namespace ErikwnkWFUI
             /// The colors of the selected button (rest, hovered, pressed), for example one of <c>UIStyles.Colors.Sets</c>; left out,
             /// the neutral gray. The dot and the hover and pressed looks follow from the set.
             /// </param>
-            public static System.Windows.Forms.RadioButton CreateStandard(
+            public static ErikwnkWFUI.Controls.RadioButton CreateStandard(
                 string text = "",
                 bool isChecked = false,
                 UIColorSet colors = null)
@@ -32,7 +32,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandard"/> but with the button filled in the current accent instead of the neutral gray - mirrors <see cref="CheckBoxes.CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.RadioButton CreatePrimary(
+            public static ErikwnkWFUI.Controls.RadioButton CreatePrimary(
                 string text = "",
                 bool isChecked = false)
             {
@@ -116,7 +116,7 @@ namespace ErikwnkWFUI
 
             /// <summary>A button without a label, 25 x 25 (for table cells and the like).</summary>
             /// <inheritdoc cref="CreateStandard"/>
-            public static System.Windows.Forms.RadioButton CreateStandardCompact(
+            public static ErikwnkWFUI.Controls.RadioButton CreateStandardCompact(
                 bool isChecked = false,
                 UIColorSet colors = null)
             {
@@ -124,7 +124,7 @@ namespace ErikwnkWFUI
             }
 
             /// <summary>Like <see cref="CreateStandardCompact"/> but in the current accent - the compact counterpart to <see cref="CreatePrimary"/>.</summary>
-            public static System.Windows.Forms.RadioButton CreatePrimaryCompact(
+            public static ErikwnkWFUI.Controls.RadioButton CreatePrimaryCompact(
                 bool isChecked = false)
             {
                 return UIRadioButtonFactory.CreatePrimaryCompact(isChecked);

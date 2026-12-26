@@ -522,6 +522,14 @@ namespace ErikwnkWFUI.Controls
             remove { _listBox.ItemCheckedChanged -= value; }
         }
 
+        /// <inheritdoc cref="ListBox.ItemPopupShowAlways"/>
+        [System.ComponentModel.DefaultValue(false)]
+        public bool ItemPopupShowAlways
+        {
+            get { return _listBox.ItemPopupShowAlways; }
+            set { _listBox.ItemPopupShowAlways = value; }
+        }
+
         /// <inheritdoc cref="ListBox.ItemPopup"/>
         public System.Func<object, ErikwnkWFUI.Forms.InfoPopupSection[]> ItemPopup
         {

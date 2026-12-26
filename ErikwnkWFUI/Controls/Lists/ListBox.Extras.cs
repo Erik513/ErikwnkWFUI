@@ -280,6 +280,13 @@ namespace ErikwnkWFUI.Controls
             }
         }
 
+        /// <summary>
+        /// Whether <see cref="ItemPopup"/> shows also while another program is in front, as <c>InfoPopupForm.ShowAlways</c> does. False by default.
+        /// </summary>
+        [DefaultValue(false)]
+        [Category("Behavior")]
+        public bool ItemPopupShowAlways { get; set; }
+
         private void ShowItemPopup(int index)
         {
             HideItemPopup();
@@ -296,6 +303,7 @@ namespace ErikwnkWFUI.Controls
             if (_popup == null)
                 _popup = UIInfoPopupFactory.CreateStandard();
 
+            _popup.ShowAlways = ItemPopupShowAlways;
             _popup.ShowAtMouseDelayed(this, Cursor.Position, sections);
         }
 

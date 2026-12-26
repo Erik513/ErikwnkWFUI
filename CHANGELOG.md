@@ -10,6 +10,16 @@ tests, comments). Round two (`docs/ANALYSIS.md`) went through the whole project,
 documentation, the Showcase, tests of at least 85 % of the lines per control, and the table
 `docs/CONTROLS.md`.
 
+### Wishes of the projects (2026-12-26)
+
+- Added: `AppForm.About` / `FormOptions.About`: a click on the version at the bottom of a window opens the "About" window (before only `VersionPanel`).
+- Changed: the factories of the text boxes, progress bars, number fields, check boxes, radio buttons, group boxes, grids and list views return the
+  types of the library (`TextField`, `Controls.ProgressBar`, ...); casts are not needed any more. Rebuild a program that copies the DLLs.
+- Added: `ListBox.ItemPopupShowAlways` (also `TitledListBox`): the popup of an item shows while another program is in front.
+- Changed: with `colors`, `MessageBox.ShowText` colors the button that goes on and leaves the others neutral, not green and red
+  (`Forms.CreateTextPrimary`: the accent).
+- Fixed: an editable combo box (also one with `SearchAsYouType`) has its text where a drop-down list has it, not one pixel higher and further left.
+
 ### Small building blocks (from the findings of LyricsSync, 2026-12-17)
 
 - **Changed look:** the switches of `ToggleSwitches.CreateStandard` are light while on (dark theme), so on and off differ by more than the knob.

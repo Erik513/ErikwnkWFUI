@@ -22,6 +22,9 @@ namespace ErikwnkWFUI.Showcase
                 "To connect the program you need a client id.\n\n1. Open the developer page and sign in.\n2. Create an app and give it any name.\n3. Copy the client id and paste it into the field of the program.\n\nThe id stays on this computer.",
                 "How to get a client id", this);
             table.AddRow("MessageBox.ShowText (fits the text)", text);
+            AddDialogRow(table, "MessageBox.ShowText(colors: Primary)", () => ErikwnkWFUI.Forms.MessageBox.ShowText(
+                "A guide is no question: with a color the button that goes on has it, the other one is neutral.", "A color of its own", this,
+                ErikwnkWFUI.Forms.MessageBoxButtons.OKCancel, colors: UIStyles.Colors.Sets.Primary));
 
             var confirm = UIStyles.Buttons.CreateStandard("Confirm", size: new Size(140, 32));
             confirm.Click += (sender, e) =>
