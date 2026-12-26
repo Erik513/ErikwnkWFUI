@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-24 (Thursday)
 
+- **Version 2.0.0:** a program that copies the DLLs instead of referencing the project takes the whole output folder of the library (`ErikwnkCore.dll` belongs to it).
+- **Toasts and info popups** now hide with their window (a program that goes to the tray); a toast comes back with it. Nothing to change; own code that closed them before hiding can go.
 - **Fixed (seen with visual styles, so in every program):** numbers in number boxes sat 1-2 px high; a list with `FixedRowCount` showed scroll bars over its last row. Nothing to change.
 - **Fixed:** message boxes with very long `details` and text boxes with very long text no longer take seconds to show; nothing to change.
 - **Grids:** `FitColumn(column, "00:00:00")` replaces measured column widths, `AddSymbolColumn(symbol, tooltip, row => ..., isEnabled)` replaces own button columns (ReleaseUpdaterGui, ViewerForTelegram).
