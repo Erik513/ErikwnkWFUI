@@ -10,6 +10,7 @@ using MessageBoxButtons = ErikwnkWFUI.Forms.MessageBoxButtons;
 namespace ErikwnkWFUI.Tests.Forms;
 
 /// <summary>Wishes of the projects (2026-12-26): About on the version of an AppForm, typed factories, popups and text dialogs.</summary>
+[Collection(AccentColorTestCollection.Name)]
 public class ProjectFeedbackTests
 {
     [Fact]
@@ -126,6 +127,67 @@ public class ProjectFeedbackTests
         Assert.Equal((box.Height - box.Font.Height) / 2, field.Top);
         Assert.True(field.Left >= 8);
     });
+
+    [Fact]
+    public void AnActionButtonOfAMessageBox_RunsItsAction_AndLeavesTheBoxOpen() => StaThread.Run(() =>
+    {
+        using MessageBoxForm form = UIStyles.Forms.CreateTextStandard("Text", "Title");
+        form.StartPosition = FormStartPosition.Manual;
+        form.Location = new Point(-4000, -4000);
+        int runs = 0;
+
+        form.AddActionButton("Open the web page of the developer", () => runs++);
+        form.Show();
+
+        Button button = Find(form, "Open the web page of the developer")!;
+        button.PerformClick();
+
+        Assert.Equal(1, runs);
+        Assert.True(form.Visible);
+        Assert.Equal(DialogResult.None, form.DialogResult);
+        Assert.True(button.Width >= TextRenderer.MeasureText(button.Text, button.Font).Width);
+        Assert.Throws<System.ArgumentException>(() => form.AddActionButton("", () => { }));
+        Assert.Throws<System.ArgumentNullException>(() => form.AddActionButton("x", null!));
+    });
+
+    [Fact]
+    public void ThePopupColorsOfAList_AreKept_AndTheAccentFollows() => StaThread.Run(() =>
+    {
+        using TitledListBox titled = new TitledListBox();
+
+        Assert.Null(titled.ItemPopupColors);
+
+        titled.ItemPopupColors = UIStyles.Colors.Sets.Green;
+        Assert.Equal(UIStyles.Colors.Sets.Green.Basic, titled.ItemPopupColors.Basic);
+
+        titled.ItemPopupColors = UIStyles.Colors.Sets.Primary;
+        Color before = UIStyles.Colors.Primary;
+
+        try
+        {
+            UIStyles.Colors.SetAccent(Color.FromArgb(150, 40, 40));
+
+            Assert.Equal(UIStyles.Colors.Sets.Primary.Basic, titled.ItemPopupColors.Basic);
+        }
+        finally
+        {
+            UIStyles.Colors.SetAccent(before);
+        }
+    });
+
+    private static Button? Find(Control parent, string text)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            if (child is Button button && button.Text == text)
+                return button;
+
+            if (Find(child, text) is Button found)
+                return found;
+        }
+
+        return null;
+    }
 
     private static System.Collections.Generic.List<Button> Buttons(MessageBoxForm form)
     {

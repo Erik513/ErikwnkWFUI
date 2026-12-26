@@ -130,7 +130,7 @@ namespace ErikwnkWFUI.Forms
                 Size = new Size(width, Height);
 
                 // (Their own state, not Visible: a control of a window that is not shown yet is never Visible.)
-                int left = (_details.Length > 0 ? _detailsButton.Width : 0) + (_helpShown ? _helpButton.Width : 0);
+                int left = (_details.Length > 0 ? _detailsButton.Width : 0) + (_helpShown ? _helpButton.Width : 0) + _actionsWidth;
                 int frame = Width - ContentPanel.ClientSize.Width;
                 width = Math.Max(width, frame + preset.ButtonPanelPadding.Horizontal + left + _columnsWidth + 8);
             }

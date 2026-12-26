@@ -22,6 +22,8 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 ### 2026-12-26 (Saturday)
 
+- **`ListBox.ItemPopupColors = UIStyles.Colors.Sets.Primary`:** the popup of an item in the accent again (SmartRoutine).
+- **`MessageBox.ShowText(..., actionText: "Open web page", action: ...)`:** a button that leaves the text open; own help forms can go (LyricsSync, ViewerForTelegram).
 - **About on the window:** `options.About = new AboutInfo { License = "...", Link = "..." }` (or `window.About`) makes the version at the bottom a link; own info buttons and `VersionLabel.Click` code can go (LyricsSync, DealOrNoDeal).
 - **Factories return the library types** (text boxes, progress bars, number fields, check boxes, radio buttons, group boxes, grids, list views): casts such as `(TextField)` or `(ErikwnkWFUI.Controls.ProgressBar)` can go (ReleaseUpdaterGui, WViewer).
 - **`ListBox.ItemPopupShowAlways = true`:** the popup of an item also while another program is in front; own hover code can go (SmartRoutine).
@@ -178,9 +180,9 @@ fit into docs\MIGRATION-FEEDBACK.md; change nothing else in the library.
 
 | Project | Library commit | Date | Note |
 |---|---|---|---|
-| LyricsSync | `1add6b0` | 2026-12-26 | ErikwnkCore `a8ed78b`; square look taken over, library `SplitContainer`, `RunBusy`, `AboutInfo`; `SettingsFile` later |
-| SmartRoutine | `1add6b0` | 2026-12-26 | UseSizeFor, Dialogs, EmptyText, About; corners square; ItemPopup not usable in the background (ErikwnkCore `a8ed78b`) |
+| LyricsSync | `523462f` | 2026-12-26 | ErikwnkCore `a8ed78b`; square look, `SplitContainer`, `RunBusy`, About on the window; `ShowText` not used; `SettingsFile` later |
+| SmartRoutine | `523462f` | 2026-12-26 | ItemPopup with ItemPopupShowAlways replaces the own hover code; popup is neutral now (wish: colors) |
 | ReleaseUpdaterGui | `523462f` | 2026-12-26 | typed factories, casts removed; ErikwnkCore `a8ed78b` |
 | ViewerForTelegram | `523462f` | 2026-12-26 | ErikwnkCore `a8ed78b`; About on the window, typed factories; chat box checked (24 px, text in line); ShowText colors not used |
 | DealOrNoDeal | `523462f` | 2026-12-26 | ErikwnkCore `a8ed78b`; `FormOptions.About`, factory cast removed; BusyReason, Dialogs.Confirm; own resize workaround kept |
-| WViewer | `1add6b0` | 2026-12-26 | gear in the title bar, About window, loading toast, clear button, placeholder; real monitor test still open |
+| WViewer | `523462f` | 2026-12-26 | typed factories, casts removed; real monitor test still open |

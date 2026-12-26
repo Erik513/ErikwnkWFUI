@@ -530,6 +530,15 @@ namespace ErikwnkWFUI.Controls
             set { _listBox.ItemPopupShowAlways = value; }
         }
 
+        /// <inheritdoc cref="ListBox.ItemPopupColors"/>
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public ErikwnkWFUI.Styles.UIColorSet ItemPopupColors
+        {
+            get { return _listBox.ItemPopupColors; }
+            set { _listBox.ItemPopupColors = value; }
+        }
+
         /// <inheritdoc cref="ListBox.ItemPopup"/>
         public System.Func<object, ErikwnkWFUI.Forms.InfoPopupSection[]> ItemPopup
         {

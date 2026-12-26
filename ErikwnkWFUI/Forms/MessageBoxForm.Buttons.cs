@@ -32,6 +32,35 @@ namespace ErikwnkWFUI.Forms
             return buttonPanel;
         }
 
+        /// <summary>
+        /// A button at the left that does something and leaves the box open ("Open web page" under instructions the user is still reading).
+        /// </summary>
+        /// <param name="text">The text of the button.</param>
+        /// <param name="action">What a click does.</param>
+        public void AddActionButton(string text, Action action)
+        {
+            if (string.IsNullOrEmpty(text))
+                throw new ArgumentException("A button needs a text.", nameof(text));
+
+            if (action == null)
+                throw new ArgumentNullException(nameof(action));
+
+            MessageBoxPreset preset = GetPreset();
+            Button button = UIButtonFactory.CreateStandard(text, "", new Size(preset.ButtonWidth * 3 / 4, preset.ButtonHeight));
+            int width = Math.Max(button.Width, TextRenderer.MeasureText(text, button.Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + 28);
+            button.Dock = DockStyle.Fill;
+            button.Margin = new Padding(0);
+            button.Click += (sender, e) => action();
+
+            // (The panel is the gap to the next one; the first in the z-order docks last, so a new one stands right of what is there.)
+            Panel place = new Panel { Dock = DockStyle.Left, Width = width + 8, Padding = new Padding(0, 0, 8, 0), Margin = new Padding(0), BackColor = Color.Transparent };
+            place.Controls.Add(button);
+            _leftButtons.Controls.Add(place);
+            _leftButtons.Controls.SetChildIndex(place, 0);
+            _actionsWidth += place.Width;
+            LayoutContent();
+        }
+
         private void AddButtonsToPanel(TableLayoutPanel buttonPanel)
         {
             MessageBoxPreset preset = GetPreset();
@@ -46,6 +75,7 @@ namespace ErikwnkWFUI.Forms
 
             // At the left: the help button and the button of the details. Each is there only when it is wanted (details, ShowHelpButton).
             Panel left = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent, Margin = new Padding(0) };
+            _leftButtons = left;
 
             _detailsButton = UIButtonFactory.CreateStandard("", "", new Size(preset.ButtonWidth, preset.ButtonHeight));
             _detailsButton.Dock = DockStyle.Left;

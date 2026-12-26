@@ -25,6 +25,9 @@ namespace ErikwnkWFUI.Showcase
             AddDialogRow(table, "MessageBox.ShowText(colors: Primary)", () => ErikwnkWFUI.Forms.MessageBox.ShowText(
                 "A guide is no question: with a color the button that goes on has it, the other one is neutral.", "A color of its own", this,
                 ErikwnkWFUI.Forms.MessageBoxButtons.OKCancel, colors: UIStyles.Colors.Sets.Primary));
+            AddDialogRow(table, "MessageBox.ShowText(actionText, action)", () => ErikwnkWFUI.Forms.MessageBox.ShowText(
+                "The button at the left runs its action and leaves this text open.", "A button that stays", this,
+                actionText: "Open web page", action: () => UIStyles.Shell.OpenUrl("https://github.com/Erik513", this)));
 
             var confirm = UIStyles.Buttons.CreateStandard("Confirm", size: new Size(140, 32));
             confirm.Click += (sender, e) =>

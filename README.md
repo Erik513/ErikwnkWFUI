@@ -124,7 +124,7 @@ all where Windows has the animations switched off.
 list.EmptyText = "No entries";                 // while there are no items
 list.ShowCheckBoxes = true;                    // click the box, or Space
 var chosen = list.CheckedItems;                // also: IsChecked, SetChecked, SetAllChecked, ItemCheckedChanged
-list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()) };   // about the item under the mouse
+list.ItemPopup = item => new[] { new InfoPopupSection("Details", item.ToString()) };   // about the item under the mouse (ItemPopupColors, ItemPopupShowAlways)
 titled.ShowItemCount = true;                   // TitledListBox: "Files (12)"
 titled.AddHeaderButton(UIStyles.Symbols.Add, "Add", AddFile);   // a small button in the title bar
 ```
@@ -387,6 +387,7 @@ UIStyles.Dialogs.Error("Could not save.", details: ex.ToString());   // also Inf
 UIStyles.Dialogs.Service = new RecordingDialogService { ConfirmAnswer = true };   // in a test: no window opens, Shown lists them
 
 MessageBox.ShowText(helpText, "How to get a client id", this);  // a longer text: left-aligned, the window fitted to it
+MessageBox.ShowText(helpText, "Help", this, actionText: "Open web page", action: OpenPage);  // a button that leaves it open
 options.About = new AboutInfo { License = "MIT License", Link = "https://github.com/..." };   // a click on the version of the window
 versionPanel.About = options.About;                             // the same on a VersionPanel
 ```

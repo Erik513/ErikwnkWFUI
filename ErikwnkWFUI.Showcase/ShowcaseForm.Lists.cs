@@ -50,7 +50,8 @@ namespace ErikwnkWFUI.Showcase
             checks.IsItemDisabled = item => ((string)item).EndsWith("(not available)", StringComparison.Ordinal);
             checks.SetChecked(0, true);
             checks.ItemPopup = item => new[] { new InfoPopupSection((string)item, "A popup about the item under the mouse.") };
-            table.AddRow("ShowCheckBoxes, ItemPopup (hover)", 150, checks);
+            checks.ItemPopupColors = UIStyles.Colors.Sets.Primary;
+            table.AddRow("ShowCheckBoxes, ItemPopup in the accent (hover)", 150, checks);
 
             ErikwnkWFUI.Controls.ListBox empty = UIStyles.ListBoxes.CreateStandard();
             empty.EmptyText = "No entries";

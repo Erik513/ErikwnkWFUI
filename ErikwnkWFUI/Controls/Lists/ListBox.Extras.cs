@@ -50,6 +50,7 @@ namespace ErikwnkWFUI.Controls
         private Func<UIColorSet> _colors;
         private Func<object, InfoPopupSection[]> _itemPopup;
         private InfoPopupForm _popup;
+        private readonly ColorSetHolder _itemPopupColors = new ColorSetHolder();
 
         // ---- the empty list ----
 
@@ -287,6 +288,26 @@ namespace ErikwnkWFUI.Controls
         [Category("Behavior")]
         public bool ItemPopupShowAlways { get; set; }
 
+        /// <summary>
+        /// The colors of the popup of <see cref="ItemPopup"/>; null (the default) is the neutral look. <c>UIStyles.Colors.Sets.Primary</c> is the
+        /// accent and follows it, as <c>InfoPopups.CreatePrimary</c> does.
+        /// </summary>
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public UIColorSet ItemPopupColors
+        {
+            get { return _itemPopupColors.Value; }
+            set
+            {
+                UIColorSet accent = UIColors.PrimarySet;
+
+                if (value != null && value.Basic == accent.Basic && value.Hover == accent.Hover && value.Pressed == accent.Pressed)
+                    _itemPopupColors.Follow(() => UIColors.PrimarySet);
+                else
+                    _itemPopupColors.Value = value;
+            }
+        }
+
         private void ShowItemPopup(int index)
         {
             HideItemPopup();
@@ -304,6 +325,7 @@ namespace ErikwnkWFUI.Controls
                 _popup = UIInfoPopupFactory.CreateStandard();
 
             _popup.ShowAlways = ItemPopupShowAlways;
+            _popup.Colors = _itemPopupColors.Value;
             _popup.ShowAtMouseDelayed(this, Cursor.Position, sections);
         }
 

@@ -66,8 +66,8 @@ State 2026-12-22 (library `6d254d0`). Open: the block below.
 
 Adopted on 2026-12-22, own code removed: `TextSimilarity.cs` (`SimilarityRatio(..., normalize: false)`), the four `InvokeRequired` blocks (`BeginInvokeIfRequired`), the own update check with its "once per version" setting (`PromptOncePerVersion`, `CheckOnStartupAsync`, `LastResult`, `AddUpdateButton`), the own window sizing of the settings window (`FitHeightTo(table, lockHeight: true)`), `table.RowHeight`, the temp-file code of `WriteAtomic` (`AtomicFile`, now also for blocklist, timing store and lyrics cache), the separate `LocalizeTooltip` calls (tooltip as a function in `CreateSymbol`). Not adopted: `SettingsFile` for `AppSettings` (the existing settings file would have to be carried over; later). Nothing does not fit or is missing from the 2026-12-22 entries.
 
-- **About window from the version strip of an `AppForm`** (2026-12-26): only `VersionPanel` has `About`; the version number in the strip of an `AppForm` (the settings window, `LyricsSync.WinForms/SettingsForm.cs` `AddAboutButton`) cannot open it, so LyricsSync puts its own info button beside the number. Idea: `AppForm.About` (or `FormOptions.About`).
-  **Done 2026-12-26:** `FormOptions.About` / `AppForm.About`.
+- **A button of `MessageBox.ShowText` that leaves the window open** (2026-12-26, the second program after ViewerForTelegram): `LyricsSync.WinForms/SpotifyClientIdHelpForm.cs` has "Open dashboard" (copies the redirect address, opens the browser) and stays open while the user follows the steps. Because every button of `ShowText` closes, the own form stays. Idea: a link or action button that does not close. S.
+  **Done 2026-12-26:** `ShowText(..., actionText: ..., action: ...)`.
 
 #### Proposals for simplifications (2026-12-21)
 
@@ -127,7 +127,7 @@ Paths in `ReleaseUpdaterGui/` unless stated. Effort S / M / L. Where another pro
 
 ### SmartRoutine
 
-Migrated, released as v1.2.0 (2026-11-05); checked up to `1add6b0` (2026-12-26, ErikwnkCore `a8ed78b`), not released since. Open for the library: the wishes above and the points below.
+Migrated, released as v1.2.0 (2026-11-05); checked up to `523462f` (2026-12-26), not released since. Open for the library: the wishes above and the points below.
 
 Taken over from the 2026-12-21 list (own code deleted; build 0 warnings, 246 tests, lists and editor rendered off-screen, no real mouse test):
 
@@ -152,6 +152,8 @@ Taken over on 2026-12-26 (build 0 warnings, 242 tests, empty lists rendered off-
 - `VersionPanel.About` with license and link (the window itself not looked at).
 - Corners stay square (the default).
 
+Taken over on 2026-12-26 from `523462f` (build 0 warnings, 242 tests, popup not looked at): `ItemPopup` with `ItemPopupShowAlways` replaced the own hover code of the routine list.
+
 Does not fit / missing / different from the description:
 
 - **`WebAddress.TryNormalize` does not replace `UrlValidationService`, so it stays.** The note says it replaces it, but the service also: repairs typos of the scheme (`htps://`, `http//`, `ttp://`), strips quotes and `<...>`, turns a bare e-mail address into `mailto:`, turns a local path into `file:///`, accepts a bare IP with port as `http://`, and says why an address is wrong (spaces / e-mail / Windows path) in the message. `TryNormalize` gives only true/false, takes `https` for a typed IP, and refuses a path. Idea: `WebAddress.Repair(text)` for the typo and quote cases and a reason (`out WebAddressProblem`) instead of only false. S / M.
@@ -160,8 +162,8 @@ Does not fit / missing / different from the description:
 
 Proposals (2026-12-21, from a search of the project for code the library could offer; paths in `SmartRoutine/`). Effort S / M.
 
-- **`ListBox.ItemPopup` does not show while another program is in front** - `ItemPopup` uses a popup without `ShowAlways`, and there is no way to set it. `UI/Controls/RoutinesViewUC.cs` needs that (hover in a background window), so its own hover code stays. Wish: `ListBox.ItemPopupShowAlways` (or `ItemPopup` doing what `InfoPopupForm.ShowAlways` does). S.
-  **Done 2026-12-26:** `ItemPopupShowAlways = true`.
+- **`ListBox.ItemPopup` has no colors**: the popup of an item is always the standard (neutral) one; SmartRoutine's was `InfoPopups.CreatePrimary` (accent color) and is neutral now. Wish: `ListBox.ItemPopupColors` (also `TitledListBox`), following the accent like `CreatePrimary`. S.
+  **Done 2026-12-26:** `ItemPopupColors = UIStyles.Colors.Sets.Primary` follows the accent.
 
 Deliberately kept as own code (nothing to do in the library, so that a later check need not ask again):
 
@@ -179,14 +181,14 @@ Migrated, released as 1.3.0; checked up to `523462f` (2026-12-26); 1.4.0 release
 - **`SettingsFile` and `AppData.Folder` not used** (`Data/`): the stores hold whole typed objects in files that users already have, and `AppData.Folder` takes the name of the entry assembly, which is the test host when a test touches `AppPaths`.
 - **Taken over on 2026-12-26, own code removed:** `UIStyles.FileDrag` (own drag code and temporary copies), `FitColumn` (three width measurements), `MessageBox.ShowText` (`TelegramApiHelpForm`), `CreateSearch` (own debouncer), `SelectAllOnClick`, the own tooltip of a cut label; new in use: `EmptyText`, `SearchAsYouType`, `BusyReason`.
 - **A button of `MessageBox.ShowText` that leaves the window open**: the guide has "Open my.telegram.org" and should stay while the user follows the steps; the program shows the box again in a loop. Idea: a link or action button that does not close. S.
-  **Later:** one program needs it so far.
+  **Done 2026-12-26:** `ShowText(..., actionText: ..., action: ...)`.
 - **Retry with a pause and a general failure classifier** (`MainForm.RunWithRetryAsync`, `Logic/FailureClassifier.cs`, `UI/FailureText.cs`): a few tries with a growing pause on a transient error, not on a rate limit or a cancel; and the sorting of an exception into file missing / access denied / disk full / network with a text in the language of the UI (the exception text is English). The Telegram parts stay in the project. Idea: `ErikwnkCore` `Retry.RunAsync(op, tries, isTransient)` and a classifier of the general kinds. M.
 - **Follow the theme** (`UI/AppSurfaces.cs`, `Follow`): set a color now and again at every theme change while the control lives; `ThemeWatcher.Attach` does the same. Idea: make it reachable, e.g. `UIStyles.Colors.Follow(control, apply)`. S.
 - **Deferred: a color of its own per theme** (`UI/AppSurfaces.cs`): the row of the playing track has other colors on the dark and on the light theme. Wish: give one control a color for each theme that follows a change; the own class stays until then.
 
 ### WViewer
 
-Migrated, checked up to `1add6b0` (2026-12-26). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
+Migrated, checked up to `523462f` (2026-12-26). Open for the project: **try the place memory with the real failing monitor** (off, on, also maximized and in another resolution) and report. The main window uses `RememberBoundsKey = "Main"`; the windows opened by a preset have the key set to null, so they keep their places in memory only.
 
 Deliberately not taken over (so that a later check need not ask again):
 
@@ -226,6 +228,4 @@ Taken over 2026-12-26 (WFUI `1add6b0`; build and 184 tests pass, the changes che
 - **Removed:** the own gear button in the title bar (-> `AddTitleBarButton(..., atLeft: true)`), the prompt as first entry of the quick-link list of a view (-> `ComboBox.Placeholder`).
   **Added:** the About window behind the version number (`VersionPanel.About`), a loading toast while the ad blocker is downloaded (`ShowLoading`), `ShowClearButton` on the search fields.
   The square default corners are taken as they are.
-- **Does not fit:** `UIStyles.TextBoxes.CreateStandard` is declared as `TextBox`, so `ShowClearButton` and `Placeholder` need a cast to `TextField` (as the combo box factories did
-  before `f30eeab`). Wish: return the library type. S.
-  **Done 2026-12-26:** the factories return the library types.
+- **From `523462f`:** the factories return the library types, the casts to `TextField` are removed (build and 184 tests pass).

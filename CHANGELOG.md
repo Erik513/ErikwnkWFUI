@@ -15,6 +15,8 @@ documentation, the Showcase, tests of at least 85 % of the lines per control, an
 - Added: `AppForm.About` / `FormOptions.About`: a click on the version at the bottom of a window opens the "About" window (before only `VersionPanel`).
 - Changed: the factories of the text boxes, progress bars, number fields, check boxes, radio buttons, group boxes, grids and list views return the
   types of the library (`TextField`, `Controls.ProgressBar`, ...); casts are not needed any more. Rebuild a program that copies the DLLs.
+- Added: `ListBox.ItemPopupColors` (also `TitledListBox`): the colors of the popup of an item; the primary set follows the accent.
+- Added: `MessageBox.ShowText(..., actionText, action)` and `MessageBoxForm.AddActionButton`: a button that does something and leaves the box open.
 - Added: `ListBox.ItemPopupShowAlways` (also `TitledListBox`): the popup of an item shows while another program is in front.
 - Changed: with `colors`, `MessageBox.ShowText` colors the button that goes on and leaves the others neutral, not green and red
   (`Forms.CreateTextPrimary`: the accent).

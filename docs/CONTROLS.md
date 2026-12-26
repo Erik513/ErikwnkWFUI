@@ -259,6 +259,7 @@ Made by `UIStyles.ListBoxes` (see the end of this file).
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set | Text color of a normal (not selected/disabled) item. The same as `ForeColor`. |
 | `ItemHeight` | `int` | `35` | get, set | Row height in pixels. Replaces the inherited `ItemHeight` (so the internal default stays in sync, and a height of 0 is not accepted). |
 | `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set | What a popup says about the item under the mouse: `list.ItemPopup = item => new[] { new InfoPopupSection("Title", "Text") };`. It is asked when the popup shows; null or an empty answer shows none. Null (the default) shows no popups. |
+| `ItemPopupColors` | `UIColorSet` | - | get, set | The colors of the popup of `ItemPopup`; null (the default) is the neutral look. `UIStyles.Colors.Sets.Primary` is the accent and follows it, as `InfoPopups.CreatePrimary` does. |
 | `ItemPopupShowAlways` | `bool` | `false` | get, set | Whether `ItemPopup` shows also while another program is in front, as `InfoPopupForm.ShowAlways` does. False by default. |
 | `SelectedBackColor` | `Color` | `#5A5A5A` | get, set | The color of the selection. The selected item shows it as a see-through tint over its row (a gray is stronger than a color, as in `SelectionOverlayColor`, but a little stronger still), the text stays the text of the item. Defaults to a fixed, neutral gray (`BorderLight`), not the current accent. `UIStyles.ListBoxes.CreatePrimary` (or `CreateStandard` with a color set) sets it to the accent (the color of the set), the same split as `SelectionBackColor` and `SelectionOverlayColor`. |
 | `SelectedForeColor` | `Color` | `#F0F0F0` | get, set | Text color of the selected item. Left alone it is the text color of the other items (the selection is only a tint over the row); set to a color to have another one on the selected item, `Empty` to have the item color again. |
@@ -981,6 +982,7 @@ Made by `UIStyles.TitledListBoxes` (see the end of this file).
 | `ItemForeColor` | `Color` | `#F0F0F0` | get, set |  |
 | `ItemHeight` | `int` | `35` | get, set |  |
 | `ItemPopup` | `Func<object, InfoPopupSection[]>` | - | get, set |  |
+| `ItemPopupColors` | `UIColorSet` | - | get, set |  |
 | `ItemPopupShowAlways` | `bool` | `false` | get, set |  |
 | `Items` | `ObjectCollection` | - | get |  |
 | `MultiColumn` | `bool` | `false` | get, set |  |
@@ -1291,6 +1293,7 @@ The defaults below are those of `UIStyles.Forms.CreateMessageStandard("")`: the 
 
 | Method | Description |
 |---|---|
+| `AddActionButton(string text, Action action)` | A button at the left that does something and leaves the box open ("Open web page" under instructions the user is still reading). |
 | `GetTextForCopy()` | The text that Ctrl+C copies: the title, the message (and the details), and the names of the buttons, in the form the box of Windows uses. |
 
 

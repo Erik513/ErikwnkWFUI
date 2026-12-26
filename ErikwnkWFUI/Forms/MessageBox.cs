@@ -182,13 +182,19 @@ namespace ErikwnkWFUI.Forms
         /// <summary>
         /// A longer text to read (instructions, a help text): left-aligned, without an icon, the window as wide and as high as the text wants
         /// (it scrolls when the screen is not high enough). The buttons and their texts as in <c>Show</c>. With <paramref name="colors"/> the title bar and
-        /// the button that goes on (OK, Yes, Retry) have that color and the other buttons are neutral, instead of green and red.
+        /// the button that goes on (OK, Yes, Retry) have that color and the other buttons are neutral, instead of green and red. <paramref name="action"/> adds a button at the left with <paramref name="actionText"/> that
+        /// runs it and leaves the window open.
         /// </summary>
         public static DialogResult ShowText(string text, string title = null, IWin32Window owner = null, MessageBoxButtons buttons = MessageBoxButtons.OK,
-            string[] buttonTexts = null, UIColorSet colors = null)
+            string[] buttonTexts = null, UIColorSet colors = null, string actionText = null, Action action = null)
         {
             using (MessageBoxForm form = UIStyles.Forms.CreateTextStandard(text, title, buttons, buttonTexts, colors))
+            {
+                if (action != null)
+                    form.AddActionButton(actionText, action);
+
                 return owner != null ? form.ShowDialog(owner) : form.ShowDialog();
+            }
         }
 
         /// <summary>
