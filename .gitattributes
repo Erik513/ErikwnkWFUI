@@ -65,3 +65,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Shell scripts keep LF line ends: sh cannot run them with CRLF.
+*.sh text eol=lf
